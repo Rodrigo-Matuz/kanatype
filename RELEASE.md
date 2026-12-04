@@ -2,6 +2,8 @@
 
 ## Changed
 
+- **Tidier practice card on phones.** A smaller character, a wider answer field whose hint fits, an icon-only Check button, and no keyboard tip on touch screens. The question no longer repeats the instructions shown above the answer field.
+
 ## Fixes
 
 - **No browser menu in the desktop app.** Right-clicking no longer offers browser options like saving the page, and Ctrl+S, Ctrl+P, Ctrl+U and reload are ignored. Text fields keep cut, copy and paste.

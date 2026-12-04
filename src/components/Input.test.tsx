@@ -15,7 +15,8 @@ test("Portuguese meaning prompt and answer affordances request a Portuguese glos
 			<Input currentItem={person} onCorrect={() => {}} onWrong={() => {}} onSkip={() => {}} />
 		</LanguageProvider>,
 	);
-	expect(html).toContain("Digite um significado em português.");
+	expect(html).toContain("O que significa este caractere N5?");
+	expect(html).toContain("Digite um significado…");
 	expect(html).toContain("SIGNIFICADO EM PORTUGUÊS");
 	expect(html).toContain("Conferir");
 	expect(html).not.toContain("ENGLISH MEANING");
@@ -28,6 +29,6 @@ test("English prompts remain in English and romaji practice remains phonetic", (
 			<Input currentItem={person} onCorrect={() => {}} onWrong={() => {}} onSkip={() => {}} />
 		</LanguageProvider>,
 	);
-	expect(html).toContain("English dictionary gloss");
+	expect(html).toContain("What does this N5 character mean?");
 	expect(html).toContain("ENGLISH MEANING");
 });

@@ -83,12 +83,17 @@ export default function Input({ currentItem, onCorrect, onSkip, onWrong, onHint 
 						disabled={feedback === "correct"}
 					/>
 					<Button type="submit" disabled={!answer.trim() || feedback === "correct"}>
-						{t("answer.check")} <ArrowRight aria-hidden="true" size={16} />
+						<span className="answer-check-text">{t("answer.check")}</span>
+						<ArrowRight aria-hidden="true" size={16} />
 					</Button>
 				</div>
 			</form>
 			<div className="answer-meta">
-				<output id="answer-feedback" aria-live="polite">
+				<output
+					id="answer-feedback"
+					aria-live="polite"
+					data-idle={feedback === "idle" && !showHint ? "" : undefined}
+				>
 					{feedback === "correct"
 						? t("answer.feedback.correct")
 						: feedback === "wrong"

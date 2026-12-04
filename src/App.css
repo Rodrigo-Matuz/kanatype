@@ -391,7 +391,16 @@
   .answer-mode-controls .segmented-control { flex: 1 1 auto; }
   .answer-mode-controls .segmented-options button { flex: 1 1 0; }
   .practice-main { justify-content: flex-start; }
+  /* Phones: a smaller character and a roomier answer field, so the placeholder fits. */
+  .character-display { min-height: 0; padding: 4px 0 16px; }
+  .character-glyph { font-size: clamp(72px, 24vw, 112px); }
+  .character-caption { text-align: center; }
+  .answer-control input { font-size: 16px; }
+  .answer-control button { width: 44px; height: 44px; padding: 0; }
+  .answer-check-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+/* "Press Enter" means nothing without a physical keyboard. */
+@media (pointer: coarse) { .answer-meta output[data-idle] { display: none; } }
 @media (max-width: 380px) {
   /* Small phones: the script toggles matter more than the logo, keep everything on one row. */
   .app-header[data-mode="practice"] .header-leading { display: none; }

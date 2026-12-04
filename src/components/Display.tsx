@@ -1,13 +1,12 @@
 import { useLanguage } from "@/i18n/LanguageProvider";
-import type { AnswerStyle } from "@/lib/choices";
 import type { JapaneseItem } from "@/types";
 
-type Props = { item: JapaneseItem; answerStyle?: AnswerStyle };
+type Props = { item: JapaneseItem };
 
-export default function Display({ item, answerStyle = "type" }: Props) {
+/** The character and its question; how to answer is in the answer area's label. */
+export default function Display({ item }: Props) {
 	const { t } = useLanguage();
 	const character = item.type === "kanji" ? item.kanji : item.kana;
-	const choice = answerStyle === "choice";
 
 	return (
 		<div className="character-display">
@@ -16,9 +15,7 @@ export default function Display({ item, answerStyle = "type" }: Props) {
 			</span>
 			<p className="character-caption">
 				{item.type === "kanji" && item.question === "meaning"
-					? t(choice ? "display.meaningPromptChoice" : "display.meaningPrompt", {
-							level: item.jlptLevel,
-						})
+					? t("display.meaningPrompt", { level: item.jlptLevel })
 					: t("display.readingPrompt")}
 			</p>
 		</div>

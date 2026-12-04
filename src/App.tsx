@@ -380,7 +380,7 @@ export default function App() {
 										)}
 									</span>
 								</div>
-								<Display item={currentItem} answerStyle={answerSettings.style} />
+								<Display item={currentItem} />
 								{answerSettings.style === "choice" ? (
 									<ChoiceAnswer
 										key={`${questionKey}-${answerSettings.choices}`}
