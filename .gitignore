@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 
 target/
+# graphify knowledge graph (local agent index)
+graphify-out/
