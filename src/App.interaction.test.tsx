@@ -202,3 +202,180 @@ test("switching an untranslated N1 meaning question to Portuguese picks an eligi
 		restoreGlobals(globals);
 	}
 });
+
+test("choice mode: wrong picks turn red and break the streak, the correct pick turns green and advances", async () => {
+	const globals = saveGlobals();
+	const window = new Window({ url: "http://localhost/#/" });
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+	});
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	const hiragana = getDataByTypes(["hiragana"]);
+	const readingOf = (glyph: string | null | undefined) => {
+		const item = hiragana.find(
+			(candidate) => candidate.type === "hiragana" && candidate.kana === glyph,
+		);
+		if (!item || item.type !== "hiragana") throw new Error(`Missing kana ${glyph}`);
+		return item.romaji;
+	};
+	const options = () => [...host.querySelectorAll<HTMLButtonElement>(".choice-option")];
+	const optionText = (button: HTMLButtonElement) =>
+		button.querySelector(".choice-text")?.textContent ?? "";
+	const glyph = () => host.querySelector(".character-glyph")?.textContent;
+	const button = (label: string) => {
+		const match = [...host.querySelectorAll<HTMLButtonElement>("button")].find(
+			(candidate) =>
+				candidate.textContent?.trim() === label ||
+				candidate.getAttribute("aria-label") === label,
+		);
+		if (!match) throw new Error(`Missing button ${label}`);
+		return match;
+	};
+	try {
+		await act(async () => {
+			root.render(
+				<LanguageProvider>
+					<MemoryRouter>
+						<App />
+					</MemoryRouter>
+				</LanguageProvider>,
+			);
+		});
+		expect(host.querySelector("#romaji-answer")).not.toBeNull();
+		await act(async () => button("Choose").click());
+		expect(host.querySelector("#romaji-answer")).toBeNull();
+		expect(options()).toHaveLength(4);
+		expect(host.querySelector(".choice-grid")?.getAttribute("data-columns")).toBe("2");
+		expect(JSON.parse(window.localStorage.getItem("kanatype-answer-settings") ?? "{}")).toEqual(
+			{
+				style: "choice",
+				choices: 4,
+			},
+		);
+
+		// First question: answer correctly to build a streak.
+		const firstGlyph = glyph();
+		const correct = options().find((option) => optionText(option) === readingOf(firstGlyph));
+		if (!correct) throw new Error("Correct option missing");
+		await act(async () => correct.click());
+		expect(correct.className).toContain("choice-correct");
+		expect(options().every((option) => option.disabled)).toBe(true);
+		expect(host.textContent).toContain("1 answered");
+		expect(host.textContent).toContain("1 in a row");
+		await act(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 650));
+		});
+		expect(glyph()).not.toBe(firstGlyph);
+		expect(options().some((option) => option.disabled)).toBe(false);
+
+		// Second question: a wrong pick stays red, breaks the streak, and allows a retry.
+		const answer = readingOf(glyph());
+		const wrong = options().find((option) => optionText(option) !== answer);
+		if (!wrong) throw new Error("Wrong option missing");
+		await act(async () => wrong.click());
+		expect(wrong.className).toContain("choice-wrong");
+		expect(wrong.disabled).toBe(true);
+		expect(host.textContent).toContain("0 in a row");
+		expect(host.textContent).toContain("Not quite");
+		expect(options().filter((option) => !option.disabled)).toHaveLength(3);
+
+		// Retry with the keyboard shortcut for the correct option.
+		const index = options().findIndex((option) => optionText(option) === answer);
+		await act(async () => {
+			window.dispatchEvent(new window.KeyboardEvent("keydown", { key: String(index + 1) }));
+		});
+		expect(options()[index].className).toContain("choice-correct");
+		expect(host.textContent).toContain("2 answered");
+		expect(host.textContent).toContain("1 in a row");
+
+		// Switching to 3×3 during the advance delay moves on and shows nine options.
+		const answeredGlyph = glyph();
+		await act(async () => button("9 options (3×3 grid)").click());
+		expect(glyph()).not.toBe(answeredGlyph);
+		expect(options()).toHaveLength(9);
+		expect(host.querySelector(".choice-grid")?.getAttribute("data-columns")).toBe("3");
+		expect(host.textContent).toContain("2 answered");
+	} finally {
+		await act(async () => root.unmount());
+		window.happyDOM.cancelAsync();
+		restoreGlobals(globals);
+	}
+});
+
+test("choice mode survives switching an untranslated N1 question to Portuguese", async () => {
+	const globals = saveGlobals();
+	const window = new Window({ url: "http://localhost/#/" });
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+	});
+	const selection = { mode: "meaning", level: 1, scope: "exact" } as const;
+	window.localStorage.setItem("kanatype-practice-selection", JSON.stringify(selection));
+	window.localStorage.setItem(
+		"kanatype-answer-settings",
+		JSON.stringify({ style: "choice", choices: 9 }),
+	);
+	const englishPool = getPracticePool(["kanji"], selection, "en");
+	const index = englishPool.findIndex((item) => item.type === "kanji" && item.kanji === "藤");
+	if (index < 0) throw new Error("Missing untranslated N1 fixture");
+	const random = Math.random;
+	Math.random = () => (index + 0.5) / englishPool.length;
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	try {
+		await act(async () => {
+			root.render(
+				<LanguageProvider>
+					<MemoryRouter>
+						<App />
+					</MemoryRouter>
+				</LanguageProvider>,
+			);
+		});
+		const buttons = [...host.querySelectorAll<HTMLButtonElement>(".script-switcher button")];
+		const kanji = buttons.find((button) => button.textContent === "Kanji");
+		const hiragana = buttons.find((button) => button.textContent === "Hiragana");
+		if (!kanji || !hiragana) throw new Error("Missing script toggles");
+		await act(async () => {
+			kanji.click();
+		});
+		await act(async () => {
+			hiragana.click();
+		});
+		expect(host.querySelector(".character-glyph")?.textContent).toBe("藤");
+		const select = host.querySelector<HTMLSelectElement>("#app-language");
+		if (!select) throw new Error("Missing language selector");
+		await act(async () => {
+			select.value = "pt-BR";
+			select.dispatchEvent(new Event("change", { bubbles: true }));
+		});
+		expect(host.querySelector(".character-glyph")?.textContent).not.toBe("藤");
+		expect(host.textContent).toContain("950 perguntas de kanji");
+		expect(host.textContent).toContain("SIGNIFICADO EM PORTUGUÊS");
+		expect(host.querySelectorAll(".choice-option")).toHaveLength(9);
+		expect(host.querySelectorAll(".choice-correct, .choice-wrong")).toHaveLength(0);
+	} finally {
+		await act(async () => root.unmount());
+		Math.random = random;
+		window.happyDOM.cancelAsync();
+		restoreGlobals(globals);
+	}
+});

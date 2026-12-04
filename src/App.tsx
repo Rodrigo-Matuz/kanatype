@@ -1,13 +1,16 @@
 import "@/App.css";
 
-import { ExternalLink } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ExternalLink, Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import ChoiceAnswer from "@/components/ChoiceAnswer";
 import Display from "@/components/Display";
 import Header from "@/components/Header";
 import Input from "@/components/Input";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { getPracticePool, type PracticeSelection } from "@/data/practice-pool";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { type AnswerSettings, parseAnswerSettings } from "@/lib/choices";
 import type { JLPTLevel } from "@/lib/jlpt/filter";
 import { pickNext } from "@/lib/practice";
 import TablePage from "@/pages/Table";
@@ -33,12 +36,23 @@ function savedSelection(): PracticeSelection {
 	return defaultSelection;
 }
 
+function savedAnswerSettings(): AnswerSettings {
+	try {
+		return parseAnswerSettings(
+			JSON.parse(localStorage.getItem("kanatype-answer-settings") ?? "null"),
+		);
+	} catch {
+		return parseAnswerSettings(null);
+	}
+}
+
 export default function App() {
 	const { language, t } = useLanguage();
 	const navigate = useNavigate();
 	const location = useLocation();
 	const [activeScripts, setActiveScripts] = useState<ScriptType[]>(["hiragana"]);
 	const [selection, setSelection] = useState<PracticeSelection>(savedSelection);
+	const [answerSettings, setAnswerSettings] = useState<AnswerSettings>(savedAnswerSettings);
 	const [currentItem, setCurrentItem] = useState<JapaneseItem>(() =>
 		pickNext(getPracticePool(["hiragana"], defaultSelection, language), null),
 	);
@@ -87,6 +101,13 @@ export default function App() {
 		}
 	}, [selection]);
 	useEffect(() => {
+		try {
+			localStorage.setItem("kanatype-answer-settings", JSON.stringify(answerSettings));
+		} catch {
+			/* Storage may be disabled. */
+		}
+	}, [answerSettings]);
+	useEffect(() => {
 		if (location.pathname !== "/" && advanceTimer.current !== null) {
 			clearTimeout(advanceTimer.current);
 			advanceTimer.current = null;
@@ -116,6 +137,16 @@ export default function App() {
 		setCurrentItem((previous) =>
 			pickNext(getPracticePool(activeScripts, next, language), previous),
 		);
+	}
+
+	function chooseAnswerSettings(next: AnswerSettings) {
+		if (next.style === answerSettings.style && next.choices === answerSettings.choices) return;
+		// A credited answer is waiting to advance: move on now rather than re-ask it.
+		if (advanceTimer.current !== null) {
+			cancelAdvance();
+			advance();
+		}
+		setAnswerSettings(next);
 	}
 
 	function toggleScript(script: ScriptType) {
@@ -149,6 +180,11 @@ export default function App() {
 		setStreak(0);
 		advance();
 	}
+	const practicePool = useMemo(
+		() => getPracticePool(activeScripts, selection, language),
+		[activeScripts, selection, language],
+	);
+	const questionKey = `${language}-${currentItem.type}-${currentItem.type === "kanji" ? currentItem.kanji : currentItem.kana}-${selection.mode}-${selection.level}-${selection.scope}`;
 	const kanjiCount = getPracticePool(["kanji"], selection, language).length;
 	const englishCount =
 		language === "pt-BR" && selection.mode === "meaning"
@@ -275,21 +311,102 @@ export default function App() {
 										)}
 								</section>
 							)}
+							<section
+								className="answer-mode-controls"
+								aria-label={t("practice.answerMode.label")}
+							>
+								<SegmentedControl
+									legend={t("practice.answerMode.label")}
+									value={answerSettings.style}
+									onChange={(style) =>
+										chooseAnswerSettings({ ...answerSettings, style })
+									}
+									options={[
+										{
+											value: "type",
+											label: (
+												<>
+													<Keyboard aria-hidden="true" size={16} />
+													{t("practice.answerMode.type")}
+												</>
+											),
+										},
+										{
+											value: "choice",
+											label: (
+												<>
+													<LayoutGrid aria-hidden="true" size={16} />
+													{t("practice.answerMode.choice")}
+												</>
+											),
+										},
+									]}
+								/>
+								{answerSettings.style === "choice" && (
+									<SegmentedControl
+										legend={t("practice.choiceGrid.label")}
+										value={answerSettings.choices}
+										onChange={(choices) =>
+											chooseAnswerSettings({ ...answerSettings, choices })
+										}
+										options={[
+											{
+												value: 4,
+												ariaLabel: t("practice.choiceGrid.four"),
+												label: (
+													<>
+														<Grid2x2 aria-hidden="true" size={16} />
+														2×2
+													</>
+												),
+											},
+											{
+												value: 9,
+												ariaLabel: t("practice.choiceGrid.nine"),
+												label: (
+													<>
+														<Grid3x3 aria-hidden="true" size={16} />
+														3×3
+													</>
+												),
+											},
+										]}
+									/>
+								)}
+							</section>
 							<div className="practice-card">
 								<div className="practice-card-top">
 									<span>
 										{t(`app.scripts.${currentItem.type}`).toUpperCase()}
 									</span>
-									<span>{t("practice.card.tagline")}</span>
+									<span>
+										{t(
+											answerSettings.style === "choice"
+												? "practice.card.taglineChoice"
+												: "practice.card.tagline",
+										)}
+									</span>
 								</div>
-								<Display item={currentItem} />
-								<Input
-									key={`${language}-${currentItem.type}-${currentItem.type === "kanji" ? currentItem.kanji : currentItem.kana}-${selection.mode}-${selection.level}-${selection.scope}`}
-									currentItem={currentItem}
-									onCorrect={handleCorrect}
-									onSkip={handleSkip}
-									onWrong={() => setStreak(0)}
-								/>
+								<Display item={currentItem} answerStyle={answerSettings.style} />
+								{answerSettings.style === "choice" ? (
+									<ChoiceAnswer
+										key={`${questionKey}-${answerSettings.choices}`}
+										currentItem={currentItem}
+										pool={practicePool}
+										count={answerSettings.choices}
+										onCorrect={handleCorrect}
+										onSkip={handleSkip}
+										onWrong={() => setStreak(0)}
+									/>
+								) : (
+									<Input
+										key={questionKey}
+										currentItem={currentItem}
+										onCorrect={handleCorrect}
+										onSkip={handleSkip}
+										onWrong={() => setStreak(0)}
+									/>
+								)}
 							</div>
 							<section
 								className="practice-stats"
