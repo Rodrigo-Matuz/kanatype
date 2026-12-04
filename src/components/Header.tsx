@@ -52,7 +52,7 @@ export default function Header(props: HeaderProps) {
 	}, [menuOpen]);
 
 	return (
-		<header className="app-header">
+		<header className="app-header" data-mode={props.mode}>
 			<div
 				className={nativeWindow ? "header-leading draggable" : "header-leading"}
 				data-tauri-drag-region

@@ -303,6 +303,10 @@
   .header-trailing { margin-left: auto; gap: 6px; }
   .header-menu-toggle.header-menu-toggle { width: 40px; height: 40px; }
   .header-section-label { display: none; }
+  /* The reference page has no script toggles: keep the full brand (icon, name, tagline). */
+  .app-header[data-mode="table"] .header-leading { flex: 1 1 auto; }
+  .app-header[data-mode="table"] .brand-copy { display: flex; min-width: 0; }
+  .app-header[data-mode="table"] .brand-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .header-menu-toggle { display: inline-flex; }
   .header-actions { display: none; position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; flex-direction: column; align-items: stretch; gap: 8px; width: min(260px, calc(100vw - 40px)); padding: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
   .header-actions.is-open { display: flex; }
@@ -322,7 +326,7 @@
 }
 @media (max-width: 380px) {
   /* Small phones: the script toggles matter more than the logo, keep everything on one row. */
-  .header-leading { display: none; }
+  .app-header[data-mode="practice"] .header-leading { display: none; }
   .script-switcher button { padding: 0 6px; }
 }
 @media (max-height: 700px) {

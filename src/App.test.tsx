@@ -47,6 +47,9 @@ test("Portuguese reference header also exposes the language selector", () => {
 	expect(html).toContain("Praticar");
 	expect(html).toContain("Idioma");
 	expect(pressedLanguage(html)).toBe("pt-BR");
+	// The mobile CSS keeps the brand on the reference page, keyed on this attribute.
+	expect(html).toContain('data-mode="table"');
+	expect(html).toContain("SEU ESPAÇO PARA PRATICAR JAPONÊS");
 });
 
 test("practice starts with kana reading, without hiding the script selector", () => {
