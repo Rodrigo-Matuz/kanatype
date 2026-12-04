@@ -35,6 +35,11 @@
         dontConfigure = true;
         dontBuild = true;
         dontStrip = true;
+        # Tells the app it is Nix-managed: it then shows a "nix flake update" notice for new
+        # releases instead of trying to update itself (the .deb's bundle stamp says "deb").
+        preFixup = ''
+          gappsWrapperArgs+=(--set KANATYPE_INSTALL_KIND nix)
+        '';
         installPhase = ''
           runHook preInstall
           install -Dm755 usr/bin/kanatype "$out/bin/kanatype"
