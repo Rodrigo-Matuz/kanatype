@@ -139,7 +139,7 @@ A tag push is still the only release trigger, and releases still need the owner'
 **Release notes and titles:**
 
 - **`RELEASE.md` at the repo root holds the notes for the *next* release.** Every change that users would notice adds its line there in the same commit, so the notes are ready at release time without going back through the commits.
-  - Sections: `## New`, `## Changed` (only for behaviour users must know about, e.g. removed options) and `## Fixed`. Leave out empty sections.
+  - Sections: `## New`, `## Changed` (only for behaviour users must know about, e.g. removed options) and `## Fixes` (fixes and improvements). Use only the sections a release needs; CI requires at least one and rejects unknown ones.
   - One short line per item, about what was added or fixed. No headings with the version, no install instructions, no internal details (tests, CI, refactors).
   - The in-app update card renders this same Markdown.
 - **The release title is the version only** (`1.5.0`, no app name or `v`).
@@ -150,7 +150,7 @@ A tag push is still the only release trigger, and releases still need the owner'
 1. The developer runs `bun run version X.Y.Z`, commits, tags `vX.Y.Z` and pushes.
 2. CI verifies:
    - versions agree;
-   - `RELEASE.md` has at least one `## New`/`## Changed`/`## Fixed` section;
+   - `RELEASE.md` has at least one of `## New`, `## Changed`, `## Fixes`, and no other sections;
    - lint, tests and build pass.
 3. CI creates a **draft** titled `X.Y.Z` with `RELEASE.md` as its body, builds every target in parallel and generates the feeds. Assets are checked, but the release stays a draft.
 4. The developer reviews or edits the notes on the draft and publishes it.

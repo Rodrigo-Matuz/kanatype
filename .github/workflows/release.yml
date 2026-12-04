@@ -34,9 +34,10 @@ jobs:
                 [npm, tauri, cargo].some((value) => value !== version)) {
               throw new Error("Tag and manifests must agree: " + [tag, npm, tauri, cargo].join(", "));
             }
-            // RELEASE.md holds the next release notes: sections only, no version heading.
-            if (!/^## (New|Changed|Fixed)$/m.test(notes) || /^# /m.test(notes)) {
-              throw new Error("RELEASE.md needs ## New/Changed/Fixed sections and no # heading");
+            // RELEASE.md holds the next release notes: any of the sections, no version heading.
+            const sections = [...notes.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
+            if (!sections.length || sections.some((name) => !["New", "Changed", "Fixes"].includes(name)) || /^# /m.test(notes)) {
+              throw new Error("RELEASE.md needs at least one of ## New, ## Changed, ## Fixes, and no # heading");
             }
           '
       - run: bun install --frozen-lockfile
