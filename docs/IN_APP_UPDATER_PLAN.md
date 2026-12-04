@@ -164,6 +164,45 @@ A tag push is still the only release trigger, and releases still need the owner'
 
 The release pipeline section above still describes the jobs; where it differs, this section wins (e.g. CI no longer publishes).
 
+## Android implementation plan (1.5.0)
+
+Decisions: GitHub APK only, `arm64-v8a` only, portrait, Android 7+ (minSdk 24), name "KanataType", desktop icon. Other ABIs, Google Play and iOS only on demand.
+
+**Done**
+- Toolchain on the dev PC (see the `kanatype` skill), Android project in `src-tauri/gen/android`, desktop/mobile capability split, a debug arm64 APK builds locally (commit `fd21527`).
+- Signing: release keystore (JKS, alias `kanatype`, cert SHA-256 `92:1A:5E:0B:95:BA:28:A8:4A:C5:A6:91:25:5E:66:36:DA:2F:0F:25:7B:F2:00:3A:82:71:CC:1D:3C:8E:12:FF`), backed up by the owner. Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD` (also the key password).
+
+**Step 2: signed APK in CI**
+- Gradle `signingConfigs.release` in `app/build.gradle.kts`, read from a git-ignored `keystore.properties` (or environment variables). It falls back to unsigned when they are absent, so local builds keep working.
+- `release.yml`: a third parallel build job on ubuntu with JDK 21 (`actions/setup-java`), `android-actions/setup-android`, NDK 29, the Rust `aarch64-linux-android` target and the shared Rust cache. It decodes the keystore, runs `bun tauri android build --apk --target aarch64`, renames the APK to `KanataType_<version>_arm64.apk`, verifies it with `apksigner verify --print-certs` against the fingerprint above, and uploads it to the draft.
+- `ci.yml` warm-cache: add the Android target so tags reuse it.
+- The `ready` job requires the `.apk` and the `.rpm`.
+
+**Step 3: install detection and `mobile.json`**
+- `install_kind` on Android returns `android-apk`, or `android-store` if the installer package is a store (`getInstallSourceInfo`). Store installs get a notice only.
+- `scripts/release.ts feed` also writes `mobile.json` with `version`, `notes`, `pub_date` and `android: { url, sha256, size, signature }`. The `signature` is `tauri signer sign` over the APK, done in the Android build job with the updater key.
+- `release-published.yml` refreshes the notes in `mobile.json` too.
+
+**Step 4: Android update flow**
+- Rust commands (mobile only) in `src-tauri/src/android_update.rs`:
+  - `check_mobile_update` fetches `mobile.json` through reqwest, since GitHub's assets don't allow browser CORS;
+  - `download_mobile_update` streams the APK to the app cache with progress events, then checks the size, SHA-256 and the Minisign signature against the configured updater pubkey (`minisign-verify` crate).
+- A small Kotlin plugin, either reviewed from `tauri-plugin-android-installer` or our own:
+  - `canInstall()`;
+  - `requestInstallPermission()` (opens "Install unknown apps" for KanataType);
+  - `install(path)` (a FileProvider URI and an `ACTION_VIEW` intent).
+  - `REQUEST_INSTALL_PACKAGES` goes in the manifest.
+- `src/lib/update/android.ts`: an `UpdateAdapter` built on those commands.
+  - The first time, a short explanation is shown before the permission screen.
+  - The flow ends at "installer opened": Android asks the user to confirm and restarts into the new version.
+- UI: the existing update card. Its footer shows the permission step, then "Update to vX.Y.Z" with progress.
+- Tests: adapter state tests with fakes, Rust tests for the verification (bad hash, bad signature, wrong size).
+
+**Step 5: acceptance and release**
+- Emulator: install the Android emulator and an x86_64 image, about 1.5 GB (tell the owner first). Build an x86_64 debug APK and check the layout, portrait lock, practice and the update card.
+- Real phone, `1.5.0-test`-style flow: install an APK built from the previous commit, then update to the next through the app. Check that progress survives and that an APK signed with another key is refused.
+- `RELEASE.md`: add Android (arm64 APK, in-app updates) and the `.rpm`, then `bun run version 1.5.0`, tag and publish. 1.4.1 is skipped.
+
 ## Sources
 
 - Tauri updater plugin (signing, static feed, Windows install modes): <https://v2.tauri.app/plugin/updater/>. The plugin README lists Android and iOS as unsupported.
