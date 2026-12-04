@@ -64,7 +64,7 @@ The feeds are **generated in our own job** from the uploaded `.sig` files, not b
    - **Body:** the release notes, rendered with a small Markdown subset: `#`/`##` headings, `-` lists, `**bold**`, `*italic*` and `` `code` ``. It is a tiny text-to-React parser with no HTML passthrough, links shown as text and a length cap, with tests.
    - **Footer:** what this install can do.
      - NSIS, AppImage or GitHub APK: "You can update here" and an **Update** button. Before installing, the app flushes progress, then downloads, verifies and installs.
-     - Nix: "Update your flake to get this version" and a single **Copy command** button that copies `nix flake update kanatype`. Nix users know how to rebuild.
+     - Nix: "Update your flake to get this version" and a single **Copy command** button that copies `nix flake update kanatype`. Copying shows a short reminder toast, deliberately general because Nix users know their own setup: "Command copied. Run it in your flake's directory, then rebuild."
      - apt `.deb`: "Update through your package manager", and a button that copies the release page link.
 4. Failures (offline, bad signature, install cancelled) show inside the card. Nothing is retried automatically. All strings are in `en` and `pt-BR`, and touch targets are ≥44 px.
 
@@ -136,17 +136,29 @@ A tag push is still the only release trigger, and releases still need the owner'
 | iOS | **Not supported for now.** It is planned if there is demand (README asks for interest or contributors). |
 | Release flow and flake bump | See below. |
 
+**Release notes and titles:**
+
+- **`RELEASE.md` at the repo root holds the notes for the *next* release.** Every change that users would notice adds its line there in the same commit, so the notes are ready at release time without going back through the commits.
+  - Sections: `## New`, `## Changed` (only for behaviour users must know about, e.g. removed options) and `## Fixed`. Leave out empty sections.
+  - One short line per item, about what was added or fixed. No headings with the version, no install instructions, no internal details (tests, CI, refactors).
+  - The in-app update card renders this same Markdown.
+- **The release title is the version only** (`1.5.0`, no app name or `v`).
+- **Retitle every published release to match**, as a one-off owner action: `gh release edit v1.3.0 --title 1.3.0`, and the same for `v1.2.0` and `v1.1.0` (and `1.0.0` if it has a release). Bodies of old releases stay as they are.
+
 **Release flow** (developer-driven; CI never publishes):
 
 1. The developer runs `bun run version X.Y.Z`, commits, tags `vX.Y.Z` and pushes.
-2. CI verifies (versions agree, lint, tests, build), creates a **draft** named `X.Y.Z` (the version only), builds every target in parallel and generates the feeds.
-   - The draft body is a template with `## New` and `## Fixed` sections.
-   - `RELEASE.md` is retired: notes live only on the release page, as in wallpaper-picker-ui.
-3. The developer writes the notes on the draft (only what was added and fixed) and publishes it.
-4. A workflow on `release: published`:
+2. CI verifies:
+   - versions agree;
+   - `RELEASE.md` has at least one `## New`/`## Changed`/`## Fixed` section;
+   - lint, tests and build pass.
+3. CI creates a **draft** titled `X.Y.Z` with `RELEASE.md` as its body, builds every target in parallel and generates the feeds. Assets are checked, but the release stays a draft.
+4. The developer reviews or edits the notes on the draft and publishes it.
+5. A workflow on `release: published`:
    - copies the published notes into `latest.json` and `mobile.json` and re-uploads them. The signatures cover the payloads, not the notes, so they stay valid;
    - bumps `flake.nix`: it hashes the **public** `.deb`, checks the hash against the build output, and runs `nix build .#default`;
-   - commits `chore(flake): bump to vX.Y.Z` **directly to `main`** as the bot.
+   - resets `RELEASE.md` to an empty template;
+   - commits `chore(release): vX.Y.Z flake bump and notes reset` **directly to `main`** as the bot.
 
    Publishing is the human approval, and the commit is guarded by the hash check and `nix build`, so a PR would add a step without adding a check. If the job fails, the flake simply stays on the previous version and the job can be re-run.
 
