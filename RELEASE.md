@@ -1,8 +1,11 @@
 ## New
 
 - **RPM package** for Fedora, openSUSE and other RPM-based distributions, next to the `.deb` and AppImage.
+- **Remembers the window.** KanataType reopens at its last size and position, on the same monitor, and maximized if you left it that way.
 
 ## Changed
+
+- **Larger first window.** It opens at 1120×820 (smaller on small screens) so the full header fits.
 
 ## Fixes
 

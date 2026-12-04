@@ -3,14 +3,69 @@ mod install_kind;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
-    // The updater plugin is desktop-only; mobile updates go through their own channels
-    // (docs/IN_APP_UPDATER_PLAN.md).
+    // Desktop only: the updater (mobile updates use their own channels, see
+    // docs/IN_APP_UPDATER_PLAN.md) and remembering the window's size, position and monitor.
     #[cfg(desktop)]
     let builder = builder
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init());
+        .plugin(tauri_plugin_process::init())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(
+                    tauri_plugin_window_state::StateFlags::SIZE
+                        | tauri_plugin_window_state::StateFlags::POSITION
+                        | tauri_plugin_window_state::StateFlags::MAXIMIZED,
+                )
+                .build(),
+        )
+        .setup(|app| {
+            use tauri::Manager;
+            if let Some(window) = app.get_webview_window("main") {
+                // Best effort: a failure here must not stop the app from opening.
+                let _ = fit_to_screen(&window);
+            }
+            Ok(())
+        });
     builder
         .invoke_handler(tauri::generate_handler![install_kind::install_kind])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+/// The default window (1120x820) or a remembered one can be larger than a small or newly
+/// connected screen: shrink it to fit the work area and centre it.
+#[cfg(desktop)]
+fn fit_to_screen(window: &tauri::WebviewWindow) -> tauri::Result<()> {
+    let Some(monitor) = window.current_monitor()? else {
+        return Ok(());
+    };
+    let area = monitor.work_area().size;
+    let size = window.outer_size()?;
+    if size.width <= area.width && size.height <= area.height {
+        return Ok(());
+    }
+    let (width, height) = fitted(size.width, size.height, area.width, area.height);
+    window.set_size(tauri::PhysicalSize::new(width, height))?;
+    window.center()
+}
+
+/// At most 95% of the work area in each direction, never larger than the requested size.
+#[cfg(any(desktop, test))]
+fn fitted(width: u32, height: u32, area_width: u32, area_height: u32) -> (u32, u32) {
+    (
+        width.min(area_width / 20 * 19),
+        height.min(area_height / 20 * 19),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fitted;
+
+    #[test]
+    fn windows_shrink_to_fit_small_screens_only() {
+        assert_eq!(fitted(1120, 820, 1920, 1040), (1120, 820));
+        assert_eq!(fitted(1120, 820, 1366, 728), (1120, 684));
+        assert_eq!(fitted(1120, 820, 1000, 700), (950, 665));
+    }
 }
