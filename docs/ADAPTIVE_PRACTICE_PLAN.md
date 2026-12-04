@@ -113,14 +113,14 @@ interface ProgressStore { load(): Progress; save(progress: Progress): void }
 
 ## B. Confusable distractors
 
-Each candidate gets a similarity score against the correct prompt. Options are **sampled** from the scores (softmax with a temperature), not taken as a fixed top-k, so hard options appear often but vary.
+Each candidate gets a similarity score against the correct prompt. Candidates are split into hard (score ≥ 2.5), medium (≥ 0.9) and random bands, and each band is **sampled** with weight `1 + score`, not taken as a fixed top-k, so hard options appear often but vary.
 
 ### Data
 
 | Use | Source | Licence | Status |
 | --- | --- | --- | --- |
 | Look-alike kana (ぬ/め, ね/れ/わ, シ/ツ, ソ/ン, タ/ク/ヌ, ス/ヌ…) | our own curated `src/data/confusables.json`, cross-checked against [Wiktionary's easily confused kana](https://en.wiktionary.org/wiki/Appendix:Easily_confused_Japanese_kana) and learner guides | ours (MIT) | small, written by hand, tested for symmetry |
-| Look-alike kanji | [siikamiika/similar-kanji](https://github.com/siikamiika/similar-kanji): human-curated list, 2,902 lines (e.g. `未/味/末/妹…`, `問/門/間/開…`, `日/白/目/旧…`) | MIT | **checked locally; recommended primary source** |
+| Look-alike kanji | [siikamiika/similar-kanji](https://github.com/siikamiika/similar-kanji): human-curated list, 2,902 lines (e.g. `未/味/末/妹…`, `問/門/間/開…`, `日/白/目/旧…`) | MIT | **bundled** (`data/sources/similar-kanji.txt`, pinned revision + checksum) → `src/data/jlpt/similar.json`; 2,136 of 2,211 curriculum kanji have a look-alike |
 | Graded look-alike scores (optional) | [kanji-visual-similarity-yomitan](https://github.com/dariyooo/kanji-visual-similarity-yomitan): scores from a handwriting-recognition network | MIT | optional, if the curated list leaves gaps |
 | Validation set (offline only) | [Yencken kanji-confusion](https://lars.yencken.org/datasets/kanji-confusion/): human similarity judgements | CC BY 3.0 | used only to test the choices, not shipped |
 | Component overlap (optional) | [EDRDG KRADFILE](https://edrdg.org/krad/kradinf.html): every visible part of each kanji | CC BY-SA 4.0 (same licence as the KANJIDIC2 data already used) | not needed if similar-kanji covers the curriculum |
@@ -133,7 +133,6 @@ Like the existing data, new sources are pinned by checksum in `data/sources/`, i
 | Answer format | Signals |
 | --- | --- |
 | Kana (romaji) | look-alike glyph; near sound: same consonant row (ka/ki), same vowel (ka/sa), voicing pair (ka/ga, ha/ba/pa), yōon vs base (kyo/ki) |
-| Curated kanji readings | romaji edit distance, shared syllables (sen/san) |
 | Kanji meanings | **the look-alike kanji's own gloss** (末 "end" offered against 未 "not yet": the learner must read the glyph carefully), same gloss shape ("to …" verbs with verbs, numbers with numbers, similar length), same JLPT level |
 | Any | **personal confusions**: what this learner typed or picked wrongly before |
 
@@ -145,13 +144,17 @@ score = 4·personal + 3·lookalike + 2·sound + 1·shape + 0.5·sameLevel + nois
 
 - Weak or new prompts (`need > 0.6`): at most 1 hard distractor, the rest medium. Learn first; don't ambush.
 - Leeches and well-known prompts: mostly hard distractors.
-- 3×3 mix: about 3 hard, 3 medium and 2 random. 2×2: 1–2 hard, the rest medium.
+- Mix as implemented (`MIX` in `src/lib/choices.ts`), hard/medium, rest random:
+  - 2×2: easy 1/1, normal 1/2, hard 2/1.
+  - 3×3: easy 2/3, normal 3/3, hard 4/3.
 
 ### Invariants kept from the current `buildChoices`
 
 Exactly one correct option; no distractor the prompt would also accept (`isCorrectAnswer`, e.g. じ/ぢ); unique labels; small kana only alongside small kana; a random position for the correct answer; fallback tiers so a 3×3 grid always fills.
 
 ## Batches (each independently tested)
+
+Status: all five implemented (unreleased).
 
 1. **Outcome plumbing + progress store**: keys, event payloads, recognition/recall BKT updates, FSRS decay, persistence and validation. No behaviour change. Tests: a 2×2-only learner never exceeds `recall = 0`; a typed success raises `recall`; corrupt storage; decay.
 2. **Adaptive picker**: replaces the body of `pickNext` behind the same call sites. Tests with a seeded simulated learner:
@@ -162,4 +165,8 @@ Exactly one correct option; no distractor the prompt would also accept (`isCorre
    - the pacing loop holds accuracy in band.
 3. **Kana distractors**: curated look-alikes + computed near sounds. Tests: ぬ offers め in most seeds; variety across seeds; all invariants hold.
 4. **Kanji distractors**: import similar-kanji (MIT) through the generator, glosses of look-alikes, gloss shape, personal confusions, difficulty linked to A. Data-sources entry and in-app credit.
-5. **Reset progress** in the header menu; release notes.
+5. **Reset progress** in the header menu, with an inline confirmation. Release notes go on the GitHub release when it is cut.
+
+Implementation notes:
+- Prompts in relearning skip the weighted draw; their step schedule brings them back within the review cap (10–25% of recent questions by accuracy). Leeches (4+ lapses) restart at the second relearning step.
+- Simulated learner (900 questions, 4 prompts always missed): each missed prompt about 41–45 times against about 7 for the rest; reviews 149/900; missed prompts stay under a quarter of all questions.
