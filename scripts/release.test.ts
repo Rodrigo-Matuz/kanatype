@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { buildFeed, cleanNotes, notesProblems } from "./release";
+import { buildFeed, buildMobileFeed, cleanNotes, notesProblems } from "./release";
 
 test("empty sections are dropped and only New/Changed/Fixes are allowed", () => {
 	const notes = "## New\n\n- Thing\n\n## Changed\n\n## Fixes\n\n- Bug\n";
@@ -28,4 +28,27 @@ test("the feed has the NSIS entry, a Windows alias and the AppImage", () => {
 	});
 	expect(feed.platforms["linux-x86_64-appimage"].signature).toBe("linux");
 	expect(() => buildFeed("v1.4.0", "", "", [])).toThrow("-setup.exe");
+});
+
+test("the mobile feed points at this release's arm64 APK with its checksum and signature", () => {
+	const feed = buildMobileFeed("v1.5.0", "## New", "2027-01-01T00:00:00Z", {
+		name: "KanataType_1.5.0_arm64.apk",
+		signature: "sig\n",
+		size: 42,
+		sha256: "b".repeat(64),
+	});
+	expect(feed).toEqual({
+		version: "1.5.0",
+		notes: "## New",
+		pub_date: "2027-01-01T00:00:00Z",
+		android: {
+			url: "https://github.com/Rodrigo-Matuz/kanatype/releases/download/v1.5.0/KanataType_1.5.0_arm64.apk",
+			size: 42,
+			sha256: "b".repeat(64),
+			signature: "sig",
+		},
+	});
+	expect(() =>
+		buildMobileFeed("v1.5.0", "", "", { name: "app.apk", signature: "", size: 1, sha256: "" }),
+	).toThrow();
 });

@@ -13,16 +13,21 @@ export type InstallKind =
 	| "deb"
 	| "rpm"
 	| "nix"
+	| "android-apk"
+	| "android-store"
 	| "unknown";
 
 /** What the update card offers. Only "install" replaces files, and only files we own. */
-export type UpdateAction = "install" | "nix" | "package" | "reinstall" | "manual";
+export type UpdateAction = "install" | "nix" | "package" | "store" | "reinstall" | "manual";
 
 export function actionFor(kind: InstallKind): UpdateAction {
 	switch (kind) {
 		case "nsis":
 		case "appimage":
+		case "android-apk":
 			return "install";
+		case "android-store":
+			return "store";
 		case "nix":
 			return "nix";
 		case "deb":
@@ -44,6 +49,9 @@ export function checkTarget(kind: InstallKind): string | null {
 		case "nsis":
 		case "msi":
 			return "windows-x86_64-nsis";
+		case "android-apk":
+		case "android-store":
+			return "android-arm64";
 		case "unknown":
 			return null;
 		default:
@@ -63,14 +71,15 @@ export interface UpdateAdapter {
 	check(target: string): Promise<Candidate | null>;
 	/** Downloads, verifies and installs the checked update; `fraction` is null when unknown. */
 	install(onProgress: (fraction: number | null) => void): Promise<void>;
+	/** Android: installing needs the user's "Install unknown apps" permission first. */
+	installPermission?: { granted(): Promise<boolean>; request(): Promise<void> };
 }
 
+type Found = { candidate: Candidate; action: UpdateAction; kind: InstallKind };
 export type UpdateState =
 	| { status: "idle" | "checking" | "current" | "unsupported" }
-	| { status: "available"; candidate: Candidate; action: UpdateAction }
-	| { status: "downloading"; candidate: Candidate; action: UpdateAction; progress: number | null }
-	| { status: "installing"; candidate: Candidate; action: UpdateAction }
-	| { status: "failed"; candidate: Candidate; action: UpdateAction };
+	| ({ status: "available" | "installing" | "failed" } & Found)
+	| ({ status: "downloading"; progress: number | null } & Found);
 
 export type Updater = {
 	state(): UpdateState;
@@ -79,6 +88,8 @@ export type Updater = {
 	check(): Promise<UpdateState>;
 	/** Only for the "install" action, after an explicit click. Never retried on its own. */
 	install(): Promise<void>;
+	/** Present when installing needs a user permission first (Android). */
+	permission: UpdateAdapter["installPermission"] | null;
 };
 
 export function createUpdater(
@@ -105,7 +116,7 @@ export function createUpdater(
 			const candidate = await adapter.check(target);
 			set(
 				candidate
-					? { status: "available", candidate, action: actionFor(kind) }
+					? { status: "available", candidate, action: actionFor(kind), kind }
 					: { status: "current" },
 			);
 		} catch {
@@ -115,6 +126,7 @@ export function createUpdater(
 	}
 
 	return {
+		permission: adapter.installPermission ?? null,
 		state: () => state,
 		subscribe(listener) {
 			listeners.add(listener);
@@ -136,8 +148,8 @@ export function createUpdater(
 			) {
 				return;
 			}
-			const { candidate, action } = state;
-			set({ status: "downloading", candidate, action, progress: null });
+			const { candidate, action, kind } = state;
+			set({ status: "downloading", candidate, action, kind, progress: null });
 			try {
 				await beforeInstall();
 				await adapter.install((progress) => {
@@ -146,15 +158,16 @@ export function createUpdater(
 							status: "downloading",
 							candidate,
 							action,
+							kind,
 							progress: progress === null ? null : Math.min(1, Math.max(0, progress)),
 						});
 					}
 				});
 				// Windows exits as the installer starts; Linux relaunches. Reaching here means
 				// the handoff happened.
-				set({ status: "installing", candidate, action });
+				set({ status: "installing", candidate, action, kind });
 			} catch {
-				set({ status: "failed", candidate, action });
+				set({ status: "failed", candidate, action, kind });
 			}
 		},
 	};

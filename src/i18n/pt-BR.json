@@ -129,5 +129,9 @@
 	"update.copyFailed": "Não foi possível copiar. Selecione o comando e copie manualmente.",
 	"update.footer.package": "Instalado pelo seu gerenciador de pacotes. Atualize por ele, ou baixe a nova versão na página da versão.",
 	"update.footer.reinstall": "Esta versão usa um novo instalador do Windows. Desinstale o KanataType e instale o novo instalador pela página da versão.",
-	"update.footer.manual": "Baixe a nova versão na página da versão."
+	"update.footer.manual": "Baixe a nova versão na página da versão.",
+	"update.footer.store": "Instalado por uma loja de aplicativos. Atualize o KanataType por ela.",
+	"update.installingAndroid": "Confirme a instalação no aviso do Android e depois abra o KanataType de novo.",
+	"update.permission.explain": "Para atualizar aqui, permita uma vez que o KanataType instale apps: o botão abre a configuração “Instalar apps desconhecidos” do Android. Depois, volte para cá.",
+	"update.permission.allow": "Permitir atualizações"
 }

@@ -1,4 +1,3 @@
-import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
 	ArrowLeft,
@@ -20,6 +19,7 @@ import { SegmentedControl } from "@/components/ui/segmented";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { languageName, languages } from "@/i18n/translation";
 import { measureHeader } from "@/lib/headerFit";
+import { isDesktopApp } from "@/lib/platform";
 import { attachWindowDrag } from "@/lib/windowDrag";
 import type { ScriptType } from "@/types";
 
@@ -41,7 +41,7 @@ export default function Header(props: HeaderProps) {
 	const { resolvedTheme, setTheme } = useTheme();
 	const { language, setLanguage, t } = useLanguage();
 	const isDark = resolvedTheme === "dark";
-	const nativeWindow = isTauri() ? getCurrentWindow() : null;
+	const nativeWindow = isDesktopApp() ? getCurrentWindow() : null;
 	// When the one-row header would overflow, the secondary actions collapse into a menu
 	// (data-compact). The full row's required width is measured while it is shown and kept,
 	// so a wider window can bring it back; a language or page change measures again.
@@ -82,7 +82,7 @@ export default function Header(props: HeaderProps) {
 	// Desktop app: the whole header moves the window (hold and move); clicks still click.
 	useEffect(() => {
 		const header = headerRef.current;
-		if (!header || !isTauri()) return;
+		if (!header || !isDesktopApp()) return;
 		return attachWindowDrag(header, getCurrentWindow());
 	}, []);
 	const menuArea = useRef<HTMLDivElement>(null);

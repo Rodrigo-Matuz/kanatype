@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/mobile-schema.json",
   "identifier": "mobile",
-  "description": "Mobile main window: no window controls or desktop updater",
+  "description": "Mobile main window: no window controls or desktop updater; APK self-update",
   "windows": [
     "main"
   ],
@@ -11,6 +11,12 @@
   ],
   "permissions": [
     "core:default",
-    "opener:default"
+    "opener:default",
+    "android-installer:allow-source",
+    "android-installer:allow-allowed",
+    "android-installer:allow-allow",
+    "android-installer:allow-fetch",
+    "android-installer:allow-download",
+    "android-installer:allow-install"
   ]
 }

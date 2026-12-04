@@ -1,6 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { Copy, Download, ExternalLink, X } from "lucide-react";
-import { useEffect, useId, useRef } from "react";
+import { Copy, Download, ExternalLink, ShieldCheck, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { copyText } from "@/lib/clipboard";
@@ -32,8 +32,21 @@ export default function UpdateDialog({ onClose, notify }: Props) {
 	const titleId = useId();
 	const closeButton = useRef<HTMLButtonElement>(null);
 	useEffect(() => closeButton.current?.focus(), []);
+	// Android: installing needs "Install unknown apps" for KanataType. Re-check whenever the
+	// user comes back from the settings screen.
+	const permission = updater?.permission ?? null;
+	const [allowed, setAllowed] = useState<boolean | null>(permission ? null : true);
+	useEffect(() => {
+		if (!permission) return;
+		const refresh = () => {
+			void permission.granted().then(setAllowed, () => setAllowed(true));
+		};
+		refresh();
+		globalThis.document?.addEventListener("visibilitychange", refresh);
+		return () => globalThis.document?.removeEventListener("visibilitychange", refresh);
+	}, [permission]);
 	if (!("candidate" in state)) return null;
-	const { candidate, action } = state;
+	const { candidate, action, kind } = state;
 	const busy = state.status === "downloading" || state.status === "installing";
 	const releasePage = () => void openExternal(releaseUrl(candidate.version));
 	const releaseButton = (
@@ -55,7 +68,11 @@ export default function UpdateDialog({ onClose, notify }: Props) {
 					{state.status === "failed"
 						? t("update.footer.failed")
 						: state.status === "installing"
-							? t("update.installing")
+							? t(
+									kind === "android-apk"
+										? "update.installingAndroid"
+										: "update.installing",
+								)
 							: state.status === "downloading"
 								? percent === null
 									? t("update.downloading")
@@ -69,14 +86,26 @@ export default function UpdateDialog({ onClose, notify }: Props) {
 						aria-label={t("update.downloading")}
 					/>
 				)}
+				{allowed === false && !busy && <p>{t("update.permission.explain")}</p>}
 				<div className="dialog-actions">
 					{state.status === "failed" && releaseButton}
-					<Button type="button" disabled={busy} onClick={() => void updater?.install()}>
-						<Download aria-hidden="true" size={16} />
-						{state.status === "failed"
-							? t("update.retry")
-							: t("update.install", { version: candidate.version })}
-					</Button>
+					{allowed === false && !busy ? (
+						<Button type="button" onClick={() => void permission?.request()}>
+							<ShieldCheck aria-hidden="true" size={16} />
+							{t("update.permission.allow")}
+						</Button>
+					) : (
+						<Button
+							type="button"
+							disabled={busy || allowed === null}
+							onClick={() => void updater?.install()}
+						>
+							<Download aria-hidden="true" size={16} />
+							{state.status === "failed"
+								? t("update.retry")
+								: t("update.install", { version: candidate.version })}
+						</Button>
+					)}
 				</div>
 			</>
 		);

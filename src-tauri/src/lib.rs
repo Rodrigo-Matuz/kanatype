@@ -1,4 +1,5 @@
 mod install_kind;
+mod mobile_update;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -26,8 +27,13 @@ pub fn run() {
             }
             Ok(())
         });
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(mobile_update::init());
     builder
-        .invoke_handler(tauri::generate_handler![install_kind::install_kind])
+        .invoke_handler(tauri::generate_handler![
+            install_kind::install_kind,
+            mobile_update::verify_update
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

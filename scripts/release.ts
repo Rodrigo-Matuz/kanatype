@@ -1,13 +1,14 @@
 /**
  * Release helpers used by .github/workflows:
  *   bun scripts/release.ts notes            prints RELEASE.md without empty sections
- *   bun scripts/release.ts feed <tag>       builds latest.json from the release's .sig assets and
- *                                           body, and uploads it (draft or published) with gh
+ *   bun scripts/release.ts feed <tag>       builds latest.json (desktop) and mobile.json (Android)
+ *                                           from the release's assets and body, and uploads them
  *   bun scripts/release.ts version <x.y.z>  sets the version in every manifest
  *
  * The feed is generated once all platform builds have uploaded, instead of by each tauri-action
  * job, whose concurrent writes to latest.json race.
  */
+import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -61,6 +62,27 @@ export function buildFeed(tag: string, notes: string, pubDate: string, assets: A
 	};
 }
 
+/** Android feed (src/lib/update/android.ts): the APK's URL, size, SHA-256 and signature. */
+export function buildMobileFeed(
+	tag: string,
+	notes: string,
+	pubDate: string,
+	apk: { name: string; signature: string; size: number; sha256: string },
+) {
+	if (!/_arm64\.apk$/.test(apk.name)) throw new Error(`Unexpected APK name: ${apk.name}`);
+	return {
+		version: tag.replace(/^v/, ""),
+		notes,
+		pub_date: pubDate,
+		android: {
+			url: `https://github.com/${REPOSITORY}/releases/download/${tag}/${encodeURIComponent(apk.name)}`,
+			size: apk.size,
+			sha256: apk.sha256,
+			signature: apk.signature.trim(),
+		},
+	};
+}
+
 export function setVersion(version: string, root = process.cwd()) {
 	if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`Not a version: ${version}`);
 	const edit = (path: string, pattern: RegExp, replacement: string) => {
@@ -93,11 +115,13 @@ async function publishFeed(tag: string) {
 		await gh("release", "view", tag, "--json", "body,publishedAt,createdAt"),
 	);
 	const dir = mkdtempSync(join(tmpdir(), "kanatype-feed-"));
-	await gh("release", "download", tag, "--pattern", "*.sig", "--dir", dir);
-	const assets = readdirSync(dir).map((sig) => ({
-		name: sig.replace(/\.sig$/, ""),
-		signature: readFileSync(join(dir, sig), "utf8"),
-	}));
+	await gh("release", "download", tag, "--pattern", "*.sig", "--pattern", "*.apk", "--dir", dir);
+	const assets = readdirSync(dir)
+		.filter((file) => file.endsWith(".sig"))
+		.map((sig) => ({
+			name: sig.replace(/\.sig$/, ""),
+			signature: readFileSync(join(dir, sig), "utf8"),
+		}));
 	const feed = buildFeed(
 		tag,
 		release.body ?? "",
@@ -106,8 +130,19 @@ async function publishFeed(tag: string) {
 	);
 	const path = join(dir, "latest.json");
 	writeFileSync(path, `${JSON.stringify(feed, null, 2)}\n`);
-	await gh("release", "upload", tag, path, "--clobber");
-	console.log(`Uploaded latest.json for ${feed.version}`);
+	const apkName = readdirSync(dir).find((file) => file.endsWith("_arm64.apk"));
+	if (!apkName) throw new Error("No *_arm64.apk on the release");
+	const apkBytes = readFileSync(join(dir, apkName));
+	const mobile = buildMobileFeed(tag, release.body ?? "", feed.pub_date, {
+		name: apkName,
+		signature: readFileSync(join(dir, `${apkName}.sig`), "utf8"),
+		size: apkBytes.length,
+		sha256: createHash("sha256").update(apkBytes).digest("hex"),
+	});
+	const mobilePath = join(dir, "mobile.json");
+	writeFileSync(mobilePath, `${JSON.stringify(mobile, null, 2)}\n`);
+	await gh("release", "upload", tag, path, mobilePath, "--clobber");
+	console.log(`Uploaded latest.json and mobile.json for ${feed.version}`);
 }
 
 if (import.meta.main) {
