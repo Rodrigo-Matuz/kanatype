@@ -31,9 +31,12 @@ jobs:
             const cargo = fs.readFileSync("src-tauri/Cargo.toml", "utf8").match(/^version = "([^"]+)"/m)?.[1];
             const notes = fs.readFileSync("RELEASE.md", "utf8");
             if (!/^v\d+\.\d+\.\d+$/.test(tag) ||
-                [npm, tauri, cargo].some((value) => value !== version) ||
-                !notes.startsWith("# KanataType " + version + "\n")) {
-              throw new Error("Tag, manifests and RELEASE.md must agree: " + [tag, npm, tauri, cargo].join(", "));
+                [npm, tauri, cargo].some((value) => value !== version)) {
+              throw new Error("Tag and manifests must agree: " + [tag, npm, tauri, cargo].join(", "));
+            }
+            // RELEASE.md holds the next release notes: sections only, no version heading.
+            if (!/^## (New|Changed|Fixed)$/m.test(notes) || /^# /m.test(notes)) {
+              throw new Error("RELEASE.md needs ## New/Changed/Fixed sections and no # heading");
             }
           '
       - run: bun install --frozen-lockfile
@@ -52,7 +55,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag \
-            --title "KanataType ${GITHUB_REF_NAME#v}" \
+            --title "${GITHUB_REF_NAME#v}" \
             --notes-file RELEASE.md --draft
 
   build:
@@ -88,22 +91,22 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: KanataType __VERSION__
+          releaseName: __VERSION__
           releaseDraft: true
           uploadUpdaterJson: false
           tauriScript: bun tauri
           args: --bundles ${{ matrix.bundles }} --ci
 
-  publish:
+  ready:
     needs: build
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
-      - name: Require both installers and publish RELEASE.md
+      - name: Require both installers; the developer publishes the draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$GITHUB_REF_NAME" --json assets \
             --jq '.assets | map(.name) | (any(.[]; endswith(".deb")) and any(.[]; endswith(".msi")))' \
             | { read -r ready; test "$ready" = true; }
-          gh release edit "$GITHUB_REF_NAME" --notes-file RELEASE.md --draft=false
+          gh release edit "$GITHUB_REF_NAME" --notes-file RELEASE.md
