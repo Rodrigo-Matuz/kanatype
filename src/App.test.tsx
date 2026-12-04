@@ -69,6 +69,8 @@ test("reference includes the entire JLPT-aligned library and in-app attribution"
 	expect(html).toContain("James William Breen");
 	expect(html).toContain("EDRDG contributors");
 	expect(html).toContain("CC BY-SA 4.0");
+	expect(html).toContain("https://github.com/siikamiika/similar-kanji");
+	expect(html).toContain("MIT licence");
 	expect(html).toContain("extract");
 	expect(html).toContain("join");
 	expect(html).toContain("filter");

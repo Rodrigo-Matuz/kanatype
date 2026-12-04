@@ -89,3 +89,36 @@ export function parseJLPTLevels(tsv: string): Map<string, JLPTLevel> {
 	}
 	return levels;
 }
+
+/**
+ * Look-alike kanji from siikamiika/similar-kanji (MIT): each line is `kanji/similar/similar/…/`.
+ * Kept only between curriculum kanji, made symmetric (if 未 lists 末, 末 also gets 未), in
+ * source order, keyed in curriculum order so the generated file is stable.
+ */
+export function buildSimilarKanji(
+	text: string,
+	glyphs: readonly string[],
+): Record<string, string[]> {
+	const known = new Set(glyphs);
+	const similar = new Map<string, string[]>();
+	const link = (from: string, to: string) => {
+		const list = similar.get(from) ?? [];
+		if (!list.includes(to)) list.push(to);
+		similar.set(from, list);
+	};
+	for (const line of text.split(/\r?\n/)) {
+		const [head, ...rest] = line.split("/").filter(Boolean);
+		if (!head || !known.has(head)) continue;
+		for (const other of rest) {
+			if (other === head || !known.has(other)) continue;
+			link(head, other);
+			link(other, head);
+		}
+	}
+	const result: Record<string, string[]> = {};
+	for (const glyph of glyphs) {
+		const list = similar.get(glyph);
+		if (list?.length) result[glyph] = list;
+	}
+	return result;
+}

@@ -99,5 +99,8 @@
 	"reference.sources.details": "detalhes das fontes e licenças",
 	"reference.sources.tanos": "recursos JLPT do Tanos",
 	"reference.sources.kanjiapi": "KanjiAPI",
-	"reference.sources.kanjidic": "EDRDG KANJIDIC2"
+	"reference.sources.kanjidic": "EDRDG KANJIDIC2",
+	"reference.sources.similar.before": "Os kanji parecidos usados nas opções de múltipla escolha vêm de",
+	"reference.sources.similar.after": "(copyright 2017 siikamiika), sob a",
+	"reference.sources.similar.license": "licença MIT"
 }

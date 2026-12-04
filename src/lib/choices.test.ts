@@ -11,6 +11,7 @@ import {
 	choiceColumns,
 	choiceLabel,
 	defaultAnswerSettings,
+	glossShape,
 	parseAnswerSettings,
 } from "./choices";
 
@@ -236,5 +237,60 @@ describe("tempting distractors", () => {
 			return labels.includes("tsu") && labels.includes("n");
 		});
 		expect(both.length).toBeLessThan(newcomer.length);
+	});
+});
+
+describe("kanji look-alikes", () => {
+	const all = getPracticePool(["kanji"], { level: 1, scope: "through" });
+	const glossesOf = (glyphs: string[]) =>
+		new Set(glyphs.map((glyph) => kanji(glyph).meanings[0]));
+
+	test("a look-alike kanji's gloss is offered: 日 gets white, eye or moon", () => {
+		const n5 = getPracticePool(["kanji"], { level: 4, scope: "through" });
+		const traps = glossesOf(
+			["白", "目", "月", "百", "旧"].filter((glyph) =>
+				n5.some((item) => item.type === "kanji" && item.kanji === glyph),
+			),
+		);
+		expect(traps.size).toBeGreaterThan(1);
+		for (let seed = 1; seed <= 40; seed++) {
+			const choices = buildChoices(kanji("日"), n5, 4, "en", { random: seeded(seed) });
+			expectValidChoices(kanji("日"), choices, 4);
+			expect(choices.some((choice) => traps.has(choice.label))).toBe(true);
+		}
+	});
+
+	test("well-known kanji get mostly look-alikes in a 3×3 grid", () => {
+		const progress = {
+			...emptyProgress(),
+			prompts: {
+				"kanji-meaning:間": {
+					...newStats(),
+					recall: 0.95,
+					recognize: 0.95,
+					stability: 30,
+					lastSeenAt: T0,
+				},
+			},
+		};
+		const traps = glossesOf(["問", "門", "開", "聞", "簡", "晶"]);
+		for (let seed = 1; seed <= 20; seed++) {
+			const choices = buildChoices(kanji("間"), all, 9, "en", {
+				random: seeded(seed),
+				progress,
+				now: T0,
+			});
+			expectValidChoices(kanji("間"), choices, 9);
+			expect(
+				choices.filter((choice) => traps.has(choice.label)).length,
+			).toBeGreaterThanOrEqual(3);
+		}
+	});
+
+	test("gloss shape pairs Portuguese infinitives and similar lengths", () => {
+		expect(glossShape("comer", "beber", "pt-BR")).toBe(1.4);
+		expect(glossShape("comer", "casa", "pt-BR")).toBe(0.4);
+		expect(glossShape("comer", "beber", "en")).toBe(0.4);
+		expect(glossShape("day", "counter for days", "en")).toBe(0);
 	});
 });

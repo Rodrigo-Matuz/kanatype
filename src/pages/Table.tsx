@@ -197,6 +197,25 @@ export default function TablePage() {
 						</a>
 						.
 					</p>
+					<p>
+						{t("reference.sources.similar.before")}{" "}
+						<a
+							href="https://github.com/siikamiika/similar-kanji"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							similar-kanji
+						</a>{" "}
+						{t("reference.sources.similar.after")}{" "}
+						<a
+							href="https://github.com/siikamiika/similar-kanji/blob/master/LICENSE"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							{t("reference.sources.similar.license")}
+						</a>
+						.
+					</p>
 				</details>
 			</main>
 			<Toast toast={toast} />

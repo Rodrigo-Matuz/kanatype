@@ -1,5 +1,6 @@
 import { getDataByTypes } from "@/data";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
+import similarKanji from "@/data/jlpt/similar.json";
 import { curriculumKanji } from "@/data/practice-pool";
 import type { Language } from "@/i18n/translation";
 import { promptKey } from "@/lib/adaptive/keys";
@@ -105,23 +106,45 @@ function difficultyOf(item: JapaneseItem, options: ChoiceOptions): Difficulty {
 
 /**
  * How tempting a wrong option is for this prompt: the learner's own past mistakes first, then
- * look-alike glyphs and near sounds for kana, the same JLPT level for kanji.
+ * look-alike glyphs and near sounds for kana, look-alike kanji and gloss shape for kanji.
  */
 function scoreCandidate(
 	item: JapaneseItem,
 	candidate: JapaneseItem,
 	label: string,
+	correct: string,
+	language: Language,
 	confusions: Readonly<Record<string, number>>,
 ): number {
 	let score = confusions[label.trim().toLowerCase()] ? 4 : 0;
 	if (item.type === "kanji") {
-		if (candidate.type === "kanji" && candidate.jlptLevel === item.jlptLevel) score += 0.5;
-		return score;
+		if (candidate.type !== "kanji") return score;
+		// The gloss of a look-alike kanji (末 "end" against 未 "not yet") forces a careful read.
+		if (lookalikeKanji[item.kanji]?.includes(candidate.kanji)) score += 3;
+		if (candidate.jlptLevel === item.jlptLevel) score += 0.5;
+		return score + glossShape(correct, label, language);
 	}
 	if (candidate.type === item.type && kanaLookalike(item.kana, candidate.kana, item.type)) {
 		score += 3;
 	}
 	if (candidate.type !== "kanji") score += 2 * soundSimilarity(item.romaji, candidate.romaji);
+	return score;
+}
+
+/** Look-alike kanji (siikamiika/similar-kanji, MIT), symmetric, limited to the curriculum. */
+const lookalikeKanji: Readonly<Record<string, readonly string[]>> = similarKanji;
+
+const PT_VERB = /^[\p{L}]+(?:ar|er|ir|or)(?:-se)?$/iu;
+
+/**
+ * Whether two glosses have the same "shape", so length or grammar doesn't give the answer away:
+ * Portuguese infinitives with infinitives, and the same word count at a similar length.
+ */
+export function glossShape(a: string, b: string, language: Language): number {
+	let score = 0;
+	if (language === "pt-BR" && PT_VERB.test(a.trim()) && PT_VERB.test(b.trim())) score += 1;
+	const words = (text: string) => text.trim().split(/\s+/).length;
+	if (words(a) === words(b) && Math.abs(a.length - b.length) <= 2) score += 0.4;
 	return score;
 }
 
@@ -174,7 +197,10 @@ export function buildChoices(
 			const key = normalizeMeaningAnswer(label);
 			if (seen.has(key) || isCorrectAnswer(label, item, language)) continue;
 			seen.add(key);
-			eligible.push({ label, score: scoreCandidate(item, candidate, label, confusions) });
+			eligible.push({
+				label,
+				score: scoreCandidate(item, candidate, label, correct, language, confusions),
+			});
 		}
 	}
 
