@@ -6,9 +6,12 @@
 - **Harder, fairer options.** Wrong options are look-alikes and near sounds (ぬ/め, シ/ツ, ka/ga), look-alike kanji meanings (from [similar-kanji](https://github.com/siikamiika/similar-kanji), MIT), and your own past mistakes, instead of random picks.
 - **Copy from the reference.** Click or tap any kana or kanji to copy it; a toast confirms.
 - **Phone-friendly layout.** One-row header with a menu, large tap targets for language, kanji settings and answer mode. On the reference page, the logo, name and tagline lead back to practice, and the page title is centred and easier to read.
+- **In-app updates.** KanataType checks for a new version when it starts and shows it on the reference page with its release notes. Windows (setup.exe) and Linux AppImage installs update in place; Nix and `.deb` installs get the command or link to update their usual way.
 
 ## Changed
 
+- **New Windows installer.** Windows builds now ship as a `setup.exe` (per-user, no admin prompt) instead of an `.msi`. Uninstall the old version before installing this one.
+- **Linux AppImage.** Linux builds also ship as an AppImage, which can update itself.
 - **Kanji practice is meaning-only.** The 140 curated romaji-reading questions were removed. Every kanji is now practised by its JLPT-aligned meaning.
 
 ## Fixes

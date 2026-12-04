@@ -1,0 +1,125 @@
+import { expect, test } from "bun:test";
+import { Window } from "happy-dom";
+import { act } from "react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
+import type { InstallKind, UpdateAdapter } from "@/lib/update/updater";
+import TablePage from "@/pages/Table";
+import { UpdateProvider } from "./UpdateProvider";
+
+const keys = [
+	"window",
+	"document",
+	"navigator",
+	"localStorage",
+	"HTMLElement",
+	"Node",
+	"Event",
+	"IS_REACT_ACT_ENVIRONMENT",
+] as const;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function renderWith(kind: InstallKind, installs: string[]) {
+	const scope = globalThis as unknown as Record<string, unknown>;
+	const saved = keys.map((key) => [key, scope[key]] as const);
+	const window = new Window({ url: "http://localhost/#/" });
+	const copied: string[] = [];
+	Object.defineProperty(window.navigator, "clipboard", {
+		configurable: true,
+		value: { writeText: async (text: string) => copied.push(text) },
+	});
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+	});
+	const adapter: UpdateAdapter = {
+		installKind: async () => kind,
+		check: async () => ({
+			version: "1.5.0",
+			currentVersion: "1.4.0",
+			notes: "## New\n\n- **Updates** in the app",
+		}),
+		install: async () => {
+			installs.push(kind);
+		},
+	};
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	await act(async () => {
+		root.render(
+			<LanguageProvider>
+				<MemoryRouter>
+					<UpdateProvider adapter={adapter} startupDelay={0}>
+						<Routes>
+							<Route path="/" element={<p id="practice" />} />
+							<Route path="/table" element={<TablePage />} />
+						</Routes>
+					</UpdateProvider>
+				</MemoryRouter>
+			</LanguageProvider>,
+		);
+	});
+	// The startup check runs from an effect after the first commit.
+	await act(async () => {
+		await wait(20);
+	});
+	const button = (name: RegExp) =>
+		[...host.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
+			name.test(b.textContent ?? ""),
+		);
+	const cleanup = async () => {
+		await act(async () => root.unmount());
+		window.happyDOM.cancelAsync();
+		for (const [key, value] of saved) {
+			if (value === undefined) delete scope[key];
+			else scope[key] = value;
+		}
+	};
+	return { host, button, copied, window, cleanup };
+}
+
+test("a new version is announced, shown on the reference page, and installed on request", async () => {
+	const installs: string[] = [];
+	const ui = await renderWith("nsis", installs);
+	try {
+		expect(ui.host.querySelector(".update-notice")?.textContent).toContain(
+			"KanataType 1.5.0 is available.",
+		);
+		expect(ui.window.localStorage.getItem("kanatype-update-seen")).toBe("1.5.0");
+		await act(async () => ui.button(/See update/)?.click());
+		expect(ui.host.querySelector(".update-banner")?.textContent).toContain("New update v1.5.0");
+		await act(async () => ui.button(/Check it out/)?.click());
+		const card = ui.host.querySelector('[role="dialog"]');
+		expect(card?.querySelector("h2")?.textContent).toBe("New update v1.5.0");
+		expect(card?.querySelector(".release-notes strong")?.textContent).toBe("Updates");
+		expect(installs).toEqual([]);
+		await act(async () => ui.button(/Update to v1.5.0/)?.click());
+		expect(installs).toEqual(["nsis"]);
+	} finally {
+		await ui.cleanup();
+	}
+});
+
+test("Nix installs only offer to copy the flake update command", async () => {
+	const installs: string[] = [];
+	const ui = await renderWith("nix", installs);
+	try {
+		await act(async () => ui.button(/See update/)?.click());
+		await act(async () => ui.button(/Check it out/)?.click());
+		expect(ui.button(/Update to/)).toBeUndefined();
+		await act(async () => ui.button(/Copy command/)?.click());
+		expect(ui.copied).toEqual(["nix flake update kanatype"]);
+		expect(ui.host.querySelector(".toast")?.textContent).toContain("then rebuild");
+		expect(installs).toEqual([]);
+	} finally {
+		await ui.cleanup();
+	}
+});

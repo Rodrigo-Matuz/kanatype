@@ -6,11 +6,13 @@ import {
 	type QuestionResult,
 	recordResult,
 } from "@/lib/adaptive/model";
+
 import {
 	createProgressSaver,
 	localProgressStore,
 	type ProgressStore,
 } from "@/lib/adaptive/storage";
+import { onBeforeUpdate } from "@/lib/update/updater";
 import type { JapaneseItem } from "@/types";
 
 type Question = {
@@ -113,6 +115,9 @@ export function useProgress(
 			},
 		};
 	}
+
+	// An installer may close the app (Windows does as it starts): save pending progress first.
+	useEffect(() => onBeforeUpdate(() => state.current?.saver?.flush()), []);
 
 	useEffect(
 		() => () => {

@@ -1,0 +1,49 @@
+import { Fragment } from "react";
+import { type Inline, parseNotes } from "@/lib/update/markdown";
+
+function InlineText({ content }: { content: Inline[] }) {
+	return content.map((part, index) => {
+		const key = `${index}-${part.kind}`;
+		if (part.kind === "bold") return <strong key={key}>{part.text}</strong>;
+		if (part.kind === "italic") return <em key={key}>{part.text}</em>;
+		if (part.kind === "code") return <code key={key}>{part.text}</code>;
+		return <Fragment key={key}>{part.text}</Fragment>;
+	});
+}
+
+/** Release notes as plain React elements: never HTML, never links (see markdown.ts). */
+export default function ReleaseNotes({ markdown }: { markdown: string }) {
+	const blocks = parseNotes(markdown);
+	return (
+		<div className="release-notes">
+			{blocks.map((block, index) => {
+				const key = `${index}-${block.kind}`;
+				if (block.kind === "heading") {
+					const Heading = block.level === 1 ? "h3" : "h4";
+					return (
+						<Heading key={key} data-level={block.level}>
+							<InlineText content={block.content} />
+						</Heading>
+					);
+				}
+				if (block.kind === "list") {
+					return (
+						<ul key={key}>
+							{block.items.map((item, itemIndex) => (
+								// biome-ignore lint/suspicious/noArrayIndexKey: static parsed text
+								<li key={itemIndex}>
+									<InlineText content={item} />
+								</li>
+							))}
+						</ul>
+					);
+				}
+				return (
+					<p key={key}>
+						<InlineText content={block.content} />
+					</p>
+				);
+			})}
+		</div>
+	);
+}

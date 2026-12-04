@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { CharacterSection } from "@/components/CharacterSection";
 import Header from "@/components/Header";
 import { Toast, useToast } from "@/components/ui/toast";
+import UpdateBanner from "@/components/update/UpdateBanner";
 import { getDataByTypes } from "@/data";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { curriculumKanji } from "@/data/practice-pool";
@@ -77,6 +78,7 @@ export default function TablePage() {
 		<div className="app-shell reference-shell">
 			<Header mode="table" onNavigate={() => navigate("/")} />
 			<main className="reference-main">
+				<UpdateBanner notify={show} />
 				<div className="reference-intro">
 					<div>
 						<p className="eyebrow">{t("reference.eyebrow")}</p>

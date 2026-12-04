@@ -1,0 +1,161 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { X } from "lucide-react";
+import {
+	createContext,
+	type ReactNode,
+	useContext,
+	useEffect,
+	useMemo,
+	useState,
+	useSyncExternalStore,
+} from "react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import {
+	createUpdater,
+	type InstallKind,
+	markAnnounced,
+	runBeforeUpdate,
+	shouldAnnounce,
+	type UpdateAdapter,
+	type Updater,
+	type UpdateState,
+} from "@/lib/update/updater";
+
+const PREVIEW_KEY = "kanatype-update-preview";
+const STARTUP_DELAY = 4000;
+const NOTICE_DURATION = 10_000;
+
+/**
+ * Development preview of the update UI in a browser: set localStorage
+ * `kanatype-update-preview` to an install kind (nsis, nix, deb, msi…) and reload. The notes are
+ * the repository's RELEASE.md. Stripped from production builds.
+ */
+function previewAdapter(kind: InstallKind): UpdateAdapter {
+	return {
+		installKind: async () => kind,
+		check: async () => ({
+			version: "9.9.9",
+			currentVersion: "1.3.0",
+			notes: (await import("../../../RELEASE.md?raw")).default,
+		}),
+		install: async (onProgress) => {
+			for (let step = 1; step <= 10; step++) {
+				await new Promise((resolve) => setTimeout(resolve, 150));
+				onProgress(step / 10);
+			}
+		},
+	};
+}
+
+async function defaultAdapter(): Promise<UpdateAdapter | null> {
+	if (import.meta.env.DEV) {
+		const kind = globalThis.localStorage?.getItem(PREVIEW_KEY);
+		return kind ? previewAdapter(kind as InstallKind) : null;
+	}
+	if (!isTauri()) return null;
+	const { nativeUpdateAdapter } = await import("@/lib/update/native");
+	return nativeUpdateAdapter();
+}
+
+const UpdateContext = createContext<Updater | null>(null);
+
+/**
+ * Checks for a new release once, a few seconds after start-up, and announces it once per
+ * version with a notice that leads to the reference page. Browsers and development builds
+ * never check (except the opt-in preview above).
+ */
+export function UpdateProvider({
+	children,
+	adapter,
+	startupDelay = STARTUP_DELAY,
+}: {
+	children: ReactNode;
+	/** Injected in tests; by default the native adapter (or the dev preview). */
+	adapter?: UpdateAdapter | null;
+	startupDelay?: number;
+}) {
+	const [updater, setUpdater] = useState<Updater | null>(() =>
+		adapter ? createUpdater(adapter, runBeforeUpdate) : null,
+	);
+	const [notice, setNotice] = useState<string | null>(null);
+
+	useEffect(() => {
+		if (adapter !== undefined) return;
+		let cancelled = false;
+		void defaultAdapter().then((found) => {
+			if (!cancelled && found) setUpdater(createUpdater(found, runBeforeUpdate));
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [adapter]);
+
+	useEffect(() => {
+		if (!updater) return;
+		const timer = setTimeout(async () => {
+			const state = await updater.check();
+			if (state.status !== "available") return;
+			const { version } = state.candidate;
+			if (!shouldAnnounce(version, globalThis.localStorage)) return;
+			markAnnounced(version, globalThis.localStorage);
+			setNotice(version);
+		}, startupDelay);
+		return () => clearTimeout(timer);
+	}, [updater, startupDelay]);
+
+	useEffect(() => {
+		if (!notice) return;
+		const timer = setTimeout(() => setNotice(null), NOTICE_DURATION);
+		return () => clearTimeout(timer);
+	}, [notice]);
+
+	return (
+		<UpdateContext.Provider value={updater}>
+			{children}
+			{notice && <UpdateNotice version={notice} onClose={() => setNotice(null)} />}
+		</UpdateContext.Provider>
+	);
+}
+
+function UpdateNotice({ version, onClose }: { version: string; onClose: () => void }) {
+	const { t } = useLanguage();
+	const navigate = useNavigate();
+	return (
+		<aside className="update-notice" aria-live="polite">
+			<span>{t("update.notice", { version })}</span>
+			<Button
+				type="button"
+				size="sm"
+				onClick={() => {
+					onClose();
+					navigate("/table");
+				}}
+			>
+				{t("update.noticeAction")}
+			</Button>
+			<Button
+				type="button"
+				variant="ghost"
+				size="icon-sm"
+				aria-label={t("update.dismiss")}
+				onClick={onClose}
+			>
+				<X aria-hidden="true" size={16} />
+			</Button>
+		</aside>
+	);
+}
+
+const idle: UpdateState = { status: "idle" };
+const noop = () => () => {};
+
+/** The updater (null when this build can't check) and its current state. */
+export function useUpdate(): { updater: Updater | null; state: UpdateState } {
+	const updater = useContext(UpdateContext);
+	const subscribe = useMemo(() => updater?.subscribe ?? noop, [updater]);
+	const snapshot = () => updater?.state() ?? idle;
+	const state = useSyncExternalStore(subscribe, snapshot, snapshot);
+	return { updater, state };
+}
