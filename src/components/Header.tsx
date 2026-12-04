@@ -172,7 +172,7 @@ export default function Header(props: HeaderProps) {
 							label: (
 								<>
 									<span className="language-short" aria-hidden="true">
-										{code === "en" ? "EN" : "PT"}
+										{code.split("-")[0].toUpperCase()}
 									</span>
 									<span className="language-full">
 										{t(`app.language.${code}`)}
