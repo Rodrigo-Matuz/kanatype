@@ -447,3 +447,87 @@ test("the header menu opens, closes on Escape or an outside tap, and closes afte
 		restoreGlobals(globals);
 	}
 });
+
+test("answers are recorded in the background progress store in both answer modes", async () => {
+	const globals = saveGlobals();
+	const window = new Window({ url: "http://localhost/#/" });
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+	});
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	const hiragana = getDataByTypes(["hiragana"]);
+	const glyph = () => host.querySelector(".character-glyph")?.textContent ?? "";
+	const readingOf = (kana: string) => hiragana.find((item) => item.kana === kana)?.romaji ?? "";
+	try {
+		await act(async () => {
+			root.render(
+				<LanguageProvider>
+					<MemoryRouter>
+						<App />
+					</MemoryRouter>
+				</LanguageProvider>,
+			);
+		});
+		// Typed: one wrong attempt, then the right answer.
+		const typed = glyph();
+		const input = host.querySelector<HTMLInputElement>("#romaji-answer");
+		const form = host.querySelector(".answer-form");
+		if (!input || !form) throw new Error("Missing answer form");
+		for (const answer of ["zzz", readingOf(typed)]) {
+			await act(async () => {
+				Object.getOwnPropertyDescriptor(
+					window.HTMLInputElement.prototype,
+					"value",
+				)?.set?.call(input, answer);
+				input.dispatchEvent(new Event("input", { bubbles: true }));
+			});
+			await act(async () => {
+				form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+			});
+		}
+		// Choice: switch modes (moves on to the next prompt) and pick the right option first try.
+		const choose = [...host.querySelectorAll<HTMLButtonElement>("button")].find(
+			(button) => button.textContent?.trim() === "Choose",
+		);
+		if (!choose) throw new Error("Missing Choose");
+		await act(async () => choose.click());
+		const picked = glyph();
+		const option = [...host.querySelectorAll<HTMLButtonElement>(".choice-option")].find(
+			(button) => button.querySelector(".choice-text")?.textContent === readingOf(picked),
+		);
+		if (!option) throw new Error("Missing correct option");
+		await act(async () => option.click());
+	} finally {
+		await act(async () => root.unmount());
+	}
+	try {
+		const saved = JSON.parse(window.localStorage.getItem("kanatype-progress-v1") ?? "null");
+		expect(saved.version).toBe(1);
+		const entries = Object.entries(saved.prompts) as [
+			string,
+			{ lapses: number; recall: number; confusions: Record<string, number> },
+		][];
+		const failed = entries.find(([, stats]) => stats.lapses === 1);
+		expect(failed?.[1].confusions).toEqual({ zzz: 1 });
+		expect(saved.recent.map((entry: { firstTry: boolean | null }) => entry.firstTry)).toEqual([
+			false,
+			true,
+		]);
+		// The grid success did not count as recall.
+		const chosen = entries.find(([, stats]) => stats.lapses === 0);
+		expect(chosen?.[1].recall).toBe(0.1);
+	} finally {
+		window.happyDOM.cancelAsync();
+		restoreGlobals(globals);
+	}
+});

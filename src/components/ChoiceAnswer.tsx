@@ -11,7 +11,8 @@ type Props = {
 	count: ChoiceCount;
 	onCorrect: () => void;
 	onSkip: () => void;
-	onWrong: () => void;
+	/** Called with the rejected option's label (used by the background progress tracker). */
+	onWrong: (answer: string) => void;
 };
 
 const typingTarget = (target: EventTarget | null) => {
@@ -48,7 +49,7 @@ export default function ChoiceAnswer({
 			onCorrect();
 		} else {
 			setWrong((previous) => new Set(previous).add(index));
-			onWrong();
+			onWrong(choice.label);
 		}
 	};
 

@@ -9,7 +9,10 @@ import Header from "@/components/Header";
 import Input from "@/components/Input";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { getPracticePool, type PracticeSelection } from "@/data/practice-pool";
+import { useProgress } from "@/hooks/useProgress";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { answerOwners } from "@/lib/adaptive/keys";
+import type { AnswerFormat } from "@/lib/adaptive/model";
 import { type AnswerSettings, parseAnswerSettings } from "@/lib/choices";
 import type { JLPTLevel } from "@/lib/jlpt/filter";
 import { pickNext } from "@/lib/practice";
@@ -60,6 +63,16 @@ export default function App() {
 	const [completed, setCompleted] = useState(0);
 	const [streak, setStreak] = useState(0);
 	const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const tracker = useProgress();
+	const answerFormat: AnswerFormat =
+		answerSettings.style === "type"
+			? "type"
+			: answerSettings.choices === 9
+				? "choice-9"
+				: "choice-4";
+	useEffect(() => {
+		tracker.begin(currentItem);
+	}, [tracker, currentItem]);
 	const previousLanguage = useRef(language);
 	useEffect(() => {
 		if (previousLanguage.current === language) return;
@@ -168,6 +181,7 @@ export default function App() {
 
 	function handleCorrect() {
 		if (advanceTimer.current !== null) return;
+		tracker.end("correct", answerFormat);
 		setCompleted((value) => value + 1);
 		setStreak((value) => value + 1);
 		// Credit the answer now; keep the current prompt briefly for visible feedback.
@@ -178,6 +192,7 @@ export default function App() {
 	}
 
 	function handleSkip() {
+		tracker.end("skipped", answerFormat);
 		setStreak(0);
 		advance();
 	}
@@ -185,6 +200,14 @@ export default function App() {
 		() => getPracticePool(activeScripts, selection, language),
 		[activeScripts, selection, language],
 	);
+	function handleWrong(answer: string) {
+		setStreak(0);
+		tracker.wrong(
+			answer,
+			answerFormat,
+			answerOwners(answer, currentItem, practicePool, language),
+		);
+	}
 	const questionKey = `${language}-${currentItem.type}-${currentItem.type === "kanji" ? currentItem.kanji : currentItem.kana}-${selection.level}-${selection.scope}`;
 	const kanjiCount = getPracticePool(["kanji"], selection, language).length;
 	const englishCount =
@@ -353,7 +376,7 @@ export default function App() {
 										count={answerSettings.choices}
 										onCorrect={handleCorrect}
 										onSkip={handleSkip}
-										onWrong={() => setStreak(0)}
+										onWrong={handleWrong}
 									/>
 								) : (
 									<Input
@@ -361,7 +384,8 @@ export default function App() {
 										currentItem={currentItem}
 										onCorrect={handleCorrect}
 										onSkip={handleSkip}
-										onWrong={() => setStreak(0)}
+										onWrong={handleWrong}
+										onHint={tracker.hint}
 									/>
 								)}
 							</div>

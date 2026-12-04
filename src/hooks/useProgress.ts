@@ -1,0 +1,126 @@
+import { useEffect, useRef } from "react";
+import { promptKey } from "@/lib/adaptive/keys";
+import {
+	type AnswerFormat,
+	type Progress,
+	type QuestionResult,
+	recordResult,
+} from "@/lib/adaptive/model";
+import {
+	createProgressSaver,
+	localProgressStore,
+	type ProgressStore,
+} from "@/lib/adaptive/storage";
+import type { JapaneseItem } from "@/types";
+
+type Question = {
+	item: JapaneseItem;
+	format: AnswerFormat | null;
+	wrongAnswers: string[];
+	partners: Set<string>;
+	hinted: boolean;
+	review: boolean;
+	done: boolean;
+};
+
+export type ProgressTracker = {
+	/** Current progress snapshot (read by the adaptive picker and distractor builder). */
+	progress(): Progress;
+	/** Starts tracking a newly shown question; an unfinished previous one is abandoned. */
+	begin(item: JapaneseItem, review?: boolean): void;
+	wrong(answer: string, format: AnswerFormat, partners: readonly string[]): void;
+	hint(): void;
+	end(outcome: "correct" | "skipped", format: AnswerFormat): void;
+	reset(): void;
+};
+
+const defaultStore = localProgressStore();
+
+/**
+ * Records how every question goes, in both typing and choice mode, and persists it. Nothing here
+ * is shown to the learner: the adaptive picker and distractor builder read it in the background.
+ */
+export function useProgress(
+	store: ProgressStore = defaultStore,
+	now: () => number = Date.now,
+): ProgressTracker {
+	const state = useRef<{
+		progress: Progress;
+		question: Question | null;
+		saver: ReturnType<typeof createProgressSaver> | null;
+	} | null>(null);
+	if (state.current === null)
+		state.current = { progress: store.load(), question: null, saver: null };
+
+	const tracker = useRef<ProgressTracker | null>(null);
+	if (tracker.current === null) {
+		const s = state.current;
+		const save = () => {
+			s.saver ??= createProgressSaver(store);
+			s.saver.schedule(s.progress);
+		};
+		const finish = (outcome: QuestionResult["outcome"], format: AnswerFormat | null) => {
+			const question = s.question;
+			if (!question || question.done) return;
+			question.done = true;
+			const result: QuestionResult = {
+				key: promptKey(question.item),
+				format: question.format ?? format ?? "type",
+				outcome,
+				wrongAnswers: question.wrongAnswers,
+				hinted: question.hinted,
+				review: question.review,
+				partners: [...question.partners],
+				at: now(),
+			};
+			s.progress = recordResult(s.progress, result);
+			save();
+		};
+		tracker.current = {
+			progress: () => s.progress,
+			begin(item, review = false) {
+				if (s.question?.item === item && !s.question.done) return;
+				finish("abandoned", null);
+				s.question = {
+					item,
+					format: null,
+					wrongAnswers: [],
+					partners: new Set(),
+					hinted: false,
+					review,
+					done: false,
+				};
+			},
+			wrong(answer, format, partners) {
+				const question = s.question;
+				if (!question || question.done) return;
+				question.format ??= format;
+				question.wrongAnswers.push(answer);
+				for (const partner of partners) question.partners.add(partner);
+			},
+			hint() {
+				if (s.question && !s.question.done) s.question.hinted = true;
+			},
+			end(outcome, format) {
+				if (s.question && !s.question.done) s.question.format ??= format;
+				finish(outcome, format);
+			},
+			reset() {
+				s.saver?.cancel();
+				store.clear();
+				s.progress = store.load();
+				if (s.question) s.question.done = true;
+			},
+		};
+	}
+
+	useEffect(
+		() => () => {
+			state.current?.saver?.dispose();
+			if (state.current) state.current.saver = null;
+		},
+		[],
+	);
+
+	return tracker.current;
+}

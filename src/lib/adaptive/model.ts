@@ -1,0 +1,301 @@
+/**
+ * Per-prompt learning state, updated after every question in either answer mode.
+ * Pure and platform-neutral (no DOM, no storage) so browser, desktop and mobile builds share it.
+ *
+ * Two knowledge estimates per prompt, updated with Bayesian Knowledge Tracing (guess/slip):
+ * - `recognize`: can pick the answer among options. Raised by first-try choice successes.
+ * - `recall`: can produce the answer from memory. Raised ONLY by first-try typed successes,
+ *   because picking 1 of 4 (or 9) can be a guess or an elimination, never proof of knowing.
+ * Forgetting between sessions follows the FSRS power curve R = (1 + 19/81 · t/S)^-0.5 with a
+ * stability S (days) that only spaced, typed successes grow.
+ * See docs/ADAPTIVE_PRACTICE_PLAN.md for sources and rationale.
+ */
+
+export type AnswerFormat = "type" | "choice-4" | "choice-9";
+
+export type PromptStats = {
+	recognize: number;
+	recall: number;
+	/** FSRS-style memory stability in days; 0 until the first typed success. */
+	stability: number;
+	seen: number;
+	lapses: number;
+	/** Question counter value when last asked (spacing inside a session). */
+	lastSeen: number;
+	/** Epoch ms when last asked (forgetting between sessions). */
+	lastSeenAt: number;
+	/** Epoch ms of the last typed first-try success (spacing for stability growth). */
+	lastRecallAt: number;
+	/** Question counter value when a relearning step is due, or null. */
+	dueAt: number | null;
+	step: number;
+	/** Wrong answers given for this prompt (normalized label → count), most frequent kept. */
+	confusions: Record<string, number>;
+};
+
+export type RecentEntry = { key: string; firstTry: boolean | null; review: boolean };
+
+export type Progress = {
+	version: 1;
+	/** Questions finished so far (the clock for in-session spacing). */
+	counter: number;
+	prompts: Record<string, PromptStats>;
+	/** Contrast partners to ask soon (e.g. ぬ after typing its reading for め). */
+	contrast: { key: string; dueAt: number }[];
+	/** Last questions, newest last (exclusion window, review share, pacing). */
+	recent: RecentEntry[];
+};
+
+export type QuestionResult = {
+	key: string;
+	format: AnswerFormat;
+	outcome: "correct" | "skipped" | "abandoned";
+	/** Wrong answers before the end, in order (typed text or picked option). */
+	wrongAnswers: readonly string[];
+	hinted: boolean;
+	/** Picked by the review/contrast path rather than the weighted draw. */
+	review: boolean;
+	/** Prompts whose answer equals one of the wrong answers (contrast partners). */
+	partners: readonly string[];
+	at: number;
+};
+
+export const PRIOR_RECOGNIZE = 0.3;
+export const PRIOR_RECALL = 0.1;
+/** Probability of a right answer without knowing it: chance plus elimination of obvious options. */
+export const GUESS: Record<AnswerFormat, number> = { type: 0.02, "choice-9": 0.2, "choice-4": 0.4 };
+const SLIP = { type: 0.08, choice: 0.05 };
+const LEARN = 0.06;
+/** Relearning steps, in questions, after a first-try failure. */
+export const RELEARN_GAPS = [4, 10, 25] as const;
+const RECENT_LIMIT = 20;
+const CONFUSION_LIMIT = 5;
+const DAY = 86_400_000;
+/** Typed successes this far apart count as spaced retrieval (grow stability). */
+const SPACED_MS = 8 * 3_600_000;
+
+export function emptyProgress(): Progress {
+	return { version: 1, counter: 0, prompts: {}, contrast: [], recent: [] };
+}
+
+export function newStats(): PromptStats {
+	return {
+		recognize: PRIOR_RECOGNIZE,
+		recall: PRIOR_RECALL,
+		stability: 0,
+		seen: 0,
+		lapses: 0,
+		lastSeen: -1,
+		lastSeenAt: 0,
+		lastRecallAt: 0,
+		dueAt: null,
+		step: 0,
+		confusions: {},
+	};
+}
+
+/** Bayesian Knowledge Tracing posterior for one observation, then the learning transition. */
+export function bkt(prior: number, correct: boolean, guess: number, slip: number): number {
+	const known = correct ? prior * (1 - slip) : prior * slip;
+	const unknown = correct ? (1 - prior) * guess : (1 - prior) * (1 - guess);
+	const posterior = known / (known + unknown);
+	return clamp01(posterior + (1 - posterior) * LEARN);
+}
+
+/** FSRS-4.5 forgetting curve: probability of recall after `days` with stability `stability`. */
+export function retrievability(days: number, stability: number): number {
+	if (stability <= 0) return 1;
+	return (1 + (19 / 81) * (Math.max(0, days) / stability)) ** -0.5;
+}
+
+/** Knowledge right now, after forgetting since the prompt was last seen. */
+export function currentKnowledge(stats: PromptStats | undefined, now: number) {
+	if (!stats) return { recognize: PRIOR_RECOGNIZE, recall: PRIOR_RECALL };
+	const days = stats.lastSeenAt ? (now - stats.lastSeenAt) / DAY : 0;
+	return {
+		recall: stats.recall * retrievability(days, stats.stability),
+		// Recognition fades more slowly than recall.
+		recognize: stats.recognize * retrievability(days, Math.max(2, 2 * stats.stability)),
+	};
+}
+
+/** How likely the learner is to fail this prompt now (0..1). Recognition alone counts for less. */
+export function need(stats: PromptStats | undefined, now: number): number {
+	const { recall, recognize } = currentKnowledge(stats, now);
+	return clamp01(1 - Math.max(recall, 0.6 * recognize));
+}
+
+/** Applies one finished question. Returns a new Progress (inputs are not mutated). */
+export function recordResult(
+	progress: Progress,
+	result: QuestionResult,
+	random: () => number = Math.random,
+): Progress {
+	const counter = progress.counter + 1;
+	const previous = progress.prompts[result.key];
+	const stats: PromptStats = previous
+		? { ...previous, confusions: { ...previous.confusions } }
+		: newStats();
+	// Abandoned without an attempt (filters changed, page left): no evidence either way.
+	const attempted =
+		result.outcome !== "abandoned" || result.wrongAnswers.length > 0 || result.hinted;
+	let firstTry: boolean | null = null;
+
+	if (attempted) {
+		const decayed = currentKnowledge(previous, result.at);
+		stats.recall = decayed.recall;
+		stats.recognize = decayed.recognize;
+		firstTry =
+			result.outcome === "correct" && result.wrongAnswers.length === 0 && !result.hinted;
+		const typed = result.format === "type";
+		const guess = GUESS[result.format];
+
+		if (firstTry && typed) {
+			stats.recall = bkt(stats.recall, true, guess, SLIP.type);
+			stats.recognize = Math.max(stats.recognize, stats.recall);
+			const spaced = !stats.lastRecallAt || result.at - stats.lastRecallAt >= SPACED_MS;
+			if (stats.stability === 0) stats.stability = 1;
+			else if (spaced) {
+				const days = (result.at - stats.lastSeenAt) / DAY;
+				const r = retrievability(days, stats.stability);
+				// FSRS: harder (lower-R) successful retrievals strengthen memory more.
+				stats.stability *= 1 + 27 * stats.stability ** -0.2 * (Math.exp(0.9 * (1 - r)) - 1);
+			}
+			stats.lastRecallAt = result.at;
+		} else if (firstTry) {
+			// Choice success: recognition evidence only. Recall is deliberately untouched.
+			stats.recognize = bkt(stats.recognize, true, guess, SLIP.choice);
+		} else {
+			// Wrong first try, hint, or skip: evidence of not knowing in any format.
+			stats.recall = bkt(stats.recall, false, GUESS.type, SLIP.type);
+			// A typing failure says less about recognition than a choice failure does.
+			stats.recognize = bkt(stats.recognize, false, guess, typed ? 0.3 : SLIP.choice);
+			stats.recall = Math.min(stats.recall, stats.recognize);
+			stats.lapses += 1;
+			if (stats.stability > 0) stats.stability = Math.max(0.25, stats.stability * 0.3);
+		}
+
+		// Relearning steps: failures come back after a few questions, then further apart.
+		if (!firstTry) {
+			stats.step = 0;
+			stats.dueAt = counter + RELEARN_GAPS[0] + jitter(random);
+		} else if (stats.dueAt !== null) {
+			stats.step += 1;
+			stats.dueAt =
+				stats.step < RELEARN_GAPS.length
+					? counter + RELEARN_GAPS[stats.step] + jitter(random)
+					: null;
+			if (stats.dueAt === null) stats.step = 0;
+		}
+
+		for (const answer of result.wrongAnswers) {
+			const label = answer.trim().toLowerCase();
+			if (label) stats.confusions[label] = (stats.confusions[label] ?? 0) + 1;
+		}
+		stats.confusions = Object.fromEntries(
+			Object.entries(stats.confusions)
+				.sort((a, b) => b[1] - a[1])
+				.slice(0, CONFUSION_LIMIT),
+		);
+	}
+
+	stats.seen += 1;
+	stats.lastSeen = progress.counter;
+	stats.lastSeenAt = result.at;
+
+	const contrast = progress.contrast.filter((entry) => entry.key !== result.key);
+	for (const partner of result.partners) {
+		if (partner === result.key || contrast.some((entry) => entry.key === partner)) continue;
+		contrast.push({ key: partner, dueAt: counter + 2 + Math.floor(random() * 3) });
+	}
+
+	return {
+		version: 1,
+		counter,
+		prompts: { ...progress.prompts, [result.key]: stats },
+		contrast: contrast.slice(-10),
+		recent: [...progress.recent, { key: result.key, firstTry, review: result.review }].slice(
+			-RECENT_LIMIT,
+		),
+	};
+}
+
+function jitter(random: () => number): number {
+	return Math.floor(random() * 5) - 2;
+}
+
+function clamp01(value: number): number {
+	return Math.min(1, Math.max(0, value));
+}
+
+const isFiniteNumber = (value: unknown): value is number =>
+	typeof value === "number" && Number.isFinite(value);
+
+/** Validates persisted progress; anything malformed is dropped rather than trusted. */
+export function parseProgress(value: unknown): Progress {
+	const progress = emptyProgress();
+	if (typeof value !== "object" || value === null) return progress;
+	const raw = value as Partial<Record<keyof Progress, unknown>>;
+	if (raw.version !== 1) return progress;
+	if (isFiniteNumber(raw.counter) && raw.counter >= 0) progress.counter = Math.floor(raw.counter);
+	if (typeof raw.prompts === "object" && raw.prompts !== null) {
+		for (const [key, entry] of Object.entries(raw.prompts)) {
+			const stats = parseStats(entry);
+			if (stats) progress.prompts[key] = stats;
+		}
+	}
+	if (Array.isArray(raw.contrast)) {
+		progress.contrast = raw.contrast.filter(
+			(entry): entry is { key: string; dueAt: number } =>
+				typeof entry?.key === "string" && isFiniteNumber(entry?.dueAt),
+		);
+	}
+	if (Array.isArray(raw.recent)) {
+		progress.recent = raw.recent
+			.filter(
+				(entry): entry is RecentEntry =>
+					typeof entry?.key === "string" &&
+					(entry.firstTry === null || typeof entry.firstTry === "boolean") &&
+					typeof entry.review === "boolean",
+			)
+			.slice(-RECENT_LIMIT);
+	}
+	return progress;
+}
+
+function parseStats(value: unknown): PromptStats | null {
+	if (typeof value !== "object" || value === null) return null;
+	const raw = value as Record<string, unknown>;
+	const numbers = [
+		"recognize",
+		"recall",
+		"stability",
+		"seen",
+		"lapses",
+		"lastSeen",
+		"lastSeenAt",
+		"lastRecallAt",
+		"step",
+	] as const;
+	if (!numbers.every((field) => isFiniteNumber(raw[field]))) return null;
+	if (raw.dueAt !== null && !isFiniteNumber(raw.dueAt)) return null;
+	const confusions: Record<string, number> = {};
+	if (typeof raw.confusions === "object" && raw.confusions !== null) {
+		for (const [label, count] of Object.entries(raw.confusions)) {
+			if (isFiniteNumber(count) && count > 0) confusions[label] = count;
+		}
+	}
+	return {
+		recognize: clamp01(raw.recognize as number),
+		recall: clamp01(raw.recall as number),
+		stability: Math.max(0, raw.stability as number),
+		seen: raw.seen as number,
+		lapses: raw.lapses as number,
+		lastSeen: raw.lastSeen as number,
+		lastSeenAt: raw.lastSeenAt as number,
+		lastRecallAt: raw.lastRecallAt as number,
+		dueAt: raw.dueAt as number | null,
+		step: raw.step as number,
+		confusions,
+	};
+}

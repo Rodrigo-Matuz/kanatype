@@ -1,0 +1,32 @@
+import type { Language } from "@/i18n/translation";
+import { isCorrectAnswer } from "@/lib/jlpt/answers";
+import type { JapaneseItem } from "@/types";
+
+/**
+ * Stable identity of a prompt, independent of list order and UI language (a meaning is the
+ * same concept in English and Portuguese, so both share one progress entry).
+ */
+export function promptKey(item: JapaneseItem): string {
+	return item.type === "kanji" ? `kanji-meaning:${item.kanji}` : `${item.type}:${item.kana}`;
+}
+
+/**
+ * Prompts in the pool whose accepted answer is `answer`: typing "nu" for め points at ぬ.
+ * These become contrast partners, asked soon so the learner practises telling them apart.
+ */
+export function answerOwners(
+	answer: string,
+	current: JapaneseItem,
+	pool: readonly JapaneseItem[],
+	language: Language,
+): string[] {
+	if (!answer.trim()) return [];
+	const self = promptKey(current);
+	const owners = new Set<string>();
+	for (const item of pool) {
+		if (item.type !== current.type) continue;
+		const key = promptKey(item);
+		if (key !== self && isCorrectAnswer(answer, item, language)) owners.add(key);
+	}
+	return [...owners].slice(0, 3);
+}

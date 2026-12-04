@@ -11,10 +11,12 @@ type Props = {
 	currentItem: JapaneseItem;
 	onCorrect: () => void;
 	onSkip: () => void;
-	onWrong: () => void;
+	/** Called with the rejected answer (used by the background progress tracker). */
+	onWrong: (answer: string) => void;
+	onHint?: () => void;
 };
 
-export default function Input({ currentItem, onCorrect, onSkip, onWrong }: Props) {
+export default function Input({ currentItem, onCorrect, onSkip, onWrong, onHint }: Props) {
 	const { language, t } = useLanguage();
 	const meaningQuestion = currentItem.type === "kanji" && currentItem.question === "meaning";
 	const meanings = getLocalizedMeanings(currentItem, language);
@@ -44,7 +46,7 @@ export default function Input({ currentItem, onCorrect, onSkip, onWrong }: Props
 			onCorrect();
 		} else {
 			setFeedback("wrong");
-			onWrong();
+			onWrong(answer);
 			setAnswer("");
 			inputRef.current?.focus();
 		}
@@ -106,6 +108,7 @@ export default function Input({ currentItem, onCorrect, onSkip, onWrong }: Props
 						size="sm"
 						variant="ghost"
 						onClick={() => {
+							if (!showHint) onHint?.();
 							setShowHint(true);
 							setFeedback("idle");
 							inputRef.current?.focus();
