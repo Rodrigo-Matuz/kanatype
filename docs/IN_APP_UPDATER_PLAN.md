@@ -1,0 +1,144 @@
+# In-app updater plan
+
+Status: **plan only, nothing implemented.** KanataType 1.3.0 has no updater plugin, no signing key, no update feed (`uploadUpdaterJson: false`), and the release publishes only a Windows `.msi` and a Linux `.deb`. `flake.nix` is bumped by hand after each release. Every existing install will have to update manually **once**, to the first release that contains the updater.
+
+Reference design: [wallpaper-picker-ui `docs/in-app-updater.md`](https://github.com/Rodrigo-Matuz/wallpaper-picker-ui/blob/main/docs/in-app-updater.md). We reuse its rules: an update being available does not mean we may install it; nothing installs without consent; fail closed when the install kind is unknown. KanataType is simpler: it has no long-running work or unsaved drafts, only the debounced progress saver, which must be flushed before an install.
+
+## Principles
+
+1. **One silent check per launch**, a few seconds after start-up, no automatic retry. Offline or a bad feed means no notice and no error.
+2. **Never download or install without a click** on a button that names the version ("Update to 1.5.0"). Dismissing the notice is not consent.
+3. **Each install kind gets the channel its owner controls.** We only replace files we own (NSIS per-user install, AppImage, sideloaded APK). Package managers (apt, Nix) and stores (Google Play, App Store) do their own updates; we only tell the user.
+4. **Verify before trusting.** Desktop payloads are Minisign-signed and checked by the updater plugin. The sideloaded APK is checked against our signature and its SHA-256, and Android also checks that it was signed with the same key as the installed app.
+5. **Treat release notes as untrusted text**: render as plain text, no HTML, no links that run anything.
+6. **Secrets live only in GitHub Actions secrets** and the owner's offline backup, never in the repo, logs or chat.
+7. **The update logic is a pure TypeScript module** (`src/lib/update/`) with injected adapters (feed fetch, platform plugin, storage), like `src/lib/adaptive/`. The browser, desktop and mobile builds share it and tests can drive it.
+
+## Install matrix
+
+The app detects how it was installed with `getBundleType()` from `@tauri-apps/api/app` (Tauri ≥ 2.5; the bundler stamps the bundle type into the binary), plus two signals the bundle type cannot give:
+
+- **Nix**: the flake repackages the `.deb`, so the stamp says `deb`. The flake's wrapper sets `KANATYPE_INSTALL_KIND=nix` (`gappsWrapperArgs`), and the executable path starting with `/nix/store/` is a fallback check.
+- **Android installer**: `PackageManager.getInstallSourceInfo()` tells us whether Google Play (`com.android.vending`) installed the app or it was sideloaded.
+
+| Install | Detected by | Update channel | What the app does |
+| --- | --- | --- | --- |
+| Windows, NSIS per-user install | bundle type `nsis` | `latest.json`, key `windows-x86_64-nsis` | Downloads and verifies, flushes progress, runs the installer in `passive` mode; Windows closes the app and the installer reopens it. |
+| Windows, MSI (1.x installs) | bundle type `msi` | none | Notice with a link: install the new NSIS build once (uninstall the MSI first). Progress lives in the WebView2 profile keyed by the identifier `me.matuz.kanatype`, so it should carry over; **verify during acceptance**. |
+| Linux AppImage | bundle type `appimage` | `latest.json`, key `linux-x86_64-appimage` | Downloads and verifies, replaces the AppImage file, relaunches (process plugin). Only if the AppImage file is writable; otherwise a notice. |
+| Linux `.deb` installed with apt/dpkg | bundle type `deb`, not Nix | release metadata only | Notice: "KanataType 1.5.0 is available. Update through your package manager or download the new .deb." The updater plugin *can* install `.deb` through `pkexec dpkg -i`; we don't, because the package manager owns those files. |
+| **Nix / NixOS / Home Manager** | `KANATYPE_INSTALL_KIND=nix` or `/nix/store/` path | release metadata only | Notice: "Run `nix flake update kanatype` and rebuild." Never writes to the Nix store. If the flake on `main` hasn't been bumped yet, the notice still shows: the user will get the new version once the CI flake bump lands (see the release pipeline below). |
+| Android, sideloaded APK from GitHub | Android, installer is not Play | `mobile.json`, `android` entry | Downloads the APK into the app cache, checks its SHA-256 and Minisign signature, flushes progress, opens the system installer. Android always asks the user to confirm and refuses an APK signed with another key. The first time, the user must allow "install unknown apps" for KanataType. |
+| Android, Google Play | installer `com.android.vending` | Play In-App Updates API (flexible flow) | Play downloads and installs; the app shows Play's own prompt. Needs a small Kotlin plugin. The Play build must **not** declare `REQUEST_INSTALL_PACKAGES` (Play restricts that permission), so the APK channel is a separate build flavour. |
+| iOS (App Store / TestFlight) | iOS | `mobile.json` `ios` entry (or the App Store lookup API) | Notice with an "Open App Store" button. iOS apps cannot install themselves; the App Store does it. |
+| Browser | not running in Tauri | none | Nothing. The browser build is development-only today; if it is ever hosted as a PWA, a service-worker "reload to update" prompt replaces this. |
+| Development builds | `import.meta.env.DEV` / debug build | none | No checks. |
+
+Unknown or contradictory signals (e.g. bundle type `deb` but running from a writable home directory) are treated as "notice only". The Tauri updater plugin itself is desktop-only (it does not support Android or iOS), so mobile goes through our own small adapter.
+
+## Feeds
+
+Both files are attached to each GitHub release. `https://github.com/Rodrigo-Matuz/kanatype/releases/latest/download/<file>` always points at the newest **published** release; drafts and pre-releases stay invisible.
+
+- **`latest.json`**: the standard Tauri static feed for desktop: `version`, `notes`, `pub_date`, and `platforms` with `windows-x86_64-nsis` and `linux-x86_64-appimage`, each with a URL and the `.sig` content. It also has a generic `windows-x86_64` alias equal to the NSIS entry. The plugin validates every entry in the file, so mobile entries stay out of it.
+- **`mobile.json`**: our own format, read by `src/lib/update/`:
+  ```json
+  {
+    "version": "1.5.0",
+    "notes": "…",
+    "pub_date": "2027-01-10T12:00:00Z",
+    "android": { "url": "…/kanatype_1.5.0_universal.apk", "sha256": "…", "signature": "…", "minSdk": 24 },
+    "ios": { "appStoreUrl": "https://apps.apple.com/app/id…" }
+  }
+  ```
+  The APK `signature` comes from `tauri signer sign` with the same Minisign key as desktop, and is checked in Rust with the `minisign-verify` crate against the public key already in `tauri.conf.json`.
+
+The feeds are **generated in our own job** from the uploaded `.sig` files, not by tauri-action's `uploadUpdaterJson`. The two desktop builds run in parallel, and tauri-action's merging of `latest.json` races when two jobs write it at once. The reference app avoids that by building one platform at a time. Building the file once, after all builds, avoids it without slowing the release.
+
+## User experience
+
+- Start-up check runs about 5 s after launch, never during the first answer. If a newer version exists: a small dot on the header menu button, and a toast shown once per version (remembered in `kanatype-update-seen`).
+- The menu gets an **About & updates** item. It opens a dialog with the current version, the new version, the release notes (first 5 lines, then "Read more") and the action for this install kind:
+  - "Update to 1.5.0", with progress, for NSIS, AppImage and sideloaded APK;
+  - "Open App Store" or Play's own prompt for stores;
+  - the right instruction for apt and Nix;
+  - "Check again" in every case.
+- Before installing: flush the progress saver (`createProgressSaver().flush()`), and use the plugin's Windows `on_before_exit` hook as a second flush, because Windows closes the app when the installer starts.
+- Failures are specific and recoverable: offline, signature rejected, no permission to install unknown apps, installer cancelled. Nothing is retried on its own.
+- All strings in `en` and `pt-BR`; buttons are ≥44 px on touch screens, like the rest of the app.
+
+## Signing and secrets
+
+| Secret (GitHub Actions) | Used for | If lost |
+| --- | --- | --- |
+| `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Signing desktop payloads and the APK for the updater | Installed apps reject every future update; everyone must reinstall manually. |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Signing the APK (Android's own signature) | Android refuses the update; users must uninstall, which **deletes their progress**. |
+| Play upload key / App Store Connect API key | Store uploads, if those channels are chosen | Recoverable through the stores. |
+
+The owner generates the Tauri key once (`bunx tauri signer generate -w ~/.tauri/kanatype.key`). Only the **public** key goes into `tauri.conf.json`. Both private keys are backed up offline before the first signed release. Minisign signing is separate from Windows Authenticode: it does not remove SmartScreen warnings.
+
+## Release pipeline (GitHub Actions)
+
+Triggered by pushing a `v*` tag, as today. New or changed jobs are marked *new*/*changed*.
+
+1. **verify**: tag, `package.json`, `tauri.conf.json`, `Cargo.toml` and `RELEASE.md` versions agree; lint, translations, tests, build. *Changed*: also checks `flake.nix` still parses and its hash line has the expected format.
+2. **draft**: creates the draft release with `RELEASE.md` as notes.
+3. **build** (parallel matrix). Each job uploads its assets and `.sig` files to the draft:
+   - Windows `nsis` (*changed*, was `msi`);
+   - Linux `deb` and `appimage` (*changed*). This job also reports the `.deb`'s SRI hash as an output;
+   - *new*, after the mobile conversion: Android APK for GitHub, and an AAB for Play if chosen;
+   - *new*, after the mobile conversion: iOS on a macOS runner if chosen.
+4. *new* **feeds**: downloads the `.sig` assets and writes `latest.json` and `mobile.json`. Before uploading, it checks that every signature verifies against the committed public key and that every URL points at this tag. It fails rather than publishing a partial feed.
+5. **publish** (*changed*): requires every expected asset including both feeds, then publishes. From this moment, installed apps see the update.
+6. *new* **flake**, after publish. Nix users must not get a version whose `.deb` isn't public yet: unauthenticated `fetchurl` gets 404 for draft assets.
+   1. Download the **public** `.deb` and compute its SRI hash. It must equal the hash from the build job.
+   2. Update `version` and `hash` in `flake.nix`.
+   3. Run `nix build .#default` and `nix flake check` (via `cachix/install-nix-action`). This proves the pinned URL and hash work.
+   4. Commit `chore(flake): bump to vX.Y.Z` to `main` as `github-actions[bot]`. If `main` is protected, open a PR instead.
+
+   The tagged commit itself still pins the previous version; `github:Rodrigo-Matuz/kanatype` (main) gets the new one.
+7. *new* `bun run version X.Y.Z` script: updates the four version files (and `Cargo.lock`) in one commit before tagging. Android `versionCode` is derived from the semver by Tauri.
+
+A tag push is still the only release trigger, and releases still need the owner's explicit approval.
+
+## Batches (each its own tested commits)
+
+1. **Release plumbing** (no UI):
+   - signing key (owner action), public key, `createUpdaterArtifacts`, NSIS per-user, AppImage;
+   - the feeds job and its script with unit tests on fixture `.sig` files;
+   - the flake job, and the version script.
+
+   Released as the bootstrap version that 1.x users install by hand.
+2. **Install-kind detection**: a Rust `install_kind` command (bundle type, Nix env and path, AppImage writability), the flake wrapper variable, and unit tests for every row of the matrix.
+3. **Desktop updater**: the `src/lib/update/` state machine (idle → checking → available → downloading → ready → installing, plus failures) with fake adapters in tests. Then the updater and process plugins with minimal capabilities (`updater:allow-check`, `allow-download`, `allow-install`; `process:allow-restart`). Then the UI and translations.
+4. **Notice-only paths**: apt, Nix, MSI migration, unwritable AppImage.
+5. **Mobile**, after the mobile conversion:
+   - the Android sideload adapter (download, verify, install intent; reviewing or vendoring [`tauri-plugin-android-installer`](https://github.com/iMalFect/tauri-plugin-android-installer) is an option, but it is new and AI-written, so review it first);
+   - the Play flavour with In-App Updates;
+   - the iOS notice.
+6. **Acceptance on real installs**:
+   - Windows VM: NSIS N → N+1 through the button, progress kept;
+   - Linux: AppImage replace and relaunch;
+   - Nix: flake bump and `nixos-rebuild`;
+   - Android device: APK N → N+1 keeps progress, and a wrong-key APK is rejected.
+
+   Signatures and green CI are not this acceptance.
+
+## Decisions needed
+
+- **Drop MSI for NSIS only?** Recommended: NSIS installs per user without an admin prompt, which suits silent updates; MSI users migrate once.
+- **Ship an AppImage?** Needed for in-app updates on Linux outside Debian and Nix.
+- **`.deb`: notice only (recommended) or install through `pkexec`?**
+- **Android: GitHub APK, Google Play, or both?** Both means two build flavours.
+- **iOS at all?** Needs a paid Apple Developer account; updates are App Store-only.
+- **Flake bump: direct bot commit to `main` (as in wallpaper-picker-ui) or a PR?**
+
+## Sources
+
+- Tauri updater plugin (signing, static feed, Windows install modes): <https://v2.tauri.app/plugin/updater/>. The plugin README lists Android and iOS as unsupported.
+- Updater changelog: `.deb`/`.rpm`/MSI support (2.10.0), `install` verifies bytes before installing (2.14): <https://v2.tauri.app/release/updater/all-versions/>
+- `getBundleType()`: <https://v2.tauri.app/reference/javascript/api/namespaceapp>
+- Process plugin (relaunch): <https://v2.tauri.app/plugin/process/>
+- Google Play In-App Updates: <https://developer.android.com/guide/playcore/in-app-updates>
+- Play policy on `REQUEST_INSTALL_PACKAGES`: <https://support.google.com/googleplay/android-developer/answer/12085295>
+- Wallpaper Picker UI updater guide and release workflow (flake bump step): <https://github.com/Rodrigo-Matuz/wallpaper-picker-ui>
