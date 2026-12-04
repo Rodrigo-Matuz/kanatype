@@ -4,10 +4,15 @@ import { HashRouter } from "react-router-dom";
 import { ThemeProvider } from "@/components/theme-provider";
 import { UpdateProvider } from "@/components/update/UpdateProvider";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { installDesktopGuards } from "@/lib/desktopGuards";
+import { isDesktopApp } from "@/lib/platform";
 import App from "./App";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing app root element");
+
+// Development builds keep the menu for Inspect.
+if (isDesktopApp() && import.meta.env.PROD) installDesktopGuards(document);
 
 ReactDOM.createRoot(root).render(
 	<React.StrictMode>
