@@ -218,12 +218,16 @@
 .brand-copy span, .header-section-label, .eyebrow { color: var(--muted-foreground); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; }
 .script-switcher { flex-wrap: wrap; justify-content: center; border: 0; padding: 0; margin: 0; }
 .header-section-label { flex: 1; margin: 0; text-align: center; }
-/* Reference page: brand, a centred page title, actions. The 1fr
+/* Reference page: brand (a "back to practice" button), a centred page title, actions. The 1fr
    side columns keep the title centred on the header whatever the widths of both sides. */
 .app-header[data-mode="table"] { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 .app-header[data-mode="table"] .header-trailing { justify-self: end; }
 .app-header[data-mode="table"] .brand-copy { min-width: 0; }
 .app-header[data-mode="table"] .brand-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brand-home { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.app-header .brand-home { height: auto; }
+.brand-home:hover strong { color: var(--primary); }
+.brand-home:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 .app-header[data-mode="table"] .header-section-label { color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
 .app-header button { border-radius: 0; height: 32px; }
 .practice-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px 20px; }

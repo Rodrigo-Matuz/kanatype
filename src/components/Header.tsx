@@ -75,13 +75,37 @@ export default function Header(props: HeaderProps) {
 				className={nativeWindow ? "header-leading draggable" : "header-leading"}
 				data-tauri-drag-region
 			>
-				<span className="brand-mark" aria-hidden="true" data-tauri-drag-region>
-					カ
-				</span>
-				<div className="brand-copy" data-tauri-drag-region>
-					<strong data-tauri-drag-region>{t("app.brand.name")}</strong>
-					<span data-tauri-drag-region>{t("app.brand.tagline")}</span>
-				</div>
+				{props.mode === "table" ? (
+					// On the reference page the brand doubles as "back to practice". It is not a
+					// drag region: Tauri would start a window drag on mousedown and eat the click.
+					<button
+						type="button"
+						className="brand-home"
+						aria-label={t("app.brand.home")}
+						onClick={() => {
+							setMenuOpen(false);
+							props.onNavigate();
+						}}
+					>
+						<span className="brand-mark" aria-hidden="true">
+							カ
+						</span>
+						<span className="brand-copy">
+							<strong>{t("app.brand.name")}</strong>
+							<span>{t("app.brand.tagline")}</span>
+						</span>
+					</button>
+				) : (
+					<>
+						<span className="brand-mark" aria-hidden="true" data-tauri-drag-region>
+							カ
+						</span>
+						<div className="brand-copy" data-tauri-drag-region>
+							<strong data-tauri-drag-region>{t("app.brand.name")}</strong>
+							<span data-tauri-drag-region>{t("app.brand.tagline")}</span>
+						</div>
+					</>
+				)}
 			</div>
 
 			{props.mode === "practice" ? (
