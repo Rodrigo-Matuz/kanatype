@@ -1,17 +1,12 @@
-# KanataType 1.3.0
+## New
 
-Practice KanataType in Brazilian Portuguese or English. Windows MSI and x86_64 Linux `.deb` installers are attached to this release.
+- **Multiple-choice mode.** Answer by picking from 4 options (2×2) or 9 (3×3) instead of typing. A wrong pick turns red and breaks the streak; the right one turns green and moves on.
+- **Practice that adapts to you.** Characters you miss come back a little more often until they stick, in both typing and choice modes. Choosing from a grid never counts as knowing a character; only typing it right does. Progress stays on your device.
+- **Reset progress** from the menu, with an explanation of what is stored and what a reset does.
+- **Harder, fairer options.** Wrong options are look-alikes and near sounds (ぬ/め, シ/ツ, ka/ga), look-alike kanji meanings (from [similar-kanji](https://github.com/siikamiika/similar-kanji), MIT), and your own past mistakes, instead of random picks.
+- **Copy from the reference.** Click or tap any kana or kanji to copy it; a toast confirms.
+- **Phone-friendly layout.** One-row header with a menu, large tap targets for language, kanji settings and answer mode. On the reference page, the logo, name and tagline lead back to practice, and the page title is centred and easier to read.
 
-## What changed since 1.2.0
+## Changed
 
-- **App language selector.** Switch between English and Brazilian Portuguese from practice or the reference. The choice is saved, and interface copy and accessibility labels come from matching JSON catalogs so contributors can add translations.
-- **Portuguese meaning practice.** Questions and accepted meaning answers follow the selected language. The bundled KANJIDIC2 snapshot provides Portuguese glosses for **1,929** of the 2,211 unofficial JLPT-aligned study kanji. The other **282** N1 kanji remain in the reference, marked untranslated; they are not asked as Portuguese meaning questions or graded against English glosses. Existing hiragana, katakana, and 140 curated romaji-reading questions remain available in both languages.
-- **Language-aware reference and search.** Glosses, controls and search results follow the selected language. Portuguese search does not silently match untranslated English meanings; kanji, Japanese readings, level labels and curated romaji remain searchable. Meaning answers and meaning search ignore accents, while romaji grading stays strict.
-- **Safe language changes during practice.** Switching languages reconciles the active question without counting an answer twice or accepting an old-language answer. Credited answers still advance after the normal delay.
-- **Offline, attributed data.** The Portuguese gloss JSON is reproducibly extracted from the pinned EDRDG KANJIDIC2 snapshot. The [source, coverage, adaptation and licensing notes](https://github.com/Rodrigo-Matuz/kanatype/blob/v1.3.0/docs/DATA_SOURCES.md) distinguish the dictionary's CC BY-SA 4.0 data licence from the software's MIT licence. These N5–N1 groups are community study sets, **not official JLPT requirements**.
-
-## Installation
-
-Download the Windows `.msi` or x86_64 Linux `.deb` below. The executable and Windows upgrade identity remain `kanatype`. The Nix/Home Manager flake is opt-in; its release-pinned Linux package is updated on `main` only after the new `.deb` is published and its hash verified. Until then, the flake still installs the 1.2.0 binary.
-
-[Compare v1.2.0 to v1.3.0](https://github.com/Rodrigo-Matuz/kanatype/compare/v1.2.0...v1.3.0).
+- **Kanji practice is meaning-only.** The 140 curated romaji-reading questions were removed. Every kanji is now practised by its JLPT-aligned meaning.
