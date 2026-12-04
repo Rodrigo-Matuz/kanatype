@@ -532,7 +532,7 @@ test("answers are recorded in the background progress store in both answer modes
 	}
 });
 
-test("reset progress asks for confirmation, then clears the stored progress", async () => {
+test("reset progress explains itself in a dialog, then clears the stored progress", async () => {
 	const globals = saveGlobals();
 	const window = new Window({ url: "http://localhost/#/" });
 	window.localStorage.setItem(
@@ -571,18 +571,22 @@ test("reset progress asks for confirmation, then clears the stored progress", as
 		const reset = buttonByName("Reset progress");
 		if (!reset) throw new Error("Missing reset button");
 		await act(async () => reset.click());
-		// Nothing is cleared until the learner confirms.
+		const dialog = () => host.querySelector<HTMLElement>('[role="alertdialog"]');
+		// The dialog explains the algorithm and privacy; nothing is cleared until confirmed.
+		expect(dialog()?.textContent).toContain("small algorithm");
+		expect(dialog()?.textContent).toContain("stored only on this device");
 		expect(window.localStorage.getItem("kanatype-progress-v1")).not.toBeNull();
-		expect(host.textContent).toContain("Reset all practice progress? This can't be undone.");
-		const cancel = buttonByName("Cancel");
-		if (!cancel) throw new Error("Missing cancel");
-		await act(async () => cancel.click());
-		expect(host.textContent).not.toContain("This can't be undone.");
+		const inDialog = (name: string) =>
+			[...(dialog()?.querySelectorAll("button") ?? [])].find(
+				(button) => button.textContent?.trim() === name,
+			);
+		await act(async () => inDialog("Cancel")?.click());
+		expect(dialog()).toBeNull();
+		expect(window.localStorage.getItem("kanatype-progress-v1")).not.toBeNull();
 
 		await act(async () => buttonByName("Reset progress")?.click());
-		const confirm = host.querySelector<HTMLButtonElement>(".reset-confirm button");
-		if (!confirm) throw new Error("Missing confirm");
-		await act(async () => confirm.click());
+		await act(async () => inDialog("Reset progress")?.click());
+		expect(dialog()).toBeNull();
 		expect(window.localStorage.getItem("kanatype-progress-v1")).toBeNull();
 		expect(host.querySelector(".toast")?.textContent).toBe("Progress reset");
 	} finally {

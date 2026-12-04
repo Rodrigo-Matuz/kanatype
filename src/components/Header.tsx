@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
+import ResetProgressDialog from "@/components/ResetProgressDialog";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -45,11 +46,7 @@ export default function Header(props: HeaderProps) {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const menuArea = useRef<HTMLDivElement>(null);
 	const menuToggle = useRef<HTMLButtonElement>(null);
-	// Inline confirmation: native confirm() dialogs are unreliable in mobile webviews.
 	const [confirmReset, setConfirmReset] = useState(false);
-	useEffect(() => {
-		if (!menuOpen) setConfirmReset(false);
-	}, [menuOpen]);
 
 	useEffect(() => {
 		if (!menuOpen) return;
@@ -218,49 +215,24 @@ export default function Header(props: HeaderProps) {
 							{t(isDark ? "app.theme.light" : "app.theme.dark")}
 						</span>
 					</Button>
-					{props.mode === "practice" &&
-						props.onResetProgress &&
-						(confirmReset ? (
-							<fieldset className="reset-confirm">
-								<legend className="sr-only header-menu-label">
-									{t("app.progress.confirm")}
-								</legend>
-								<Button
-									type="button"
-									variant="default"
-									size="sm"
-									onClick={() => {
-										setConfirmReset(false);
-										setMenuOpen(false);
-										props.onResetProgress?.();
-									}}
-								>
-									<RotateCcw aria-hidden="true" size={16} />
-									{t("app.progress.confirmButton")}
-								</Button>
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-									onClick={() => setConfirmReset(false)}
-								>
-									{t("app.progress.cancel")}
-								</Button>
-							</fieldset>
-						) : (
-							<Button
-								type="button"
-								variant="outline"
-								size="icon-sm"
-								aria-label={t("app.progress.reset")}
-								onClick={() => setConfirmReset(true)}
-							>
-								<RotateCcw aria-hidden="true" size={16} />
-								<span className="header-menu-text" aria-hidden="true">
-									{t("app.progress.reset")}
-								</span>
-							</Button>
-						))}
+					{props.mode === "practice" && props.onResetProgress && (
+						<Button
+							type="button"
+							variant="outline"
+							size="icon-sm"
+							aria-label={t("app.progress.reset")}
+							aria-haspopup="dialog"
+							onClick={() => {
+								setMenuOpen(false);
+								setConfirmReset(true);
+							}}
+						>
+							<RotateCcw aria-hidden="true" size={16} />
+							<span className="header-menu-text" aria-hidden="true">
+								{t("app.progress.reset")}
+							</span>
+						</Button>
+					)}
 				</nav>
 				{nativeWindow && (
 					<fieldset className="window-controls">
@@ -295,6 +267,15 @@ export default function Header(props: HeaderProps) {
 					</fieldset>
 				)}
 			</div>
+			{confirmReset && (
+				<ResetProgressDialog
+					onCancel={() => setConfirmReset(false)}
+					onConfirm={() => {
+						setConfirmReset(false);
+						props.mode === "practice" && props.onResetProgress?.();
+					}}
+				/>
+			)}
 		</header>
 	);
 }
