@@ -23,3 +23,8 @@ export function systemConfirmsCopy(userAgent = globalThis.navigator?.userAgent ?
 	const match = /Android (\d+)/i.exec(userAgent);
 	return match !== null && Number(match[1]) >= 13;
 }
+
+/** The primary input is touch, where focusing a field opens the on-screen keyboard. */
+export function touchFirst(): boolean {
+	return globalThis.matchMedia?.("(pointer: coarse)").matches ?? false;
+}

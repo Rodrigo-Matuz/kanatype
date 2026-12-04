@@ -11,7 +11,7 @@ import { curriculumKanji } from "@/data/practice-pool";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Language } from "@/i18n/translation";
 import { copyText } from "@/lib/clipboard";
-import { systemConfirmsCopy } from "@/lib/platform";
+import { systemConfirmsCopy, touchFirst } from "@/lib/platform";
 import { normalizeMeaningAnswer } from "@/lib/practice";
 import type { JapaneseItem, KanaItem } from "@/types";
 
@@ -59,8 +59,10 @@ export default function TablePage() {
 			copied ? "success" : "error",
 		);
 	}
+	// Ready to type with a keyboard; on touch screens that would pop up the on-screen keyboard
+	// over the page, so the search waits for a tap there.
 	useEffect(() => {
-		searchInputRef.current?.focus();
+		if (!touchFirst()) searchInputRef.current?.focus();
 	}, []);
 
 	const filteredItems = useMemo(
