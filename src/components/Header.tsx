@@ -111,7 +111,7 @@ export default function Header(props: HeaderProps) {
 					</Button>
 				</fieldset>
 			) : (
-				<span className="header-section-label">{t("app.header.reference")}</span>
+				<p className="header-section-label">{t("app.header.reference")}</p>
 			)}
 
 			<div className="header-trailing" ref={menuArea}>
