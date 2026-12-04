@@ -133,5 +133,6 @@
 	"update.footer.store": "Installed from an app store. Update KanataType there.",
 	"update.installingAndroid": "Confirm the installation in Android's prompt, then open KanataType again.",
 	"update.permission.explain": "To update here, allow KanataType to install apps once: the button opens Android's “Install unknown apps” setting. Come back afterwards.",
-	"update.permission.allow": "Allow updates"
+	"update.permission.allow": "Allow updates",
+	"app.scrollTop": "Back to top"
 }

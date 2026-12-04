@@ -7,6 +7,7 @@ import ChoiceAnswer from "@/components/ChoiceAnswer";
 import Display from "@/components/Display";
 import Header from "@/components/Header";
 import Input from "@/components/Input";
+import { ScrollToTop } from "@/components/ScrollToTop";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
 import { getPracticePool, type PracticeSelection } from "@/data/practice-pool";
@@ -411,6 +412,7 @@ export default function App() {
 							</section>
 						</main>
 						<Toast toast={toast} />
+						<ScrollToTop />
 						<footer className="app-footer">
 							<span>{t("practice.footer.tagline")}</span>
 							<a

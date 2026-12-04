@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CharacterSection } from "@/components/CharacterSection";
 import Header from "@/components/Header";
+import { ScrollToTop } from "@/components/ScrollToTop";
 import { Toast, useToast } from "@/components/ui/toast";
 import UpdateBanner from "@/components/update/UpdateBanner";
 import { getDataByTypes } from "@/data";
@@ -225,6 +226,7 @@ export default function TablePage() {
 				</details>
 			</main>
 			<Toast toast={toast} />
+			<ScrollToTop />
 		</div>
 	);
 }

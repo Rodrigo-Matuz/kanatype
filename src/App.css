@@ -341,6 +341,11 @@
 .character-card { display: block; width: 100%; font: inherit; color: inherit; cursor: copy; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .character-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .character-card:active { transform: translateY(1px); }
+/* Above the content, below toasts and the update notice. */
+.scroll-top { position: fixed; right: calc(16px + var(--safe-right)); bottom: calc(16px + var(--safe-bottom)); z-index: 60; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); box-shadow: var(--shadow-sm); cursor: pointer; animation: scroll-top-in .16s ease-out; }
+.scroll-top:hover { border-color: var(--foreground); }
+.scroll-top:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@keyframes scroll-top-in { from { opacity: 0; transform: translateY(8px); } }
 .toast-region { position: fixed; left: 50%; bottom: calc(20px + var(--safe-bottom)); z-index: 80; transform: translateX(-50%); pointer-events: none; }
 .toast { display: block; max-width: min(90vw, 360px); padding: 10px 16px; border: 1px solid var(--border); background: var(--foreground); color: var(--background); box-shadow: var(--shadow-sm); font-size: 13px; font-weight: 700; text-align: center; animation: toast-in .18s ease-out; }
 .toast[data-tone="error"] { background: var(--destructive); color: var(--destructive-foreground); }
