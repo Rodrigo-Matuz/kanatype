@@ -11,6 +11,7 @@ import { curriculumKanji } from "@/data/practice-pool";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Language } from "@/i18n/translation";
 import { copyText } from "@/lib/clipboard";
+import { systemConfirmsCopy } from "@/lib/platform";
 import { normalizeMeaningAnswer } from "@/lib/practice";
 import type { JapaneseItem, KanaItem } from "@/types";
 
@@ -52,6 +53,7 @@ export default function TablePage() {
 
 	async function copyCharacter(character: string) {
 		const copied = await copyText(character);
+		if (copied && systemConfirmsCopy()) return;
 		show(
 			t(copied ? "reference.copied" : "reference.copyFailed", { character }),
 			copied ? "success" : "error",
