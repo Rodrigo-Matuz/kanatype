@@ -170,6 +170,9 @@ Interface strings live in [`src/i18n/en.json`](src/i18n/en.json) and [`src/i18n/
 
 ## TODO
 
+- [ ] **In-app updates**: desktop (Windows NSIS, Linux AppImage) and Android APK, with update notices for `.deb` and Nix installs. See the [plan](docs/IN_APP_UPDATER_PLAN.md).
+- [ ] **Android**: an APK on GitHub Releases is planned first.
+- [ ] **Google Play and iOS**: planned only if there is demand. If you would use either, or can help build or test it, please [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) so I know there is interest.
 - [ ] **Settings Page**
   - Themes and user preferences
   - In-app dataset editor (modify characters, add custom entries, etc.)

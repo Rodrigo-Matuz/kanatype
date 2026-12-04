@@ -55,17 +55,18 @@ Both files are attached to each GitHub release. `https://github.com/Rodrigo-Matu
 
 The feeds are **generated in our own job** from the uploaded `.sig` files, not by tauri-action's `uploadUpdaterJson`. The two desktop builds run in parallel, and tauri-action's merging of `latest.json` races when two jobs write it at once. The reference app avoids that by building one platform at a time. Building the file once, after all builds, avoids it without slowing the release.
 
-## User experience
+## User experience (decided)
 
-- Start-up check runs about 5 s after launch, never during the first answer. If a newer version exists: a small dot on the header menu button, and a toast shown once per version (remembered in `kanatype-update-seen`).
-- The menu gets an **About & updates** item. It opens a dialog with the current version, the new version, the release notes (first 5 lines, then "Read more") and the action for this install kind:
-  - "Update to 1.5.0", with progress, for NSIS, AppImage and sideloaded APK;
-  - "Open App Store" or Play's own prompt for stores;
-  - the right instruction for apt and Nix;
-  - "Check again" in every case.
-- Before installing: flush the progress saver (`createProgressSaver().flush()`), and use the plugin's Windows `on_before_exit` hook as a second flush, because Windows closes the app when the installer starts.
-- Failures are specific and recoverable: offline, signature rejected, no permission to install unknown apps, installer cancelled. Nothing is retried on its own.
-- All strings in `en` and `pt-BR`; buttons are ≥44 px on touch screens, like the rest of the app.
+1. **Check:** one silent check a few seconds after launch. If a newer version exists, a toast: "KanataType 1.5.0 is available", with a button that opens the reference page. Shown once per version (`kanatype-update-seen`).
+2. **Reference page:** a "New update v1.5.0" banner with a **Check it out** button.
+3. **Update card** (modal, same style as the reset-progress dialog):
+   - **Header:** "New update v1.5.0".
+   - **Body:** the release notes, rendered with a small Markdown subset: `#`/`##` headings, `-` lists, `**bold**`, `*italic*` and `` `code` ``. It is a tiny text-to-React parser with no HTML passthrough, links shown as text and a length cap, with tests.
+   - **Footer:** what this install can do.
+     - NSIS, AppImage or GitHub APK: "You can update here" and an **Update** button. Before installing, the app flushes progress, then downloads, verifies and installs.
+     - Nix: "Update your flake to get this version" and a single **Copy command** button that copies `nix flake update kanatype`. Nix users know how to rebuild.
+     - apt `.deb`: "Update through your package manager", and a button that copies the release page link.
+4. Failures (offline, bad signature, install cancelled) show inside the card. Nothing is retried automatically. All strings are in `en` and `pt-BR`, and touch targets are ≥44 px.
 
 ## Signing and secrets
 
@@ -124,14 +125,32 @@ A tag push is still the only release trigger, and releases still need the owner'
 
    Signatures and green CI are not this acceptance.
 
-## Decisions needed
+## Decisions (owner, 2026-12-04)
 
-- **Drop MSI for NSIS only?** Recommended: NSIS installs per user without an admin prompt, which suits silent updates; MSI users migrate once.
-- **Ship an AppImage?** Needed for in-app updates on Linux outside Debian and Nix.
-- **`.deb`: notice only (recommended) or install through `pkexec`?**
-- **Android: GitHub APK, Google Play, or both?** Both means two build flavours.
-- **iOS at all?** Needs a paid Apple Developer account; updates are App Store-only.
-- **Flake bump: direct bot commit to `main` (as in wallpaper-picker-ui) or a PR?**
+| Question | Decision |
+| --- | --- |
+| Windows installer | **Drop MSI; ship NSIS `*-setup.exe` (per-user) only.** 1.x MSI users install the NSIS build once (uninstall the MSI first). |
+| AppImage | **Ship it**; it is the Linux in-app-update format. `.deb` stays for apt and the Nix flake. |
+| `.deb` and Nix | **Notice only**, through the update card above. No `pkexec`, and no writes to the Nix store. |
+| Android | **GitHub APK only for now** (sideload channel). Google Play is planned if there is demand (README asks users to say so); it would need a second build flavour without `REQUEST_INSTALL_PACKAGES`. |
+| iOS | **Not supported for now.** It is planned if there is demand (README asks for interest or contributors). |
+| Release flow and flake bump | See below. |
+
+**Release flow** (developer-driven; CI never publishes):
+
+1. The developer runs `bun run version X.Y.Z`, commits, tags `vX.Y.Z` and pushes.
+2. CI verifies (versions agree, lint, tests, build), creates a **draft** named `X.Y.Z` (the version only), builds every target in parallel and generates the feeds.
+   - The draft body is a template with `## New` and `## Fixed` sections.
+   - `RELEASE.md` is retired: notes live only on the release page, as in wallpaper-picker-ui.
+3. The developer writes the notes on the draft (only what was added and fixed) and publishes it.
+4. A workflow on `release: published`:
+   - copies the published notes into `latest.json` and `mobile.json` and re-uploads them. The signatures cover the payloads, not the notes, so they stay valid;
+   - bumps `flake.nix`: it hashes the **public** `.deb`, checks the hash against the build output, and runs `nix build .#default`;
+   - commits `chore(flake): bump to vX.Y.Z` **directly to `main`** as the bot.
+
+   Publishing is the human approval, and the commit is guarded by the hash check and `nix build`, so a PR would add a step without adding a check. If the job fails, the flake simply stays on the previous version and the job can be re-run.
+
+The release pipeline section above still describes the jobs; where it differs, this section wins (e.g. CI no longer publishes).
 
 ## Sources
 
