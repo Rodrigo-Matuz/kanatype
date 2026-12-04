@@ -13,12 +13,13 @@ import {
 	X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ResetProgressDialog from "@/components/ResetProgressDialog";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { languageName, languages } from "@/i18n/translation";
+import { measureHeader } from "@/lib/headerFit";
 import type { ScriptType } from "@/types";
 
 const scriptOptions: ScriptType[] = ["hiragana", "katakana", "kanji"];
@@ -40,9 +41,43 @@ export default function Header(props: HeaderProps) {
 	const { language, setLanguage, t } = useLanguage();
 	const isDark = resolvedTheme === "dark";
 	const nativeWindow = isTauri() ? getCurrentWindow() : null;
-	// Below the mobile breakpoint the secondary actions collapse into this menu (CSS only:
-	// on wider screens the same nav renders inline and the toggle is hidden).
+	// When the one-row header would overflow, the secondary actions collapse into a menu
+	// (data-compact). The full row's required width is measured while it is shown and kept,
+	// so a wider window can bring it back; a language or page change measures again.
+	const headerRef = useRef<HTMLElement>(null);
+	const [compact, setCompact] = useState(false);
+	const requiredWidth = useRef<number | null>(null);
 	const [menuOpen, setMenuOpen] = useState(false);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the copy changes
+	useLayoutEffect(() => {
+		requiredWidth.current = null;
+		setCompact(false);
+	}, [language, props.mode]);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a language change must re-measure even when compact stays false
+	useLayoutEffect(() => {
+		const header = headerRef.current;
+		if (!header) return;
+		let active = true;
+		const update = () => {
+			if (!active) return;
+			if (!compact) requiredWidth.current = measureHeader(header, props.mode === "table");
+			if (requiredWidth.current === null || requiredWidth.current <= 0) return;
+			const next = header.clientWidth < requiredWidth.current;
+			if (next !== compact) setCompact(next);
+		};
+		update();
+		const observer = typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
+		observer?.observe(header);
+		// Web fonts can change the widths after the first measurement.
+		void globalThis.document?.fonts?.ready.then(update);
+		return () => {
+			active = false;
+			observer?.disconnect();
+		};
+	}, [compact, language, props.mode]);
+	useEffect(() => {
+		if (!compact) setMenuOpen(false);
+	}, [compact]);
 	const menuArea = useRef<HTMLDivElement>(null);
 	const menuToggle = useRef<HTMLButtonElement>(null);
 	const [confirmReset, setConfirmReset] = useState(false);
@@ -66,7 +101,12 @@ export default function Header(props: HeaderProps) {
 	}, [menuOpen]);
 
 	return (
-		<header className="app-header" data-mode={props.mode}>
+		<header
+			ref={headerRef}
+			className="app-header"
+			data-mode={props.mode}
+			data-compact={compact ? "true" : undefined}
+		>
 			<div
 				className={nativeWindow ? "header-leading draggable" : "header-leading"}
 				data-tauri-drag-region
