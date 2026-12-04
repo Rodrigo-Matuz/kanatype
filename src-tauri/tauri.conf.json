@@ -25,13 +25,20 @@
 	},
 	"bundle": {
 		"active": true,
-		"targets": "all",
+		"targets": [
+			"nsis",
+			"deb",
+			"appimage"
+		],
 		"category": "Education",
 		"shortDescription": "Practice Japanese kana and kanji with instant feedback",
 		"longDescription": "Learn hiragana, katakana, and kanji through focused typing practice and a searchable character reference.",
 		"windows": {
 			"wix": {
 				"upgradeCode": "4a81f750-67a4-572a-93b4-49a799f93c81"
+			},
+			"nsis": {
+				"installMode": "currentUser"
 			}
 		},
 		"icon": [
@@ -40,6 +47,18 @@
 			"icons/128x128@2x.png",
 			"icons/icon.icns",
 			"icons/icon.ico"
-		]
+		],
+		"createUpdaterArtifacts": true
+	},
+	"plugins": {
+		"updater": {
+			"pubkey": "REPLACE_WITH_UPDATER_PUBLIC_KEY",
+			"endpoints": [
+				"https://github.com/Rodrigo-Matuz/kanatype/releases/latest/download/latest.json"
+			],
+			"windows": {
+				"installMode": "passive"
+			}
+		}
 	}
 }
