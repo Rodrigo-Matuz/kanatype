@@ -20,6 +20,7 @@ import { SegmentedControl } from "@/components/ui/segmented";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { languageName, languages } from "@/i18n/translation";
 import { measureHeader } from "@/lib/headerFit";
+import { attachWindowDrag } from "@/lib/windowDrag";
 import type { ScriptType } from "@/types";
 
 const scriptOptions: ScriptType[] = ["hiragana", "katakana", "kanji"];
@@ -78,6 +79,12 @@ export default function Header(props: HeaderProps) {
 	useEffect(() => {
 		if (!compact) setMenuOpen(false);
 	}, [compact]);
+	// Desktop app: the whole header moves the window (hold and move); clicks still click.
+	useEffect(() => {
+		const header = headerRef.current;
+		if (!header || !isTauri()) return;
+		return attachWindowDrag(header, getCurrentWindow());
+	}, []);
 	const menuArea = useRef<HTMLDivElement>(null);
 	const menuToggle = useRef<HTMLButtonElement>(null);
 	const [confirmReset, setConfirmReset] = useState(false);
@@ -107,13 +114,9 @@ export default function Header(props: HeaderProps) {
 			data-mode={props.mode}
 			data-compact={compact ? "true" : undefined}
 		>
-			<div
-				className={nativeWindow ? "header-leading draggable" : "header-leading"}
-				data-tauri-drag-region
-			>
+			<div className="header-leading">
 				{props.mode === "table" ? (
-					// On the reference page the brand doubles as "back to practice". It is not a
-					// drag region: Tauri would start a window drag on mousedown and eat the click.
+					// On the reference page the brand doubles as "back to practice".
 					<button
 						type="button"
 						className="brand-home"
@@ -133,12 +136,12 @@ export default function Header(props: HeaderProps) {
 					</button>
 				) : (
 					<>
-						<span className="brand-mark" aria-hidden="true" data-tauri-drag-region>
+						<span className="brand-mark" aria-hidden="true">
 							カ
 						</span>
-						<div className="brand-copy" data-tauri-drag-region>
-							<strong data-tauri-drag-region>{t("app.brand.name")}</strong>
-							<span data-tauri-drag-region>{t("app.brand.tagline")}</span>
+						<div className="brand-copy">
+							<strong>{t("app.brand.name")}</strong>
+							<span>{t("app.brand.tagline")}</span>
 						</div>
 					</>
 				)}

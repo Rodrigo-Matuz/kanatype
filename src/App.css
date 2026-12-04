@@ -201,7 +201,7 @@
 
 /* App layout */
 .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
-.app-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px 24px; padding: 16px clamp(20px, 4vw, 48px); border-bottom: 1px solid var(--border); }
+.app-header { user-select: none; -webkit-user-select: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px 24px; padding: 16px clamp(20px, 4vw, 48px); border-bottom: 1px solid var(--border); }
 .header-leading, .header-actions, .script-switcher { display: flex; align-items: center; gap: 10px; }
 .app-header > * { flex: none; }
 .app-header:not([data-compact]) .brand-copy > *, .app-header:not([data-compact]) .script-switcher { white-space: nowrap; flex-wrap: nowrap; }
