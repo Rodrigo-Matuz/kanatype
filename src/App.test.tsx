@@ -13,6 +13,14 @@ function render(path: string, language: Language = "en") {
 	);
 }
 
+/** The language whose toggle in the header language switch is pressed. */
+function pressedLanguage(html: string) {
+	const pressed = [...html.matchAll(/<button[^>]*>/g)]
+		.map((match) => match[0])
+		.find((tag) => tag.includes('aria-pressed="true"') && /\blang="/.test(tag));
+	return pressed?.match(/\blang="([^"]+)"/)?.[1];
+}
+
 test("Portuguese practice renders translated shell and a visible language selector", () => {
 	const html = render("/", "pt-BR");
 	expect(html).toContain("Aprenda um caractere de cada vez.");
@@ -20,7 +28,7 @@ test("Portuguese practice renders translated shell and a visible language select
 	expect(html).toContain("Navegação do aplicativo");
 	expect(html).toContain("Progresso na prática");
 	expect(html).toContain("Idioma");
-	expect(html).toContain('value="pt-BR" selected=""');
+	expect(pressedLanguage(html)).toBe("pt-BR");
 	expect(html).toContain("Português (Brasil)");
 	expect(html).toContain("カ");
 	expect(html).toContain("KanataType");
@@ -30,7 +38,7 @@ test("English practice remains the default", () => {
 	const html = render("/");
 	expect(html).toContain("Learn one character at a time.");
 	expect(html).toContain("YOUR JAPANESE PRACTICE SPACE");
-	expect(html).toContain('value="en" selected=""');
+	expect(pressedLanguage(html)).toBe("en");
 });
 
 test("Portuguese reference header also exposes the language selector", () => {
@@ -38,7 +46,7 @@ test("Portuguese reference header also exposes the language selector", () => {
 	expect(html).toContain("REFERÊNCIA DE CARACTERES");
 	expect(html).toContain("Praticar");
 	expect(html).toContain("Idioma");
-	expect(html).toContain('value="pt-BR" selected=""');
+	expect(pressedLanguage(html)).toBe("pt-BR");
 });
 
 test("practice starts with kana reading, without hiding the script selector", () => {

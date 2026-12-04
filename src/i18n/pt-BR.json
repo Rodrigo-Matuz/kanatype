@@ -8,6 +8,8 @@
 	"app.navigation.label": "Navegação do aplicativo",
 	"app.navigation.practice": "Praticar",
 	"app.navigation.reference": "Referência",
+	"app.menu.open": "Abrir menu",
+	"app.menu.close": "Fechar menu",
 	"app.scripts.legend": "Sistemas de escrita para praticar",
 	"app.scripts.hiragana": "Hiragana",
 	"app.scripts.katakana": "Katakana",

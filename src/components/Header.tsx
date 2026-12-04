@@ -1,13 +1,16 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ArrowLeft, BookOpen, Layers3, Maximize2, Minus, Moon, Sun, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Layers3, Maximize2, Menu, Minus, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Language } from "@/i18n/translation";
 import type { ScriptType } from "@/types";
 
 const scriptOptions: ScriptType[] = ["hiragana", "katakana", "kanji"];
+const languages: Language[] = ["en", "pt-BR"];
 
 type HeaderProps =
 	| {
@@ -24,6 +27,29 @@ export default function Header(props: HeaderProps) {
 	const { language, setLanguage, t } = useLanguage();
 	const isDark = resolvedTheme === "dark";
 	const nativeWindow = isTauri() ? getCurrentWindow() : null;
+	// Below the mobile breakpoint the secondary actions collapse into this menu (CSS only:
+	// on wider screens the same nav renders inline and the toggle is hidden).
+	const [menuOpen, setMenuOpen] = useState(false);
+	const menuArea = useRef<HTMLDivElement>(null);
+	const menuToggle = useRef<HTMLButtonElement>(null);
+
+	useEffect(() => {
+		if (!menuOpen) return;
+		function onPointerDown(event: PointerEvent) {
+			if (!menuArea.current?.contains(event.target as Node)) setMenuOpen(false);
+		}
+		function onKeyDown(event: KeyboardEvent) {
+			if (event.key !== "Escape") return;
+			setMenuOpen(false);
+			menuToggle.current?.focus();
+		}
+		document.addEventListener("pointerdown", onPointerDown);
+		document.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("pointerdown", onPointerDown);
+			document.removeEventListener("keydown", onKeyDown);
+		};
+	}, [menuOpen]);
 
 	return (
 		<header className="app-header">
@@ -62,49 +88,95 @@ export default function Header(props: HeaderProps) {
 						onClick={props.onSelectAll}
 						aria-label={t("app.scripts.allLabel")}
 					>
-						<Layers3 aria-hidden="true" size={16} /> {t("app.scripts.all")}
+						<Layers3 aria-hidden="true" size={16} />{" "}
+						<span className="script-all-text">{t("app.scripts.all")}</span>
 					</Button>
 				</fieldset>
 			) : (
 				<span className="header-section-label">{t("app.header.reference")}</span>
 			)}
 
-			<nav className="header-actions" aria-label={t("app.navigation.label")}>
-				<label htmlFor="app-language" className="sr-only">
-					{t("app.language.label")}
-				</label>
-				<select
-					id="app-language"
-					aria-label={t("app.language.label")}
-					value={language}
-					onChange={(event) => setLanguage(event.target.value as Language)}
-				>
-					<option value="en">{t("app.language.en")}</option>
-					<option value="pt-BR">{t("app.language.pt-BR")}</option>
-				</select>
-				<Button type="button" variant="outline" size="sm" onClick={props.onNavigate}>
-					{props.mode === "table" ? (
-						<ArrowLeft aria-hidden="true" size={16} />
-					) : (
-						<BookOpen aria-hidden="true" size={16} />
-					)}
-					{props.mode === "table"
-						? t("app.navigation.practice")
-						: t("app.navigation.reference")}
-				</Button>
+			<div className="header-trailing" ref={menuArea}>
 				<Button
+					ref={menuToggle}
 					type="button"
 					variant="outline"
 					size="icon-sm"
-					onClick={() => setTheme(isDark ? "light" : "dark")}
-					aria-label={t(isDark ? "app.theme.light" : "app.theme.dark")}
+					className="header-menu-toggle"
+					aria-expanded={menuOpen}
+					aria-controls="header-menu"
+					aria-label={t(menuOpen ? "app.menu.close" : "app.menu.open")}
+					onClick={() => setMenuOpen((open) => !open)}
 				>
-					{isDark ? (
-						<Sun aria-hidden="true" size={18} />
+					{menuOpen ? (
+						<X aria-hidden="true" size={18} />
 					) : (
-						<Moon aria-hidden="true" size={18} />
+						<Menu aria-hidden="true" size={18} />
 					)}
 				</Button>
+				<nav
+					id="header-menu"
+					className={menuOpen ? "header-actions is-open" : "header-actions"}
+					aria-label={t("app.navigation.label")}
+				>
+					<SegmentedControl
+						className="language-switch"
+						legend={t("app.language.label")}
+						legendClassName="sr-only header-menu-label"
+						value={language}
+						onChange={setLanguage}
+						options={languages.map((code) => ({
+							value: code,
+							lang: code,
+							// Compact code inline on desktop; the full name is the accessible
+							// name everywhere and the visible label in the mobile menu.
+							label: (
+								<>
+									<span className="language-short" aria-hidden="true">
+										{code === "en" ? "EN" : "PT"}
+									</span>
+									<span className="language-full">
+										{t(`app.language.${code}`)}
+									</span>
+								</>
+							),
+						}))}
+					/>
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={() => {
+							setMenuOpen(false);
+							props.onNavigate();
+						}}
+					>
+						{props.mode === "table" ? (
+							<ArrowLeft aria-hidden="true" size={16} />
+						) : (
+							<BookOpen aria-hidden="true" size={16} />
+						)}
+						{props.mode === "table"
+							? t("app.navigation.practice")
+							: t("app.navigation.reference")}
+					</Button>
+					<Button
+						type="button"
+						variant="outline"
+						size="icon-sm"
+						onClick={() => setTheme(isDark ? "light" : "dark")}
+						aria-label={t(isDark ? "app.theme.light" : "app.theme.dark")}
+					>
+						{isDark ? (
+							<Sun aria-hidden="true" size={18} />
+						) : (
+							<Moon aria-hidden="true" size={18} />
+						)}
+						<span className="header-menu-text" aria-hidden="true">
+							{t(isDark ? "app.theme.light" : "app.theme.dark")}
+						</span>
+					</Button>
+				</nav>
 				{nativeWindow && (
 					<fieldset className="window-controls">
 						<legend className="sr-only">{t("app.window.legend")}</legend>
@@ -137,7 +209,7 @@ export default function Header(props: HeaderProps) {
 						</Button>
 					</fieldset>
 				)}
-			</nav>
+			</div>
 		</header>
 	);
 }

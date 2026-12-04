@@ -8,6 +8,8 @@
 	"app.navigation.label": "App navigation",
 	"app.navigation.practice": "Practice",
 	"app.navigation.reference": "Reference",
+	"app.menu.open": "Open menu",
+	"app.menu.close": "Close menu",
 	"app.scripts.legend": "Practice scripts",
 	"app.scripts.hiragana": "Hiragana",
 	"app.scripts.katakana": "Katakana",

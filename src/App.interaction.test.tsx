@@ -59,12 +59,11 @@ test("changing language updates the mounted app and persists the choice", async 
 			);
 		});
 		expect(host.textContent).toContain("Learn one character at a time.");
-		const select = host.querySelector<HTMLSelectElement>("#app-language");
-		if (!select) throw new Error("Missing language selector");
-		await act(async () => {
-			select.value = "pt-BR";
-			select.dispatchEvent(new Event("change", { bubbles: true }));
-		});
+		const portuguese = host.querySelector<HTMLButtonElement>(
+			'.language-switch button[lang="pt-BR"]',
+		);
+		if (!portuguese) throw new Error("Missing language selector");
+		await act(async () => portuguese.click());
 		expect(host.textContent).toContain("Aprenda um caractere de cada vez.");
 		expect(window.localStorage.getItem("kanatype-language")).toBe("pt-BR");
 		expect(window.document.documentElement.lang).toBe("pt-BR");
@@ -122,12 +121,11 @@ test("switching language after a credited answer cancels the old advance without
 			form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 		});
 		expect(host.textContent).toContain("1 answered");
-		const select = host.querySelector<HTMLSelectElement>("#app-language");
-		if (!select) throw new Error("Missing language selector");
-		await act(async () => {
-			select.value = "pt-BR";
-			select.dispatchEvent(new Event("change", { bubbles: true }));
-		});
+		const portuguese = host.querySelector<HTMLButtonElement>(
+			'.language-switch button[lang="pt-BR"]',
+		);
+		if (!portuguese) throw new Error("Missing language selector");
+		await act(async () => portuguese.click());
 		expect(host.textContent).toContain("1 respondidos");
 		expect(host.querySelector(".character-glyph")?.textContent).not.toBe(firstGlyph);
 		await act(async () => {
@@ -186,12 +184,11 @@ test("switching an untranslated N1 meaning question to Portuguese picks an eligi
 			hiragana.click();
 		});
 		expect(host.querySelector(".character-glyph")?.textContent).toBe("藤");
-		const select = host.querySelector<HTMLSelectElement>("#app-language");
-		if (!select) throw new Error("Missing language selector");
-		await act(async () => {
-			select.value = "pt-BR";
-			select.dispatchEvent(new Event("change", { bubbles: true }));
-		});
+		const portuguese = host.querySelector<HTMLButtonElement>(
+			'.language-switch button[lang="pt-BR"]',
+		);
+		if (!portuguese) throw new Error("Missing language selector");
+		await act(async () => portuguese.click());
 		expect(host.querySelector(".character-glyph")?.textContent).not.toBe("藤");
 		expect(host.textContent).toContain("950 perguntas de kanji");
 		expect(host.textContent).toContain("SIGNIFICADO EM PORTUGUÊS");
@@ -361,12 +358,11 @@ test("choice mode survives switching an untranslated N1 question to Portuguese",
 			hiragana.click();
 		});
 		expect(host.querySelector(".character-glyph")?.textContent).toBe("藤");
-		const select = host.querySelector<HTMLSelectElement>("#app-language");
-		if (!select) throw new Error("Missing language selector");
-		await act(async () => {
-			select.value = "pt-BR";
-			select.dispatchEvent(new Event("change", { bubbles: true }));
-		});
+		const portuguese = host.querySelector<HTMLButtonElement>(
+			'.language-switch button[lang="pt-BR"]',
+		);
+		if (!portuguese) throw new Error("Missing language selector");
+		await act(async () => portuguese.click());
 		expect(host.querySelector(".character-glyph")?.textContent).not.toBe("藤");
 		expect(host.textContent).toContain("950 perguntas de kanji");
 		expect(host.textContent).toContain("SIGNIFICADO EM PORTUGUÊS");
@@ -375,6 +371,78 @@ test("choice mode survives switching an untranslated N1 question to Portuguese",
 	} finally {
 		await act(async () => root.unmount());
 		Math.random = random;
+		window.happyDOM.cancelAsync();
+		restoreGlobals(globals);
+	}
+});
+
+test("the header menu opens, closes on Escape or an outside tap, and closes after navigating", async () => {
+	const globals = saveGlobals();
+	const window = new Window({ url: "http://localhost/#/" });
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+	});
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	const toggle = () => {
+		const button = host.querySelector<HTMLButtonElement>(".header-menu-toggle");
+		if (!button) throw new Error("Missing menu toggle");
+		return button;
+	};
+	const menuOpen = () => host.querySelector("#header-menu")?.classList.contains("is-open");
+	try {
+		await act(async () => {
+			root.render(
+				<LanguageProvider>
+					<MemoryRouter>
+						<App />
+					</MemoryRouter>
+				</LanguageProvider>,
+			);
+		});
+		// Script toggles stay outside the menu for quick access.
+		expect(host.querySelector("#header-menu .script-switcher")).toBeNull();
+		expect(host.querySelector("#header-menu .language-switch")).not.toBeNull();
+		expect(toggle().getAttribute("aria-expanded")).toBe("false");
+
+		await act(async () => toggle().click());
+		expect(menuOpen()).toBe(true);
+		expect(toggle().getAttribute("aria-expanded")).toBe("true");
+		expect(toggle().getAttribute("aria-label")).toBe("Close menu");
+		await act(async () => {
+			window.document.dispatchEvent(
+				new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+			);
+		});
+		expect(menuOpen()).toBe(false);
+
+		await act(async () => toggle().click());
+		await act(async () => {
+			window.document.body.dispatchEvent(
+				new window.PointerEvent("pointerdown", { bubbles: true }),
+			);
+		});
+		expect(menuOpen()).toBe(false);
+
+		await act(async () => toggle().click());
+		const reference = [...host.querySelectorAll<HTMLButtonElement>("#header-menu button")].find(
+			(button) => button.textContent?.includes("Reference"),
+		);
+		if (!reference) throw new Error("Missing reference button");
+		await act(async () => reference.click());
+		expect(host.textContent).toContain("Character reference.");
+		expect(menuOpen()).toBe(false);
+	} finally {
+		await act(async () => root.unmount());
 		window.happyDOM.cancelAsync();
 		restoreGlobals(globals);
 	}
