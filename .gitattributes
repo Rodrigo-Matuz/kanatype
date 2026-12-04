@@ -1,0 +1,2 @@
+# Pinned data sources are verified by SHA-256: keep their bytes identical on every platform.
+data/sources/** -text
