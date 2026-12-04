@@ -7,6 +7,8 @@ type Props = {
 	title: string;
 	/** Array of items to display in this section */
 	items: JapaneseItem[];
+	/** Called with the glyph when a card is clicked or tapped */
+	onCopy?: (character: string) => void;
 };
 
 /**
@@ -19,7 +21,7 @@ type Props = {
  * - Uses responsive grid layout
  * - Generates stable React keys for each card
  */
-export function CharacterSection({ title, items }: Props) {
+export function CharacterSection({ title, items, onCopy }: Props) {
 	if (items.length === 0) return null;
 
 	return (
@@ -34,7 +36,7 @@ export function CharacterSection({ title, items }: Props) {
 							? `${item.type}-${item.kanji}`
 							: `${item.type}-${item.kana}`;
 
-					return <CharacterCard key={uniqueKey} item={item} />;
+					return <CharacterCard key={uniqueKey} item={item} onCopy={onCopy} />;
 				})}
 			</div>
 		</section>

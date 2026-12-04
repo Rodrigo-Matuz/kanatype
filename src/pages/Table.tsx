@@ -3,11 +3,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CharacterSection } from "@/components/CharacterSection";
 import Header from "@/components/Header";
+import { Toast, useToast } from "@/components/ui/toast";
 import { getDataByTypes } from "@/data";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { curriculumKanji } from "@/data/practice-pool";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Language } from "@/i18n/translation";
+import { copyText } from "@/lib/clipboard";
 import { normalizeMeaningAnswer } from "@/lib/practice";
 import type { JapaneseItem, KanaItem } from "@/types";
 
@@ -45,6 +47,15 @@ export default function TablePage() {
 	const [search, setSearch] = useState("");
 	const [visibleKanji, setVisibleKanji] = useState(120);
 	const searchInputRef = useRef<HTMLInputElement>(null);
+	const { toast, show } = useToast();
+
+	async function copyCharacter(character: string) {
+		const copied = await copyText(character);
+		show(
+			t(copied ? "reference.copied" : "reference.copyFailed", { character }),
+			copied ? "success" : "error",
+		);
+	}
 	useEffect(() => {
 		searchInputRef.current?.focus();
 	}, []);
@@ -104,14 +115,17 @@ export default function TablePage() {
 					<CharacterSection
 						title={t("reference.section.hiragana")}
 						items={hiraganaItems}
+						onCopy={copyCharacter}
 					/>
 					<CharacterSection
 						title={t("reference.section.katakana")}
 						items={katakanaItems}
+						onCopy={copyCharacter}
 					/>
 					<CharacterSection
 						title={t("reference.section.kanji")}
 						items={kanjiItems.slice(0, visibleKanji)}
+						onCopy={copyCharacter}
 					/>
 					{kanjiItems.length > visibleKanji && (
 						<button
@@ -185,6 +199,7 @@ export default function TablePage() {
 					</p>
 				</details>
 			</main>
+			<Toast toast={toast} />
 		</div>
 	);
 }
