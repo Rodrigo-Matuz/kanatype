@@ -206,6 +206,9 @@
 
 /* App layout */
 .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+/* Opaque strip behind the phone's status bar: the header scrolls away, and nothing should then
+   show under the clock and icons. Zero height where there is no status bar to cover. */
+.app-shell::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 60; height: var(--safe-top); background: var(--background); pointer-events: none; }
 .app-header { user-select: none; -webkit-user-select: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px 24px; padding: calc(16px + var(--safe-top)) calc(clamp(20px, 4vw, 48px) + var(--safe-right)) 16px calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-bottom: 1px solid var(--border); }
 .header-leading, .header-actions, .script-switcher { display: flex; align-items: center; gap: 10px; }
 .app-header > * { flex: none; }
