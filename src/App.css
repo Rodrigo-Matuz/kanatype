@@ -3,6 +3,11 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* System-bar insets: the browser's own, or set natively by the Android app (MainActivity.kt). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
   --background: oklch(0.9079 0 0);
   --foreground: oklch(0.1579 0 0);
   --card: oklch(0.8845 0 0);
@@ -201,7 +206,7 @@
 
 /* App layout */
 .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
-.app-header { user-select: none; -webkit-user-select: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px 24px; padding: 16px clamp(20px, 4vw, 48px); border-bottom: 1px solid var(--border); }
+.app-header { user-select: none; -webkit-user-select: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px 24px; padding: calc(16px + var(--safe-top)) calc(clamp(20px, 4vw, 48px) + var(--safe-right)) 16px calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-bottom: 1px solid var(--border); }
 .header-leading, .header-actions, .script-switcher { display: flex; align-items: center; gap: 10px; }
 .app-header > * { flex: none; }
 .app-header:not([data-compact]) .brand-copy > *, .app-header:not([data-compact]) .script-switcher { white-space: nowrap; flex-wrap: nowrap; }
@@ -216,7 +221,7 @@
 .dialog-note svg { flex: none; margin-top: 2px; color: var(--primary); }
 .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .dialog-actions button { border-radius: 0; }
-.update-notice { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 65; display: flex; align-items: center; gap: 10px; max-width: min(calc(100vw - 32px), 420px); padding: 10px 10px 10px 14px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); font-size: 14px; animation: toast-in .18s ease-out; }
+.update-notice { position: fixed; right: 16px; bottom: calc(16px + var(--safe-bottom)); z-index: 65; display: flex; align-items: center; gap: 10px; max-width: min(calc(100vw - 32px), 420px); padding: 10px 10px 10px 14px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); font-size: 14px; animation: toast-in .18s ease-out; }
 .update-notice span { flex: 1; }
 .update-notice button { border-radius: 0; }
 .update-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; padding: 12px 14px; border: 1px solid var(--primary); background: color-mix(in oklab, var(--primary) 8%, var(--card)); }
@@ -317,7 +322,7 @@
 @media (pointer: coarse), (max-width: 760px) { .segmented-control button { min-height: 44px; } .app-header .segmented-control button { min-height: 44px; } }
 .practice-stats { display: flex; gap: 24px; width: min(100%, 660px); color: var(--muted-foreground); font-size: 12px; }
 .practice-stats strong { color: var(--foreground); font-size: 16px; }
-.app-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px clamp(20px, 4vw, 48px); border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 11px; }
+.app-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px calc(clamp(20px, 4vw, 48px) + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 11px; }
 .app-footer a { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
 .app-footer a:hover { color: var(--primary); }
 .load-kanji { display: block; width: 100%; min-height: 40px; margin: 20px 0; border: 1px solid var(--border); color: var(--foreground); background: var(--card); cursor: pointer; font-weight: 700; }
@@ -336,14 +341,14 @@
 .character-card { display: block; width: 100%; font: inherit; color: inherit; cursor: copy; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .character-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .character-card:active { transform: translateY(1px); }
-.toast-region { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 80; transform: translateX(-50%); pointer-events: none; }
+.toast-region { position: fixed; left: 50%; bottom: calc(20px + var(--safe-bottom)); z-index: 80; transform: translateX(-50%); pointer-events: none; }
 .toast { display: block; max-width: min(90vw, 360px); padding: 10px 16px; border: 1px solid var(--border); background: var(--foreground); color: var(--background); box-shadow: var(--shadow-sm); font-size: 13px; font-weight: 700; text-align: center; animation: toast-in .18s ease-out; }
 .toast[data-tone="error"] { background: var(--destructive); color: var(--destructive-foreground); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .empty-results { padding: 40px 0; color: var(--muted-foreground); text-align: center; }
 /* Compact header: Header sets data-compact when the one-row header would overflow (any window
    width or language). Logo mark, script toggles (quick access), then a menu with the rest. */
-.app-header[data-compact="true"] { flex-wrap: nowrap; gap: 8px; padding: 10px 12px; }
+.app-header[data-compact="true"] { flex-wrap: nowrap; gap: 8px; padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) 10px calc(12px + var(--safe-left)); }
 .app-header[data-compact="true"] .header-leading { flex: 0 0 auto; min-width: 0; }
 .app-header[data-compact="true"] .brand-copy { display: none; }
 .app-header[data-compact="true"] .brand-mark { width: 40px; height: 40px; }
@@ -389,7 +394,7 @@
   .practice-card { padding-top: 16px; padding-bottom: 16px; }
   .character-display { min-height: 116px; }
   .character-glyph { font-size: clamp(80px, 15vh, 120px); }
-  .app-footer { padding-top: 8px; padding-bottom: 8px; }
+  .app-footer { padding-top: 8px; padding-bottom: calc(8px + var(--safe-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }

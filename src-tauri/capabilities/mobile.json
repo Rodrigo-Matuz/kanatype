@@ -17,6 +17,7 @@
     "android-installer:allow-allow",
     "android-installer:allow-fetch",
     "android-installer:allow-download",
-    "android-installer:allow-install"
+    "android-installer:allow-install",
+    "android-system-bars:allow-appearance"
   ]
 }

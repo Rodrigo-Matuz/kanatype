@@ -12,7 +12,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { isMobileDevice } from "@/lib/platform";
+import { isAndroidApp, isMobileDevice } from "@/lib/platform";
 import {
 	createUpdater,
 	type InstallKind,
@@ -58,9 +58,7 @@ async function defaultAdapter(): Promise<UpdateAdapter | null> {
 	if (!isTauri()) return null;
 	if (isMobileDevice()) {
 		const { androidUpdateAdapter } = await import("@/lib/update/android");
-		return /Android/i.test(globalThis.navigator?.userAgent ?? "")
-			? androidUpdateAdapter()
-			: null;
+		return isAndroidApp() ? androidUpdateAdapter() : null;
 	}
 	const { nativeUpdateAdapter } = await import("@/lib/update/native");
 	return nativeUpdateAdapter();

@@ -1,4 +1,5 @@
 import { ThemeProvider as NextThemesProvider } from "next-themes";
+import { SystemBars } from "./SystemBars";
 
 /**
  * Global theme provider for the application
@@ -43,6 +44,7 @@ export function ThemeProvider({
 			 */
 			enableSystem
 		>
+			<SystemBars />
 			{children}
 		</NextThemesProvider>
 	);

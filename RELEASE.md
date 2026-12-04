@@ -1,5 +1,6 @@
 ## New
 
+- **Android app.** Download `KanataType_<version>_arm64.apk` from the release (Android 7.0 or newer, 64-bit ARM phones). It updates itself from inside the app; Android asks once to allow installing updates, then confirms each one.
 - **RPM package** for Fedora, openSUSE and other RPM-based distributions, next to the `.deb` and AppImage.
 - **Remembers the window.** KanataType reopens at its last size and position, on the same monitor, and maximized if you left it that way.
 

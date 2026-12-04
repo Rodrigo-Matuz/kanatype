@@ -28,7 +28,9 @@ pub fn run() {
             Ok(())
         });
     #[cfg(target_os = "android")]
-    let builder = builder.plugin(mobile_update::init());
+    let builder = builder
+        .plugin(mobile_update::init())
+        .plugin(mobile_update::system_bars());
     builder
         .invoke_handler(tauri::generate_handler![
             install_kind::install_kind,

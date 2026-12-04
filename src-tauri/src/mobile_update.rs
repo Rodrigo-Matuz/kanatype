@@ -38,6 +38,17 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .build()
 }
 
+/// Lets the page match the status/navigation bar icon colour to its theme (SystemBarsPlugin.kt).
+#[cfg(target_os = "android")]
+pub fn system_bars<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("android-system-bars")
+        .setup(|_app, api| {
+            api.register_android_plugin("me.matuz.kanatype", "SystemBarsPlugin")?;
+            Ok(())
+        })
+        .build()
+}
+
 #[tauri::command]
 pub async fn verify_update(
     app: tauri::AppHandle,

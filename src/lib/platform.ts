@@ -9,3 +9,8 @@ export function isMobileDevice(): boolean {
 export function isDesktopApp(): boolean {
 	return isTauri() && !isMobileDevice();
 }
+
+/** The Android app (as opposed to a mobile browser). */
+export function isAndroidApp(): boolean {
+	return isTauri() && /Android/i.test(globalThis.navigator?.userAgent ?? "");
+}
