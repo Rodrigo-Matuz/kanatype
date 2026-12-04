@@ -384,6 +384,7 @@ export default function App() {
 										currentItem={currentItem}
 										pool={practicePool}
 										count={answerSettings.choices}
+										progress={tracker.progress()}
 										onCorrect={handleCorrect}
 										onSkip={handleSkip}
 										onWrong={handleWrong}

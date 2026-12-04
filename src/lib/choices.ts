@@ -2,8 +2,11 @@ import { getDataByTypes } from "@/data";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { curriculumKanji } from "@/data/practice-pool";
 import type { Language } from "@/i18n/translation";
+import { promptKey } from "@/lib/adaptive/keys";
+import { need, type Progress } from "@/lib/adaptive/model";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
 import { normalizeMeaningAnswer } from "@/lib/practice";
+import { kanaLookalike, soundSimilarity } from "@/lib/similarity";
 import type { JapaneseItem } from "@/types";
 
 export type AnswerStyle = "type" | "choice";
@@ -48,31 +51,16 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
 }
 
 /**
- * Distractor sources, most plausible first: the same kind of item from the active pool,
- * then the same answer format from the pool, then the full dataset for that format, so a
- * narrow selection (e.g. a single JLPT level) still fills a 3×3 grid.
+ * Distractor sources in strict order: a later tier is only used when earlier ones cannot fill
+ * the grid. Kana stay within their script and small kana with small kana ("small yu" next to
+ * "ka" would give the answer away); kanji come from the active pool, then the curriculum.
  */
 function distractorTiers(item: JapaneseItem, pool: readonly JapaneseItem[]): JapaneseItem[][] {
-	if (item.type === "kanji") {
-		const meanings = pool.filter(isMeaningQuestion);
-		return [
-			meanings.filter(
-				(candidate) =>
-					candidate.type === "kanji" &&
-					candidate.question === "meaning" &&
-					candidate.jlptLevel === item.jlptLevel,
-			),
-			meanings,
-			curriculumKanji,
-		];
-	}
+	if (item.type === "kanji") return [pool.filter(isMeaningQuestion), curriculumKanji];
 	const small = (candidate: JapaneseItem) =>
-		!isMeaningQuestion(candidate) && /^small /.test(choiceLabel(candidate, "en") ?? "");
-	const sameType = pool.filter(
-		(candidate) => candidate.type === item.type && !isMeaningQuestion(candidate),
-	);
+		candidate.type !== "kanji" && candidate.romaji.startsWith("small ");
+	const sameType = pool.filter((candidate) => candidate.type === item.type);
 	return [
-		// "small yu" next to "ka" would give the answer away; match small with small.
 		sameType.filter((candidate) => small(candidate) === small(item)),
 		sameType,
 		pool.filter((candidate) => !isMeaningQuestion(candidate)),
@@ -80,41 +68,136 @@ function distractorTiers(item: JapaneseItem, pool: readonly JapaneseItem[]): Jap
 	];
 }
 
+export type ChoiceOptions = {
+	random?: () => number;
+	/** Background progress: personal confusions and how well the prompt is known. */
+	progress?: Progress;
+	now?: number;
+};
+
+type Difficulty = "easy" | "normal" | "hard";
+type Candidate = { label: string; score: number };
+
+/** Hard and medium distractor quotas per grid; the rest are drawn at random. */
+const MIX: Record<ChoiceCount, Record<Difficulty, { hard: number; medium: number }>> = {
+	4: {
+		easy: { hard: 1, medium: 1 },
+		normal: { hard: 1, medium: 2 },
+		hard: { hard: 2, medium: 1 },
+	},
+	9: {
+		easy: { hard: 2, medium: 3 },
+		normal: { hard: 3, medium: 3 },
+		hard: { hard: 4, medium: 3 },
+	},
+};
+const HARD = 2.5;
+const MEDIUM = 0.9;
+
+function difficultyOf(item: JapaneseItem, options: ChoiceOptions): Difficulty {
+	if (!options.progress) return "normal";
+	const stats = options.progress.prompts[promptKey(item)];
+	if (stats && stats.lapses >= 4) return "hard"; // leech: train the distinction
+	const chance = need(stats, options.now ?? Date.now());
+	if (chance > 0.6) return "easy"; // still learning it: one trap, not an ambush
+	return chance < 0.3 ? "hard" : "normal";
+}
+
+/**
+ * How tempting a wrong option is for this prompt: the learner's own past mistakes first, then
+ * look-alike glyphs and near sounds for kana, the same JLPT level for kanji.
+ */
+function scoreCandidate(
+	item: JapaneseItem,
+	candidate: JapaneseItem,
+	label: string,
+	confusions: Readonly<Record<string, number>>,
+): number {
+	let score = confusions[label.trim().toLowerCase()] ? 4 : 0;
+	if (item.type === "kanji") {
+		if (candidate.type === "kanji" && candidate.jlptLevel === item.jlptLevel) score += 0.5;
+		return score;
+	}
+	if (candidate.type === item.type && kanaLookalike(item.kana, candidate.kana, item.type)) {
+		score += 3;
+	}
+	if (candidate.type !== "kanji") score += 2 * soundSimilarity(item.romaji, candidate.romaji);
+	return score;
+}
+
+/** Weighted sampling without replacement (weight 1 + score keeps every candidate possible). */
+function takeWeighted(from: Candidate[], count: number, random: () => number): Candidate[] {
+	const taken: Candidate[] = [];
+	const left = [...from];
+	while (taken.length < count && left.length > 0) {
+		let target = random() * left.reduce((sum, candidate) => sum + 1 + candidate.score, 0);
+		let index = 0;
+		for (; index < left.length - 1; index++) {
+			target -= 1 + left[index].score;
+			if (target < 0) break;
+		}
+		taken.push(...left.splice(index, 1));
+	}
+	return taken;
+}
+
 /**
  * Builds up to `count` options containing exactly one correct answer. Distractors are never
- * accepted answers for the prompt (e.g. ぢ is not offered against じ, both "ji"), and
- * labels are unique after accent/case normalization.
+ * accepted answers for the prompt (e.g. ぢ is not offered against じ, both "ji"), and labels
+ * are unique after accent/case normalization.
+ *
+ * Options mix hard distractors (look-alikes, the learner's own confusions), medium ones (near
+ * sounds) and random ones. How many are hard follows how well the prompt is known: new or weak
+ * prompts get one trap, well-known prompts and leeches mostly traps.
  */
 export function buildChoices(
 	item: JapaneseItem,
 	pool: readonly JapaneseItem[],
 	count: ChoiceCount,
 	language: Language,
-	random: () => number = Math.random,
+	options: ChoiceOptions = {},
 ): Choice[] {
+	const random = options.random ?? Math.random;
 	const correct = choiceLabel(item, language);
 	// Transient state (e.g. an untranslated kanji during a language switch, before the
 	// parent picks an eligible question): offer nothing rather than a grid with no answer.
 	if (!correct) return [];
 
+	const confusions = options.progress?.prompts[promptKey(item)]?.confusions ?? {};
 	const seen = new Set([normalizeMeaningAnswer(correct)]);
-	const distractors: string[] = [];
+	const eligible: Candidate[] = [];
 	for (const tier of distractorTiers(item, pool)) {
-		for (const candidate of shuffled(tier, random)) {
-			if (distractors.length === count - 1) break;
+		if (eligible.length >= count - 1) break;
+		for (const candidate of tier) {
 			const label = choiceLabel(candidate, language);
 			if (!label) continue;
 			const key = normalizeMeaningAnswer(label);
 			if (seen.has(key) || isCorrectAnswer(label, item, language)) continue;
 			seen.add(key);
-			distractors.push(label);
+			eligible.push({ label, score: scoreCandidate(item, candidate, label, confusions) });
 		}
 	}
 
-	const options = distractors.map((label) => ({ label, correct: false }));
-	options.splice(Math.floor(random() * (options.length + 1)), 0, {
+	const mix = MIX[count][difficultyOf(item, options)];
+	const hard = eligible.filter((candidate) => candidate.score >= HARD);
+	const medium = eligible.filter(
+		(candidate) => candidate.score >= MEDIUM && candidate.score < HARD,
+	);
+	const rest = eligible.filter((candidate) => candidate.score < MEDIUM);
+	const picked = takeWeighted(hard, mix.hard, random);
+	picked.push(...takeWeighted(medium, mix.medium + mix.hard - picked.length, random));
+	const remaining = [...rest, ...medium, ...hard].filter(
+		(candidate) => !picked.includes(candidate),
+	);
+	picked.push(...takeWeighted(remaining, count - 1 - picked.length, random));
+
+	const choices = shuffled(
+		picked.map(({ label }) => ({ label, correct: false })),
+		random,
+	);
+	choices.splice(Math.floor(random() * (choices.length + 1)), 0, {
 		label: correct,
 		correct: true,
 	});
-	return options;
+	return choices;
 }

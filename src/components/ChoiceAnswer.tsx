@@ -2,6 +2,7 @@ import { SkipForward } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import type { Progress } from "@/lib/adaptive/model";
 import { buildChoices, type ChoiceCount, choiceColumns } from "@/lib/choices";
 import type { JapaneseItem } from "@/types";
 
@@ -9,6 +10,8 @@ type Props = {
 	currentItem: JapaneseItem;
 	pool: readonly JapaneseItem[];
 	count: ChoiceCount;
+	/** Background progress snapshot, used to pick tempting distractors. */
+	progress?: Progress;
 	onCorrect: () => void;
 	onSkip: () => void;
 	/** Called with the rejected option's label (used by the background progress tracker). */
@@ -27,6 +30,7 @@ export default function ChoiceAnswer({
 	currentItem,
 	pool,
 	count,
+	progress,
 	onCorrect,
 	onSkip,
 	onWrong,
@@ -34,7 +38,9 @@ export default function ChoiceAnswer({
 	const { language, t } = useLanguage();
 	const meaningQuestion = currentItem.type === "kanji" && currentItem.question === "meaning";
 	// Options are fixed per mount; the parent keys this component by question and grid size.
-	const [choices] = useState(() => buildChoices(currentItem, pool, count, language));
+	const [choices] = useState(() =>
+		buildChoices(currentItem, pool, count, language, { progress, now: Date.now() }),
+	);
 	const [wrong, setWrong] = useState<ReadonlySet<number>>(() => new Set());
 	const [solved, setSolved] = useState(false);
 	const answered = useRef(false);

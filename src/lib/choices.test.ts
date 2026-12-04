@@ -4,20 +4,26 @@ import { curriculumKanji, getPracticePool } from "@/data/practice-pool";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
 import { normalizeMeaningAnswer } from "@/lib/practice";
 import type { JapaneseItem } from "@/types";
+import { emptyProgress, newStats, recordResult } from "./adaptive/model";
 import {
 	buildChoices,
+	type ChoiceOptions,
 	choiceColumns,
 	choiceLabel,
 	defaultAnswerSettings,
 	parseAnswerSettings,
 } from "./choices";
 
-/** Deterministic PRNG so failures reproduce. */
+const T0 = Date.UTC(2026, 0, 1);
+
+/** Deterministic PRNG (mulberry32) so failures reproduce; well mixed even for small seeds. */
 function seeded(seed: number) {
-	let state = seed;
+	let state = seed >>> 0;
 	return () => {
-		state = (state * 1664525 + 1013904223) % 2 ** 32;
-		return state / 2 ** 32;
+		state = (state + 0x6d2b79f5) >>> 0;
+		let value = Math.imul(state ^ (state >>> 15), 1 | state);
+		value ^= value + Math.imul(value ^ (value >>> 7), 61 | value);
+		return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
 	};
 }
 
@@ -58,7 +64,7 @@ describe("buildChoices", () => {
 				const item = pool[seed * 7];
 				expectValidChoices(
 					item,
-					buildChoices(item, pool, count, "en", seeded(seed)),
+					buildChoices(item, pool, count, "en", { random: seeded(seed) }),
 					count,
 				);
 			}
@@ -69,19 +75,19 @@ describe("buildChoices", () => {
 		const ji = kana("じ");
 		const pool = getPracticePool(["hiragana"], { level: 5, scope: "through" });
 		for (let seed = 0; seed < 40; seed++) {
-			const choices = buildChoices(ji, pool, 9, "en", seeded(seed));
+			const choices = buildChoices(ji, pool, 9, "en", { random: seeded(seed) });
 			expect(choices.filter((choice) => choice.label === "ji")).toHaveLength(1);
 			expectValidChoices(ji, choices, 9);
 		}
 	});
 
-	test("prefers distractors of the same script and level from the active pool", () => {
+	test("prefers distractors of the same script, and kanji from the active pool", () => {
 		const pool = getPracticePool(["hiragana", "kanji"], {
 			level: 5,
 			scope: "through",
 		});
 		const hiraganaReadings = new Set(hiragana.map((item) => choiceLabel(item, "en")));
-		const choices = buildChoices(kana("か"), pool, 9, "en", seeded(9));
+		const choices = buildChoices(kana("か"), pool, 9, "en", { random: seeded(9) });
 		expect(choices.every((choice) => hiraganaReadings.has(choice.label))).toBe(true);
 
 		const item = kanji("日");
@@ -89,35 +95,35 @@ describe("buildChoices", () => {
 			level: 4,
 			scope: "through",
 		});
-		const n5Glosses = new Set(
+		const poolGlosses = new Set(
 			meaningPool.flatMap((candidate) =>
-				candidate.type === "kanji" &&
-				candidate.question === "meaning" &&
-				candidate.jlptLevel === 5
-					? [candidate.meanings[0]]
-					: [],
+				candidate.type === "kanji" ? [candidate.meanings[0]] : [],
 			),
 		);
-		const meaningChoices = buildChoices(item, meaningPool, 9, "en", seeded(3));
+		const meaningChoices = buildChoices(item, meaningPool, 9, "en", { random: seeded(3) });
 		expectValidChoices(item, meaningChoices, 9);
-		expect(meaningChoices.every((choice) => n5Glosses.has(choice.label))).toBe(true);
+		expect(meaningChoices.every((choice) => poolGlosses.has(choice.label))).toBe(true);
 	});
 
 	test("matches small kana with small kana so the format does not give the answer away", () => {
 		const pool = getPracticePool(["hiragana"], { level: 5, scope: "through" });
 		for (let seed = 0; seed < 20; seed++) {
-			const small = buildChoices(kana("ゅ"), pool, 4, "en", seeded(seed));
+			const small = buildChoices(kana("ゅ"), pool, 4, "en", { random: seeded(seed) });
 			expect(small.every((choice) => choice.label.startsWith("small "))).toBe(true);
-			const regular = buildChoices(kana("か"), pool, 9, "en", seeded(seed));
+			const regular = buildChoices(kana("か"), pool, 9, "en", { random: seeded(seed) });
 			expect(regular.some((choice) => choice.label.startsWith("small "))).toBe(false);
 		}
 		// Only four small hiragana exist: a 3×3 grid falls back to regular kana.
-		expectValidChoices(kana("ゅ"), buildChoices(kana("ゅ"), pool, 9, "en", seeded(1)), 9);
+		expectValidChoices(
+			kana("ゅ"),
+			buildChoices(kana("ゅ"), pool, 9, "en", { random: seeded(1) }),
+			9,
+		);
 	});
 
 	test("uses localized glosses and fills a 3×3 grid from a one-item pool", () => {
 		const item = kanji("人");
-		const choices = buildChoices(item, [item], 9, "pt-BR", seeded(11));
+		const choices = buildChoices(item, [item], 9, "pt-BR", { random: seeded(11) });
 		expectValidChoices(item, choices, 9, "pt-BR");
 		expect(choices.find((choice) => choice.correct)?.label).toBe("pessoa");
 	});
@@ -127,7 +133,7 @@ describe("buildChoices", () => {
 		const pool = getPracticePool(["hiragana"], { level: 5, scope: "through" });
 		const positions = new Set(
 			Array.from({ length: 30 }, (_, seed) =>
-				buildChoices(item, pool, 4, "en", seeded(seed)).findIndex(
+				buildChoices(item, pool, 4, "en", { random: seeded(seed) }).findIndex(
 					(choice) => choice.correct,
 				),
 			),
@@ -151,4 +157,84 @@ test("answer settings default to typing with a 2×2 grid and reject bad saved va
 	expect(parseAnswerSettings("choice")).toEqual(defaultAnswerSettings);
 	expect(choiceColumns(4)).toBe(2);
 	expect(choiceColumns(9)).toBe(3);
+});
+
+describe("tempting distractors", () => {
+	const pool = getPracticePool(["hiragana"], { level: 5, scope: "through" });
+	const katakanaPool = getPracticePool(["katakana"], { level: 5, scope: "through" });
+	const optionSets = (item: JapaneseItem, from: JapaneseItem[], options: ChoiceOptions, n = 60) =>
+		Array.from({ length: n }, (_, seed) =>
+			buildChoices(item, from, 4, "en", { ...options, random: seeded(seed + 1) }),
+		);
+
+	test("a look-alike glyph is offered: ぬ gets me, シ gets tsu", () => {
+		const nu = optionSets(kana("ぬ"), pool, {});
+		expect(nu.filter((set) => set.some((choice) => choice.label === "me")).length).toBe(
+			nu.length,
+		);
+		const shi = katakanaPool.find((item) => item.type === "katakana" && item.kana === "シ");
+		if (!shi) throw new Error("Missing シ");
+		const sets = optionSets(shi, katakanaPool, {});
+		const tsuOrN = sets.filter((set) =>
+			set.some((choice) => choice.label === "tsu" || choice.label === "n"),
+		);
+		expect(tsuOrN.length).toBe(sets.length);
+	});
+
+	test("near sounds fill the medium slots, and option sets still vary", () => {
+		const sets = optionSets(kana("か"), pool, {});
+		const near = new Set(["ga", "ki", "ku", "ke", "ko", "kya", "kyu", "kyo"]);
+		for (const set of sets) {
+			expect(
+				set.filter((choice) => !choice.correct && near.has(choice.label)).length,
+			).toBeGreaterThanOrEqual(2);
+		}
+		const distinct = new Set(
+			sets.map((set) =>
+				set
+					.map((choice) => choice.label)
+					.sort()
+					.join(),
+			),
+		);
+		expect(distinct.size).toBeGreaterThan(15);
+	});
+
+	test("the learner's own past mistakes become distractors", () => {
+		const progress = recordResult(emptyProgress(), {
+			key: "hiragana:あ",
+			format: "type",
+			outcome: "correct",
+			wrongAnswers: ["ya", "ya"],
+			hinted: false,
+			review: false,
+			partners: [],
+			at: T0,
+		});
+		const withHistory = optionSets(kana("あ"), pool, { progress, now: T0 });
+		const fresh = optionSets(kana("あ"), pool, {});
+		const count = (sets: ReturnType<typeof optionSets>) =>
+			sets.filter((set) => set.some((choice) => choice.label === "ya")).length;
+		expect(count(withHistory)).toBeGreaterThan(count(fresh) + 15);
+	});
+
+	test("leeches get mostly look-alikes; new prompts only one trap", () => {
+		const leech = {
+			...emptyProgress(),
+			prompts: { "katakana:シ": { ...newStats(), lapses: 5 } },
+		};
+		const shi = katakanaPool.find((item) => item.type === "katakana" && item.kana === "シ");
+		if (!shi) throw new Error("Missing シ");
+		for (const set of optionSets(shi, katakanaPool, { progress: leech, now: T0 })) {
+			const labels = set.map((choice) => choice.label);
+			expect(labels).toContain("tsu");
+			expect(labels).toContain("n");
+		}
+		const newcomer = optionSets(shi, katakanaPool, { progress: emptyProgress(), now: T0 });
+		const both = newcomer.filter((set) => {
+			const labels = set.map((choice) => choice.label);
+			return labels.includes("tsu") && labels.includes("n");
+		});
+		expect(both.length).toBeLessThan(newcomer.length);
+	});
 });

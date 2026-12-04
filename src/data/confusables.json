@@ -1,0 +1,41 @@
+{
+	"$comment": "Groups of kana that learners commonly confuse by shape. Hand-curated for KanataType (MIT), cross-checked against https://en.wiktionary.org/wiki/Appendix:Easily_confused_Japanese_kana and common learner guides. Members of a group are look-alikes of each other.",
+	"hiragana": [
+		["き", "さ", "ち"],
+		["ち", "ら"],
+		["お", "む"],
+		["お", "あ", "め"],
+		["こ", "て"],
+		["こ", "た", "に"],
+		["た", "な"],
+		["ぬ", "め"],
+		["ね", "れ", "わ"],
+		["る", "ろ", "そ"],
+		["つ", "う"],
+		["い", "り"],
+		["は", "ほ", "け"],
+		["ま", "も", "よ"],
+		["く", "へ"],
+		["し", "つ"],
+		["ゆ", "よ"]
+	],
+	"katakana": [
+		["シ", "ツ"],
+		["ソ", "ン", "リ"],
+		["シ", "ン"],
+		["ツ", "ソ"],
+		["タ", "ク", "ヌ"],
+		["ク", "ケ"],
+		["ス", "ヌ"],
+		["ナ", "メ"],
+		["チ", "テ"],
+		["ア", "マ"],
+		["コ", "ユ"],
+		["ウ", "ワ", "フ"],
+		["フ", "ラ"],
+		["セ", "サ"],
+		["ノ", "メ"],
+		["ロ", "コ"],
+		["ヲ", "ヨ"]
+	]
+}
