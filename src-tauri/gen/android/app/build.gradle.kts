@@ -14,8 +14,22 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// Release signing comes from environment variables (CI secrets). Without them the release APK is
+// left unsigned, so local builds keep working; CI verifies the signature before uploading.
+val keystorePath: String? = System.getenv("ANDROID_KEYSTORE_PATH")
+
 android {
     compileSdk = 37
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     namespace = "me.matuz.kanatype"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
@@ -39,6 +53,7 @@ android {
             }
         }
         getByName("release") {
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
             optimization {
                enable = true
             }
