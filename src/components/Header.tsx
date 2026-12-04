@@ -1,6 +1,17 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ArrowLeft, BookOpen, Layers3, Maximize2, Menu, Minus, Moon, Sun, X } from "lucide-react";
+import {
+	ArrowLeft,
+	BookOpen,
+	Layers3,
+	Maximize2,
+	Menu,
+	Minus,
+	Moon,
+	RotateCcw,
+	Sun,
+	X,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +30,8 @@ type HeaderProps =
 			onToggle: (script: ScriptType) => void;
 			onSelectAll: () => void;
 			onNavigate: () => void;
+			/** Clears the hidden adaptive-practice progress (after an inline confirmation). */
+			onResetProgress?: () => void;
 	  }
 	| { mode: "table"; onNavigate: () => void };
 
@@ -32,6 +45,11 @@ export default function Header(props: HeaderProps) {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const menuArea = useRef<HTMLDivElement>(null);
 	const menuToggle = useRef<HTMLButtonElement>(null);
+	// Inline confirmation: native confirm() dialogs are unreliable in mobile webviews.
+	const [confirmReset, setConfirmReset] = useState(false);
+	useEffect(() => {
+		if (!menuOpen) setConfirmReset(false);
+	}, [menuOpen]);
 
 	useEffect(() => {
 		if (!menuOpen) return;
@@ -176,6 +194,49 @@ export default function Header(props: HeaderProps) {
 							{t(isDark ? "app.theme.light" : "app.theme.dark")}
 						</span>
 					</Button>
+					{props.mode === "practice" &&
+						props.onResetProgress &&
+						(confirmReset ? (
+							<fieldset className="reset-confirm">
+								<legend className="sr-only header-menu-label">
+									{t("app.progress.confirm")}
+								</legend>
+								<Button
+									type="button"
+									variant="default"
+									size="sm"
+									onClick={() => {
+										setConfirmReset(false);
+										setMenuOpen(false);
+										props.onResetProgress?.();
+									}}
+								>
+									<RotateCcw aria-hidden="true" size={16} />
+									{t("app.progress.confirmButton")}
+								</Button>
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									onClick={() => setConfirmReset(false)}
+								>
+									{t("app.progress.cancel")}
+								</Button>
+							</fieldset>
+						) : (
+							<Button
+								type="button"
+								variant="outline"
+								size="icon-sm"
+								aria-label={t("app.progress.reset")}
+								onClick={() => setConfirmReset(true)}
+							>
+								<RotateCcw aria-hidden="true" size={16} />
+								<span className="header-menu-text" aria-hidden="true">
+									{t("app.progress.reset")}
+								</span>
+							</Button>
+						))}
 				</nav>
 				{nativeWindow && (
 					<fieldset className="window-controls">

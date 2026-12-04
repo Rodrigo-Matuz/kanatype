@@ -531,3 +531,63 @@ test("answers are recorded in the background progress store in both answer modes
 		restoreGlobals(globals);
 	}
 });
+
+test("reset progress asks for confirmation, then clears the stored progress", async () => {
+	const globals = saveGlobals();
+	const window = new Window({ url: "http://localhost/#/" });
+	window.localStorage.setItem(
+		"kanatype-progress-v1",
+		JSON.stringify({ version: 1, counter: 3, prompts: {}, contrast: [], recent: [] }),
+	);
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+	});
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	const buttonByName = (name: string) =>
+		[...host.querySelectorAll<HTMLButtonElement>("#header-menu button")].find(
+			(button) =>
+				button.getAttribute("aria-label") === name || button.textContent?.trim() === name,
+		);
+	try {
+		await act(async () => {
+			root.render(
+				<LanguageProvider>
+					<MemoryRouter>
+						<App />
+					</MemoryRouter>
+				</LanguageProvider>,
+			);
+		});
+		const reset = buttonByName("Reset progress");
+		if (!reset) throw new Error("Missing reset button");
+		await act(async () => reset.click());
+		// Nothing is cleared until the learner confirms.
+		expect(window.localStorage.getItem("kanatype-progress-v1")).not.toBeNull();
+		expect(host.textContent).toContain("Reset all practice progress? This can't be undone.");
+		const cancel = buttonByName("Cancel");
+		if (!cancel) throw new Error("Missing cancel");
+		await act(async () => cancel.click());
+		expect(host.textContent).not.toContain("This can't be undone.");
+
+		await act(async () => buttonByName("Reset progress")?.click());
+		const confirm = host.querySelector<HTMLButtonElement>(".reset-confirm button");
+		if (!confirm) throw new Error("Missing confirm");
+		await act(async () => confirm.click());
+		expect(window.localStorage.getItem("kanatype-progress-v1")).toBeNull();
+		expect(host.querySelector(".toast")?.textContent).toBe("Progress reset");
+	} finally {
+		await act(async () => root.unmount());
+		window.happyDOM.cancelAsync();
+		restoreGlobals(globals);
+	}
+});

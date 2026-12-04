@@ -8,6 +8,7 @@ import Display from "@/components/Display";
 import Header from "@/components/Header";
 import Input from "@/components/Input";
 import { SegmentedControl } from "@/components/ui/segmented";
+import { Toast, useToast } from "@/components/ui/toast";
 import { getPracticePool, type PracticeSelection } from "@/data/practice-pool";
 import { useProgress } from "@/hooks/useProgress";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -58,6 +59,7 @@ export default function App() {
 	const [selection, setSelection] = useState<PracticeSelection>(savedSelection);
 	const [answerSettings, setAnswerSettings] = useState<AnswerSettings>(savedAnswerSettings);
 	const tracker = useProgress();
+	const { toast, show: showToast } = useToast();
 	/** Whether the prompt being shown came from the review/contrast path (kept in progress). */
 	const reviewPick = useRef(false);
 	const pickNext = useCallback(
@@ -235,6 +237,10 @@ export default function App() {
 							onToggle={toggleScript}
 							onSelectAll={() => chooseScripts(allScripts)}
 							onNavigate={() => navigate("/table")}
+							onResetProgress={() => {
+								tracker.reset();
+								showToast(t("app.progress.done"));
+							}}
 						/>
 						<main className="practice-main">
 							<div className="practice-intro">
@@ -408,6 +414,7 @@ export default function App() {
 								<span>{t("practice.progress.streak", { count: streak })}</span>
 							</section>
 						</main>
+						<Toast toast={toast} />
 						<footer className="app-footer">
 							<span>{t("practice.footer.tagline")}</span>
 							<a

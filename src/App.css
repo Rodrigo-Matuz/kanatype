@@ -207,6 +207,7 @@
 .header-actions { justify-content: flex-end; }
 .language-full { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 .header-leading.draggable { cursor: grab; }
+.reset-confirm { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; }
 .header-trailing { position: relative; display: flex; align-items: center; gap: 10px; }
 .header-menu-toggle, .header-menu-text { display: none; }
 .window-controls { display: flex; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid var(--border); }
@@ -323,6 +324,7 @@
   .language-switch .segmented-options button + button { margin-left: 0; }
   .language-switch legend { margin-bottom: 6px; }
   .language-short { display: none; }
+  .reset-confirm { flex-direction: column; align-items: stretch; padding-top: 8px; border-top: 1px solid var(--border); }
   .language-full { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; clip-path: none; white-space: normal; }
   .level-controls { padding: 12px; }
   .level-controls .settings-control { flex-basis: 100%; }
