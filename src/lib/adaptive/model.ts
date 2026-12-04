@@ -177,8 +177,10 @@ export function recordResult(
 
 		// Relearning steps: failures come back after a few questions, then further apart.
 		if (!firstTry) {
-			stats.step = 0;
-			stats.dueAt = counter + RELEARN_GAPS[0] + jitter(random);
+			// Leeches (4+ lapses) restart one step further out: drilling the same miss every few
+			// questions stops helping and gets noticeable; contrast and distractors take over.
+			stats.step = stats.lapses >= 4 ? 1 : 0;
+			stats.dueAt = counter + RELEARN_GAPS[stats.step] + jitter(random);
 		} else if (stats.dueAt !== null) {
 			stats.step += 1;
 			stats.dueAt =

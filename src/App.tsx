@@ -1,7 +1,7 @@
 import "@/App.css";
 
 import { ExternalLink, Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import ChoiceAnswer from "@/components/ChoiceAnswer";
 import Display from "@/components/Display";
@@ -13,9 +13,9 @@ import { useProgress } from "@/hooks/useProgress";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { answerOwners } from "@/lib/adaptive/keys";
 import type { AnswerFormat } from "@/lib/adaptive/model";
+import { pickAdaptive } from "@/lib/adaptive/picker";
 import { type AnswerSettings, parseAnswerSettings } from "@/lib/choices";
 import type { JLPTLevel } from "@/lib/jlpt/filter";
-import { pickNext } from "@/lib/practice";
 import TablePage from "@/pages/Table";
 import type { JapaneseItem, ScriptType } from "@/types";
 
@@ -57,13 +57,23 @@ export default function App() {
 	const [activeScripts, setActiveScripts] = useState<ScriptType[]>(["hiragana"]);
 	const [selection, setSelection] = useState<PracticeSelection>(savedSelection);
 	const [answerSettings, setAnswerSettings] = useState<AnswerSettings>(savedAnswerSettings);
+	const tracker = useProgress();
+	/** Whether the prompt being shown came from the review/contrast path (kept in progress). */
+	const reviewPick = useRef(false);
+	const pickNext = useCallback(
+		(pool: readonly JapaneseItem[], previous: JapaneseItem | null) => {
+			const pick = pickAdaptive(pool, tracker.progress(), previous, Date.now());
+			reviewPick.current = pick.review;
+			return pick.item;
+		},
+		[tracker],
+	);
 	const [currentItem, setCurrentItem] = useState<JapaneseItem>(() =>
 		pickNext(getPracticePool(["hiragana"], defaultSelection, language), null),
 	);
 	const [completed, setCompleted] = useState(0);
 	const [streak, setStreak] = useState(0);
 	const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-	const tracker = useProgress();
 	const answerFormat: AnswerFormat =
 		answerSettings.style === "type"
 			? "type"
@@ -71,7 +81,7 @@ export default function App() {
 				? "choice-9"
 				: "choice-4";
 	useEffect(() => {
-		tracker.begin(currentItem);
+		tracker.begin(currentItem, reviewPick.current);
 	}, [tracker, currentItem]);
 	const previousLanguage = useRef(language);
 	useEffect(() => {
@@ -94,7 +104,7 @@ export default function App() {
 				) ?? pickNext(pool, previous)
 			);
 		});
-	}, [language, activeScripts, selection]);
+	}, [language, activeScripts, selection, pickNext]);
 	useEffect(() => {
 		document.title = t("app.title");
 		const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
@@ -130,7 +140,7 @@ export default function App() {
 				pickNext(getPracticePool(activeScripts, selection, language), previous),
 			);
 		}
-	}, [location.pathname, activeScripts, selection, language]);
+	}, [location.pathname, activeScripts, selection, language, pickNext]);
 
 	function cancelAdvance() {
 		if (advanceTimer.current !== null) clearTimeout(advanceTimer.current);
