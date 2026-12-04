@@ -52,7 +52,7 @@
 	},
 	"plugins": {
 		"updater": {
-			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc4MkE4RDAxOERGQjgzOEMKUldTTWcvdU5BWTBxZUlDQVQvUXRsQTFZMzgrVSsrRGx6WEdsMSsya1pBUFFuc1kxZlovTUNEVHgK",
+			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEEwMTlERDg1MTI3MUE4ODIKUldTQ3FIRVNoZDBab01hTWpMNXBNeHJWMmF0MGtsYmJlVlhMMm9RTXN1bGJjZnZyaThZK3BXTWoK",
 			"endpoints": [
 				"https://github.com/Rodrigo-Matuz/kanatype/releases/latest/download/latest.json"
 			],
