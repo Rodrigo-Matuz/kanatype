@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { buildCurriculum, buildPortugueseMeanings, parseJLPTLevels } from "../src/data/jlpt/import";
 
@@ -30,7 +31,7 @@ await writeFile(output, `${JSON.stringify(curriculum, null, "	")}\n`);
 await writeFile(ptOutput, `${JSON.stringify(portuguese, null, "	")}\n`);
 const formatted = spawnSync(
 	"bunx",
-	["@biomejs/biome", "format", "--write", output.pathname, ptOutput.pathname],
+	["@biomejs/biome", "format", "--write", fileURLToPath(output), fileURLToPath(ptOutput)],
 	{
 		stdio: "inherit",
 	},
