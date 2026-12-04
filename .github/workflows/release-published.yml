@@ -1,0 +1,63 @@
+name: Release published
+
+# After the developer publishes a release:
+# 1. rewrite latest.json with the published notes (signatures cover payloads, not notes);
+# 2. pin flake.nix to the now-public .deb, prove it builds, reset RELEASE.md, commit to main.
+# If a step fails, nothing on main changes: fix the cause and re-run this workflow.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-published
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Refresh latest.json with the published notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun scripts/release.ts feed "${{ github.event.release.tag_name }}"
+
+  flake:
+    needs: feed
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: cachix/install-nix-action@v31
+      - name: Pin flake.nix to the published .deb and build it
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          URL="https://github.com/Rodrigo-Matuz/kanatype/releases/download/${TAG}/kanatype_${VERSION}_amd64.deb"
+          HASH=$(nix store prefetch-file --json "$URL" | jq -r .hash)
+          grep -qE '^      version = "[^"]+";' flake.nix
+          grep -qE '^        hash = "sha256-[^"]+";' flake.nix
+          sed -i -E "s|^(      version = \")[^\"]+(\";)|\1${VERSION}\2|" flake.nix
+          sed -i -E "s|^(        hash = \")sha256-[^\"]+(\";)|\1${HASH}\2|" flake.nix
+          nix build .#default --no-link -L
+          printf '## New\n\n## Changed\n\n## Fixes\n' > RELEASE.md
+          git diff --stat
+      - name: Commit to main
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flake.nix RELEASE.md
+          git commit -m "chore(release): pin flake to ${TAG} and start the next notes"
+          git push origin HEAD:main

@@ -1,5 +1,13 @@
 name: Release
 
+# Pushing a vX.Y.Z tag builds a signed DRAFT release; the developer reviews the notes and
+# publishes it. Publishing triggers release-published.yml (feed notes, flake bump).
+# Secrets: TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD (updater signing).
+#
+# Speed: checks run in parallel with the platform builds (a draft is never published
+# automatically, and the ready job requires both). Rust, Bun and apt caches are restored from
+# main, which ci.yml keeps warm: caches saved on a tag are not visible to later tags.
+
 on:
   push:
     tags:
@@ -20,26 +28,28 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.2
-      - name: Check matching release versions and notes
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - name: Check versions, updater key and release notes
         run: |
           bun -e '
             const fs = require("fs");
             const tag = process.env.GITHUB_REF_NAME;
             const version = tag.slice(1);
             const npm = require("./package.json").version;
-            const tauri = require("./src-tauri/tauri.conf.json").version;
+            const conf = require("./src-tauri/tauri.conf.json");
             const cargo = fs.readFileSync("src-tauri/Cargo.toml", "utf8").match(/^version = "([^"]+)"/m)?.[1];
-            const notes = fs.readFileSync("RELEASE.md", "utf8");
-            if (!/^v\d+\.\d+\.\d+$/.test(tag) ||
-                [npm, tauri, cargo].some((value) => value !== version)) {
-              throw new Error("Tag and manifests must agree: " + [tag, npm, tauri, cargo].join(", "));
+            if (!/^v\d+\.\d+\.\d+$/.test(tag) || [npm, conf.version, cargo].some((value) => value !== version)) {
+              throw new Error("Tag and manifests must agree: " + [tag, npm, conf.version, cargo].join(", "));
             }
-            // RELEASE.md holds the next release notes: any of the sections, no version heading.
-            const sections = [...notes.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
-            if (!sections.length || sections.some((name) => !["New", "Changed", "Fixes"].includes(name)) || /^# /m.test(notes)) {
-              throw new Error("RELEASE.md needs at least one of ## New, ## Changed, ## Fixes, and no # heading");
+            if (!/^[A-Za-z0-9+/=]{100,}$/.test(conf.plugins?.updater?.pubkey ?? "")) {
+              throw new Error("tauri.conf.json has no updater public key");
             }
           '
+          bun scripts/release.ts notes > /dev/null
       - run: bun install --frozen-lockfile
       - run: bunx @biomejs/biome check src scripts
       - run: bun run check:translations
@@ -47,17 +57,19 @@ jobs:
       - run: bun run build
 
   draft:
-    needs: verify
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
-      - name: Create draft with RELEASE.md as the release notes
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Create the draft titled with the version, with RELEASE.md as notes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          bun scripts/release.ts notes > notes.md
           gh release create "$GITHUB_REF_NAME" --verify-tag \
-            --title "${GITHUB_REF_NAME#v}" \
-            --notes-file RELEASE.md --draft
+            --title "${GITHUB_REF_NAME#v}" --notes-file notes.md --draft
 
   build:
     needs: draft
@@ -66,48 +78,64 @@ jobs:
       matrix:
         include:
           - platform: ubuntu-22.04
-            bundles: deb
+            bundles: deb,appimage
           - platform: windows-latest
-            bundles: msi
+            bundles: nsis
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v5
-      - name: Install Linux build dependencies
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
-            libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf
+      - name: Install Linux build dependencies (cached)
+        if: runner.os == 'Linux'
+        uses: awalsh128/cache-apt-pkgs-action@v1
+        with:
+          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf
+          version: tauri-2
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
       - uses: dtolnay/rust-toolchain@stable
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
-      - name: Build native installer and upload to draft
+          # Same key as ci.yml's warm-up, so tags reuse main's compiled dependencies.
+          shared-key: tauri-release
+          save-if: false
+      - name: Build signed installers and upload them to the draft
         uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: __VERSION__
           releaseDraft: true
+          # One job writes latest.json after both builds (see the ready job).
           uploadUpdaterJson: false
           tauriScript: bun tauri
           args: --bundles ${{ matrix.bundles }} --ci
 
   ready:
-    needs: build
+    needs: [verify, build]
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
-      - name: Require both installers; the developer publishes the draft
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Require every installer, then write the update feed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$GITHUB_REF_NAME" --json assets \
-            --jq '.assets | map(.name) | (any(.[]; endswith(".deb")) and any(.[]; endswith(".msi")))' \
-            | { read -r ready; test "$ready" = true; }
-          gh release edit "$GITHUB_REF_NAME" --notes-file RELEASE.md
+          gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' > assets.txt
+          for suffix in -setup.exe -setup.exe.sig .deb .AppImage .AppImage.sig; do
+            grep -q -- "$suffix\$" assets.txt || { echo "Missing *$suffix"; exit 1; }
+          done
+          bun scripts/release.ts feed "$GITHUB_REF_NAME"
+          echo "Draft ready: review the notes and publish it."
