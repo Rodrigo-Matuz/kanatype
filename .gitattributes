@@ -1,2 +1,4 @@
 # Pinned data sources are verified by SHA-256: keep their bytes identical on every platform.
 data/sources/** -text
+# Gradle wrapper script runs on Linux CI: keep LF endings.
+src-tauri/gen/android/gradlew text eol=lf
