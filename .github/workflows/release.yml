@@ -78,7 +78,7 @@ jobs:
       matrix:
         include:
           - platform: ubuntu-22.04
-            bundles: deb,appimage
+            bundles: deb,rpm,appimage
           - platform: windows-latest
             bundles: nsis
     runs-on: ${{ matrix.platform }}
@@ -137,7 +137,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' > assets.txt
-          for suffix in -setup.exe -setup.exe.sig .deb .AppImage .AppImage.sig; do
+          for suffix in -setup.exe -setup.exe.sig .deb .rpm .AppImage .AppImage.sig; do
             grep -q -- "$suffix\$" assets.txt || { echo "Missing *$suffix"; exit 1; }
           done
           bun scripts/release.ts feed "$GITHUB_REF_NAME"
