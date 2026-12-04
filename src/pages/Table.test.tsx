@@ -98,20 +98,6 @@ test("Portuguese search indexes translated meanings, Japanese readings, glyphs a
 	if (!untranslated) throw new Error("Missing untranslated 藤 fixture");
 	expect(filterReferenceItems([untranslated], "wisteria", "pt-BR")).toEqual([]);
 	expect(filterReferenceItems([untranslated], "wisteria", "en")).toEqual([untranslated]);
-	const curatedUntranslated: JapaneseItem = {
-		type: "kanji",
-		question: "reading",
-		kanji: "藤",
-		romaji: "fuji",
-		meaning: "wisteria",
-	};
-	expect(filterReferenceItems([curatedUntranslated], "wisteria", "pt-BR")).toEqual([]);
-	expect(filterReferenceItems([curatedUntranslated], "fuji", "en")).toEqual([
-		curatedUntranslated,
-	]);
-	expect(filterReferenceItems([curatedUntranslated], "fuji", "pt-BR")).toEqual([
-		curatedUntranslated,
-	]);
 	expect(
 		filterReferenceItems([{ type: "hiragana", kana: "あ", romaji: "a" }], "あ", "pt-BR"),
 	).toHaveLength(1);

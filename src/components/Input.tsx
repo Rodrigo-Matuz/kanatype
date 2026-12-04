@@ -18,20 +18,12 @@ export default function Input({ currentItem, onCorrect, onSkip, onWrong }: Props
 	const { language, t } = useLanguage();
 	const meaningQuestion = currentItem.type === "kanji" && currentItem.question === "meaning";
 	const meanings = getLocalizedMeanings(currentItem, language);
-	let hint: string;
-	if (currentItem.type === "kanji" && currentItem.question === "meaning") {
-		hint = meanings?.length
-			? t("answer.hint.meanings", { meanings: meanings.join(", ") })
-			: t("reference.meaningMissing");
-	} else {
-		hint =
-			currentItem.type === "kanji" && meanings?.length
-				? t("answer.hint.readingMeaning", {
-						reading: currentItem.romaji,
-						meaning: meanings.join(", "),
-					})
-				: t("answer.hint.reading", { reading: currentItem.romaji });
-	}
+	const hint =
+		currentItem.type === "kanji"
+			? meanings?.length
+				? t("answer.hint.meanings", { meanings: meanings.join(", ") })
+				: t("reference.meaningMissing")
+			: t("answer.hint.reading", { reading: currentItem.romaji });
 	const [answer, setAnswer] = useState("");
 	const [feedback, setFeedback] = useState<"idle" | "correct" | "wrong">("idle");
 	const [showHint, setShowHint] = useState(false);

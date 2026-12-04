@@ -10,7 +10,7 @@ export function isCorrectAnswer(
 ): boolean {
 	const normalized = normalizeAnswer(answer);
 	if (!normalized) return false;
-	if (item.type === "kanji" && item.question === "meaning") {
+	if (item.type === "kanji") {
 		const candidates = getLocalizedMeanings(item, language) ?? [];
 		const normalizedMeaning = normalizeMeaningAnswer(answer);
 		return candidates.some(

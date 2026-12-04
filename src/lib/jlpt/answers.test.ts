@@ -1,17 +1,11 @@
 import { expect, test } from "bun:test";
 import { isCorrectAnswer } from "./answers";
 
-test("retains strict romaji checking for curated reading questions", () => {
-	const item = {
-		type: "kanji",
-		question: "reading",
-		kanji: "日",
-		romaji: "nichi",
-		meaning: "day",
-	} as const;
-	expect(isCorrectAnswer(" NICHI ", item)).toBe(true);
-	expect(isCorrectAnswer("day", item)).toBe(false);
-	expect(isCorrectAnswer(" NICHI ", item, "pt-BR")).toBe(true);
+test("keeps strict romaji checking for kana in every language", () => {
+	const item = { type: "hiragana", kana: "し", romaji: "shi" } as const;
+	expect(isCorrectAnswer(" SHI ", item)).toBe(true);
+	expect(isCorrectAnswer("si", item)).toBe(false);
+	expect(isCorrectAnswer(" SHI ", item, "pt-BR")).toBe(true);
 });
 
 test("accepts documented English glosses but never dictionary readings for meaning questions", () => {

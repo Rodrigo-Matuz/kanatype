@@ -14,16 +14,14 @@ export function CharacterCard({ item }: { item: JapaneseItem }) {
 			</div>
 
 			<div className="font-medium text-foreground text-sm">
-				{item.type === "kanji" && item.question === "meaning"
+				{item.type === "kanji"
 					? [...item.onReadings, ...item.kunReadings].join(" · ")
 					: item.romaji}
 			</div>
 
 			{item.type === "kanji" && (
 				<div className="mt-2 text-muted-foreground text-xs leading-snug">
-					{item.question === "meaning"
-						? `N${item.jlptLevel} · ${meanings?.join(", ") ?? t("reference.meaningMissing")}`
-						: (meanings?.join(", ") ?? t("reference.meaningMissing"))}
+					{`N${item.jlptLevel} · ${meanings?.join(", ") ?? t("reference.meaningMissing")}`}
 				</div>
 			)}
 		</div>

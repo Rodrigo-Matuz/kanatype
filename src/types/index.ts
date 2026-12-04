@@ -1,5 +1,6 @@
 // All supported Japanese script categories in the app
 export type ScriptType = "hiragana" | "katakana" | "kanji";
+export type KanaScript = Exclude<ScriptType, "kanji">;
 
 // Base fields shared by all learning items
 interface BaseJapaneseItem {
@@ -10,14 +11,6 @@ interface BaseJapaneseItem {
 export interface KanaItem extends BaseJapaneseItem {
 	type: "hiragana" | "katakana";
 	kana: string; // Japanese kana character (e.g. "あ", "シ")
-}
-
-// Kanji item
-export interface KanjiItem extends BaseJapaneseItem {
-	type: "kanji";
-	question: "reading";
-	kanji: string; // Kanji character (e.g. "猫")
-	meaning: string; // English meaning of the kanji
 }
 
 export interface MeaningKanjiItem {
@@ -31,4 +24,4 @@ export interface MeaningKanjiItem {
 }
 
 // Any supported learning item in the application
-export type JapaneseItem = KanaItem | KanjiItem | MeaningKanjiItem;
+export type JapaneseItem = KanaItem | MeaningKanjiItem;

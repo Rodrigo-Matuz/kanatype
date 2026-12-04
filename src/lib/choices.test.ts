@@ -52,7 +52,7 @@ function expectValidChoices(
 
 describe("buildChoices", () => {
 	test("offers 4 or 9 unique kana readings with exactly one accepted answer", () => {
-		const pool = getPracticePool(["hiragana"], { mode: "reading", level: 5, scope: "through" });
+		const pool = getPracticePool(["hiragana"], { level: 5, scope: "through" });
 		for (const seed of [1, 2, 3, 4, 5]) {
 			for (const count of [4, 9] as const) {
 				const item = pool[seed * 7];
@@ -67,7 +67,7 @@ describe("buildChoices", () => {
 
 	test("never offers a homophone that the prompt would also accept", () => {
 		const ji = kana("じ");
-		const pool = getPracticePool(["hiragana"], { mode: "reading", level: 5, scope: "through" });
+		const pool = getPracticePool(["hiragana"], { level: 5, scope: "through" });
 		for (let seed = 0; seed < 40; seed++) {
 			const choices = buildChoices(ji, pool, 9, "en", seeded(seed));
 			expect(choices.filter((choice) => choice.label === "ji")).toHaveLength(1);
@@ -77,7 +77,6 @@ describe("buildChoices", () => {
 
 	test("prefers distractors of the same script and level from the active pool", () => {
 		const pool = getPracticePool(["hiragana", "kanji"], {
-			mode: "reading",
 			level: 5,
 			scope: "through",
 		});
@@ -87,7 +86,6 @@ describe("buildChoices", () => {
 
 		const item = kanji("日");
 		const meaningPool = getPracticePool(["kanji"], {
-			mode: "meaning",
 			level: 4,
 			scope: "through",
 		});
@@ -106,7 +104,7 @@ describe("buildChoices", () => {
 	});
 
 	test("matches small kana with small kana so the format does not give the answer away", () => {
-		const pool = getPracticePool(["hiragana"], { mode: "reading", level: 5, scope: "through" });
+		const pool = getPracticePool(["hiragana"], { level: 5, scope: "through" });
 		for (let seed = 0; seed < 20; seed++) {
 			const small = buildChoices(kana("ゅ"), pool, 4, "en", seeded(seed));
 			expect(small.every((choice) => choice.label.startsWith("small "))).toBe(true);
@@ -126,7 +124,7 @@ describe("buildChoices", () => {
 
 	test("places the correct answer in different positions", () => {
 		const item = kana("あ");
-		const pool = getPracticePool(["hiragana"], { mode: "reading", level: 5, scope: "through" });
+		const pool = getPracticePool(["hiragana"], { level: 5, scope: "through" });
 		const positions = new Set(
 			Array.from({ length: 30 }, (_, seed) =>
 				buildChoices(item, pool, 4, "en", seeded(seed)).findIndex(

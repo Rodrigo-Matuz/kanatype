@@ -18,18 +18,18 @@ import type { JapaneseItem, ScriptType } from "@/types";
 
 const allScripts: ScriptType[] = ["hiragana", "katakana", "kanji"];
 const jlptLevels: readonly JLPTLevel[] = [5, 4, 3, 2, 1];
-const defaultSelection: PracticeSelection = { mode: "reading", level: 5, scope: "through" };
+const defaultSelection: PracticeSelection = { level: 5, scope: "through" };
 
 function savedSelection(): PracticeSelection {
 	try {
 		const saved = JSON.parse(localStorage.getItem("kanatype-practice-selection") ?? "null");
+		// Older versions also saved a `mode` (curated readings vs meanings); it is ignored.
 		if (
 			saved &&
-			["reading", "meaning"].includes(saved.mode) &&
 			[1, 2, 3, 4, 5].includes(saved.level) &&
 			["through", "exact"].includes(saved.scope)
 		) {
-			return saved;
+			return { level: saved.level, scope: saved.scope };
 		}
 	} catch {
 		/* Private mode or invalid saved value: use a safe default. */
@@ -185,12 +185,10 @@ export default function App() {
 		() => getPracticePool(activeScripts, selection, language),
 		[activeScripts, selection, language],
 	);
-	const questionKey = `${language}-${currentItem.type}-${currentItem.type === "kanji" ? currentItem.kanji : currentItem.kana}-${selection.mode}-${selection.level}-${selection.scope}`;
+	const questionKey = `${language}-${currentItem.type}-${currentItem.type === "kanji" ? currentItem.kanji : currentItem.kana}-${selection.level}-${selection.scope}`;
 	const kanjiCount = getPracticePool(["kanji"], selection, language).length;
 	const englishCount =
-		language === "pt-BR" && selection.mode === "meaning"
-			? getPracticePool(["kanji"], selection, "en").length
-			: kanjiCount;
+		language === "pt-BR" ? getPracticePool(["kanji"], selection, "en").length : kanjiCount;
 
 	return (
 		<Routes>
@@ -217,82 +215,57 @@ export default function App() {
 									aria-label={t("practice.settings.label")}
 								>
 									<SegmentedControl
+										className="settings-control level-control"
+										legend={t("practice.settings.level")}
+										value={selection.level}
+										onChange={(level) =>
+											chooseSelection({ ...selection, level })
+										}
+										options={jlptLevels.map((level) => ({
+											value: level,
+											label: `N${level}`,
+										}))}
+									/>
+									<SegmentedControl
 										className="settings-control"
-										legend={t("practice.settings.questions")}
-										value={selection.mode}
-										onChange={(mode) => chooseSelection({ ...selection, mode })}
+										legend={t("practice.settings.coverage")}
+										value={selection.scope}
+										onChange={(scope) =>
+											chooseSelection({ ...selection, scope })
+										}
 										options={[
 											{
-												value: "reading",
-												label: t("practice.settings.readings"),
+												value: "through",
+												label: t("practice.coverage.through", {
+													level: selection.level,
+												}),
 											},
 											{
-												value: "meaning",
-												label: t("practice.settings.meanings"),
+												value: "exact",
+												label: t("practice.coverage.exact", {
+													level: selection.level,
+												}),
 											},
 										]}
 									/>
-									{selection.mode === "meaning" && (
-										<>
-											<SegmentedControl
-												className="settings-control level-control"
-												legend={t("practice.settings.level")}
-												value={selection.level}
-												onChange={(level) =>
-													chooseSelection({ ...selection, level })
-												}
-												options={jlptLevels.map((level) => ({
-													value: level,
-													label: `N${level}`,
-												}))}
-											/>
-											<SegmentedControl
-												className="settings-control"
-												legend={t("practice.settings.coverage")}
-												value={selection.scope}
-												onChange={(scope) =>
-													chooseSelection({ ...selection, scope })
-												}
-												options={[
-													{
-														value: "through",
-														label: t("practice.coverage.through", {
-															level: selection.level,
-														}),
-													},
-													{
-														value: "exact",
-														label: t("practice.coverage.exact", {
-															level: selection.level,
-														}),
-													},
-												]}
-											/>
-										</>
-									)}
 									<p>
 										{t("practice.count", {
 											count: kanjiCount,
-											description:
-												selection.mode === "reading"
-													? t("practice.count.readings")
-													: t(
-															language === "pt-BR"
-																? "practice.count.meaningsPt"
-																: "practice.count.meanings",
-														),
+											description: t(
+												language === "pt-BR"
+													? "practice.count.meaningsPt"
+													: "practice.count.meanings",
+											),
 										})}
 									</p>
-									{language === "pt-BR" &&
-										selection.mode === "meaning" &&
-										kanjiCount < englishCount && (
-											<p>
-												{t("practice.count.partial", {
-													count: kanjiCount,
-													total: englishCount,
-												})}
-											</p>
-										)}
+									{language === "pt-BR" && kanjiCount < englishCount && (
+										<p>
+											{t("practice.count.partial", {
+												count: kanjiCount,
+												total: englishCount,
+											})}
+										</p>
+									)}
 								</section>
 							)}
 							<section

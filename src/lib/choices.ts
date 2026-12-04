@@ -32,7 +32,7 @@ const isMeaningQuestion = (item: JapaneseItem) =>
 
 /** The text shown on an option for this item: the first gloss for meanings, otherwise romaji. */
 export function choiceLabel(item: JapaneseItem, language: Language): string | null {
-	if (item.type === "kanji" && item.question === "meaning") {
+	if (item.type === "kanji") {
 		return getLocalizedMeanings(item, language)?.[0] ?? null;
 	}
 	return item.romaji;
@@ -53,7 +53,7 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
  * narrow selection (e.g. a single JLPT level) still fills a 3×3 grid.
  */
 function distractorTiers(item: JapaneseItem, pool: readonly JapaneseItem[]): JapaneseItem[][] {
-	if (item.type === "kanji" && item.question === "meaning") {
+	if (item.type === "kanji") {
 		const meanings = pool.filter(isMeaningQuestion);
 		return [
 			meanings.filter(

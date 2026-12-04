@@ -11,14 +11,7 @@ import type { Language } from "@/i18n/translation";
 import { normalizeMeaningAnswer } from "@/lib/practice";
 import type { JapaneseItem, KanaItem } from "@/types";
 
-const curriculumGlyphs = new Set(curriculumKanji.map((item) => item.kanji));
-const allItems: JapaneseItem[] = [
-	...getDataByTypes(["hiragana", "katakana"]),
-	...curriculumKanji,
-	...getDataByTypes(["kanji"]).filter(
-		(item) => item.type === "kanji" && !curriculumGlyphs.has(item.kanji),
-	),
-];
+const allItems: JapaneseItem[] = [...getDataByTypes(["hiragana", "katakana"]), ...curriculumKanji];
 
 export function filterReferenceItems(
 	items: JapaneseItem[],
@@ -29,7 +22,7 @@ export function filterReferenceItems(
 	const meaningQuery = normalizeMeaningAnswer(query);
 	if (!trimmed) return items;
 	return items.filter((item) => {
-		if (item.type === "kanji" && item.question === "meaning") {
+		if (item.type === "kanji") {
 			const meanings = getLocalizedMeanings(item, language) ?? [];
 			return (
 				item.kanji.includes(trimmed) ||
@@ -40,14 +33,6 @@ export function filterReferenceItems(
 					reading.includes(trimmed),
 				) ||
 				`n${item.jlptLevel}` === trimmed
-			);
-		}
-		if (item.type === "kanji") {
-			const meanings = getLocalizedMeanings(item, language) ?? [];
-			return (
-				item.kanji.includes(trimmed) ||
-				item.romaji.toLowerCase().includes(trimmed) ||
-				meanings.some((meaning) => normalizeMeaningAnswer(meaning).includes(meaningQuery))
 			);
 		}
 		return item.kana.includes(trimmed) || item.romaji.toLowerCase().includes(trimmed);

@@ -16,7 +16,7 @@ Built with **Tauri** for a lightweight, native-feeling experience.
 
 - **Multiple Script Modes**: Practice Hiragana, Katakana, Kanji — individually or combined
 - **Smart Filtering**: Toggle any combination of scripts (always at least one active)
-- **Interactive Learning**: Type a romaji reading for kana or the curated kanji prompts; choose JLPT-aligned kanji mode to type an English or Portuguese dictionary meaning, according to the selected app language. Hints, skips, counts, and streaks work in both modes
+- **Interactive Learning**: Type the romaji reading of a kana, or an English or Portuguese dictionary meaning of a JLPT-aligned kanji, according to the selected app language. Hints, skips, counts, and streaks work for both
 - **Level Selection**: Practice N5 through N1 kanji by introduction level or cumulatively (for example, Through N3 includes N5 + N4 + N3); kana toggles remain independent
 - **Reference Table**: Search the full kana and kanji library by character, reading, meaning, or N-level; progressively show more results
 - **Dark/Light Theme**: Built-in theme switcher that follows the system by default
@@ -160,7 +160,7 @@ This document includes explanations about small characters, yōon combinations, 
 
 An offline, generated **unofficial** kanji study corpus is available at `src/data/jlpt/curriculum.json`. Its 2,211 entries are grouped as N5 (79), N4 (166), N3 (367), N2 (367), and N1 (1,232). Regenerate it from the pinned bundled sources with `bun scripts/generate-jlpt.ts`. See [data sources, checksums, transformations and attribution](docs/DATA_SOURCES.md) and the [implementation plan](docs/JLPT_PLAN.md).
 
-Select Kanji, then choose **JLPT-aligned meanings**, a level, and **Through N…** or **N… only**. English mode covers all 2,211 entries. Portuguese mode offers meaning questions for the 1,929 entries with Portuguese KANJIDIC2 glosses (all N5–N2 entries and 950 N1 entries); the other 282 remain browsable in the reference with an untranslated label, not English-only practice questions. Kana and the existing 140 curated romaji-reading questions are unchanged in both languages. Dictionary-meaning answers and searches ignore accents (so `ideia` matches `idéia`), while romaji spelling remains strict. These sets do **not** teach every character's reading in context. The [JLPT does not publish an official post-2010 kanji list](https://www.jlpt.jp/e/faq/index.html#anchor28); these levels are approximate study groupings, not exam requirements or a measure of readiness. The 1.3.0 installers and the release-pinned opt-in Nix flake include Portuguese.
+Select Kanji, then choose a level and **Through N…** or **N… only**. English mode covers all 2,211 entries. Portuguese mode offers meaning questions for the 1,929 entries with Portuguese KANJIDIC2 glosses (all N5–N2 entries and 950 N1 entries); the other 282 remain browsable in the reference with an untranslated label, not English-only practice questions. Kana questions are the same in both languages. Dictionary-meaning answers and searches ignore accents (so `ideia` matches `idéia`), while romaji spelling remains strict. These sets do **not** teach every character's reading in context. The [JLPT does not publish an official post-2010 kanji list](https://www.jlpt.jp/e/faq/index.html#anchor28); these levels are approximate study groupings, not exam requirements or a measure of readiness. The 1.3.0 installers and the release-pinned opt-in Nix flake include Portuguese.
 
 ### Help translate
 

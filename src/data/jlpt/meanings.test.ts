@@ -21,16 +21,10 @@ test("returns English meanings from the original item and Portuguese meanings by
 	expect(getLocalizedMeanings(item, "pt-BR")).toContain("dia");
 });
 
-test("looks up curated kanji by glyph, never reuses their English meaning as Portuguese", () => {
-	const curated = {
-		type: "kanji",
-		question: "reading",
-		kanji: "人",
-		romaji: "hito",
-		meaning: "person",
-	} as const;
-	expect(getLocalizedMeanings(curated, "en")).toEqual(["person"]);
-	expect(getLocalizedMeanings(curated, "pt-BR")).toContain("pessoa");
+test("kana have no dictionary meanings in any language", () => {
+	const kana = { type: "hiragana", kana: "あ", romaji: "a" } as const;
+	expect(getLocalizedMeanings(kana, "en")).toBeNull();
+	expect(getLocalizedMeanings(kana, "pt-BR")).toBeNull();
 });
 
 test("missing Portuguese glyph returns null even when English meanings exist", () => {

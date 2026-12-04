@@ -12,7 +12,5 @@ export function getLocalizedMeanings(
 		const glosses = ptMeanings[glyph];
 		return glosses?.length ? glosses : null;
 	}
-	if (item.type === "kanji" && item.question === "meaning") return item.meanings;
-	const meaning = (item as { meaning?: string }).meaning;
-	return meaning ? [meaning] : null;
+	return item.type === "kanji" ? item.meanings : null;
 }

@@ -152,7 +152,7 @@ test("switching an untranslated N1 meaning question to Portuguese picks an eligi
 		Event: window.Event,
 		IS_REACT_ACT_ENVIRONMENT: true,
 	});
-	const selection = { mode: "meaning", level: 1, scope: "exact" } as const;
+	const selection = { level: 1, scope: "exact" } as const;
 	window.localStorage.setItem("kanatype-practice-selection", JSON.stringify(selection));
 	const englishPool = getPracticePool(["kanji"], selection, "en");
 	const index = englishPool.findIndex((item) => item.type === "kanji" && item.kanji === "藤");
@@ -322,7 +322,7 @@ test("choice mode survives switching an untranslated N1 question to Portuguese",
 		Event: window.Event,
 		IS_REACT_ACT_ENVIRONMENT: true,
 	});
-	const selection = { mode: "meaning", level: 1, scope: "exact" } as const;
+	const selection = { level: 1, scope: "exact" } as const;
 	window.localStorage.setItem("kanatype-practice-selection", JSON.stringify(selection));
 	window.localStorage.setItem(
 		"kanatype-answer-settings",
