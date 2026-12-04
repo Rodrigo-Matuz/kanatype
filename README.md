@@ -248,8 +248,8 @@ Romaji answers (like `ka` or `shi`) are not translated: they are the same in eve
 ## TODO
 
 - [ ] **In-app updates**: desktop (Windows NSIS, Linux AppImage) and Android APK, with update notices for `.deb` and Nix installs. See the [plan](docs/IN_APP_UPDATER_PLAN.md).
-- [ ] **Android**: an APK on GitHub Releases is planned first.
-- [ ] **Google Play and iOS**: planned only if there is demand. If you would use either, or can help build or test it, please [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) so I know there is interest.
+- [ ] **Android**: an APK on GitHub Releases, with in-app updates, is planned for 1.5.0. It targets 64-bit ARM phones (`arm64-v8a`), which covers almost every phone sold in recent years.
+- [ ] **More platforms on request**: other Android builds (older 32-bit phones, x86 devices), Google Play and iOS are planned only if there is demand. If you would use one of them, or can help build or test it, please [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) so I know there is interest.
 - [ ] **Settings Page**
   - Themes and user preferences
   - In-app dataset editor (modify characters, add custom entries, etc.)

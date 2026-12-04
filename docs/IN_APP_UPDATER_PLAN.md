@@ -132,7 +132,7 @@ A tag push is still the only release trigger, and releases still need the owner'
 | Windows installer | **Drop MSI; ship NSIS `*-setup.exe` (per-user) only.** 1.x MSI users install the NSIS build once (uninstall the MSI first). |
 | AppImage | **Ship it**; it is the Linux in-app-update format. `.deb` stays for apt and the Nix flake. |
 | `.deb` and Nix | **Notice only**, through the update card above. No `pkexec`, and no writes to the Nix store. |
-| Android | **GitHub APK only for now** (sideload channel). Google Play is planned if there is demand (README asks users to say so); it would need a second build flavour without `REQUEST_INSTALL_PACKAGES`. |
+| Android | **GitHub APK only, from 1.5.0** (sideload channel), **`arm64-v8a` only**; other ABIs on request. Google Play is planned if there is demand (README asks users to say so); it would need a second build flavour without `REQUEST_INSTALL_PACKAGES`. |
 | iOS | **Not supported for now.** It is planned if there is demand (README asks for interest or contributors). |
 | Release flow and flake bump | See below. |
 
