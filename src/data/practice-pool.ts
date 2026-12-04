@@ -34,7 +34,7 @@ export function getPracticePool(
 	if (!types.includes("kanji")) return pool;
 
 	const eligible =
-		language === "pt-BR" ? meaningQuestions.filter(translatedMeanings) : meaningQuestions;
+		language === "en" ? meaningQuestions : meaningQuestions.filter(translatedMeanings);
 	return [...pool, ...filterKanjiByLevel(eligible, selection.level, selection.scope)];
 }
 

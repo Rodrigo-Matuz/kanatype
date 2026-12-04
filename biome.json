@@ -35,7 +35,8 @@
 		}
 	},
 	"files": {
-		"maxSize": 2097152
+		"maxSize": 2097152,
+		"includes": ["**", "!**/*.generated.ts"]
 	},
 	"vcs": {
 		"enabled": true,

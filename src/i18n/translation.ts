@@ -1,13 +1,9 @@
 import en from "./en.json";
-import ptBR from "./pt-BR.json";
+import { catalogs, type Language, languages } from "./locales.generated";
 
-export type Language = "en" | "pt-BR";
+// Languages are discovered from the src/i18n/<code>.json files (see scripts/locales.ts).
+export { type Language, languages };
 export type TranslationKey = keyof typeof en;
-
-const catalogs: Record<Language, Record<TranslationKey, string>> = {
-	en,
-	"pt-BR": ptBR,
-};
 
 export function validateCatalog(source: Record<string, string>, target: Record<string, string>) {
 	const sourceKeys = Object.keys(source);
@@ -31,7 +27,7 @@ export function validateCatalog(source: Record<string, string>, target: Record<s
 }
 
 export function resolveLanguage(value: unknown): Language {
-	return value === "pt-BR" ? "pt-BR" : "en";
+	return languages.find((code) => code === value) ?? "en";
 }
 
 export function translate(
@@ -39,7 +35,12 @@ export function translate(
 	key: TranslationKey,
 	values: Record<string, string | number> = {},
 ): string {
-	return catalogs[language][key].replace(/\{(\w+)\}/g, (match, name: string) =>
+	return (catalogs[language][key] ?? en[key]).replace(/\{(\w+)\}/g, (match, name: string) =>
 		values[name] === undefined ? match : String(values[name]),
 	);
+}
+
+/** A language's own name ("Español"), from its catalog's `app.language.name`. */
+export function languageName(language: Language): string {
+	return catalogs[language]["app.language.name"] ?? language;
 }

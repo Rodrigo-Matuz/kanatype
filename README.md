@@ -200,54 +200,16 @@ Words in curly braces are filled in by the app, so keep them exactly as they are
 <details>
 <summary><strong>Add a new language (example: Spanish)</strong></summary>
 
-Use your language's code everywhere below, e.g. `es` for Spanish, `fr` for French, `de` for German, or `es-MX` for a regional variant. The example uses `es`.
+Adding a language means adding files, no code. The app finds them on its own. Use your language's code in the file names, e.g. `es` for Spanish, `fr` for French, `de` for German, or `es-MX` for a regional variant. The example uses `es`.
 
 **1. Copy the English file and translate it.**
-Copy `src/i18n/en.json` to `src/i18n/es.json`, then translate every text on the right side (see "Fix or improve" above). Keep every key, even if a text stays the same.
-
-**2. Add your language's name to every language file.**
-Each file has a list of language names. Add yours **in all of them** (`en.json`, `pt-BR.json` and your new `es.json`), next to the others:
+Copy `src/i18n/en.json` to **`src/i18n/es.json`**, then translate every text on the right side (see "Fix or improve" above). Keep every key, even if a text stays the same. Translate your language's own name too; it is what the language picker shows:
 
 ```json
-"app.language.en": "English",
-"app.language.pt-BR": "Português (Brasil)",
-"app.language.es": "Español",
+"app.language.name": "Español",
 ```
 
-**3. Tell the app the language exists**, in [`src/i18n/translation.ts`](src/i18n/translation.ts). There are four small spots, shown here already changed:
-
-```ts
-import en from "./en.json";
-import es from "./es.json";                          // ← add this line
-import ptBR from "./pt-BR.json";
-
-export type Language = "en" | "pt-BR" | "es";       // ← add | "es"
-
-const catalogs = {
-	en,
-	"pt-BR": ptBR,
-	es,                                               // ← add this line
-};
-
-export function resolveLanguage(value: unknown): Language {
-	return value === "pt-BR" || value === "es" ? value : "en";   // ← accept "es"
-}
-```
-
-**4. Show it in the language picker**, in [`src/components/Header.tsx`](src/components/Header.tsx):
-
-```ts
-const languages: Language[] = ["en", "pt-BR", "es"];
-```
-
-**5. Let the checker know**, in [`scripts/check-translations.ts`](scripts/check-translations.ts):
-
-```ts
-import es from "../src/i18n/es.json";
-validateCatalog(en, es);
-```
-
-**6. Kanji meanings (optional, but needed for kanji practice in your language).**
+**2. Kanji meanings (optional, but needed for kanji practice in your language).**
 The interface text and the kanji *meanings* are separate. Portuguese meanings live in [`src/data/jlpt/pt-meanings.json`](src/data/jlpt/pt-meanings.json). For your language, create a file named after it, e.g. **`src/data/jlpt/es-meanings.json`**, in the same shape: each kanji, then its meanings, most common first.
 
 ```json
@@ -260,20 +222,22 @@ The interface text and the kanji *meanings* are separate. Portuguese meanings li
 
 - You don't have to cover every kanji. Kanji without a meaning in your language are simply not asked in your language.
 - Only use meanings you're sure of, or from a source whose licence allows it, and mention the source in your pull request. KANJIDIC2, which the Portuguese meanings come from, also has Spanish and French meanings; just ask and I can generate those for you.
-- Connecting the file to the app (in [`src/data/jlpt/meanings.ts`](src/data/jlpt/meanings.ts)) is a small code change; I'm happy to do it if you send the file.
+- A meanings file named with just the base language (`es-meanings.json`) is also used by regional variants (`es-MX`).
 
 Until a meanings file exists, kana practice and the whole interface still work in your language.
 
-**7. Check your work (if you can run commands).**
+**3. Check your work (if you can run commands).**
 
 ```sh
 bun install
-bun run check:translations   # every key is present and {placeholders} match
+bun run check:translations   # registers your language and checks every key and {placeholder}
 bun test
-bun run dev                   # open the app and switch to your language
+bun run dev                   # open the app and pick your language
 ```
 
-If you can't run these, just open the pull request; the automatic checks will run them and I'll help with anything that fails.
+`bun run dev` also picks up new language files while it is running. If you can't run these commands, just open the pull request; the automatic checks will run them and I'll help with anything that fails.
+
+<sub>For developers: `scripts/locales.ts` scans `src/i18n/*.json` and `src/data/jlpt/*-meanings.json` and writes `src/i18n/locales.generated.ts` (commit it). `bun run dev`, `bun run build` and `bun run check:translations` refresh it, and a test fails if it is out of date.</sub>
 
 </details>
 

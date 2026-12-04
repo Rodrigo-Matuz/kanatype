@@ -1,13 +1,32 @@
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+import { isLocaleSource, writeLocales } from "./scripts/locales";
+
+/** Registers languages from the files on disk, also when one is added while `dev` runs. */
+function locales(): Plugin {
+  const refresh = () => {
+    writeLocales(__dirname);
+  };
+  return {
+    name: "kanatype-locales",
+    buildStart: refresh,
+    configureServer(server) {
+      const onChange = (file: string) => {
+        if (isLocaleSource(file)) refresh();
+      };
+      server.watcher.on("add", onChange);
+      server.watcher.on("unlink", onChange);
+    },
+  };
+}
 
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
 export default defineConfig(async () => ({
-  plugins: [react(), tailwindcss()],
+  plugins: [locales(), react(), tailwindcss()],
 
   resolve: {
     alias: {

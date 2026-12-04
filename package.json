@@ -6,7 +6,8 @@
 	"scripts": {
 		"dev": "vite",
 		"check:translations": "bun scripts/check-translations.ts",
-		"build": "tsc && vite build",
+		"build": "bun scripts/locales.ts && tsc && vite build",
+		"locales": "bun scripts/locales.ts",
 		"preview": "vite preview",
 		"tauri": "tauri"
 	},

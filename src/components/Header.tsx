@@ -18,11 +18,10 @@ import ResetProgressDialog from "@/components/ResetProgressDialog";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import type { Language } from "@/i18n/translation";
+import { languageName, languages } from "@/i18n/translation";
 import type { ScriptType } from "@/types";
 
 const scriptOptions: ScriptType[] = ["hiragana", "katakana", "kanji"];
-const languages: Language[] = ["en", "pt-BR"];
 
 type HeaderProps =
 	| {
@@ -174,9 +173,7 @@ export default function Header(props: HeaderProps) {
 									<span className="language-short" aria-hidden="true">
 										{code.split("-")[0].toUpperCase()}
 									</span>
-									<span className="language-full">
-										{t(`app.language.${code}`)}
-									</span>
+									<span className="language-full">{languageName(code)}</span>
 								</>
 							),
 						}))}

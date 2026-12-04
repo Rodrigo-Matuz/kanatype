@@ -6,6 +6,7 @@
 - **Harder, fairer options.** Wrong options are look-alikes and near sounds (ぬ/め, シ/ツ, ka/ga), look-alike kanji meanings (from [similar-kanji](https://github.com/siikamiika/similar-kanji), MIT), and your own past mistakes, instead of random picks.
 - **Copy from the reference.** Click or tap any kana or kanji to copy it; a toast confirms.
 - **Phone-friendly layout.** One-row header with a menu, large tap targets for language, kanji settings and answer mode. On the reference page, the logo, name and tagline lead back to practice, and the page title is centred and easier to read.
+- **Easier translations.** A new language is added by dropping in its translation file (and, optionally, a kanji meanings file); the app finds it automatically. See "Help translate" in the README.
 
 ## Changed
 
