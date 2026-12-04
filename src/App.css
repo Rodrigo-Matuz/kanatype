@@ -221,9 +221,9 @@
 .practice-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px 20px; }
 .practice-intro { width: min(100%, 660px); }
 .level-controls { width: min(100%, 660px); display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px; border: 1px solid var(--border); background: var(--card); }
-.level-controls label { display: flex; flex: 1 1 150px; flex-direction: column; gap: 5px; color: var(--muted-foreground); font-size: 11px; font-weight: 700; }
-.level-controls select { width: 100%; min-height: 36px; border: 1px solid var(--border); border-radius: 0; padding: 6px; background: var(--background); color: var(--foreground); font: inherit; font-size: 12px; }
-.level-controls select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.level-controls .settings-control { flex: 1 1 auto; }
+.level-controls .settings-control button { flex: 1 1 auto; height: auto; white-space: normal; text-align: center; line-height: 1.2; }
+.level-controls .level-control button { flex: 1 1 0; min-width: 44px; }
 .level-controls p { width: 100%; color: var(--muted-foreground); font-size: 11px; line-height: 1.5; }
 .practice-intro h1, .reference-intro h1 { font-size: clamp(23px, 3vw, 32px); font-weight: 800; letter-spacing: -0.065em; line-height: 1.2; }
 .practice-intro > p:last-child, .reference-intro p:last-child { margin-top: 6px; color: var(--muted-foreground); font-size: 13px; }
@@ -313,6 +313,8 @@
   .language-switch legend { margin-bottom: 6px; }
   .language-short { display: none; }
   .language-full { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; clip-path: none; white-space: normal; }
+  .level-controls { padding: 12px; }
+  .level-controls .settings-control { flex-basis: 100%; }
   .answer-mode-controls .segmented-control { flex: 1 1 auto; }
   .answer-mode-controls .segmented-options button { flex: 1 1 0; }
   .header-menu-text { display: inline; }

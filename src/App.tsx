@@ -17,6 +17,7 @@ import TablePage from "@/pages/Table";
 import type { JapaneseItem, ScriptType } from "@/types";
 
 const allScripts: ScriptType[] = ["hiragana", "katakana", "kanji"];
+const jlptLevels: readonly JLPTLevel[] = [5, 4, 3, 2, 1];
 const defaultSelection: PracticeSelection = { mode: "reading", level: 5, scope: "through" };
 
 function savedSelection(): PracticeSelection {
@@ -215,75 +216,58 @@ export default function App() {
 									className="level-controls"
 									aria-label={t("practice.settings.label")}
 								>
-									<label htmlFor="kanji-mode">
-										{t("practice.settings.questions")}
-										<select
-											id="kanji-mode"
-											value={selection.mode}
-											onChange={(event) =>
-												chooseSelection({
-													...selection,
-													mode: event.target
-														.value as PracticeSelection["mode"],
-												})
-											}
-										>
-											<option value="reading">
-												{t("practice.settings.readings")}
-											</option>
-											<option value="meaning">
-												{t("practice.settings.meanings")}
-											</option>
-										</select>
-									</label>
+									<SegmentedControl
+										className="settings-control"
+										legend={t("practice.settings.questions")}
+										value={selection.mode}
+										onChange={(mode) => chooseSelection({ ...selection, mode })}
+										options={[
+											{
+												value: "reading",
+												label: t("practice.settings.readings"),
+											},
+											{
+												value: "meaning",
+												label: t("practice.settings.meanings"),
+											},
+										]}
+									/>
 									{selection.mode === "meaning" && (
 										<>
-											<label htmlFor="jlpt-level">
-												{t("practice.settings.level")}
-												<select
-													id="jlpt-level"
-													value={selection.level}
-													onChange={(event) =>
-														chooseSelection({
-															...selection,
-															level: Number(
-																event.target.value,
-															) as JLPTLevel,
-														})
-													}
-												>
-													{[5, 4, 3, 2, 1].map((level) => (
-														<option value={level} key={level}>
-															N{level}
-														</option>
-													))}
-												</select>
-											</label>
-											<label htmlFor="jlpt-scope">
-												{t("practice.settings.coverage")}
-												<select
-													id="jlpt-scope"
-													value={selection.scope}
-													onChange={(event) =>
-														chooseSelection({
-															...selection,
-															scope: event.target
-																.value as PracticeSelection["scope"],
-														})
-													}
-												>
-													<option value="through">
-														{t("practice.coverage.through", {
+											<SegmentedControl
+												className="settings-control level-control"
+												legend={t("practice.settings.level")}
+												value={selection.level}
+												onChange={(level) =>
+													chooseSelection({ ...selection, level })
+												}
+												options={jlptLevels.map((level) => ({
+													value: level,
+													label: `N${level}`,
+												}))}
+											/>
+											<SegmentedControl
+												className="settings-control"
+												legend={t("practice.settings.coverage")}
+												value={selection.scope}
+												onChange={(scope) =>
+													chooseSelection({ ...selection, scope })
+												}
+												options={[
+													{
+														value: "through",
+														label: t("practice.coverage.through", {
 															level: selection.level,
-														})}
-													</option>
-													<option value="exact">
-														{t("practice.coverage.exact", {
+														}),
+													},
+													{
+														value: "exact",
+														label: t("practice.coverage.exact", {
 															level: selection.level,
-														})}
-													</option>
-												</select>
-											</label>
+														}),
+													},
+												]}
+											/>
 										</>
 									)}
 									<p>
