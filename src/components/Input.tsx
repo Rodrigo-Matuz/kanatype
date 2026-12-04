@@ -57,12 +57,7 @@ export default function Input({ currentItem, onCorrect, onSkip, onWrong, onHint 
 			<form onSubmit={checkAnswer} className="answer-form">
 				<label htmlFor="romaji-answer" className="answer-label">
 					{t("answer.label")}{" "}
-					<span>
-						·{" "}
-						{meaningQuestion
-							? t(language === "pt-BR" ? "answer.meaningPt" : "answer.meaning")
-							: t("answer.romaji")}
-					</span>
+					<span>· {meaningQuestion ? t("answer.meaning") : t("answer.romaji")}</span>
 				</label>
 				<div
 					className={`answer-control ${feedback === "wrong" ? "answer-wrong" : ""} ${feedback === "correct" ? "answer-correct" : ""}`}

@@ -223,7 +223,7 @@ export default function App() {
 	const questionKey = `${language}-${currentItem.type}-${currentItem.type === "kanji" ? currentItem.kanji : currentItem.kana}-${selection.level}-${selection.scope}`;
 	const kanjiCount = getPracticePool(["kanji"], selection, language).length;
 	const englishCount =
-		language === "pt-BR" ? getPracticePool(["kanji"], selection, "en").length : kanjiCount;
+		language !== "en" ? getPracticePool(["kanji"], selection, "en").length : kanjiCount;
 
 	return (
 		<Routes>
@@ -290,14 +290,10 @@ export default function App() {
 									<p>
 										{t("practice.count", {
 											count: kanjiCount,
-											description: t(
-												language === "pt-BR"
-													? "practice.count.meaningsPt"
-													: "practice.count.meanings",
-											),
+											description: t("practice.count.meanings"),
 										})}
 									</p>
-									{language === "pt-BR" && kanjiCount < englishCount && (
+									{kanjiCount < englishCount && (
 										<p>
 											{t("practice.count.partial", {
 												count: kanjiCount,

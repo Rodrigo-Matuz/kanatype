@@ -82,12 +82,7 @@ export default function ChoiceAnswer({
 			<fieldset className="choice-fieldset">
 				<legend className="answer-label">
 					{t("choice.label")}{" "}
-					<span>
-						·{" "}
-						{meaningQuestion
-							? t(language === "pt-BR" ? "answer.meaningPt" : "answer.meaning")
-							: t("answer.romaji")}
-					</span>
+					<span>· {meaningQuestion ? t("answer.meaning") : t("answer.romaji")}</span>
 				</legend>
 				<div
 					className="choice-grid"
