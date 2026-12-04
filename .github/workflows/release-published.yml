@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
       - name: Pin flake.nix to the published .deb and build it
         env:
           TAG: ${{ github.event.release.tag_name }}
