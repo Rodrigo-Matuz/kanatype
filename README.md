@@ -8,7 +8,15 @@ Built with **Tauri** for a lightweight, native-feeling experience.
 
 ## Preview
 
-![KanataType practice screen](assets/preview.png)
+<p align="center">
+  <img src="assets/screenshots/desktop-practice-light.png" width="49%" alt="Kanji practice on the desktop app, light theme">
+  <img src="assets/screenshots/desktop-reference-dark.png" width="49%" alt="Character reference searching for water, dark theme">
+</p>
+<p align="center">
+  <img src="assets/screenshots/mobile-practice-dark.png" width="24%" alt="Hiragana typing practice on a phone, dark theme">
+  <img src="assets/screenshots/mobile-choice-light.png" width="24%" alt="Kanji multiple choice in Portuguese on a phone, light theme">
+  <img src="assets/screenshots/mobile-reference-dark.png" width="24%" alt="Character reference on a phone, dark theme">
+</p>
 
 ---
 
