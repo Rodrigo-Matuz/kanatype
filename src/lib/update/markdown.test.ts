@@ -61,7 +61,10 @@ test("headings, lists and paragraphs; HTML stays text", () => {
 });
 
 test("the repository's RELEASE.md parses into sections and items", async () => {
-	const blocks = parseNotes(await Bun.file("RELEASE.md").text());
+	const markdown = await Bun.file("RELEASE.md").text();
+	const blocks = parseNotes(markdown);
 	expect(blocks.filter((block) => block.kind === "heading").length).toBeGreaterThan(0);
-	expect(blocks.some((block) => block.kind === "list")).toBe(true);
+	// Between a release and the next change the sections are empty.
+	const hasItems = /^\s*[-*] \S/m.test(markdown);
+	expect(blocks.some((block) => block.kind === "list")).toBe(hasItems);
 });

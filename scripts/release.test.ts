@@ -11,8 +11,11 @@ test("empty sections are dropped and only New/Changed/Fixes are allowed", () => 
 	expect(notesProblems("## New\n\n## Fixes\n")).toEqual(["add at least one item"]);
 });
 
-test("the repository's RELEASE.md is releasable", async () => {
-	expect(notesProblems(await Bun.file("RELEASE.md").text())).toEqual([]);
+test("the repository's RELEASE.md is well formed", async () => {
+	// Right after a release the file is reset to empty sections, so "no items" is allowed here;
+	// the release workflow's verify job (`release.ts notes`) still refuses to release without items.
+	const problems = notesProblems(await Bun.file("RELEASE.md").text());
+	expect(problems.filter((problem) => problem !== "add at least one item")).toEqual([]);
 });
 
 test("the feed has the NSIS entry, a Windows alias and the AppImage", () => {
