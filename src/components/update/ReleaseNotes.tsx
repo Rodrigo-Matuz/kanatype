@@ -1,9 +1,28 @@
 import { Fragment } from "react";
+import { openExternal } from "@/lib/openExternal";
 import { type Inline, parseNotes } from "@/lib/update/markdown";
 
 function InlineText({ content }: { content: Inline[] }) {
 	return content.map((part, index) => {
 		const key = `${index}-${part.kind}`;
+		if (part.kind === "link") {
+			// Opened in the system browser; the destination shows on hover.
+			return (
+				<a
+					key={key}
+					href={part.href}
+					title={part.href}
+					rel="noopener noreferrer"
+					target="_blank"
+					onClick={(event) => {
+						event.preventDefault();
+						void openExternal(part.href);
+					}}
+				>
+					{part.text}
+				</a>
+			);
+		}
 		if (part.kind === "bold") return <strong key={key}>{part.text}</strong>;
 		if (part.kind === "italic") return <em key={key}>{part.text}</em>;
 		if (part.kind === "code") return <code key={key}>{part.text}</code>;
@@ -11,7 +30,7 @@ function InlineText({ content }: { content: Inline[] }) {
 	});
 }
 
-/** Release notes as plain React elements: never HTML, never links (see markdown.ts). */
+/** Release notes as plain React elements: never HTML; only https links (see markdown.ts). */
 export default function ReleaseNotes({ markdown }: { markdown: string }) {
 	const blocks = parseNotes(markdown);
 	return (

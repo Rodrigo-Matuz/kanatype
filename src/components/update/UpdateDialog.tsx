@@ -1,21 +1,12 @@
-import { isTauri } from "@tauri-apps/api/core";
 import { Copy, Download, ExternalLink, ShieldCheck, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { copyText } from "@/lib/clipboard";
+import { openExternal } from "@/lib/openExternal";
 import { NIX_UPDATE_COMMAND, releaseUrl } from "@/lib/update/updater";
 import ReleaseNotes from "./ReleaseNotes";
 import { useUpdate } from "./UpdateProvider";
-
-async function openExternal(url: string) {
-	if (isTauri()) {
-		const { openUrl } = await import("@tauri-apps/plugin-opener");
-		await openUrl(url);
-	} else {
-		globalThis.open?.(url, "_blank", "noopener,noreferrer");
-	}
-}
 
 type Props = {
 	onClose: () => void;

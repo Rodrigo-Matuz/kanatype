@@ -1,10 +1,13 @@
 /**
  * A deliberately small Markdown subset for release notes: `#`/`##`/`###` headings, `-`/`*`
- * lists, paragraphs, **bold**, *italic* and `code`. Links keep only their text and HTML stays
- * literal text: the notes are not signed, so nothing in them may become markup or a link.
+ * lists, paragraphs, **bold**, *italic*, `code` and links. The notes are not signed, so HTML
+ * stays literal text, images keep only their alt text, and only `https:` links become links
+ * (opened in the system browser); any other link keeps only its text.
  */
 
-export type Inline = { kind: "text" | "bold" | "italic" | "code"; text: string };
+export type Inline =
+	| { kind: "text" | "bold" | "italic" | "code"; text: string }
+	| { kind: "link"; text: string; href: string };
 export type Block =
 	| { kind: "heading"; level: 1 | 2 | 3; content: Inline[] }
 	| { kind: "list"; items: Inline[][] }
@@ -13,8 +16,37 @@ export type Block =
 const MAX_LENGTH = 20_000;
 const INLINE = /`([^`]+)`|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*\s][^*]*)\*|_([^_\s][^_]*)_/g;
 
+// The target may hold one level of parentheses (e.g. Wikipedia URLs).
+const LINK = /(!?)\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))*)\)/g;
+
+/** A link target the notes may open: an absolute `https:` URL, nothing else. */
+export function safeLink(href: string): string | null {
+	try {
+		const url = new URL(href);
+		return url.protocol === "https:" ? url.href : null;
+	} catch {
+		return null;
+	}
+}
+
 export function parseInline(source: string): Inline[] {
-	const text = source.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1");
+	// Images and links that may not open keep only their text, so emphasis around them still works.
+	const text = source.replace(LINK, (link, image: string, label: string, target: string) =>
+		!image && safeLink(target) ? link : label,
+	);
+	const result: Inline[] = [];
+	let last = 0;
+	for (const match of text.matchAll(LINK)) {
+		const index = match.index ?? 0;
+		result.push(...parseEmphasis(text.slice(last, index)));
+		result.push({ kind: "link", text: match[2], href: safeLink(match[3]) ?? "" });
+		last = index + match[0].length;
+	}
+	result.push(...parseEmphasis(text.slice(last)));
+	return result;
+}
+
+function parseEmphasis(text: string): Inline[] {
 	const result: Inline[] = [];
 	let last = 0;
 	for (const match of text.matchAll(INLINE)) {
