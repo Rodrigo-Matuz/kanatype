@@ -6,7 +6,7 @@ KanataType's generated kanji curriculum is an **unofficial study set**, not a li
 
 | Bundled file | Origin and use | SHA-256 (of the bundled file) |
 | --- | --- | --- |
-| `data/sources/kanjidic2.xml.gz` | [EDRDG KANJIDIC2](https://www.edrdg.org/kanjidic/kanjidic2.xml.gz) version `2026-284`, updated monthly (below): kanji literals, English and Portuguese meanings, Japanese on and kun readings | `91a70dff7bb2e4617027574e889c10bf96b907233d682baa4d9cf07e4c626157` |
+| `data/sources/kanjidic2.xml.gz` | [EDRDG KANJIDIC2](https://www.edrdg.org/kanjidic/kanjidic2.xml.gz) version `2026-339`, updated monthly (below): kanji literals, English and Portuguese meanings, Japanese on and kun readings | `63cab0caef3569a4e1721f2ab8987b38aa099030ebccafeab2d0c7f4deb2c8a9` |
 | `data/sources/similar-kanji.txt` | [siikamiika/similar-kanji `kanji.tgz_similars.ut8` at revision `0edcfebd5204676dec72b6b12fa26c148489bb1c`](https://github.com/siikamiika/similar-kanji/blob/0edcfebd5204676dec72b6b12fa26c148489bb1c/kanji.tgz_similars.ut8): human-curated look-alike kanji, used to pick tempting multiple-choice distractors. MIT licence text in `data/sources/similar-kanji.LICENSE` | `2f80888f8c0afbf8793327cdf7dad0778f028467594183e53811b2ed461ef026` |
 | `data/sources/jlpt.tsv` | [KanjiAPI `jlpt.tsv` at revision `1f34991bdebdd7ae1a4b0ca05fd2772a3cf21950`](https://github.com/onlyskin/kanjiapi.dev/blob/1f34991bdebdd7ae1a4b0ca05fd2772a3cf21950/jlpt.tsv), based on [Tanos JLPT study lists](http://www.tanos.co.uk/jlpt/): unofficial N5–N1 assignments | `52ff4165bc3bac8d5784c8521c41a2255c0346a580d8f24ab0f259451564ccfe` |
 
