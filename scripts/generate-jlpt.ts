@@ -14,25 +14,28 @@ const source = new URL("../data/sources/", import.meta.url);
 const archive = await readFile(new URL("kanjidic2.xml.gz", source));
 const levels = await readFile(new URL("jlpt.tsv", source));
 const lookalikes = await readFile(new URL("similar-kanji.txt", source));
+const manifest = JSON.parse(await readFile(new URL("manifest.json", source), "utf8"));
 const sha256 = (contents: Uint8Array) => createHash("sha256").update(contents).digest("hex");
-if (sha256(archive) !== "91a70dff7bb2e4617027574e889c10bf96b907233d682baa4d9cf07e4c626157") {
-	throw new Error("KANJIDIC2 source checksum changed; verify provenance before updating");
-}
-if (sha256(levels) !== "52ff4165bc3bac8d5784c8521c41a2255c0346a580d8f24ab0f259451564ccfe") {
-	throw new Error("JLPT level source checksum changed; verify provenance before updating");
-}
-if (sha256(lookalikes) !== "2f80888f8c0afbf8793327cdf7dad0778f028467594183e53811b2ed461ef026") {
-	throw new Error("similar-kanji source checksum changed; verify provenance before updating");
+for (const [name, contents] of [
+	["kanjidic2.xml.gz", archive],
+	["jlpt.tsv", levels],
+	["similar-kanji.txt", lookalikes],
+] as const) {
+	if (sha256(contents) !== manifest[name].sha256) {
+		throw new Error(`${name} doesn't match data/sources/manifest.json; verify its provenance`);
+	}
 }
 const xml = gunzipSync(archive).toString("utf8");
 const jlptLevels = parseJLPTLevels(levels.toString("utf8"));
 const curriculum = buildCurriculum(xml, jlptLevels);
-if (curriculum.length !== 2211)
-	throw new Error(`Expected 2211 kanji; received ${curriculum.length}`);
+// Every level-listed kanji must be in the dictionary (a dropped entry would silently shrink a level).
+if (curriculum.length !== jlptLevels.size)
+	throw new Error(`Expected ${jlptLevels.size} kanji; received ${curriculum.length}`);
 const portuguese = buildPortugueseMeanings(xml, jlptLevels);
-if (Object.keys(portuguese).length !== 1929)
+// The Portuguese glosses grow over time; a sharp drop means the XML format changed.
+if (Object.keys(portuguese).length < curriculum.length * 0.8)
 	throw new Error(
-		`Expected 1929 Portuguese gloss entries; received ${Object.keys(portuguese).length}`,
+		`Only ${Object.keys(portuguese).length} of ${curriculum.length} kanji have Portuguese glosses`,
 	);
 const similar = buildSimilarKanji(
 	lookalikes.toString("utf8"),
