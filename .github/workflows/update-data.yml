@@ -4,6 +4,9 @@ name: Update data
 # docs/DATA_SOURCES.md. When upstream changed, opens a pull request to review; nothing is merged
 # or released automatically. Pull requests opened with GITHUB_TOKEN don't trigger ci.yml, so the
 # checks run here before the pull request is opened.
+#
+# EDRDG's server refuses connections from GitHub's runners (checked December 2026). Then the job
+# opens, or comments on, a reminder issue asking for the update to be run locally.
 
 on:
   schedule:
@@ -13,6 +16,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 concurrency:
   group: update-data
@@ -63,3 +67,27 @@ jobs:
           git push origin "$BRANCH"
           gh pr create --base main --head "$BRANCH" \
             --title "Update KANJIDIC2 to ${VERSION}" --body-file "$RUNNER_TEMP/summary.md"
+
+      - name: Ask for a local update
+        if: steps.update.outputs.unreachable == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TITLE="Monthly KANJIDIC2 update"
+          BODY=$(cat <<'EOF'
+          GitHub's runners can't reach edrdg.org this month, so the KANJIDIC2 update has to run locally (the EDRDG licence asks apps to keep it current):
+
+          ```sh
+          bun run update:kanjidic
+          ```
+
+          If it prints `changed=true`, review `git diff` (the summary lists changed meanings and readings), run the checks (`bunx @biomejs/biome check src scripts`, `bun run check:translations`, `bun test`), then commit and push. Close this issue when done; it is reopened next month if the server is still unreachable.
+          EOF
+          )
+          NUMBER=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$NUMBER" ]; then
+            gh issue comment "$NUMBER" --body "Still unreachable from GitHub on $(date -u +%Y-%m-%d); please run the update locally."
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi

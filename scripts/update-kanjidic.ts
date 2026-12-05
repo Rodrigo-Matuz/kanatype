@@ -3,13 +3,16 @@
  * ("there must be a procedure for regular updating of the data from the most recent versions
  * available", https://www.edrdg.org/edrdg/licence.html section 4).
  *
- *   bun scripts/update-kanjidic.ts [summary.md]
+ *   bun run update:kanjidic [summary.md]
  *
  * Downloads the latest kanjidic2.xml.gz. If it differs from the pinned snapshot, it checks it
  * (a valid KANJIDIC2 file that still has every level-listed kanji), replaces the snapshot,
  * updates data/sources/manifest.json and docs/DATA_SOURCES.md, regenerates the app data, adds a
- * RELEASE.md line when the app's kanji change, and writes a summary of what changed. The monthly workflow
- * (.github/workflows/update-data.yml) turns that into a pull request to review.
+ * RELEASE.md line when the app's kanji change, and writes a summary of what changed.
+ *
+ * The monthly workflow (.github/workflows/update-data.yml) runs it and opens a pull request, but
+ * EDRDG's server currently refuses GitHub's runners; the workflow then opens a reminder issue and
+ * the update is run locally (see docs/DATA_SOURCES.md).
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -84,7 +87,7 @@ const list = (kanji: string[]) =>
 async function download(url: string): Promise<Uint8Array> {
 	for (let attempt = 1; ; attempt++) {
 		try {
-			const response = await fetch(url);
+			const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);
 			return new Uint8Array(await response.arrayBuffer());
 		} catch (error) {
@@ -110,7 +113,16 @@ if (import.meta.main) {
 	const manifest = JSON.parse(read("data/sources/manifest.json"));
 	const pinned = manifest["kanjidic2.xml.gz"];
 
-	const archive = await download(KANJIDIC_URL);
+	let archive: Uint8Array;
+	try {
+		archive = await download(KANJIDIC_URL);
+	} catch (error) {
+		// EDRDG's server refuses connections from GitHub's runners (checked December 2026), so the
+		// workflow reports it and asks for a local run instead of failing.
+		console.error(`Couldn't download ${KANJIDIC_URL}: ${error}`);
+		output({ changed: "false", unreachable: "true" });
+		process.exit(process.env.GITHUB_ACTIONS ? 0 : 1);
+	}
 	const checksum = sha256(archive);
 	if (checksum === pinned.sha256) {
 		console.log(`KANJIDIC2 ${pinned.databaseVersion} is current`);
@@ -131,19 +143,20 @@ if (import.meta.main) {
 		curriculum: JSON.parse(read("src/data/jlpt/curriculum.json")) as Kanji[],
 		portuguese: JSON.parse(read("src/data/jlpt/pt-meanings.json")) as Glosses,
 	};
+	// Check everything before writing anything, so a failure leaves the snapshot untouched.
+	const sources = read("docs/DATA_SOURCES.md");
+	const pinnedVersion = `version \`${pinned.databaseVersion}\``;
+	if (!sources.includes(pinned.sha256) || !sources.includes(pinnedVersion)) {
+		throw new Error("docs/DATA_SOURCES.md doesn't match data/sources/manifest.json");
+	}
 	writeFileSync(path("data/sources/kanjidic2.xml.gz"), archive);
 	manifest["kanjidic2.xml.gz"] = { ...pinned, sha256: checksum, ...header };
 	writeFileSync(path("data/sources/manifest.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
-	const sources = read("docs/DATA_SOURCES.md");
-	if (!sources.includes(pinned.sha256)) throw new Error("DATA_SOURCES.md lacks the old checksum");
 	writeFileSync(
 		path("docs/DATA_SOURCES.md"),
 		sources
 			.replace(pinned.sha256, checksum)
-			.replace(
-				`version \`${pinned.databaseVersion}\``,
-				`version \`${header.databaseVersion}\``,
-			),
+			.replace(pinnedVersion, `version \`${header.databaseVersion}\``),
 	);
 
 	const generated = spawnSync("bun", ["scripts/generate-jlpt.ts"], {

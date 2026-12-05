@@ -10,7 +10,8 @@
 		"locales": "bun scripts/locales.ts",
 		"version": "bun scripts/release.ts version",
 		"preview": "vite preview",
-		"tauri": "tauri"
+		"tauri": "tauri",
+		"update:kanjidic": "bun scripts/update-kanjidic.ts"
 	},
 	"dependencies": {
 		"@tauri-apps/api": "~2.13",

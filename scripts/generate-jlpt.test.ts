@@ -62,3 +62,11 @@ test("look-alike kanji come from the pinned similar-kanji snapshot, symmetric an
 		"Copyright (c) 2017 siikamiika",
 	);
 });
+
+test("docs/DATA_SOURCES.md lists the pinned checksums and KANJIDIC2 version", () => {
+	const doc = readFileSync(new URL("../docs/DATA_SOURCES.md", import.meta.url), "utf8");
+	for (const name of ["kanjidic2.xml.gz", "jlpt.tsv", "similar-kanji.txt"]) {
+		expect(doc).toContain(manifest[name].sha256);
+	}
+	expect(doc).toContain(`version \`${manifest["kanjidic2.xml.gz"].databaseVersion}\``);
+});

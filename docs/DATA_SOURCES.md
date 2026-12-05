@@ -6,7 +6,7 @@ KanataType's generated kanji curriculum is an **unofficial study set**, not a li
 
 | Bundled file | Origin and use | SHA-256 (of the bundled file) |
 | --- | --- | --- |
-| `data/sources/kanjidic2.xml.gz` | [EDRDG KANJIDIC2](https://www.edrdg.org/kanjidic/kanjidic2.xml.gz) version `2026-284`, updated monthly (below): kanji literals, English and Portuguese meanings, Japanese on and kun readings | `63cab0caef3569a4e1721f2ab8987b38aa099030ebccafeab2d0c7f4deb2c8a9` |
+| `data/sources/kanjidic2.xml.gz` | [EDRDG KANJIDIC2](https://www.edrdg.org/kanjidic/kanjidic2.xml.gz) version `2026-284`, updated monthly (below): kanji literals, English and Portuguese meanings, Japanese on and kun readings | `91a70dff7bb2e4617027574e889c10bf96b907233d682baa4d9cf07e4c626157` |
 | `data/sources/similar-kanji.txt` | [siikamiika/similar-kanji `kanji.tgz_similars.ut8` at revision `0edcfebd5204676dec72b6b12fa26c148489bb1c`](https://github.com/siikamiika/similar-kanji/blob/0edcfebd5204676dec72b6b12fa26c148489bb1c/kanji.tgz_similars.ut8): human-curated look-alike kanji, used to pick tempting multiple-choice distractors. MIT licence text in `data/sources/similar-kanji.LICENSE` | `2f80888f8c0afbf8793327cdf7dad0778f028467594183e53811b2ed461ef026` |
 | `data/sources/jlpt.tsv` | [KanjiAPI `jlpt.tsv` at revision `1f34991bdebdd7ae1a4b0ca05fd2772a3cf21950`](https://github.com/onlyskin/kanjiapi.dev/blob/1f34991bdebdd7ae1a4b0ca05fd2772a3cf21950/jlpt.tsv), based on [Tanos JLPT study lists](http://www.tanos.co.uk/jlpt/): unofficial N5–N1 assignments | `52ff4165bc3bac8d5784c8521c41a2255c0346a580d8f24ab0f259451564ccfe` |
 
@@ -14,13 +14,13 @@ The checksums identify the **bundled snapshots**, not whatever a live upstream d
 
 ### Keeping KANJIDIC2 current
 
-The [EDRDG licence](https://www.edrdg.org/edrdg/licence.html) (section 4) requires apps that use its files to have a procedure for regularly updating to the latest version. On the 1st of every month, [`update-data.yml`](../.github/workflows/update-data.yml) runs `bun scripts/update-kanjidic.ts`, which downloads the current KANJIDIC2 and, if it changed:
+The [EDRDG licence](https://www.edrdg.org/edrdg/licence.html) (section 4) requires apps that use its files to have a procedure for regularly updating to the latest version. `bun run update:kanjidic` downloads the current KANJIDIC2 and, if it changed:
 
 1. checks that it is a KANJIDIC2 file that still contains every level-listed kanji;
 2. replaces the snapshot, its checksum here and in the manifest, and regenerates the app data;
-3. runs the checks and tests and opens a pull request summarising the changed meanings and readings, adding a `RELEASE.md` line when kanji in the app change.
+3. prints a summary of the changed meanings and readings, and adds a `RELEASE.md` line when kanji in the app change.
 
-A maintainer reviews and merges it, and it ships with the next release. The level list (`jlpt.tsv`) and the look-alike list change rarely (their upstream files last changed in March 2025 and April 2018, and the bundled copies match them as of December 2026), and a level change reshapes the curriculum, so they are updated by hand when upstream changes.
+On the 1st of every month, [`update-data.yml`](../.github/workflows/update-data.yml) runs it, runs the checks and tests, and opens a pull request to review. EDRDG's server currently refuses connections from GitHub's runners, though; when it does, the workflow opens (or comments on) a **"Monthly KANJIDIC2 update"** issue, and the maintainer runs the command locally, reviews the diff, runs the checks and commits. Either way the update ships with the next release. The level list (`jlpt.tsv`) and the look-alike list change rarely (their upstream files last changed in March 2025 and April 2018, and the bundled copies match them as of December 2026), and a level change reshapes the curriculum, so they are updated by hand when upstream changes.
 
 ## How the data is adapted
 
