@@ -8,27 +8,35 @@ export function CharacterCard({ item, onCopy }: Props) {
 	const { language, t } = useLanguage();
 	const character = item.type === "kanji" ? item.kanji : item.kana;
 	const meanings = getLocalizedMeanings(item, language);
+	const readings =
+		item.type === "kanji" ? [...item.onReadings, ...item.kunReadings].join(" · ") : item.romaji;
+	const meaning =
+		item.type === "kanji"
+			? `N${item.jlptLevel} · ${meanings?.join(", ") ?? t("reference.meaningMissing")}`
+			: null;
+	// Compact tiles truncate kanji details; the full text stays in the tooltip and accessible name.
+	const details = meaning ? `${readings} — ${meaning}` : readings;
 
 	return (
 		<button
 			type="button"
-			className="character-card border border-border bg-card p-4 text-center transition-colors hover:border-primary"
+			className="character-card"
+			data-type={item.type}
+			title={details}
+			aria-label={`${character}, ${details}. ${t("reference.copyHint")}`}
 			onClick={() => onCopy?.(character)}
 		>
-			<span className="mb-3 block text-5xl leading-none" lang="ja">
+			<span className="character-card-glyph" lang="ja" aria-hidden="true">
 				{character}
 			</span>
-			<span className="block font-medium text-foreground text-sm">
-				{item.type === "kanji"
-					? [...item.onReadings, ...item.kunReadings].join(" · ")
-					: item.romaji}
+			<span className="character-card-reading" aria-hidden="true">
+				{readings}
 			</span>
-			{item.type === "kanji" && (
-				<span className="mt-2 block text-muted-foreground text-xs leading-snug">
-					{`N${item.jlptLevel} · ${meanings?.join(", ") ?? t("reference.meaningMissing")}`}
+			{meaning && (
+				<span className="character-card-meaning" aria-hidden="true">
+					{meaning}
 				</span>
 			)}
-			<span className="sr-only">{t("reference.copyHint")}</span>
 		</button>
 	);
 }

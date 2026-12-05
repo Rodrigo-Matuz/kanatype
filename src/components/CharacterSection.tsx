@@ -18,7 +18,7 @@ type Props = {
  * Used on the TablePage to separate different character types.
  *
  * - Skips rendering if no items are provided
- * - Uses responsive grid layout
+ * - Compact tiles: as many columns as fit (5 on a phone, more on wider screens)
  * - Generates stable React keys for each card
  */
 export function CharacterSection({ title, items, onCopy }: Props) {
@@ -28,7 +28,7 @@ export function CharacterSection({ title, items, onCopy }: Props) {
 		<section>
 			<SectionHeader title={title} />
 
-			<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+			<div className="character-grid">
 				{items.map((item) => {
 					// Generate stable unique keys to help React reconciliation
 					const uniqueKey =

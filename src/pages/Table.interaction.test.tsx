@@ -52,7 +52,8 @@ test("tapping a reference card copies its character and shows a toast", async ()
 		const cards = [...host.querySelectorAll<HTMLButtonElement>("button.character-card")];
 		const kanji = cards.find((card) => card.querySelector('[lang="ja"]')?.textContent === "日");
 		if (!kanji) throw new Error("Missing 日 card");
-		expect(kanji.textContent).toContain("Copiar para a área de transferência");
+		expect(kanji.getAttribute("aria-label")).toContain("Copiar para a área de transferência");
+		expect(kanji.getAttribute("aria-label")).toContain("dia, sol, Japão");
 		await act(async () => kanji.click());
 		expect(written).toEqual(["日"]);
 		expect(host.querySelector(".toast")?.textContent).toBe("日 copiado");
