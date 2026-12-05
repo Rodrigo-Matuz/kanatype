@@ -8,7 +8,7 @@
       system = "x86_64-linux"; # The published .deb is amd64-only.
       pkgs = nixpkgs.legacyPackages.${system};
       lib = nixpkgs.lib;
-      version = "1.6.0";
+      version = "1.6.1";
       releaseTag = "v${version}";
       # Package the published native .deb instead of building Tauri, Rust, and
       # frontend dependencies from source. Re-link it against Nixpkgs' GTK and
@@ -16,7 +16,7 @@
       # Update version, literal release tag/asset name, and verified hash for future releases.
       deb = pkgs.fetchurl {
         url = "https://github.com/Rodrigo-Matuz/kanatype/releases/download/${releaseTag}/kanatype_${version}_amd64.deb";
-        hash = "sha256-ZwRZJHt4kqIu4r+b5DBBjZvPrhjZ3hE+Co97OZwrqwc=";
+        hash = "sha256-M7XfJY+Kwc/i7/a6AlVatOapscjuygzmFP/yoXK+KyQ=";
       };
       package = pkgs.stdenv.mkDerivation {
         pname = "kanatype";
