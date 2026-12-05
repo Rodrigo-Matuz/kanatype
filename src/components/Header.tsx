@@ -43,7 +43,8 @@ const pages = [
 
 /**
  * One header for every page: the brand (a way back to practice on the other pages), the script
- * toggles or the page title, then the theme toggle and a menu with the other pages. Desktop app:
+ * toggles or the page title, then the theme toggle (not in the compact phone header: Settings has
+ * it) and a menu with the other pages. Desktop app:
  * window buttons (unless hidden in settings), and the whole header moves the window.
  */
 export default function Header(props: HeaderProps) {
@@ -187,7 +188,7 @@ export default function Header(props: HeaderProps) {
 					type="button"
 					variant="outline"
 					size="icon-sm"
-					className="header-icon-button"
+					className="header-icon-button header-theme-toggle"
 					onClick={() => setTheme(isDark ? "light" : "dark")}
 					aria-label={t(isDark ? "app.theme.light" : "app.theme.dark")}
 				>

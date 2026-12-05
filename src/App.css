@@ -388,6 +388,8 @@
 .app-header[data-compact="true"] .header-trailing { margin-left: auto; gap: 6px; }
 .app-header[data-compact="true"] .header-icon-button.header-icon-button { width: 40px; height: 40px; }
 .app-header[data-compact="true"] .header-section-label { display: none; }
+/* Phones need the room for the script toggles; the theme is in Settings. */
+.app-header[data-compact="true"] .header-theme-toggle { display: none; }
 /* Reference and settings have no script toggles: keep the full brand (icon, name, tagline). */
 .app-header:is([data-mode="table"], [data-mode="settings"])[data-compact="true"] { display: flex; }
 .app-header:is([data-mode="table"], [data-mode="settings"])[data-compact="true"] .header-leading { flex: 1 1 auto; }
