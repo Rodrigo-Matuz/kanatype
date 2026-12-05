@@ -13,13 +13,16 @@ export function CharacterCard({ item, onCopy }: Props) {
 	const character = item.type === "kanji" ? item.kanji : item.kana;
 	const meanings = getLocalizedMeanings(item, language);
 	const readings =
-		item.type === "kanji" ? [...item.onReadings, ...item.kunReadings].join(" · ") : item.romaji;
-	const meaning =
+		// A no-break space keeps each "·" at the end of a line, never the start of the next.
 		item.type === "kanji"
-			? `N${item.jlptLevel} · ${meanings?.join(", ") ?? t("reference.meaningMissing")}`
-			: null;
-	// Compact tiles truncate kanji details; the full text stays in the tooltip and accessible name.
-	const details = meaning ? `${readings} — ${meaning}` : readings;
+			? [...item.onReadings, ...item.kunReadings].join("\u00a0· ")
+			: item.romaji;
+	const level = item.type === "kanji" ? `N${item.jlptLevel}` : null;
+	const meaning =
+		item.type === "kanji" ? (meanings?.join(", ") ?? t("reference.meaningMissing")) : null;
+	// Tiles show up to two lines of readings and four of meanings; the full text stays in the
+	// tooltip and accessible name.
+	const details = meaning ? `${readings} — ${level} · ${meaning}` : readings;
 
 	const [flash, setFlash] = useState(0);
 	useEffect(() => {
@@ -41,6 +44,11 @@ export function CharacterCard({ item, onCopy }: Props) {
 				onCopy?.(character);
 			}}
 		>
+			{level && (
+				<span className="character-card-level" aria-hidden="true">
+					{level}
+				</span>
+			)}
 			<span className="character-card-glyph" lang="ja" aria-hidden="true">
 				{character}
 			</span>

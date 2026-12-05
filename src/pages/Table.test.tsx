@@ -70,7 +70,9 @@ test("Portuguese reference localizes visible copy, search accessibility, and pre
 test("Portuguese reference cards show translated glosses and no English fallback", () => {
 	const html = renderCard(person, "pt-BR");
 	expect(html).toContain("N5 · pessoa");
-	expect(html).toContain("ジン · ひと");
+	expect(html).toContain("ジン\u00a0· ひと");
+	expect(html).toContain('<span class="character-card-level" aria-hidden="true">N5</span>');
+	expect(html).toContain('<span class="character-card-meaning" aria-hidden="true">pessoa</span>');
 	expect(html).not.toContain("person");
 	expect(html).not.toContain("human");
 });
