@@ -56,6 +56,7 @@ test("tapping a reference card copies its character and shows a toast", async ()
 		expect(kanji.getAttribute("aria-label")).toContain("dia, sol, Japão");
 		await act(async () => kanji.click());
 		expect(written).toEqual(["日"]);
+		expect(kanji.hasAttribute("data-flash")).toBe(true);
 		expect(host.querySelector(".toast")?.textContent).toBe("日 copiado");
 		expect(host.querySelector("output.toast-region")?.getAttribute("aria-live")).toBe("polite");
 	} finally {
