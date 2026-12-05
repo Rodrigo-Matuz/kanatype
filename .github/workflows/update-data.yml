@@ -1,0 +1,65 @@
+name: Update data
+
+# Monthly KANJIDIC2 refresh, required by the EDRDG licence (section 4): see
+# docs/DATA_SOURCES.md. When upstream changed, opens a pull request to review; nothing is merged
+# or released automatically. Pull requests opened with GITHUB_TOKEN don't trigger ci.yml, so the
+# checks run here before the pull request is opened.
+
+on:
+  schedule:
+    - cron: '17 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  kanjidic:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+
+      - name: Download and apply the latest KANJIDIC2
+        id: update
+        run: bun scripts/update-kanjidic.ts "$RUNNER_TEMP/summary.md"
+
+      - name: Check and test
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          bunx @biomejs/biome check src scripts
+          bun run check:translations
+          bun test
+
+      - name: Open a pull request
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          set -euo pipefail
+          BRANCH="data/kanjidic2-${VERSION}"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            echo "A pull request for KANJIDIC2 ${VERSION} already exists"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add data/sources docs/DATA_SOURCES.md src/data/jlpt RELEASE.md
+          git commit -m "Update KANJIDIC2 to ${VERSION}"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Update KANJIDIC2 to ${VERSION}" --body-file "$RUNNER_TEMP/summary.md"
