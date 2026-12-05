@@ -81,11 +81,7 @@ export default function UpdateDialog({ onClose, notify }: Props) {
 									: t("update.downloadingPercent", { percent })
 								: needsPermission
 									? t("update.permission.explain")
-									: t(
-											kind === "android-apk"
-												? "update.footer.installAndroid"
-												: "update.footer.install",
-										)}
+									: t("update.footer.install")}
 				</p>
 				{state.status === "downloading" && (
 					<progress

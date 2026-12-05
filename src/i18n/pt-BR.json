@@ -114,7 +114,7 @@
 	"update.installed": "Você tem a v{version}",
 	"update.noNotes": "Sem notas para esta versão.",
 	"update.close": "Fechar",
-	"update.footer.install": "Você pode atualizar aqui. O KanataType baixa e verifica a atualização e depois reinicia. Seu progresso é salvo antes.",
+	"update.footer.install": "Pronto para instalar. Seu progresso fica salvo.",
 	"update.install": "Atualizar para a v{version}",
 	"update.downloading": "Baixando a atualização…",
 	"update.downloadingPercent": "Baixando a atualização… {percent}%",
@@ -133,6 +133,5 @@
 	"update.installingAndroid": "Confirme a instalação no aviso do Android e depois abra o KanataType de novo.",
 	"update.permission.explain": "O Android precisa da sua permissão uma vez: permita o KanataType em “Instalar apps desconhecidos” e volte.",
 	"update.permission.allow": "Permitir atualizações",
-	"app.scrollTop": "Voltar ao topo",
-	"update.footer.installAndroid": "O KanataType baixa e verifica a atualização, e o Android pede para instalar. Seu progresso fica salvo."
+	"app.scrollTop": "Voltar ao topo"
 }
