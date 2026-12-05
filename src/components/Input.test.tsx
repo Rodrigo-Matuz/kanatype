@@ -12,7 +12,13 @@ test("Portuguese meaning prompt and answer affordances request a Portuguese glos
 	const html = renderToStaticMarkup(
 		<LanguageProvider initialLanguage="pt-BR">
 			<Display item={person} />
-			<Input currentItem={person} onCorrect={() => {}} onWrong={() => {}} onSkip={() => {}} />
+			<Input
+				questionKey="test"
+				currentItem={person}
+				onCorrect={() => {}}
+				onWrong={() => {}}
+				onSkip={() => {}}
+			/>
 		</LanguageProvider>,
 	);
 	expect(html).toContain("O que significa este caractere N5?");
@@ -26,7 +32,13 @@ test("English prompts remain in English and romaji practice remains phonetic", (
 	const html = renderToStaticMarkup(
 		<LanguageProvider initialLanguage="en">
 			<Display item={person} />
-			<Input currentItem={person} onCorrect={() => {}} onWrong={() => {}} onSkip={() => {}} />
+			<Input
+				questionKey="test"
+				currentItem={person}
+				onCorrect={() => {}}
+				onWrong={() => {}}
+				onSkip={() => {}}
+			/>
 		</LanguageProvider>,
 	);
 	expect(html).toContain("What does this N5 character mean?");

@@ -394,7 +394,7 @@ export default function App() {
 									/>
 								) : (
 									<Input
-										key={questionKey}
+										questionKey={questionKey}
 										currentItem={currentItem}
 										onCorrect={handleCorrect}
 										onSkip={handleSkip}

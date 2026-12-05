@@ -4,11 +4,14 @@ import { Button } from "@/components/ui/button";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
+import { touchFirst } from "@/lib/platform";
 import { normalizeAnswer } from "@/lib/practice";
 import type { JapaneseItem } from "@/types";
 
 type Props = {
 	currentItem: JapaneseItem;
+	/** Identifies the question; a new one resets the field without replacing it. */
+	questionKey: string;
 	onCorrect: () => void;
 	onSkip: () => void;
 	/** Called with the rejected answer (used by the background progress tracker). */
@@ -16,7 +19,18 @@ type Props = {
 	onHint?: () => void;
 };
 
-export default function Input({ currentItem, onCorrect, onSkip, onWrong, onHint }: Props) {
+// Tapping these buttons must not take focus from the answer field: on phones that would close
+// the on-screen keyboard between questions.
+const keepFocus = (event: React.MouseEvent) => event.preventDefault();
+
+export default function Input({
+	currentItem,
+	questionKey,
+	onCorrect,
+	onSkip,
+	onWrong,
+	onHint,
+}: Props) {
 	const { language, t } = useLanguage();
 	const meaningQuestion = currentItem.type === "kanji" && currentItem.question === "meaning";
 	const meanings = getLocalizedMeanings(currentItem, language);
@@ -32,9 +46,24 @@ export default function Input({ currentItem, onCorrect, onSkip, onWrong, onHint 
 	const inputRef = useRef<HTMLInputElement>(null);
 	const answered = useRef(false);
 
+	// The same <input> stays across questions (replacing it would close a phone's keyboard), so a
+	// new question resets its state here instead of remounting.
+	const [shownKey, setShownKey] = useState(questionKey);
+	if (shownKey !== questionKey) {
+		setShownKey(questionKey);
+		setAnswer("");
+		setFeedback("idle");
+		setShowHint(false);
+		answered.current = false;
+	}
+
+	// With a mouse and keyboard, every question is ready to type. On touch screens focusing would
+	// open the keyboard (and scroll) uninvited, e.g. while changing scripts; the keyboard opens
+	// when the field is tapped and then stays open from question to question.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-run per question
 	useEffect(() => {
-		inputRef.current?.focus();
-	}, []);
+		if (!touchFirst()) inputRef.current?.focus();
+	}, [questionKey]);
 
 	function checkAnswer(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -48,7 +77,6 @@ export default function Input({ currentItem, onCorrect, onSkip, onWrong, onHint 
 			setFeedback("wrong");
 			onWrong(answer);
 			setAnswer("");
-			inputRef.current?.focus();
 		}
 	}
 
@@ -68,6 +96,7 @@ export default function Input({ currentItem, onCorrect, onSkip, onWrong, onHint 
 						type="text"
 						value={answer}
 						onChange={(event) => {
+							if (answered.current) return;
 							setAnswer(event.target.value);
 							if (feedback === "wrong") setFeedback("idle");
 						}}
@@ -80,9 +109,15 @@ export default function Input({ currentItem, onCorrect, onSkip, onWrong, onHint 
 						spellCheck={false}
 						autoCapitalize="off"
 						aria-describedby="answer-feedback"
-						disabled={feedback === "correct"}
+						// Stays editable after a correct answer (typing is ignored until the next
+						// question): a disabled or read-only field makes phones hide the keyboard,
+						// only to bring it back a moment later.
 					/>
-					<Button type="submit" disabled={!answer.trim() || feedback === "correct"}>
+					<Button
+						type="submit"
+						disabled={!answer.trim() || feedback === "correct"}
+						onMouseDown={keepFocus}
+					>
 						<span className="answer-check-text">{t("answer.check")}</span>
 						<ArrowRight aria-hidden="true" size={16} />
 					</Button>
@@ -107,11 +142,11 @@ export default function Input({ currentItem, onCorrect, onSkip, onWrong, onHint 
 						type="button"
 						size="sm"
 						variant="ghost"
+						onMouseDown={keepFocus}
 						onClick={() => {
 							if (!showHint) onHint?.();
 							setShowHint(true);
 							setFeedback("idle");
-							inputRef.current?.focus();
 						}}
 						disabled={feedback === "correct"}
 					>
@@ -121,6 +156,7 @@ export default function Input({ currentItem, onCorrect, onSkip, onWrong, onHint 
 						type="button"
 						size="sm"
 						variant="ghost"
+						onMouseDown={keepFocus}
 						onClick={onSkip}
 						disabled={feedback === "correct"}
 					>
