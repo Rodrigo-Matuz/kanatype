@@ -13,43 +13,60 @@ function render(path: string, language: Language = "en") {
 	);
 }
 
-/** The language whose toggle in the header language switch is pressed. */
-function pressedLanguage(html: string) {
-	const pressed = [...html.matchAll(/<button[^>]*>/g)]
-		.map((match) => match[0])
-		.find((tag) => tag.includes('aria-pressed="true"') && /\blang="/.test(tag));
-	return pressed?.match(/\blang="([^"]+)"/)?.[1];
-}
-
-test("Portuguese practice renders translated shell and a visible language selector", () => {
+test("Portuguese practice renders the translated shell; the header keeps only theme and menu", () => {
 	const html = render("/", "pt-BR");
 	expect(html).toContain("Aprenda um caractere de cada vez.");
 	expect(html).toContain("SEU ESPAÇO PARA PRATICAR JAPONÊS");
 	expect(html).toContain("Navegação do aplicativo");
-	expect(html).toContain("Progresso na prática");
-	expect(html).toContain("Idioma");
-	expect(pressedLanguage(html)).toBe("pt-BR");
-	expect(html).toContain("Português (Brasil)");
+	expect(html).toContain("Configurações");
 	expect(html).toContain("カ");
 	expect(html).toContain("KanataType");
+	// Language, reset and update moved to the settings page.
+	expect(html).not.toContain("Português (Brasil)");
+	expect(html).not.toContain("Redefinir progresso");
 });
 
 test("English practice remains the default", () => {
 	const html = render("/");
 	expect(html).toContain("Learn one character at a time.");
 	expect(html).toContain("YOUR JAPANESE PRACTICE SPACE");
-	expect(pressedLanguage(html)).toBe("en");
+	expect(html).toContain("JAPANESE TYPING PRACTICE<");
 });
 
-test("Portuguese reference header also exposes the language selector", () => {
+test("Portuguese reference header keeps the brand and links to practice and settings", () => {
 	const html = render("/table", "pt-BR");
 	expect(html).toContain("REFERÊNCIA DE CARACTERES");
 	expect(html).toContain("Praticar");
-	expect(html).toContain("Idioma");
-	expect(pressedLanguage(html)).toBe("pt-BR");
+	expect(html).toContain("Configurações");
 	// The mobile CSS keeps the brand on the reference page, keyed on this attribute.
 	expect(html).toContain('data-mode="table"');
 	expect(html).toContain("SEU ESPAÇO PARA PRATICAR JAPONÊS");
+});
+
+test("settings page: language dropdown, theme, progress and version, each described", () => {
+	const html = render("/settings", "pt-BR");
+	expect(html).toContain('data-mode="settings"');
+	expect(html).toMatch(/<select[^>]*class="setting-select"/);
+	expect(html).toContain(
+		'<option value="pt-BR" lang="pt-BR" selected="">Português (Brasil)</option>',
+	);
+	expect(html).toContain("English</option>");
+	for (const text of [
+		"Idioma",
+		"Tema",
+		"Progresso da prática",
+		"Redefinir progresso",
+		"Versão",
+	]) {
+		expect(html).toContain(text);
+	}
+	// Every setting has a description, tied to its control for screen readers.
+	const sections = html.match(/<section class="setting"/g) ?? [];
+	const descriptions = html.match(/class="setting-description"/g) ?? [];
+	expect(sections.length).toBeGreaterThanOrEqual(4);
+	expect(descriptions.length).toBe(sections.length);
+	// Window buttons are a desktop-app setting only.
+	expect(html).not.toContain("Botões da janela");
 });
 
 test("practice starts with kana reading, without hiding the script selector", () => {

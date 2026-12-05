@@ -1,11 +1,9 @@
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { CharacterSection } from "@/components/CharacterSection";
 import Header from "@/components/Header";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { Toast, useToast } from "@/components/ui/toast";
-import UpdateBanner from "@/components/update/UpdateBanner";
 import { getDataByTypes } from "@/data";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { curriculumKanji } from "@/data/practice-pool";
@@ -45,7 +43,6 @@ export function filterReferenceItems(
 }
 
 export default function TablePage() {
-	const navigate = useNavigate();
 	const { language, t } = useLanguage();
 	const [search, setSearch] = useState("");
 	const [visibleKanji, setVisibleKanji] = useState(120);
@@ -81,9 +78,8 @@ export default function TablePage() {
 
 	return (
 		<div className="app-shell reference-shell">
-			<Header mode="table" onNavigate={() => navigate("/")} />
+			<Header mode="table" />
 			<main className="reference-main">
-				<UpdateBanner notify={show} />
 				<div className="reference-intro">
 					<div>
 						<p className="eyebrow">{t("reference.eyebrow")}</p>

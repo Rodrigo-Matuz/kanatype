@@ -1,29 +1,30 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
-	ArrowLeft,
 	BookOpen,
+	Keyboard,
 	Layers3,
 	Maximize2,
 	Menu,
 	Minus,
 	Moon,
-	RotateCcw,
+	Settings,
 	Sun,
 	X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import ResetProgressDialog from "@/components/ResetProgressDialog";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { languageName, languages } from "@/i18n/translation";
 import { measureHeader } from "@/lib/headerFit";
 import { isDesktopApp } from "@/lib/platform";
+import { useWindowButtons } from "@/lib/preferences";
 import { attachWindowDrag } from "@/lib/windowDrag";
 import type { ScriptType } from "@/types";
 
 const scriptOptions: ScriptType[] = ["hiragana", "katakana", "kanji"];
+
+type Page = "practice" | "table" | "settings";
 
 type HeaderProps =
 	| {
@@ -31,20 +32,31 @@ type HeaderProps =
 			activeScripts: ScriptType[];
 			onToggle: (script: ScriptType) => void;
 			onSelectAll: () => void;
-			onNavigate: () => void;
-			/** Clears the hidden adaptive-practice progress (after an inline confirmation). */
-			onResetProgress?: () => void;
 	  }
-	| { mode: "table"; onNavigate: () => void };
+	| { mode: "table" | "settings" };
 
+const pages = [
+	{ page: "practice", path: "/", label: "app.navigation.practice", Icon: Keyboard },
+	{ page: "table", path: "/table", label: "app.navigation.reference", Icon: BookOpen },
+	{ page: "settings", path: "/settings", label: "app.navigation.settings", Icon: Settings },
+] as const;
+
+/**
+ * One header for every page: the brand (a way back to practice on the other pages), the script
+ * toggles or the page title, then the theme toggle and a menu with the other pages. Desktop app:
+ * window buttons (unless hidden in settings), and the whole header moves the window.
+ */
 export default function Header(props: HeaderProps) {
 	const { resolvedTheme, setTheme } = useTheme();
-	const { language, setLanguage, t } = useLanguage();
+	const { language, t } = useLanguage();
+	const navigate = useNavigate();
 	const isDark = resolvedTheme === "dark";
 	const nativeWindow = isDesktopApp() ? getCurrentWindow() : null;
-	// When the one-row header would overflow, the secondary actions collapse into a menu
-	// (data-compact). The full row's required width is measured while it is shown and kept,
-	// so a wider window can bring it back; a language or page change measures again.
+	const windowButtons = useWindowButtons();
+	// When the one-row header would overflow, it compacts (data-compact): the brand keeps only
+	// its mark and the script toggles shrink. The full row's required width is measured while it
+	// is shown and kept, so a wider window can bring it back; a language or page change measures
+	// again.
 	const headerRef = useRef<HTMLElement>(null);
 	const [compact, setCompact] = useState(false);
 	const requiredWidth = useRef<number | null>(null);
@@ -53,7 +65,7 @@ export default function Header(props: HeaderProps) {
 	useLayoutEffect(() => {
 		requiredWidth.current = null;
 		setCompact(false);
-	}, [language, props.mode]);
+	}, [language, props.mode, windowButtons]);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a language change must re-measure even when compact stays false
 	useLayoutEffect(() => {
 		const header = headerRef.current;
@@ -61,7 +73,7 @@ export default function Header(props: HeaderProps) {
 		let active = true;
 		const update = () => {
 			if (!active) return;
-			if (!compact) requiredWidth.current = measureHeader(header, props.mode === "table");
+			if (!compact) requiredWidth.current = measureHeader(header, props.mode !== "practice");
 			if (requiredWidth.current === null || requiredWidth.current <= 0) return;
 			const next = header.clientWidth < requiredWidth.current;
 			if (next !== compact) setCompact(next);
@@ -75,10 +87,7 @@ export default function Header(props: HeaderProps) {
 			active = false;
 			observer?.disconnect();
 		};
-	}, [compact, language, props.mode]);
-	useEffect(() => {
-		if (!compact) setMenuOpen(false);
-	}, [compact]);
+	}, [compact, language, props.mode, windowButtons]);
 	// Desktop app: the whole header moves the window (hold and move); clicks still click.
 	useEffect(() => {
 		const header = headerRef.current;
@@ -87,7 +96,6 @@ export default function Header(props: HeaderProps) {
 	}, []);
 	const menuArea = useRef<HTMLDivElement>(null);
 	const menuToggle = useRef<HTMLButtonElement>(null);
-	const [confirmReset, setConfirmReset] = useState(false);
 
 	useEffect(() => {
 		if (!menuOpen) return;
@@ -107,6 +115,18 @@ export default function Header(props: HeaderProps) {
 		};
 	}, [menuOpen]);
 
+	const brand = (
+		<>
+			<span className="brand-mark" aria-hidden="true">
+				カ
+			</span>
+			<span className="brand-copy">
+				<strong>{t("app.brand.name")}</strong>
+				<span>{t("app.brand.tagline")}</span>
+			</span>
+		</>
+	);
+
 	return (
 		<header
 			ref={headerRef}
@@ -115,35 +135,18 @@ export default function Header(props: HeaderProps) {
 			data-compact={compact ? "true" : undefined}
 		>
 			<div className="header-leading">
-				{props.mode === "table" ? (
-					// On the reference page the brand doubles as "back to practice".
+				{props.mode === "practice" ? (
+					<div className="brand-home">{brand}</div>
+				) : (
+					// On the other pages the brand doubles as "back to practice".
 					<button
 						type="button"
 						className="brand-home"
 						aria-label={t("app.brand.home")}
-						onClick={() => {
-							setMenuOpen(false);
-							props.onNavigate();
-						}}
+						onClick={() => navigate("/")}
 					>
-						<span className="brand-mark" aria-hidden="true">
-							カ
-						</span>
-						<span className="brand-copy">
-							<strong>{t("app.brand.name")}</strong>
-							<span>{t("app.brand.tagline")}</span>
-						</span>
+						{brand}
 					</button>
-				) : (
-					<>
-						<span className="brand-mark" aria-hidden="true">
-							カ
-						</span>
-						<div className="brand-copy">
-							<strong>{t("app.brand.name")}</strong>
-							<span>{t("app.brand.tagline")}</span>
-						</div>
-					</>
 				)}
 			</div>
 
@@ -174,16 +177,32 @@ export default function Header(props: HeaderProps) {
 					</Button>
 				</fieldset>
 			) : (
-				<p className="header-section-label">{t("app.header.reference")}</p>
+				<p className="header-section-label">
+					{t(props.mode === "table" ? "app.header.reference" : "app.header.settings")}
+				</p>
 			)}
 
 			<div className="header-trailing" ref={menuArea}>
+				<Button
+					type="button"
+					variant="outline"
+					size="icon-sm"
+					className="header-icon-button"
+					onClick={() => setTheme(isDark ? "light" : "dark")}
+					aria-label={t(isDark ? "app.theme.light" : "app.theme.dark")}
+				>
+					{isDark ? (
+						<Sun aria-hidden="true" size={18} />
+					) : (
+						<Moon aria-hidden="true" size={18} />
+					)}
+				</Button>
 				<Button
 					ref={menuToggle}
 					type="button"
 					variant="outline"
 					size="icon-sm"
-					className="header-menu-toggle"
+					className="header-icon-button header-menu-toggle"
 					aria-expanded={menuOpen}
 					aria-controls="header-menu"
 					aria-label={t(menuOpen ? "app.menu.close" : "app.menu.open")}
@@ -200,81 +219,25 @@ export default function Header(props: HeaderProps) {
 					className={menuOpen ? "header-actions is-open" : "header-actions"}
 					aria-label={t("app.navigation.label")}
 				>
-					<SegmentedControl
-						className="language-switch"
-						legend={t("app.language.label")}
-						legendClassName="sr-only header-menu-label"
-						value={language}
-						onChange={setLanguage}
-						options={languages.map((code) => ({
-							value: code,
-							lang: code,
-							// Compact code inline on desktop; the full name is the accessible
-							// name everywhere and the visible label in the mobile menu.
-							label: (
-								<>
-									<span className="language-short" aria-hidden="true">
-										{code.split("-")[0].toUpperCase()}
-									</span>
-									<span className="language-full">{languageName(code)}</span>
-								</>
-							),
-						}))}
-					/>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						onClick={() => {
-							setMenuOpen(false);
-							props.onNavigate();
-						}}
-					>
-						{props.mode === "table" ? (
-							<ArrowLeft aria-hidden="true" size={16} />
-						) : (
-							<BookOpen aria-hidden="true" size={16} />
-						)}
-						{props.mode === "table"
-							? t("app.navigation.practice")
-							: t("app.navigation.reference")}
-					</Button>
-					<Button
-						type="button"
-						variant="outline"
-						size="icon-sm"
-						onClick={() => setTheme(isDark ? "light" : "dark")}
-						aria-label={t(isDark ? "app.theme.light" : "app.theme.dark")}
-					>
-						{isDark ? (
-							<Sun aria-hidden="true" size={18} />
-						) : (
-							<Moon aria-hidden="true" size={18} />
-						)}
-						<span className="header-menu-text" aria-hidden="true">
-							{t(isDark ? "app.theme.light" : "app.theme.dark")}
-						</span>
-					</Button>
-					{props.mode === "practice" && props.onResetProgress && (
-						<Button
-							type="button"
-							variant="outline"
-							size="icon-sm"
-							aria-label={t("app.progress.reset")}
-							aria-haspopup="dialog"
-							onClick={() => {
-								setMenuOpen(false);
-								setConfirmReset(true);
-							}}
-						>
-							<RotateCcw aria-hidden="true" size={16} />
-							<span className="header-menu-text" aria-hidden="true">
-								{t("app.progress.reset")}
-							</span>
-						</Button>
-					)}
+					{pages
+						.filter(({ page }) => page !== (props.mode as Page))
+						.map(({ path, label, Icon }) => (
+							<Button
+								key={path}
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={() => {
+									setMenuOpen(false);
+									navigate(path);
+								}}
+							>
+								<Icon aria-hidden="true" size={16} />
+								{t(label)}
+							</Button>
+						))}
 				</nav>
-				{nativeWindow && (
+				{nativeWindow && windowButtons && (
 					<fieldset className="window-controls">
 						<legend className="sr-only">{t("app.window.legend")}</legend>
 						<Button
@@ -307,15 +270,6 @@ export default function Header(props: HeaderProps) {
 					</fieldset>
 				)}
 			</div>
-			{confirmReset && (
-				<ResetProgressDialog
-					onCancel={() => setConfirmReset(false)}
-					onConfirm={() => {
-						setConfirmReset(false);
-						props.mode === "practice" && props.onResetProgress?.();
-					}}
-				/>
-			)}
 		</header>
 	);
 }

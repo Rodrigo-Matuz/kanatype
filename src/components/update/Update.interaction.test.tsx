@@ -4,6 +4,7 @@ import { act } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import type { InstallKind, UpdateAdapter } from "@/lib/update/updater";
+import SettingsPage from "@/pages/Settings";
 import TablePage from "@/pages/Table";
 import { UpdateProvider } from "./UpdateProvider";
 
@@ -61,6 +62,10 @@ async function renderWith(kind: InstallKind, installs: string[]) {
 						<Routes>
 							<Route path="/" element={<p id="practice" />} />
 							<Route path="/table" element={<TablePage />} />
+							<Route
+								path="/settings"
+								element={<SettingsPage onResetProgress={() => {}} />}
+							/>
 						</Routes>
 					</UpdateProvider>
 				</MemoryRouter>
@@ -86,7 +91,7 @@ async function renderWith(kind: InstallKind, installs: string[]) {
 	return { host, button, copied, window, cleanup };
 }
 
-test("a new version is announced, shown on the reference page, and installed on request", async () => {
+test("a new version is announced, shown on the settings page, and installed on request", async () => {
 	const installs: string[] = [];
 	const ui = await renderWith("nsis", installs);
 	try {
@@ -95,6 +100,7 @@ test("a new version is announced, shown on the reference page, and installed on 
 		);
 		expect(ui.window.localStorage.getItem("kanatype-update-seen")).toBe("1.5.0");
 		await act(async () => ui.button(/See update/)?.click());
+		expect(ui.host.querySelector(".settings-list")).not.toBeNull();
 		expect(ui.host.querySelector(".update-banner")?.textContent).toContain("New update v1.5.0");
 		await act(async () => ui.button(/Check it out/)?.click());
 		const card = ui.host.querySelector('[role="dialog"]');

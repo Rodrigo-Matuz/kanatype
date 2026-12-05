@@ -1,0 +1,196 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { RotateCcw } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useId, useState } from "react";
+import Header from "@/components/Header";
+import ResetProgressDialog from "@/components/ResetProgressDialog";
+import { ScrollToTop } from "@/components/ScrollToTop";
+import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented";
+import { Toast, useToast } from "@/components/ui/toast";
+import UpdateBanner from "@/components/update/UpdateBanner";
+import { useUpdate } from "@/components/update/UpdateProvider";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { type Language, languageName, languages } from "@/i18n/translation";
+import { isDesktopApp } from "@/lib/platform";
+import { setWindowButtons, useWindowButtons } from "@/lib/preferences";
+import packageJson from "../../package.json";
+
+type Props = {
+	/** Clears the adaptive-practice progress (after the confirmation dialog). */
+	onResetProgress: () => void;
+};
+
+/** One setting: a title and a short description, with its control beside or below them. */
+function Setting({
+	title,
+	description,
+	children,
+	titleId,
+	descriptionId,
+}: {
+	title: string;
+	description: React.ReactNode;
+	children: React.ReactNode;
+	titleId: string;
+	descriptionId: string;
+}) {
+	return (
+		<section className="setting" aria-labelledby={titleId}>
+			<div className="setting-copy">
+				<h2 id={titleId}>{title}</h2>
+				<div id={descriptionId} className="setting-description">
+					{description}
+				</div>
+			</div>
+			<div className="setting-control">{children}</div>
+		</section>
+	);
+}
+
+export default function SettingsPage({ onResetProgress }: Props) {
+	const { language, setLanguage, t } = useLanguage();
+	const { theme, setTheme } = useTheme();
+	const { state } = useUpdate();
+	const windowButtons = useWindowButtons();
+	const { toast, show } = useToast();
+	const [confirmReset, setConfirmReset] = useState(false);
+	const id = useId();
+	const ids = (name: string) => ({
+		titleId: `${id}-${name}`,
+		descriptionId: `${id}-${name}-text`,
+	});
+
+	const updateStatus =
+		state.status === "checking"
+			? t("settings.version.checking")
+			: state.status === "current"
+				? t("settings.version.current")
+				: null;
+
+	return (
+		<div className="app-shell settings-shell">
+			<Header mode="settings" />
+			<main className="settings-main">
+				<div className="settings-intro">
+					<p className="eyebrow">{t("settings.eyebrow")}</p>
+					<h1>{t("settings.title")}</h1>
+					<p>{t("settings.intro")}</p>
+				</div>
+
+				<div className="settings-list">
+					<Setting
+						title={t("settings.language.title")}
+						description={<p>{t("settings.language.description")}</p>}
+						{...ids("language")}
+					>
+						<select
+							className="setting-select"
+							value={language}
+							aria-labelledby={`${id}-language`}
+							aria-describedby={`${id}-language-text`}
+							onChange={(event) => setLanguage(event.target.value as Language)}
+						>
+							{languages.map((code) => (
+								<option key={code} value={code} lang={code}>
+									{languageName(code)}
+								</option>
+							))}
+						</select>
+					</Setting>
+
+					<Setting
+						title={t("settings.theme.title")}
+						description={<p>{t("settings.theme.description")}</p>}
+						{...ids("theme")}
+					>
+						<SegmentedControl
+							className="setting-segmented"
+							legend={t("settings.theme.title")}
+							legendClassName="sr-only"
+							value={(theme ?? "system") as "light" | "dark" | "system"}
+							onChange={setTheme}
+							options={[
+								{ value: "light", label: t("settings.theme.light") },
+								{ value: "dark", label: t("settings.theme.dark") },
+								{ value: "system", label: t("settings.theme.system") },
+							]}
+						/>
+					</Setting>
+
+					{isDesktopApp() && (
+						<Setting
+							title={t("settings.window.title")}
+							description={<p>{t("settings.window.description")}</p>}
+							{...ids("window")}
+						>
+							<button
+								type="button"
+								role="switch"
+								className="setting-switch"
+								aria-checked={windowButtons}
+								aria-labelledby={`${id}-window`}
+								aria-describedby={`${id}-window-text`}
+								onClick={() => setWindowButtons(!windowButtons)}
+							>
+								<span className="setting-switch-track" aria-hidden="true">
+									<span className="setting-switch-thumb" />
+								</span>
+								<span aria-hidden="true">
+									{t(windowButtons ? "settings.on" : "settings.off")}
+								</span>
+							</button>
+						</Setting>
+					)}
+
+					<Setting
+						title={t("settings.progress.title")}
+						description={<p>{t("settings.progress.description")}</p>}
+						{...ids("progress")}
+					>
+						<Button
+							type="button"
+							variant="outline"
+							aria-haspopup="dialog"
+							aria-describedby={`${id}-progress-text`}
+							onClick={() => setConfirmReset(true)}
+						>
+							<RotateCcw aria-hidden="true" size={16} />
+							{t("app.progress.reset")}
+						</Button>
+					</Setting>
+
+					<Setting
+						title={t("settings.version.title")}
+						description={
+							<>
+								<p>
+									{t("settings.version.description", {
+										version: packageJson.version,
+									})}
+								</p>
+								{updateStatus && <p>{updateStatus}</p>}
+								{!isTauri() && <p>{t("settings.version.web")}</p>}
+							</>
+						}
+						{...ids("version")}
+					>
+						<UpdateBanner notify={show} />
+					</Setting>
+				</div>
+			</main>
+			<Toast toast={toast} />
+			<ScrollToTop />
+			{confirmReset && (
+				<ResetProgressDialog
+					onCancel={() => setConfirmReset(false)}
+					onConfirm={() => {
+						setConfirmReset(false);
+						onResetProgress();
+						show(t("app.progress.done"));
+					}}
+				/>
+			)}
+		</div>
+	);
+}

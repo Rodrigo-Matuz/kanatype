@@ -2,7 +2,7 @@ import "@/App.css";
 
 import { ExternalLink, Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import ChoiceAnswer from "@/components/ChoiceAnswer";
 import Display from "@/components/Display";
 import Header from "@/components/Header";
@@ -18,6 +18,7 @@ import type { AnswerFormat } from "@/lib/adaptive/model";
 import { pickAdaptive } from "@/lib/adaptive/picker";
 import { type AnswerSettings, parseAnswerSettings } from "@/lib/choices";
 import type { JLPTLevel } from "@/lib/jlpt/filter";
+import SettingsPage from "@/pages/Settings";
 import TablePage from "@/pages/Table";
 import type { JapaneseItem, ScriptType } from "@/types";
 
@@ -54,13 +55,12 @@ function savedAnswerSettings(): AnswerSettings {
 
 export default function App() {
 	const { language, t } = useLanguage();
-	const navigate = useNavigate();
 	const location = useLocation();
 	const [activeScripts, setActiveScripts] = useState<ScriptType[]>(["hiragana"]);
 	const [selection, setSelection] = useState<PracticeSelection>(savedSelection);
 	const [answerSettings, setAnswerSettings] = useState<AnswerSettings>(savedAnswerSettings);
 	const tracker = useProgress();
-	const { toast, show: showToast } = useToast();
+	const { toast } = useToast();
 	/** Whether the prompt being shown came from the review/contrast path (kept in progress). */
 	const reviewPick = useRef(false);
 	const pickNext = useCallback(
@@ -237,11 +237,6 @@ export default function App() {
 							activeScripts={activeScripts}
 							onToggle={toggleScript}
 							onSelectAll={() => chooseScripts(allScripts)}
-							onNavigate={() => navigate("/table")}
-							onResetProgress={() => {
-								tracker.reset();
-								showToast(t("app.progress.done"));
-							}}
 						/>
 						<main className="practice-main">
 							<div className="practice-intro">
@@ -436,6 +431,10 @@ export default function App() {
 				}
 			/>
 			<Route path="/table" element={<TablePage />} />
+			<Route
+				path="/settings"
+				element={<SettingsPage onResetProgress={() => tracker.reset()} />}
+			/>
 		</Routes>
 	);
 }

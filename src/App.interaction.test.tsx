@@ -5,7 +5,17 @@ import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { getDataByTypes } from "./data";
 import { getPracticePool } from "./data/practice-pool";
-import { LanguageProvider } from "./i18n/LanguageProvider";
+import { LanguageProvider, useLanguage } from "./i18n/LanguageProvider";
+
+/** Switches the language from outside the page, as the settings page would, mid-practice. */
+function PortugueseButton() {
+	const { setLanguage } = useLanguage();
+	return (
+		<button type="button" className="test-portuguese" onClick={() => setLanguage("pt-BR")}>
+			pt-BR
+		</button>
+	);
+}
 
 const browserGlobals = [
 	"window",
@@ -54,19 +64,34 @@ test("changing language updates the mounted app and persists the choice", async 
 				<LanguageProvider>
 					<MemoryRouter>
 						<App />
+						<PortugueseButton />
 					</MemoryRouter>
 				</LanguageProvider>,
 			);
 		});
 		expect(host.textContent).toContain("Learn one character at a time.");
-		const portuguese = host.querySelector<HTMLButtonElement>(
-			'.language-switch button[lang="pt-BR"]',
+		await act(async () =>
+			host.querySelector<HTMLButtonElement>(".header-menu-toggle")?.click(),
 		);
-		if (!portuguese) throw new Error("Missing language selector");
-		await act(async () => portuguese.click());
-		expect(host.textContent).toContain("Aprenda um caractere de cada vez.");
+		const settings = [...host.querySelectorAll<HTMLButtonElement>("#header-menu button")].find(
+			(button) => button.textContent?.includes("Settings"),
+		);
+		if (!settings) throw new Error("Missing settings link");
+		await act(async () => settings.click());
+		const select = host.querySelector<HTMLSelectElement>(".setting-select");
+		if (!select) throw new Error("Missing language dropdown");
+		expect([...select.options].map((option) => option.textContent)).toContain(
+			"Português (Brasil)",
+		);
+		await act(async () => {
+			select.value = "pt-BR";
+			select.dispatchEvent(new Event("change", { bubbles: true }));
+		});
+		expect(host.textContent).toContain("Configurações.");
 		expect(window.localStorage.getItem("kanatype-language")).toBe("pt-BR");
 		expect(window.document.documentElement.lang).toBe("pt-BR");
+		await act(async () => host.querySelector<HTMLButtonElement>("button.brand-home")?.click());
+		expect(host.textContent).toContain("Aprenda um caractere de cada vez.");
 	} finally {
 		await act(async () => root.unmount());
 		window.happyDOM.cancelAsync();
@@ -97,6 +122,7 @@ test("switching language after a credited answer cancels the old advance without
 				<LanguageProvider>
 					<MemoryRouter>
 						<App />
+						<PortugueseButton />
 					</MemoryRouter>
 				</LanguageProvider>,
 			);
@@ -121,9 +147,7 @@ test("switching language after a credited answer cancels the old advance without
 			form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 		});
 		expect(host.textContent).toContain("1 answered");
-		const portuguese = host.querySelector<HTMLButtonElement>(
-			'.language-switch button[lang="pt-BR"]',
-		);
+		const portuguese = host.querySelector<HTMLButtonElement>(".test-portuguese");
 		if (!portuguese) throw new Error("Missing language selector");
 		await act(async () => portuguese.click());
 		expect(host.textContent).toContain("1 respondidos");
@@ -169,6 +193,7 @@ test("switching an untranslated N1 meaning question to Portuguese picks an eligi
 				<LanguageProvider>
 					<MemoryRouter>
 						<App />
+						<PortugueseButton />
 					</MemoryRouter>
 				</LanguageProvider>,
 			);
@@ -184,9 +209,7 @@ test("switching an untranslated N1 meaning question to Portuguese picks an eligi
 			hiragana.click();
 		});
 		expect(host.querySelector(".character-glyph")?.textContent).toBe("藤");
-		const portuguese = host.querySelector<HTMLButtonElement>(
-			'.language-switch button[lang="pt-BR"]',
-		);
+		const portuguese = host.querySelector<HTMLButtonElement>(".test-portuguese");
 		if (!portuguese) throw new Error("Missing language selector");
 		await act(async () => portuguese.click());
 		expect(host.querySelector(".character-glyph")?.textContent).not.toBe("藤");
@@ -244,6 +267,7 @@ test("choice mode: wrong picks turn red and break the streak, the correct pick t
 				<LanguageProvider>
 					<MemoryRouter>
 						<App />
+						<PortugueseButton />
 					</MemoryRouter>
 				</LanguageProvider>,
 			);
@@ -343,6 +367,7 @@ test("choice mode survives switching an untranslated N1 question to Portuguese",
 				<LanguageProvider>
 					<MemoryRouter>
 						<App />
+						<PortugueseButton />
 					</MemoryRouter>
 				</LanguageProvider>,
 			);
@@ -358,9 +383,7 @@ test("choice mode survives switching an untranslated N1 question to Portuguese",
 			hiragana.click();
 		});
 		expect(host.querySelector(".character-glyph")?.textContent).toBe("藤");
-		const portuguese = host.querySelector<HTMLButtonElement>(
-			'.language-switch button[lang="pt-BR"]',
-		);
+		const portuguese = host.querySelector<HTMLButtonElement>(".test-portuguese");
 		if (!portuguese) throw new Error("Missing language selector");
 		await act(async () => portuguese.click());
 		expect(host.querySelector(".character-glyph")?.textContent).not.toBe("藤");
@@ -405,13 +428,18 @@ test("the header menu opens, closes on Escape or an outside tap, and closes afte
 				<LanguageProvider>
 					<MemoryRouter>
 						<App />
+						<PortugueseButton />
 					</MemoryRouter>
 				</LanguageProvider>,
 			);
 		});
 		// Script toggles stay outside the menu for quick access.
 		expect(host.querySelector("#header-menu .script-switcher")).toBeNull();
-		expect(host.querySelector("#header-menu .language-switch")).not.toBeNull();
+		// The menu holds the other pages; settings moved out of the header.
+		const pageLinks = () =>
+			[...host.querySelectorAll("#header-menu button")].map((button) => button.textContent);
+		expect(pageLinks()).toEqual(["Reference", "Settings"]);
+		expect(host.querySelector(".app-header .language-switch, .app-header select")).toBeNull();
 		expect(toggle().getAttribute("aria-expanded")).toBe("false");
 
 		await act(async () => toggle().click());
@@ -441,6 +469,7 @@ test("the header menu opens, closes on Escape or an outside tap, and closes afte
 		await act(async () => reference.click());
 		expect(host.textContent).toContain("Character reference.");
 		expect(menuOpen()).toBe(false);
+		expect(pageLinks()).toEqual(["Practice", "Settings"]);
 	} finally {
 		await act(async () => root.unmount());
 		window.happyDOM.cancelAsync();
@@ -474,6 +503,7 @@ test("answers are recorded in the background progress store in both answer modes
 				<LanguageProvider>
 					<MemoryRouter>
 						<App />
+						<PortugueseButton />
 					</MemoryRouter>
 				</LanguageProvider>,
 			);
@@ -532,7 +562,7 @@ test("answers are recorded in the background progress store in both answer modes
 	}
 });
 
-test("reset progress explains itself in a dialog, then clears the stored progress", async () => {
+test("reset progress, on the settings page, explains itself in a dialog, then clears the stored progress", async () => {
 	const globals = saveGlobals();
 	const window = new Window({ url: "http://localhost/#/" });
 	window.localStorage.setItem(
@@ -554,7 +584,7 @@ test("reset progress explains itself in a dialog, then clears the stored progres
 	globalThis.document.body.append(host);
 	const root = createRoot(host);
 	const buttonByName = (name: string) =>
-		[...host.querySelectorAll<HTMLButtonElement>("#header-menu button")].find(
+		[...host.querySelectorAll<HTMLButtonElement>(".settings-list button")].find(
 			(button) =>
 				button.getAttribute("aria-label") === name || button.textContent?.trim() === name,
 		);
@@ -562,7 +592,7 @@ test("reset progress explains itself in a dialog, then clears the stored progres
 		await act(async () => {
 			root.render(
 				<LanguageProvider>
-					<MemoryRouter>
+					<MemoryRouter initialEntries={["/settings"]}>
 						<App />
 					</MemoryRouter>
 				</LanguageProvider>,

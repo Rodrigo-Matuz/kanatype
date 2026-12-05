@@ -27,9 +27,9 @@ Built with **Tauri** for a lightweight, native-feeling experience.
 - **Interactive Learning**: Type the romaji reading of a kana, or an English or Portuguese dictionary meaning of a JLPT-aligned kanji, according to the selected app language. Hints, skips, counts, and streaks work for both
 - **Level Selection**: Practice N5 through N1 kanji by introduction level or cumulatively (for example, Through N3 includes N5 + N4 + N3); kana toggles remain independent
 - **Reference Table**: Search the full kana and kanji library by character, reading, meaning, or N-level; progressively show more results
-- **Dark/Light Theme**: Built-in theme switcher that follows the system by default
+- **Dark/Light Theme**: Follows the system by default; toggle it from the header, or pick light, dark or system in Settings
 - **Responsive UI**: Keyboard-accessible React + TypeScript interface
-- **English / Brazilian Portuguese**: Switch languages on either screen; the choice persists, and Portuguese meaning prompts accept Portuguese answers instead of English ones
+- **English / Brazilian Portuguese**: Choose the language in Settings; the choice persists, and Portuguese meaning prompts accept Portuguese answers instead of English ones
 
 ---
 

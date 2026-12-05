@@ -216,11 +216,9 @@
    show under the clock and icons. Zero height where there is no status bar to cover. */
 .app-shell::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 60; height: var(--safe-top); background: var(--background); pointer-events: none; }
 .app-header { user-select: none; -webkit-user-select: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px 24px; padding: calc(16px + var(--safe-top)) calc(clamp(20px, 4vw, 48px) + var(--safe-right)) 16px calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-bottom: 1px solid var(--border); }
-.header-leading, .header-actions, .script-switcher { display: flex; align-items: center; gap: 10px; }
+.header-leading, .script-switcher { display: flex; align-items: center; gap: 10px; }
 .app-header > * { flex: none; }
 .app-header:not([data-compact]) .brand-copy > *, .app-header:not([data-compact]) .script-switcher { white-space: nowrap; flex-wrap: nowrap; }
-.header-actions { justify-content: flex-end; }
-.language-full { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 .dialog-backdrop { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: color-mix(in oklab, var(--background) 55%, transparent); backdrop-filter: blur(2px); }
 .dialog-card { display: flex; flex-direction: column; gap: 14px; width: min(100%, 480px); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 22px; border: 1px solid var(--border); background: var(--card); color: var(--card-foreground); box-shadow: var(--shadow-sm); animation: toast-in .18s ease-out; }
 .dialog-card h2 { margin: 0; font-size: 20px; line-height: 1.2; }
@@ -256,7 +254,7 @@
 .release-notes p { margin: 0 0 8px; }
 .release-notes code { padding: 1px 4px; background: var(--muted); font-size: 0.92em; }
 .header-trailing { position: relative; display: flex; align-items: center; gap: 10px; }
-.header-menu-toggle, .header-menu-text { display: none; }
+
 .window-controls { display: flex; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid var(--border); }
 .window-controls button:last-child:hover { background: var(--destructive); color: var(--destructive-foreground); }
 .brand-mark { display: grid; place-items: center; width: 39px; height: 39px; color: var(--primary-foreground); background: var(--primary); font-size: 22px; font-weight: 700; }
@@ -267,15 +265,15 @@
 .header-section-label { flex: 1; margin: 0; text-align: center; }
 /* Reference page: brand (a "back to practice" button), a centred page title, actions. The 1fr
    side columns keep the title centred on the header whatever the widths of both sides. */
-.app-header[data-mode="table"] { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-.app-header[data-mode="table"] .header-leading { justify-self: start; }
-.app-header[data-mode="table"] .header-section-label { justify-self: center; }
-.app-header[data-mode="table"] .header-trailing { justify-self: end; }
+.app-header:is([data-mode="table"], [data-mode="settings"]) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.app-header:is([data-mode="table"], [data-mode="settings"]) .header-leading { justify-self: start; }
+.app-header:is([data-mode="table"], [data-mode="settings"]) .header-section-label { justify-self: center; }
+.app-header:is([data-mode="table"], [data-mode="settings"]) .header-trailing { justify-self: end; }
 .brand-home { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .app-header .brand-home { height: auto; }
 .brand-home:hover strong { color: var(--red-text); }
 .brand-home:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
-.app-header[data-mode="table"] .header-section-label { color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
+.app-header:is([data-mode="table"], [data-mode="settings"]) .header-section-label { color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
 .app-header button { border-radius: 0; height: 32px; }
 .practice-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px 20px; }
 .practice-intro { width: min(100%, 660px); }
@@ -379,7 +377,7 @@
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .empty-results { padding: 40px 0; color: var(--muted-foreground); text-align: center; }
 /* Compact header: Header sets data-compact when the one-row header would overflow (any window
-   width or language). Logo mark, script toggles (quick access), then a menu with the rest. */
+   width or language). Logo mark, script toggles, then the theme and menu buttons. */
 .app-header[data-compact="true"] { flex-wrap: nowrap; gap: 8px; padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) 10px calc(12px + var(--safe-left)); }
 .app-header[data-compact="true"] .header-leading { flex: 0 0 auto; min-width: 0; }
 .app-header[data-compact="true"] .brand-copy { display: none; }
@@ -388,24 +386,17 @@
 .app-header[data-compact="true"] .script-switcher button { height: 40px; padding: 0 8px; }
 .app-header[data-compact="true"] .script-all-text { display: none; }
 .app-header[data-compact="true"] .header-trailing { margin-left: auto; gap: 6px; }
-.app-header[data-compact="true"] .header-menu-toggle.header-menu-toggle { width: 40px; height: 40px; }
+.app-header[data-compact="true"] .header-icon-button.header-icon-button { width: 40px; height: 40px; }
 .app-header[data-compact="true"] .header-section-label { display: none; }
-/* The reference page has no script toggles: keep the full brand (icon, name, tagline). */
-.app-header[data-mode="table"][data-compact="true"] { display: flex; }
-.app-header[data-mode="table"][data-compact="true"] .header-leading { flex: 1 1 auto; }
-.app-header[data-mode="table"][data-compact="true"] .brand-copy { display: flex; min-width: 0; }
-.app-header[data-mode="table"][data-compact="true"] .brand-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app-header[data-compact="true"] .header-menu-toggle { display: inline-flex; }
-.app-header[data-compact="true"] .header-actions { display: none; position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; flex-direction: column; align-items: stretch; gap: 8px; width: min(260px, calc(100vw - 40px)); padding: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
-.app-header[data-compact="true"] .header-actions.is-open { display: flex; }
-.app-header[data-compact="true"] .header-actions .header-menu-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; clip-path: none; white-space: normal; color: var(--muted-foreground); font-size: 11px; font-weight: 700; }
-.app-header[data-compact="true"] .header-actions button { width: 100%; height: 44px; justify-content: flex-start; gap: 8px; padding: 0 12px; font-size: 14px; }
-.app-header[data-compact="true"] .language-switch .segmented-options { flex-direction: column; gap: 6px; }
-.app-header[data-compact="true"] .language-switch .segmented-options button + button { margin-left: 0; }
-.app-header[data-compact="true"] .language-switch legend { margin-bottom: 6px; }
-.app-header[data-compact="true"] .language-short { display: none; }
-.app-header[data-compact="true"] .language-full { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; clip-path: none; white-space: normal; }
-.app-header[data-compact="true"] .header-menu-text { display: inline; }
+/* Reference and settings have no script toggles: keep the full brand (icon, name, tagline). */
+.app-header:is([data-mode="table"], [data-mode="settings"])[data-compact="true"] { display: flex; }
+.app-header:is([data-mode="table"], [data-mode="settings"])[data-compact="true"] .header-leading { flex: 1 1 auto; }
+.app-header:is([data-mode="table"], [data-mode="settings"])[data-compact="true"] .brand-copy { display: flex; min-width: 0; }
+.app-header:is([data-mode="table"], [data-mode="settings"])[data-compact="true"] .brand-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Page menu: a dropdown under the menu button, at every width. */
+.header-actions { display: none; position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; flex-direction: column; align-items: stretch; gap: 8px; width: min(260px, calc(100vw - 40px)); padding: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
+.header-actions.is-open { display: flex; }
+.app-header .header-actions button { width: 100%; height: 44px; justify-content: flex-start; gap: 8px; padding: 0 12px; font-size: 14px; }
 @media (max-width: 760px) {
   .dialog-actions button { flex: 1 1 0; min-height: 44px; }
   .update-notice { left: 12px; right: 12px; max-width: none; }
@@ -450,4 +441,36 @@
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* Settings page: one card-like list, each row a title, a short description and its control. */
+.settings-main { width: min(760px, 100%); margin: 0 auto; padding: 40px calc(clamp(16px, 4vw, 48px) + var(--safe-right)) calc(48px + var(--safe-bottom)) calc(clamp(16px, 4vw, 48px) + var(--safe-left)); }
+.settings-intro { margin-bottom: 24px; }
+.settings-intro h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.settings-intro > p:last-child { margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.5; }
+.settings-list { border: 1px solid var(--border); background: var(--card); }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 18px 20px; }
+.setting + .setting { border-top: 1px solid var(--border); }
+.setting-copy { flex: 1 1 280px; min-width: 0; }
+.setting-copy h2 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.setting-description p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
+.setting-description p + p { margin-top: 4px; }
+.setting-control { flex: 0 0 auto; display: flex; justify-content: flex-end; }
+.setting-control .update-banner { width: auto; margin: 0; }
+.setting-select { min-width: 200px; height: 40px; padding: 0 36px 0 12px; border: 1px solid var(--border); border-radius: 0; background: var(--background) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--foreground); font: inherit; font-size: 14px; appearance: none; cursor: pointer; }
+.setting-select:focus-visible, .setting-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.setting-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.setting-switch-track { position: relative; width: 44px; height: 24px; border: 1px solid var(--border); background: var(--muted); transition: background-color .15s, border-color .15s; }
+.setting-switch-thumb { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: var(--muted-foreground); transition: transform .15s, background-color .15s; }
+.setting-switch[aria-checked="true"] .setting-switch-track { border-color: var(--red); background: var(--red); }
+.setting-switch[aria-checked="true"] .setting-switch-thumb { background: var(--primary-foreground); transform: translateX(20px); }
+@media (max-width: 760px), (pointer: coarse) {
+  .settings-main { padding-top: 24px; }
+  .setting { flex-direction: column; align-items: stretch; padding: 16px; }
+  .setting-copy { flex: none; }
+  .setting-control { justify-content: flex-start; }
+  .setting-select, .setting-control > button, .setting-control .update-banner { width: 100%; min-height: 44px; }
+  .setting-segmented, .setting-segmented .segmented-options { width: 100%; }
+  .setting-segmented .segmented-options button { flex: 1 1 0; }
+  .setting-switch { min-height: 44px; }
 }

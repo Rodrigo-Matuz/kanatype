@@ -68,7 +68,7 @@ const UpdateContext = createContext<Updater | null>(null);
 
 /**
  * Checks for a new release once, a few seconds after start-up, and announces it once per
- * version with a notice that leads to the reference page. Browsers and development builds
+ * version with a notice that leads to the settings page. Browsers and development builds
  * never check (except the opt-in preview above).
  */
 export function UpdateProvider({
@@ -135,7 +135,7 @@ function UpdateNotice({ version, onClose }: { version: string; onClose: () => vo
 				size="sm"
 				onClick={() => {
 					onClose();
-					navigate("/table");
+					navigate("/settings");
 				}}
 			>
 				{t("update.noticeAction")}

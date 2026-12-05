@@ -4,7 +4,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import UpdateDialog from "./UpdateDialog";
 import { useUpdate } from "./UpdateProvider";
 
-/** Reference page: a "New update vX.Y.Z" row that opens the update card. */
+/** Settings page: a "New update vX.Y.Z" row that opens the update card. */
 export default function UpdateBanner({
 	notify,
 }: {
