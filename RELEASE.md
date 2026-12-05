@@ -3,6 +3,7 @@
 ## Changed
 
 - **Shorter update message.** The update card just says it's ready to install and that your progress is kept.
+- **One red.** Dark mode uses the same red as light mode. Where red would be text on the dark background (too dim to read), dark mode uses the normal text colour instead.
 
 ## Fixes
 

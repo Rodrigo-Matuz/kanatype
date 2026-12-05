@@ -8,38 +8,43 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+  /* The one KanataType red, in both themes. */
+  --red: oklch(0.4463 0.1678 27.4784);
+  /* Red as text: on the dark background the red is too dim to read (2.5:1), so dark mode
+     uses the text colour there and keeps red for fills, borders and icons. */
+  --red-text: var(--red);
   --background: oklch(0.9079 0 0);
   --foreground: oklch(0.1579 0 0);
   --card: oklch(0.8845 0 0);
   --card-foreground: oklch(0.1579 0 0);
   --popover: oklch(0.8845 0 0);
   --popover-foreground: oklch(0.1579 0 0);
-  --primary: oklch(0.4463 0.1678 27.4784);
+  --primary: var(--red);
   --primary-foreground: oklch(1.0000 0 0);
   --secondary: oklch(0.3705 0 0);
   --secondary-foreground: oklch(0.9619 0 0);
   --muted: oklch(0.8452 0 0);
   --muted-foreground: oklch(0.4184 0 0);
-  --accent: oklch(0.4760 0.1590 25.6357);
+  --accent: var(--red);
   --accent-foreground: oklch(1.0000 0 0);
-  --destructive: oklch(0.4050 0.1551 27.8110);
+  --destructive: var(--red);
   --destructive-foreground: oklch(1.0000 0 0);
   --border: oklch(0.2156 0 0);
   --input: oklch(0.8610 0 0);
-  --ring: oklch(0.4463 0.1678 27.4784);
+  --ring: var(--red);
   --chart-1: oklch(65.352% 0.1936 145.213);
   --chart-2: oklch(0.3211 0 0);
   --chart-3: oklch(0.5103 0 0);
-  --chart-4: oklch(0.3489 0.1230 26.4127);
+  --chart-4: var(--red);
   --chart-5: oklch(0.2156 0 0);
   --sidebar: oklch(0.8845 0 0);
   --sidebar-foreground: oklch(0.1579 0 0);
-  --sidebar-primary: oklch(0.4463 0.1678 27.4784);
+  --sidebar-primary: var(--red);
   --sidebar-primary-foreground: oklch(1.0000 0 0);
   --sidebar-accent: oklch(0.8054 0 0);
-  --sidebar-accent-foreground: oklch(0.4463 0.1678 27.4784);
+  --sidebar-accent-foreground: var(--red);
   --sidebar-border: oklch(0.3211 0 0);
-  --sidebar-ring: oklch(0.4463 0.1678 27.4784);
+  --sidebar-ring: var(--red);
   --font-sans: JetBrains Mono, monospace;
   --font-serif: Courier New, Courier, monospace;
   --font-mono: JetBrains Mono, monospace;
@@ -63,38 +68,39 @@
 }
 
 .dark {
+  --red-text: var(--foreground);
   --background: oklch(0.1157 0 0);
   --foreground: oklch(0.9389 0 0);
   --card: oklch(0.1579 0 0);
   --card-foreground: oklch(0.9389 0 0);
   --popover: oklch(0.1579 0 0);
   --popover-foreground: oklch(0.9389 0 0);
-  --primary: oklch(0.5164 0.2011 28.1378);
+  --primary: var(--red);
   --primary-foreground: oklch(1.0000 0 0);
   --secondary: oklch(0.2376 0 0);
   --secondary-foreground: oklch(0.9234 0 0);
   --muted: oklch(0.2156 0 0);
   --muted-foreground: oklch(0.5982 0 0);
-  --accent: oklch(0.3956 0.1420 26.6897);
+  --accent: var(--red);
   --accent-foreground: oklch(1.0000 0 0);
-  --destructive: oklch(0.3658 0.1447 28.4510);
+  --destructive: var(--red);
   --destructive-foreground: oklch(1.0000 0 0);
   --border: oklch(0.3705 0 0);
   --input: oklch(0.1930 0 0);
-  --ring: oklch(0.5164 0.2011 28.1378);
+  --ring: var(--foreground);
   --chart-1: oklch(65.352% 0.1936 145.213);
   --chart-2: oklch(0.4649 0 0);
   --chart-3: oklch(0.6409 0 0);
-  --chart-4: oklch(0.4050 0.1551 27.8110);
+  --chart-4: var(--red);
   --chart-5: oklch(0.2697 0 0);
   --sidebar: oklch(0.1457 0 0);
   --sidebar-foreground: oklch(0.8845 0 0);
-  --sidebar-primary: oklch(0.5164 0.2011 28.1378);
+  --sidebar-primary: var(--red);
   --sidebar-primary-foreground: oklch(1.0000 0 0);
   --sidebar-accent: oklch(0.2156 0 0);
-  --sidebar-accent-foreground: oklch(0.5875 0.2303 28.2622);
+  --sidebar-accent-foreground: var(--red);
   --sidebar-border: oklch(0.3211 0 0);
-  --sidebar-ring: oklch(0.5164 0.2011 28.1378);
+  --sidebar-ring: var(--red);
   --font-sans: JetBrains Mono, monospace;
   --font-serif: Courier New, Courier, monospace;
   --font-mono: JetBrains Mono, monospace;
@@ -232,7 +238,7 @@
 .update-banner:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .update-banner svg { flex: none; color: var(--primary); }
 .update-banner strong { flex: 1; min-width: 0; }
-.update-banner-action { display: inline-flex; align-items: center; gap: 2px; color: var(--primary); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.update-banner-action { display: inline-flex; align-items: center; gap: 2px; color: var(--red-text); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .update-card { width: min(100%, 600px); gap: 0; padding: 0; overflow: hidden; }
 .update-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
 .update-card-header p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 13px; }
@@ -267,7 +273,7 @@
 .app-header[data-mode="table"] .header-trailing { justify-self: end; }
 .brand-home { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .app-header .brand-home { height: auto; }
-.brand-home:hover strong { color: var(--primary); }
+.brand-home:hover strong { color: var(--red-text); }
 .brand-home:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 .app-header[data-mode="table"] .header-section-label { color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
 .app-header button { border-radius: 0; height: 32px; }
@@ -280,10 +286,10 @@
 .level-controls p { width: 100%; color: var(--muted-foreground); font-size: 11px; line-height: 1.5; }
 .practice-intro h1, .reference-intro h1 { font-size: clamp(23px, 3vw, 32px); font-weight: 800; letter-spacing: -0.065em; line-height: 1.2; }
 .practice-intro > p:last-child, .reference-intro p:last-child { margin-top: 6px; color: var(--muted-foreground); font-size: 13px; }
-.eyebrow { margin-bottom: 8px; color: var(--primary); }
+.eyebrow { margin-bottom: 8px; color: var(--red-text); }
 .practice-card { width: min(100%, 660px); padding: clamp(16px, 3vw, 30px); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
 .practice-card-top { display: flex; justify-content: space-between; gap: 16px; color: var(--muted-foreground); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; }
-.practice-card-top span:first-child { color: var(--primary); }
+.practice-card-top span:first-child { color: var(--red-text); }
 .character-display { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: clamp(150px, 26vh, 240px); }
 .character-glyph { font-size: clamp(88px, 17vh, 156px); font-weight: 600; line-height: 1.12; user-select: none; }
 .character-caption { margin-top: 6px; color: var(--muted-foreground); font-size: 12px; }
@@ -329,13 +335,13 @@
 .practice-stats strong { color: var(--foreground); font-size: 16px; }
 .app-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px calc(clamp(20px, 4vw, 48px) + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 11px; }
 .app-footer a { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
-.app-footer a:hover { color: var(--primary); }
+.app-footer a:hover { color: var(--red-text); }
 .load-kanji { display: block; width: 100%; min-height: 40px; margin: 20px 0; border: 1px solid var(--border); color: var(--foreground); background: var(--card); cursor: pointer; font-weight: 700; }
 .load-kanji:hover, .load-kanji:focus-visible { border-color: var(--primary); }
 .data-sources { margin-top: 32px; padding: 16px; border: 1px solid var(--border); color: var(--muted-foreground); font-size: 12px; line-height: 1.6; }
 .data-sources summary { cursor: pointer; color: var(--foreground); font-weight: 700; }
 .data-sources p { margin-top: 12px; }
-.data-sources a { color: var(--primary); text-decoration: underline; }
+.data-sources a { color: var(--red-text); text-decoration: underline; text-decoration-color: var(--red); }
 .reference-main { width: min(100%, 1120px); margin: 0 auto; padding: clamp(22px, 4vw, 48px); }
 .reference-intro { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
 .result-count { color: var(--muted-foreground); font-size: 12px; }
