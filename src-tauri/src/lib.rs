@@ -44,6 +44,11 @@ pub fn run() {
 /// connected screen: shrink it to fit the work area and centre it.
 #[cfg(desktop)]
 fn fit_to_screen(window: &tauri::WebviewWindow) -> tauri::Result<()> {
+    // A restored maximized window is slightly larger than the work area (its borders sit
+    // off-screen); resizing it would un-maximize it.
+    if window.is_maximized()? || window.is_fullscreen()? {
+        return Ok(());
+    }
     let Some(monitor) = window.current_monitor()? else {
         return Ok(());
     };
