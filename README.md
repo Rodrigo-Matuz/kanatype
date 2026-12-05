@@ -40,7 +40,16 @@ This application is built with **Tauri 2** — a secure and lightweight framewor
 
 ### From Releases (Recommended)
 
-Go to the [Releases](https://github.com/Rodrigo-Matuz/kanatype/releases/) page for Windows and x86_64 Linux downloads. For other platforms, build from source.
+Go to the [Releases](https://github.com/Rodrigo-Matuz/kanatype/releases/) page for Windows (`*-setup.exe`), x86_64 Linux (`.deb`, `.rpm`, AppImage) and Android (`*_arm64.apk`) downloads. For other platforms, build from source.
+
+The Windows installer and the AppImage update themselves from inside the app. `.deb`/`.rpm` and Nix installs show a notice when a new version is out.
+
+### Android
+
+Download `KanataType_<version>_arm64.apk` from the [latest release](https://github.com/Rodrigo-Matuz/kanatype/releases/latest) on your phone and open it (Android 7.0 or newer, 64-bit ARM, which is almost every phone from recent years). Android asks once to allow your browser to install apps.
+
+- **"App scan recommended" from Google Play Protect.** Android shows this for apps that don't come from Google Play and that Google hasn't seen yet, which includes every new KanataType version for a while after release. It doesn't mean something was found. Tap **Scan app** and Google checks it, or **Install without scanning**.
+- **Updates** happen inside the app: Reference → **Check it out** → **Update**. The first time, Android asks you to allow KanataType to install apps; your progress is kept.
 
 ### NixOS / Home Manager (x86_64 Linux)
 
@@ -247,8 +256,8 @@ Romaji answers (like `ka` or `shi`) are not translated: they are the same in eve
 
 ## TODO
 
-- [ ] **In-app updates**: desktop (Windows NSIS, Linux AppImage) and Android APK, with update notices for `.deb` and Nix installs. See the [plan](docs/IN_APP_UPDATER_PLAN.md).
-- [ ] **Android**: an APK on GitHub Releases, with in-app updates, is planned for 1.5.0. It targets 64-bit ARM phones (`arm64-v8a`), which covers almost every phone sold in recent years.
+- [x] **In-app updates**: desktop (Windows NSIS, Linux AppImage) and Android APK, with update notices for `.deb`, `.rpm` and Nix installs. See the [plan](docs/IN_APP_UPDATER_PLAN.md).
+- [x] **Android** (1.5.0): an APK on GitHub Releases for 64-bit ARM phones (`arm64-v8a`), with in-app updates.
 - [ ] **More platforms on request**: other Android builds (older 32-bit phones, x86 devices), Google Play and iOS are planned only if there is demand. If you would use one of them, or can help build or test it, please [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) so I know there is interest.
 - [ ] **Settings Page**
   - Themes and user preferences
