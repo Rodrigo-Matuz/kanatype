@@ -1,11 +1,10 @@
-import { Sparkles } from "lucide-react";
+import { ChevronRight, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import UpdateDialog from "./UpdateDialog";
 import { useUpdate } from "./UpdateProvider";
 
-/** Reference page: "New update vX.Y.Z" with a button that opens the update card. */
+/** Reference page: a "New update vX.Y.Z" row that opens the update card. */
 export default function UpdateBanner({
 	notify,
 }: {
@@ -17,21 +16,20 @@ export default function UpdateBanner({
 	if (!("candidate" in state)) return null;
 	return (
 		<>
-			<section
+			{/* One compact row; the whole row opens the update card. */}
+			<button
+				type="button"
 				className="update-banner"
-				aria-label={t("update.newVersion", { version: state.candidate.version })}
+				aria-haspopup="dialog"
+				onClick={() => setOpen(true)}
 			>
-				<Sparkles aria-hidden="true" size={18} />
+				<Sparkles aria-hidden="true" size={16} />
 				<strong>{t("update.newVersion", { version: state.candidate.version })}</strong>
-				<Button
-					type="button"
-					size="sm"
-					aria-haspopup="dialog"
-					onClick={() => setOpen(true)}
-				>
+				<span className="update-banner-action">
 					{t("update.bannerAction")}
-				</Button>
-			</section>
+					<ChevronRight aria-hidden="true" size={16} />
+				</span>
+			</button>
 			{open && <UpdateDialog onClose={() => setOpen(false)} notify={notify} />}
 		</>
 	);

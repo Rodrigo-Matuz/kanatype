@@ -58,6 +58,8 @@ export default function UpdateDialog({ onClose, notify }: Props) {
 
 	let footer: React.ReactNode;
 	if (action === "install") {
+		// One explanation at a time: the permission step replaces the generic one.
+		const needsPermission = allowed === false && !busy && state.status !== "failed";
 		const percent =
 			state.status === "downloading" && state.progress !== null
 				? Math.round(state.progress * 100)
@@ -77,7 +79,13 @@ export default function UpdateDialog({ onClose, notify }: Props) {
 								? percent === null
 									? t("update.downloading")
 									: t("update.downloadingPercent", { percent })
-								: t("update.footer.install")}
+								: needsPermission
+									? t("update.permission.explain")
+									: t(
+											kind === "android-apk"
+												? "update.footer.installAndroid"
+												: "update.footer.install",
+										)}
 				</p>
 				{state.status === "downloading" && (
 					<progress
@@ -86,10 +94,9 @@ export default function UpdateDialog({ onClose, notify }: Props) {
 						aria-label={t("update.downloading")}
 					/>
 				)}
-				{allowed === false && !busy && <p>{t("update.permission.explain")}</p>}
 				<div className="dialog-actions">
 					{state.status === "failed" && releaseButton}
-					{allowed === false && !busy ? (
+					{needsPermission ? (
 						<Button type="button" onClick={() => void permission?.request()}>
 							<ShieldCheck aria-hidden="true" size={16} />
 							{t("update.permission.allow")}

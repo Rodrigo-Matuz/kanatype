@@ -227,10 +227,12 @@
 .update-notice { position: fixed; right: 16px; bottom: calc(16px + var(--safe-bottom)); z-index: 65; display: flex; align-items: center; gap: 10px; max-width: min(calc(100vw - 32px), 420px); padding: 10px 10px 10px 14px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); font-size: 14px; animation: toast-in .18s ease-out; }
 .update-notice span { flex: 1; }
 .update-notice button { border-radius: 0; }
-.update-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; padding: 12px 14px; border: 1px solid var(--primary); background: color-mix(in oklab, var(--primary) 8%, var(--card)); }
-.update-banner svg { color: var(--primary); }
-.update-banner strong { flex: 1; }
-.update-banner button { border-radius: 0; }
+.update-banner { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-bottom: 16px; padding: 6px 12px; border: 1px solid var(--primary); background: color-mix(in oklab, var(--primary) 8%, var(--card)); color: var(--foreground); font-size: 14px; text-align: left; cursor: pointer; }
+.update-banner:hover { background: color-mix(in oklab, var(--primary) 14%, var(--card)); }
+.update-banner:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.update-banner svg { flex: none; color: var(--primary); }
+.update-banner strong { flex: 1; min-width: 0; }
+.update-banner-action { display: inline-flex; align-items: center; gap: 2px; color: var(--primary); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .update-card { width: min(100%, 600px); gap: 0; padding: 0; overflow: hidden; }
 .update-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
 .update-card-header p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 13px; }
@@ -385,7 +387,18 @@
 @media (max-width: 760px) {
   .dialog-actions button { flex: 1 1 0; min-height: 44px; }
   .update-notice { left: 12px; right: 12px; max-width: none; }
-  .update-notice button, .update-banner button { min-height: 44px; }
+  .update-notice button { min-height: 44px; }
+  /* Phones: a compact update card that leaves the page visible around it. */
+  .dialog-backdrop { padding: calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom)); }
+  .dialog-card { max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom)); }
+  .update-card-header { padding: 12px 14px; }
+  .update-card-header h2 { font-size: 17px; }
+  .update-card-header p { margin-top: 2px; font-size: 12px; }
+  .update-card-body { max-height: 40dvh; padding: 12px 14px; }
+  .release-notes { font-size: 13px; line-height: 1.45; }
+  .release-notes h3 { font-size: 15px; }
+  .release-notes h4 { margin: 10px 0 4px; font-size: 14px; }
+  .update-card-footer { gap: 8px; padding: 12px 14px; font-size: 13px; }
   .level-controls { padding: 12px; }
   .level-controls .settings-control { flex-basis: 100%; }
   .answer-mode-controls .segmented-control { flex: 1 1 auto; }

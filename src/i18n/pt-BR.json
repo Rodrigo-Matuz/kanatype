@@ -131,7 +131,8 @@
 	"update.footer.manual": "Baixe a nova versão na página da versão.",
 	"update.footer.store": "Instalado por uma loja de aplicativos. Atualize o KanataType por ela.",
 	"update.installingAndroid": "Confirme a instalação no aviso do Android e depois abra o KanataType de novo.",
-	"update.permission.explain": "Para atualizar aqui, permita uma vez que o KanataType instale apps: o botão abre a configuração “Instalar apps desconhecidos” do Android. Depois, volte para cá.",
+	"update.permission.explain": "O Android precisa da sua permissão uma vez: permita o KanataType em “Instalar apps desconhecidos” e volte.",
 	"update.permission.allow": "Permitir atualizações",
-	"app.scrollTop": "Voltar ao topo"
+	"app.scrollTop": "Voltar ao topo",
+	"update.footer.installAndroid": "O KanataType baixa e verifica a atualização, e o Android pede para instalar. Seu progresso fica salvo."
 }

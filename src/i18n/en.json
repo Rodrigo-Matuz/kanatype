@@ -131,7 +131,8 @@
 	"update.footer.manual": "Download the new version from the release page.",
 	"update.footer.store": "Installed from an app store. Update KanataType there.",
 	"update.installingAndroid": "Confirm the installation in Android's prompt, then open KanataType again.",
-	"update.permission.explain": "To update here, allow KanataType to install apps once: the button opens Android's “Install unknown apps” setting. Come back afterwards.",
+	"update.permission.explain": "Android needs your OK once: allow KanataType under “Install unknown apps”, then come back.",
 	"update.permission.allow": "Allow updates",
-	"app.scrollTop": "Back to top"
+	"app.scrollTop": "Back to top",
+	"update.footer.installAndroid": "KanataType downloads and checks the update, then Android asks you to install it. Your progress stays."
 }
