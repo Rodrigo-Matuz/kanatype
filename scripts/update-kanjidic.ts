@@ -11,8 +11,8 @@
  * RELEASE.md line when the app's kanji change, and writes a summary of what changed.
  *
  * The monthly workflow (.github/workflows/update-data.yml) runs it and opens a pull request, but
- * EDRDG's server currently refuses GitHub's runners; the workflow then opens a reminder issue and
- * the update is run locally (see docs/DATA_SOURCES.md).
+ * EDRDG's server refuses some GitHub runner addresses; then the workflow opens a reminder issue
+ * and the update is run locally (see docs/DATA_SOURCES.md).
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -117,8 +117,8 @@ if (import.meta.main) {
 	try {
 		archive = await download(KANJIDIC_URL);
 	} catch (error) {
-		// EDRDG's server refuses connections from GitHub's runners (checked December 2026), so the
-		// workflow reports it and asks for a local run instead of failing.
+		// EDRDG's server refuses some GitHub runner addresses (seen December 2026), so the workflow
+		// reports it and asks for a local run instead of failing.
 		console.error(`Couldn't download ${KANJIDIC_URL}: ${error}`);
 		output({ changed: "false", unreachable: "true" });
 		process.exit(process.env.GITHUB_ACTIONS ? 0 : 1);

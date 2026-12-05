@@ -5,8 +5,8 @@ name: Update data
 # or released automatically. Pull requests opened with GITHUB_TOKEN don't trigger ci.yml, so the
 # checks run here before the pull request is opened.
 #
-# EDRDG's server refuses connections from GitHub's runners (checked December 2026). Then the job
-# opens, or comments on, a reminder issue asking for the update to be run locally.
+# EDRDG's server refuses connections from some runner addresses (seen December 2026). When the
+# download fails, the job opens, or comments on, a reminder issue asking for a local run.
 
 on:
   schedule:
@@ -76,7 +76,7 @@ jobs:
           set -euo pipefail
           TITLE="Monthly KANJIDIC2 update"
           BODY=$(cat <<'EOF'
-          GitHub's runners can't reach edrdg.org this month, so the KANJIDIC2 update has to run locally (the EDRDG licence asks apps to keep it current):
+          This month's GitHub runner couldn't reach edrdg.org, so the KANJIDIC2 update has to run locally (the EDRDG licence asks apps to keep it current):
 
           ```sh
           bun run update:kanjidic
