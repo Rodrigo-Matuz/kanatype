@@ -1,8 +1,8 @@
 # KanataType
 
-A clean, focused desktop app for learning and practicing Japanese kana (Hiragana & Katakana) and Kanji.
+A clean, focused app for learning and practising Japanese kana (Hiragana & Katakana) and JLPT-aligned kanji, for **Windows**, **Linux** and **Android**, in **English** and **Brazilian Portuguese**.
 
-Built with **Tauri** for a lightweight, native-feeling experience.
+Built with **Tauri 2**: small, fast and fully offline. Your progress stays on your device: no accounts, analytics or tracking.
 
 ---
 
@@ -22,25 +22,22 @@ Built with **Tauri** for a lightweight, native-feeling experience.
 
 ## Features
 
-- **Multiple Script Modes**: Practice Hiragana, Katakana, Kanji — individually or combined
-- **Smart Filtering**: Toggle any combination of scripts (always at least one active)
-- **Interactive Learning**: Type the romaji reading of a kana, or an English or Portuguese dictionary meaning of a JLPT-aligned kanji, according to the selected app language. Hints, skips, counts, and streaks work for both
-- **Level Selection**: Practice N5 through N1 kanji by introduction level or cumulatively (for example, Through N3 includes N5 + N4 + N3); kana toggles remain independent
-- **Reference Table**: Search the full kana and kanji library by character, reading, meaning, or N-level; progressively show more results
-- **Dark/Light Theme**: Follows the system by default; toggle it from the header, or pick light, dark or system in Settings
-- **Responsive UI**: Keyboard-accessible React + TypeScript interface
-- **English / Brazilian Portuguese**: Choose the language in Settings; the choice persists, and Portuguese meaning prompts accept Portuguese answers instead of English ones
-
----
+- **Kana and kanji**: Practise Hiragana, Katakana and Kanji, individually or combined; one tap on **All** selects every script
+- **Two answer modes**: **Type** the romaji reading of a kana or a dictionary meaning of a kanji, or **Choose** from a 2×2 or 3×3 grid. Hints, skips, counts and streaks work in both
+- **Adaptive practice**: A small algorithm notes which characters you miss or mix up, brings them back more often until they stick, and offers look-alike options in choice mode. It works quietly in the background; only a first-try typed answer counts as really knowing a character
+- **JLPT levels**: Practise N5 through N1 kanji, one level at a time (**N3 only**) or cumulatively (**Through N3** = N5 + N4 + N3)
+- **Character reference**: All 2,211 kanji plus the kana, searchable by character, reading, meaning or N-level. Tap a tile to copy its character
+- **Settings**: Language, theme (light, dark or system), progress reset, app version and updates, and on desktop the window buttons, each with a short explanation
+- **English / Brazilian Portuguese**: In Portuguese, kanji meaning questions take Portuguese answers. Meaning answers and searches ignore accents (`ideia` matches `idéia`)
+- **In-app updates**: The Windows installer, the AppImage and the Android app update themselves; other installs get a notice
+- **Phone-friendly**: Large tap targets, a one-row header, and the keyboard opens only when you tap the answer field, then stays open between questions
 
 ## Technologies
 
-This application is built with **Tauri 2** — a secure and lightweight framework for desktop applications.
-
-- **Backend**: Rust  
-  High performance, memory safety, and native system integration
-- **Frontend**: React + TypeScript + Vite  
-  Modern, type-safe, and fast development experience
+- **App shell**: [Tauri 2](https://tauri.app/) with a thin Rust backend (window state, install detection, updater) and small Kotlin plugins on Android (APK installer, system bars)
+- **Frontend**: React 19 + TypeScript + Vite + Tailwind CSS
+- **Logic**: Pure, seedable TypeScript modules for answer checking, the adaptive model and multiple-choice options, shared by every platform and covered by `bun test`
+- **Tooling**: Bun, Biome, GitHub Actions (checks, signed release builds, monthly dictionary updates)
 
 ---
 
@@ -52,12 +49,15 @@ Go to the [Releases](https://github.com/Rodrigo-Matuz/kanatype/releases/) page f
 
 The Windows installer and the AppImage update themselves from inside the app. `.deb`/`.rpm` and Nix installs show a notice when a new version is out.
 
+- **"Windows protected your PC".** Windows SmartScreen shows this for new apps that aren't signed with a paid certificate. Click **More info** → **Run anyway**. Updates installed from inside the app don't show it again.
+- **Updates**: when a new version is out, the app shows a notice; **Settings** → **Check it out** → **Update**.
+
 ### Android
 
 Download `KanataType_<version>_arm64.apk` from the [latest release](https://github.com/Rodrigo-Matuz/kanatype/releases/latest) on your phone and open it (Android 7.0 or newer, 64-bit ARM, which is almost every phone from recent years). Android asks once to allow your browser to install apps.
 
 - **"App scan recommended" from Google Play Protect.** Android shows this for apps that don't come from Google Play and that Google hasn't seen yet, which includes every new KanataType version for a while after release. It doesn't mean something was found. Tap **Scan app** and Google checks it, or **Install without scanning**.
-- **Updates** happen inside the app: Reference → **Check it out** → **Update**. The first time, Android asks you to allow KanataType to install apps; your progress is kept.
+- **Updates** happen inside the app: **Settings** → **Check it out** → **Update**. The first time, Android asks you to allow KanataType to install apps; your progress is kept.
 
 ### NixOS / Home Manager (x86_64 Linux)
 
@@ -84,43 +84,27 @@ Then apply your usual Home Manager or NixOS configuration. The package installs
 `kanatype` and a desktop launcher. Alternatively, install just the package with
 `nix profile install github:Rodrigo-Matuz/kanatype` (do not install it both ways).
 
-The flake packages the published **1.3.0** Linux `.deb` for x86_64, including
-the offline JLPT-aligned study curriculum and Brazilian Portuguese. It fetches a pinned release
-artifact, not a build of your local working tree. To receive a newer release,
-update the flake input after its version and verified asset hash are updated.
+The flake packages the latest published Linux `.deb` for x86_64. It fetches a
+pinned release artifact with a verified hash, not a build of your local working
+tree, and is re-pinned automatically after each release. To get a newer version,
+run `nix flake update kanatype` and rebuild (the app shows this command when an
+update is out).
 
 ### Build from Source
 
 <details>
 <summary>Build instructions</summary>
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/Rodrigo-Matuz/kanatype.git
-   cd kanatype
-   ```
+Requires [Bun](https://bun.sh/), a [Rust toolchain](https://rustup.rs/) and the [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your system.
 
-2. **Install frontend dependencies**
-
-   ```bash
-   bun install
-   # or
-   npm install
-   ```
-
-3. **Build the desktop app**
-
-   ```bash
-   bun run tauri build
-   # or
-   npm run tauri build
-   ```
-
-The built executable will be available in:
-
+```bash
+git clone https://github.com/Rodrigo-Matuz/kanatype.git
+cd kanatype
+bun install
+bun run tauri build
 ```
-src-tauri/target/release/
-```
+
+The built executable and installers are in `src-tauri/target/release/`.
 
 </details>
 
@@ -131,35 +115,31 @@ src-tauri/target/release/
 <details>
 <summary>Start the browser preview</summary>
 
-If you don’t want to build the desktop app, you can run it directly in your browser for development:
+You can run the app in your browser for development, without building the desktop app:
 
 ```bash
 bun run dev
-# or
-npm run dev
 ```
 
-Then open:
+Then open http://localhost:1420. Changes to the interface reload instantly.
 
+Run the same checks as CI with:
+
+```bash
+bunx @biomejs/biome check src scripts
+bun run check:translations
+bun test
+bun run build
 ```
-http://localhost:1420 (most likely)
-```
-
-This mode is ideal for faster development and testing UI changes.
-
-Run the frontend checks with `bun test` and `bun run build`.
 </details>
 
 ---
 
 ## Permissions & Security
 
-KanataType follows **Tauri 2**'s strict capability-based permission model and only requests the minimum permissions needed.
+KanataType follows **Tauri 2**'s capability-based permission model and only requests what it needs: window controls, opening links in your browser, and installing its own updates. You can inspect them in [`src-tauri/capabilities/default.json`](src-tauri/capabilities/default.json) (desktop) and [`src-tauri/capabilities/mobile.json`](src-tauri/capabilities/mobile.json) (Android).
 
-You can inspect all permissions in:
-```json
-src-tauri/capabilities/default.json
-```
+Updates are signed, and the app checks the signature (and, on Android, the file's size and SHA-256 hash) before installing. Nothing else goes over the network: practice, the dictionary and your progress all work offline.
 
 ---
 
@@ -173,11 +153,13 @@ For detailed information about the current datasets and how to customize them, s
 
 This document includes explanations about small characters, yōon combinations, design decisions, and instructions for adding or removing characters.
 
-### JLPT-aligned kanji curriculum (on `main`)
+### JLPT-aligned kanji curriculum
 
 An offline, generated **unofficial** kanji study corpus is available at `src/data/jlpt/curriculum.json`. Its 2,211 entries are grouped as N5 (79), N4 (166), N3 (367), N2 (367), and N1 (1,232). Regenerate it from the pinned bundled sources with `bun scripts/generate-jlpt.ts`. See [data sources, checksums, transformations and attribution](docs/DATA_SOURCES.md) and the [implementation plan](docs/JLPT_PLAN.md).
 
-Select Kanji, then choose a level and **Through N…** or **N… only**. English mode covers all 2,211 entries. Portuguese mode offers meaning questions for the 1,929 entries with Portuguese KANJIDIC2 glosses (all N5–N2 entries and 950 N1 entries); the other 282 remain browsable in the reference with an untranslated label, not English-only practice questions. Kana questions are the same in both languages. Dictionary-meaning answers and searches ignore accents (so `ideia` matches `idéia`), while romaji spelling remains strict. These sets do **not** teach every character's reading in context. The [JLPT does not publish an official post-2010 kanji list](https://www.jlpt.jp/e/faq/index.html#anchor28); these levels are approximate study groupings, not exam requirements or a measure of readiness. The 1.3.0 installers and the release-pinned opt-in Nix flake include Portuguese.
+English mode covers all 2,211 entries. Portuguese mode offers meaning questions for the 1,929 entries with Portuguese KANJIDIC2 glosses (all N5–N2 entries and 950 N1 entries); the other 282 remain browsable in the reference with an untranslated label, not English-only practice questions. Kana questions are the same in both languages. Dictionary-meaning answers and searches ignore accents (so `ideia` matches `idéia`), while romaji spelling remains strict. These sets do **not** teach every character's reading in context. The [JLPT does not publish an official post-2010 kanji list](https://www.jlpt.jp/e/faq/index.html#anchor28); these levels are approximate study groupings, not exam requirements or a measure of readiness.
+
+The dictionary data is kept current: a monthly GitHub Actions job runs `bun run update:kanjidic`, which downloads the latest KANJIDIC2, validates it, regenerates the app data and opens a pull request for review.
 
 ### Help translate
 
@@ -267,9 +249,8 @@ Romaji answers (like `ka` or `shi`) are not translated: they are the same in eve
 - [x] **In-app updates**: desktop (Windows NSIS, Linux AppImage) and Android APK, with update notices for `.deb`, `.rpm` and Nix installs. See the [plan](docs/IN_APP_UPDATER_PLAN.md).
 - [x] **Android** (1.5.0): an APK on GitHub Releases for 64-bit ARM phones (`arm64-v8a`), with in-app updates.
 - [ ] **More platforms on request**: other Android builds (older 32-bit phones, x86 devices), Google Play and iOS are planned only if there is demand. If you would use one of them, or can help build or test it, please [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) so I know there is interest.
-- [ ] **Settings Page**
-  - Themes and user preferences
-  - In-app dataset editor (modify characters, add custom entries, etc.)
+- [x] **Settings page** (1.6.0): language, theme, progress reset, version and updates, window buttons.
+- [ ] **In-app dataset editor**: modify characters, add custom entries, etc.
 
 ---
 
@@ -285,6 +266,19 @@ Contributions are welcome! Feel free to open issues or submit pull requests for:
 
 ---
 
+## Credits
+
+KanataType stands on data that other people generously shared:
+
+- **Kanji readings and meanings**: [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) by **Jim Breen** and the [Electronic Dictionary Research and Development Group (EDRDG)](https://www.edrdg.org/), used under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ([licence](https://www.edrdg.org/edrdg/licence.html)).
+- **Portuguese kanji meanings**: contributed to KANJIDIC by **Markus Pristovsek** and **Wladimir Carvalho**. They are why KanataType can teach kanji in Portuguese.
+- **JLPT level lists**: [Tanos JLPT resources](http://www.tanos.co.uk/jlpt/), compiled into a level table by [KanjiAPI](https://github.com/onlyskin/kanjiapi.dev).
+- **Look-alike kanji**: [similar-kanji](https://github.com/siikamiika/similar-kanji) by **siikamiika** (MIT), used for the multiple-choice options.
+
+Thank you all. Full source, checksum and licence details are in [Data Sources](docs/DATA_SOURCES.md); no upstream party endorses KanataType.
+
+---
+
 ## Support the Project
 
 If you find **KanataType** useful and want to support its development, consider [sponsoring me on Ko-fi](https://ko-fi.com/matuz).
@@ -295,7 +289,7 @@ Any amount is greatly appreciated!
 
 ## About
 
-A simple and effective tool to help you learn Japanese characters.
+A simple and effective tool to help you learn Japanese characters, one at a time.
 
 Made with ❤️ by [Rodrigo Matuz](https://matuz.me)
 
