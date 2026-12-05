@@ -32,7 +32,10 @@ class MainActivity : TauriActivity() {
       val density = view.resources.displayMetrics.density
       val values = listOf("top" to bars.top, "right" to bars.right, "bottom" to bars.bottom, "left" to bars.left)
         .joinToString("") { (side, px) -> "s.setProperty('--safe-$side','${px / density}px');" }
-      val script = "(function(){var s=document.documentElement.style;$values})();"
+      // The WebView's user agent reports a frozen "Android 10", so the real API level is passed
+      // too (src/lib/platform.ts: Android 13+ shows its own "Copied" confirmation).
+      val script = "(function(){var s=document.documentElement.style;$values" +
+        "window.__kanatypeAndroidSdk=${android.os.Build.VERSION.SDK_INT};})();"
       if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
         safeAreaScript?.remove()
         safeAreaScript = WebViewCompat.addDocumentStartJavaScript(webView, script, setOf("*"))

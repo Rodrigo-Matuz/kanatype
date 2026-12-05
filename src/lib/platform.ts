@@ -16,12 +16,17 @@ export function isAndroidApp(): boolean {
 }
 
 /**
- * Android 13+ shows its own "Copied" confirmation whenever an app writes to the clipboard, so a
- * second one from the app would be redundant.
+ * Android 13+ (API 33) shows its own "Copied" confirmation whenever an app writes to the
+ * clipboard, so a second one from the app would be redundant. The Android app passes its real
+ * API level; browsers' user agents report a frozen "Android 10", so there any Android counts
+ * (nearly all phones in use run 13+, and the copy itself still works on older ones).
  */
-export function systemConfirmsCopy(userAgent = globalThis.navigator?.userAgent ?? ""): boolean {
-	const match = /Android (\d+)/i.exec(userAgent);
-	return match !== null && Number(match[1]) >= 13;
+export function systemConfirmsCopy(
+	userAgent = globalThis.navigator?.userAgent ?? "",
+	sdk = (globalThis as { __kanatypeAndroidSdk?: number }).__kanatypeAndroidSdk,
+): boolean {
+	if (typeof sdk === "number") return sdk >= 33;
+	return /Android/i.test(userAgent);
 }
 
 /** The primary input is touch, where focusing a field opens the on-screen keyboard. */
