@@ -15,6 +15,8 @@ There are no accounts, no analytics and no tracking.
 | `theme` | Light, dark or system | `next-themes` (`src/components/theme-provider.tsx`) |
 | `kanatype-window-buttons` | Whether the desktop window buttons are shown | `src/lib/preferences.ts` |
 | `kanatype-auto-update` | Whether the app checks for updates by itself (absent means yes) | `src/lib/preferences.ts` |
+| `kanatype-zoom` | The desktop zoom level, 1 to 5 (absent means the normal size) | `src/lib/preferences.ts` |
+| `kanatype-zoom-factors` | Development only: other zoom factors to try (ignored in production builds) | `src/lib/preferences.ts` |
 | `kanatype-update-seen` | The last version whose update notice was shown | `src/lib/update/updater.ts` |
 | `kanatype-update-preview` | Development only: fakes an update to preview the update screens (not in production builds) | `src/components/update/UpdateProvider.tsx` |
 

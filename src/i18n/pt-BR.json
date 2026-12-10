@@ -190,5 +190,10 @@
 	"tips.contribute": "Encontrou um erro ou tem uma ideia? Relate no GitHub, em Configurações, em Sobre.",
 	"tips.label": "Dica",
 	"answer.shortcuts": "Segure Tab para espiar a dica · Shift+Enter para pular",
-	"tips.tabHint": "No modo de digitação, segure Tab para espiar a dica sem sair do campo."
+	"tips.tabHint": "No modo de digitação, segure Tab para espiar a dica sem sair do campo.",
+	"settings.zoom.title": "Zoom",
+	"settings.zoom.description": "Deixa tudo na tela menor ou maior. O nível 2 (100%) é o tamanho normal. Você também pode pressionar Ctrl e + ou −, e Ctrl+0 para voltar ao normal.",
+	"settings.zoom.dev": "Desenvolvimento: fatores de zoom para testar (cinco números crescentes).",
+	"zoom.tooSmall": "A janela é pequena demais para esse nível de zoom. Aumente-a primeiro.",
+	"tips.zoomKeys": "Pressione Ctrl e + ou − para aumentar e diminuir o zoom, e Ctrl+0 para restaurar."
 }

@@ -10,6 +10,7 @@ import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
 import UpdateBanner from "@/components/update/UpdateBanner";
 import { useUpdate } from "@/components/update/UpdateProvider";
+import { useZoomRequest } from "@/hooks/useZoom";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Language, languageName, languages } from "@/i18n/translation";
 import { openExternal } from "@/lib/openExternal";
@@ -18,7 +19,9 @@ import {
 	autoUpdateCheck,
 	usePreference,
 	windowButtons as windowButtonsPreference,
+	zoomFactorsDev,
 } from "@/lib/preferences";
+import { parseFactors, percentLabel, ZOOM_LEVELS } from "@/lib/zoom";
 import packageJson from "../../package.json";
 
 type Props = {
@@ -96,6 +99,8 @@ export default function SettingsPage({ onResetProgress }: Props) {
 	const [autoCheck, setAutoCheck] = usePreference(autoUpdateCheck);
 	const [windowButtons, setWindowButtons] = usePreference(windowButtonsPreference);
 	const { toast, show } = useToast();
+	const zoom = useZoomRequest(show);
+	const [devFactors, setDevFactors] = usePreference(zoomFactorsDev);
 	const [confirmReset, setConfirmReset] = useState(false);
 	const id = useId();
 	const ids = (name: string) => ({
@@ -159,6 +164,49 @@ export default function SettingsPage({ onResetProgress }: Props) {
 							]}
 						/>
 					</Setting>
+
+					{capabilities().zoom && (
+						<Setting
+							title={t("settings.zoom.title")}
+							description={
+								<>
+									<p>{t("settings.zoom.description")}</p>
+									{import.meta.env.DEV && <p>{t("settings.zoom.dev")}</p>}
+								</>
+							}
+							{...ids("zoom")}
+						>
+							<div className="setting-actions">
+								<SegmentedControl
+									className="setting-segmented"
+									legend={t("settings.zoom.title")}
+									legendClassName="sr-only"
+									value={zoom.level}
+									onChange={zoom.request}
+									options={ZOOM_LEVELS.map((level) => ({
+										value: level,
+										label: percentLabel(level, zoom.factors),
+									}))}
+								/>
+								{import.meta.env.DEV && (
+									<input
+										className="setting-text"
+										aria-label={t("settings.zoom.dev")}
+										defaultValue={(devFactors ?? zoom.factors).join(", ")}
+										onBlur={(event) => {
+											const parsed = parseFactors(
+												event.target.value
+													.split(/[ ,]+/)
+													.filter(Boolean)
+													.map(Number),
+											);
+											setDevFactors(parsed);
+										}}
+									/>
+								)}
+							</div>
+						</Setting>
+					)}
 
 					{capabilities().windowControls && (
 						<Setting

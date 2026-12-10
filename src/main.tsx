@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 import { ThemeProvider } from "@/components/theme-provider";
 import { UpdateProvider } from "@/components/update/UpdateProvider";
+import ZoomController from "@/components/ZoomController";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { installDesktopGuards } from "@/lib/desktopGuards";
 import { capabilities } from "@/lib/platform";
@@ -21,6 +22,7 @@ ReactDOM.createRoot(root).render(
 				<HashRouter>
 					<UpdateProvider>
 						<App />
+						<ZoomController />
 					</UpdateProvider>
 				</HashRouter>
 			</ThemeProvider>

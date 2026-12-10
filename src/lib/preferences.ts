@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { PracticeSelection } from "@/data/practice-pool";
 import { type AnswerSettings, parseAnswerSettings } from "@/lib/choices";
+import { clampLevel, DEFAULT_ZOOM_LEVEL, parseFactors, type ZoomLevel } from "@/lib/zoom";
 
 /**
  * Device-local preferences. Every preference is a typed definition (storage key, default, how to
@@ -148,4 +149,21 @@ export const autoUpdateCheck: Preference<boolean> = {
 	defaultValue: true,
 	parse: (raw) => raw !== "off",
 	serialize: (on) => (on ? null : "off"),
+};
+
+/** The desktop zoom level, 1 to 5 (level 2 is the normal size). */
+export const zoomLevel: Preference<ZoomLevel> = {
+	key: "kanatype-zoom",
+	defaultValue: DEFAULT_ZOOM_LEVEL,
+	parse: (raw) =>
+		raw === null || raw.trim() === "" ? DEFAULT_ZOOM_LEVEL : clampLevel(Number(raw)),
+	serialize: (level) => (level === DEFAULT_ZOOM_LEVEL ? null : String(level)),
+};
+
+/** Development only: try other zoom factors without rebuilding (ignored in production builds). */
+export const zoomFactorsDev: Preference<number[] | null> = {
+	key: "kanatype-zoom-factors",
+	defaultValue: null,
+	parse: (raw) => parseFactors(parseJson(raw)),
+	serialize: (value) => (value ? JSON.stringify(value) : null),
 };
