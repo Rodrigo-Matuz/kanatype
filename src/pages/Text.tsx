@@ -1,0 +1,298 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import Header from "@/components/Header";
+import { ScrollToTop } from "@/components/ScrollToTop";
+import AddText from "@/components/text/AddText";
+import LibraryList from "@/components/text/LibraryList";
+import ResultView, { type SaveState } from "@/components/text/ResultView";
+import TypingRun from "@/components/text/TypingRun";
+import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented";
+import { Toast, useToast } from "@/components/ui/toast";
+import { useTextServices } from "@/hooks/useTextServices";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import {
+	recordHistory,
+	type TextLength,
+	textLength,
+	textLinesAsSpaces,
+	usePreference,
+} from "@/lib/preferences";
+import type { ChallengeResult } from "@/lib/storage/challengeLog";
+import type { LibraryUsage, TextRecord, TextSummary } from "@/lib/textTyping/library";
+import { buildPassages, type PassageLength, pickPassage } from "@/lib/textTyping/passages";
+import { metrics as measure, type TypingMetrics, type TypingState } from "@/lib/textTyping/typing";
+
+const CHARS_TARGET = 300;
+
+function lengthSpec(length: TextLength): PassageLength {
+	return length === "chars" ? { kind: "chars", target: CHARS_TARGET } : { kind: length };
+}
+
+type Run = { text: TextRecord; index: number; attempt: number };
+type Outcome = { metrics: TypingMetrics; saved: SaveState; earlier: ChallengeResult[] };
+
+/** Your own texts: a library to add to, a typing run through one passage, and its result. */
+export default function TextPage() {
+	const { t } = useLanguage();
+	const services = useTextServices();
+	const [recording] = usePreference(recordHistory);
+	const [length, setLength] = usePreference(textLength);
+	const [linesAsSpaces, setLinesAsSpaces] = usePreference(textLinesAsSpaces);
+	const { toast, show } = useToast();
+	const [texts, setTexts] = useState<TextSummary[]>([]);
+	const [usage, setUsage] = useState<LibraryUsage>({ count: 0, bytes: 0 });
+	const [version, setVersion] = useState(0);
+	const [run, setRun] = useState<Run | null>(null);
+	const [outcome, setOutcome] = useState<Outcome | null>(null);
+	const library = services.state === "ready" ? services.library : null;
+
+	// The library list, reloaded after every change to it.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: version is the reload trigger
+	useEffect(() => {
+		if (!library) return;
+		let cancelled = false;
+		void Promise.all([library.list(), library.usage()]).then(([list, used]) => {
+			if (cancelled) return;
+			setTexts(list);
+			setUsage(used);
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [library, version]);
+	const changed = useCallback(() => setVersion((v) => v + 1), []);
+
+	const passages = useMemo(
+		() =>
+			run
+				? buildPassages(run.text.content, lengthSpec(length), {
+						lineBreaksAsSpaces: linesAsSpaces,
+					})
+				: [],
+		[run, length, linesAsSpaces],
+	);
+	const index = Math.min(run?.index ?? 0, Math.max(0, passages.length - 1));
+
+	const start = async (id: string, randomPassage = false) => {
+		if (!library) return;
+		const text = await library.get(id);
+		if (!text) {
+			changed();
+			return;
+		}
+		const built = buildPassages(text.content, lengthSpec(length), {
+			lineBreaksAsSpaces: linesAsSpaces,
+		});
+		if (built.length === 0) {
+			show(t("text.challenge.empty"), "error");
+			return;
+		}
+		setOutcome(null);
+		setRun({ text, index: randomPassage ? pickPassage(built, Math.random) : 0, attempt: 0 });
+	};
+
+	const startRandom = () => {
+		if (texts.length === 0) return;
+		const pick = pickPassage(
+			texts.map((text) => text.id),
+			Math.random,
+			-1,
+		);
+		void start(texts[pick].id, true);
+	};
+
+	const restart = (next?: Partial<Run>) =>
+		setRun((current) =>
+			current ? { ...current, attempt: current.attempt + 1, ...next } : current,
+		);
+
+	const finished = async (state: TypingState) => {
+		if (!run) return;
+		const result = measure(state);
+		const textId = run.text.id;
+		let saved: SaveState = result.typed === 0 ? "none" : recording ? "saved" : "off";
+		let earlier: ChallengeResult[] = [];
+		if (services.state === "ready" && services.challenges) {
+			try {
+				earlier = await services.challenges.list({ textId, limit: 8 });
+				if (recording && result.typed > 0) {
+					const at = Date.now();
+					await services.challenges.record({ textId, at, metrics: result });
+					await services.library.markPracticed(textId, at);
+				}
+			} catch {
+				saved = "failed";
+			}
+		}
+		setOutcome({ metrics: result, saved, earlier });
+	};
+
+	const back = () => {
+		setRun(null);
+		setOutcome(null);
+		changed();
+	};
+
+	return (
+		<div className="app-shell settings-shell">
+			<Header mode="text" />
+			<main className="settings-main text-main">
+				<div className="settings-intro">
+					<p className="eyebrow">{t("text.eyebrow")}</p>
+					<h1>{t("text.title")}</h1>
+					<p>{t("text.intro")}</p>
+				</div>
+
+				{services.state === "loading" && (
+					<p className="text-hint">{t("text.library.loading")}</p>
+				)}
+				{services.state === "unavailable" && (
+					<output className="text-hint">
+						{t("text.library.unavailable")}{" "}
+						<Link to="/settings/data">{t("text.library.details")}</Link>
+					</output>
+				)}
+
+				{library && !run && (
+					<>
+						{services.state === "ready" && !services.persistent && (
+							<p className="text-note">{t("text.library.browser")}</p>
+						)}
+						<AddText library={library} onChanged={changed} notify={show} />
+						<LibraryList
+							library={library}
+							texts={texts}
+							usage={usage}
+							showPractised={recording}
+							onPractise={(id) => void start(id)}
+							onRandom={startRandom}
+							onChanged={changed}
+						/>
+					</>
+				)}
+
+				{library && run && (
+					<section className="text-section" aria-label={run.text.title}>
+						<div className="text-section-head">
+							<h2>{run.text.title}</h2>
+							<Button type="button" variant="outline" size="sm" onClick={back}>
+								{t("text.challenge.back")}
+							</Button>
+						</div>
+						<div className="text-options">
+							<SegmentedControl
+								className="settings-control"
+								legend={t("text.challenge.length")}
+								value={length}
+								onChange={(next) => {
+									setLength(next);
+									restart({ index: 0 });
+									setOutcome(null);
+								}}
+								options={(["paragraph", "chars", "whole"] as const).map(
+									(value) => ({
+										value,
+										label: t(`text.challenge.length.${value}`),
+									}),
+								)}
+							/>
+							<label className="text-check">
+								<input
+									type="checkbox"
+									checked={linesAsSpaces}
+									onChange={(event) => {
+										setLinesAsSpaces(event.target.checked);
+										restart({ index: 0 });
+										setOutcome(null);
+									}}
+								/>
+								<span>
+									{t("text.challenge.lineBreaks")}
+									<small>{t("text.challenge.lineBreaksHelp")}</small>
+								</span>
+							</label>
+						</div>
+						{passages.length > 1 && (
+							<div className="text-passages">
+								<span aria-live="polite">
+									{t("text.challenge.passage", {
+										n: index + 1,
+										total: passages.length,
+									})}
+								</span>
+								<div className="text-actions">
+									<Button
+										type="button"
+										size="sm"
+										variant="outline"
+										disabled={index === 0}
+										onClick={() => {
+											restart({ index: index - 1 });
+											setOutcome(null);
+										}}
+									>
+										{t("text.challenge.previous")}
+									</Button>
+									<Button
+										type="button"
+										size="sm"
+										variant="outline"
+										disabled={index >= passages.length - 1}
+										onClick={() => {
+											restart({ index: index + 1 });
+											setOutcome(null);
+										}}
+									>
+										{t("text.challenge.next")}
+									</Button>
+									<Button
+										type="button"
+										size="sm"
+										variant="outline"
+										onClick={() => {
+											restart({
+												index: pickPassage(passages, Math.random, index),
+											});
+											setOutcome(null);
+										}}
+									>
+										{t("text.challenge.shuffle")}
+									</Button>
+								</div>
+							</div>
+						)}
+						{passages.length === 0 ? (
+							<p className="text-hint">{t("text.challenge.empty")}</p>
+						) : outcome ? (
+							<ResultView
+								metrics={outcome.metrics}
+								saved={outcome.saved}
+								earlier={outcome.earlier}
+								hasNext={passages.length > 1}
+								onAgain={() => {
+									restart();
+									setOutcome(null);
+								}}
+								onNext={() => {
+									restart({ index: (index + 1) % passages.length });
+									setOutcome(null);
+								}}
+								onBack={back}
+							/>
+						) : (
+							<TypingRun
+								key={`${run.text.id}:${index}:${run.attempt}:${length}:${linesAsSpaces}`}
+								passage={passages[index]}
+								onFinish={(state) => void finished(state)}
+								onRestart={() => restart()}
+							/>
+						)}
+					</section>
+				)}
+			</main>
+			<Toast toast={toast} />
+			<ScrollToTop />
+		</div>
+	);
+}

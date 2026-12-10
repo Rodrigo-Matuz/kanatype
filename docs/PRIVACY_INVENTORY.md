@@ -17,6 +17,8 @@ There are no accounts, no analytics and no tracking.
 | `kanatype-auto-update` | Whether the app checks for updates by itself (absent means yes) | `src/lib/preferences.ts` |
 | `kanatype-record-history` | Whether practice is recorded in the history database (absent means no; see the database section below) | `src/lib/preferences.ts` |
 | `kanatype-history-created` | Whether the history database has been created on this device (absent means no) | `src/lib/preferences.ts` |
+| `kanatype-text-length` | How much of a text one typing run covers (absent means about 300 characters) | `src/lib/preferences.ts` |
+| `kanatype-text-lines-as-spaces` | Whether line breaks in a text are typed as spaces (absent means Enter) | `src/lib/preferences.ts` |
 | `kanatype-keyboard-hints` | Whether hints about keyboard shortcuts are shown (absent means shown; never shown on touch screens) | `src/lib/preferences.ts` |
 | `kanatype-kana-mode` | Whether hiragana and katakana are practised mixed or as pairs (absent means mixed) | `src/lib/preferences.ts` |
 | `kanatype-zoom` | The desktop zoom level, 1 to 5 (absent means the normal size) | `src/lib/preferences.ts` |

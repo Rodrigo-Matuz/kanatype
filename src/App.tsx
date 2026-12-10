@@ -10,6 +10,7 @@ import PracticePage from "@/pages/Practice";
 import PrivacyDataPage from "@/pages/PrivacyData";
 import SettingsPage from "@/pages/Settings";
 import TablePage from "@/pages/Table";
+import TextPage from "@/pages/Text";
 
 export default function App() {
 	const { t } = useLanguage();
@@ -29,6 +30,7 @@ export default function App() {
 		<Routes>
 			<Route path="/" element={<PracticePage session={session} />} />
 			<Route path="/table" element={<TablePage />} />
+			<Route path="/text" element={<TextPage />} />
 			<Route path="/settings" element={<SettingsPage />} />
 			<Route
 				path="/settings/data"

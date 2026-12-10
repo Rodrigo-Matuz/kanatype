@@ -209,3 +209,22 @@ export const kanaMode: Preference<KanaMode> = {
 	parse: (raw) => kanaModes.find((mode) => mode === raw) ?? "mixed",
 	serialize: (mode) => (mode === "mixed" ? null : mode),
 };
+
+export type TextLength = "paragraph" | "chars" | "whole";
+export const textLengths: readonly TextLength[] = ["paragraph", "chars", "whole"];
+
+/** How much of a text one typing run covers: a paragraph, about 300 characters, or the whole text. */
+export const textLength: Preference<TextLength> = {
+	key: "kanatype-text-length",
+	defaultValue: "chars",
+	parse: (raw) => textLengths.find((length) => length === raw) ?? "chars",
+	serialize: (length) => (length === "chars" ? null : length),
+};
+
+/** Whether line breaks in a text are typed as spaces instead of Enter. */
+export const textLinesAsSpaces: Preference<boolean> = {
+	key: "kanatype-text-lines-as-spaces",
+	defaultValue: false,
+	parse: (raw) => raw === "on",
+	serialize: (on) => (on ? "on" : null),
+};

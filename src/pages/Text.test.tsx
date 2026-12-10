@@ -1,0 +1,209 @@
+import { afterEach, expect, test } from "bun:test";
+import { Window } from "happy-dom";
+import { act } from "react";
+import { MemoryRouter } from "react-router-dom";
+import { resetMemoryLibraryForTests } from "@/hooks/useTextServices";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { openLearningStore, resetDatabaseForTests } from "@/lib/storage/database";
+import { openTestDriver } from "@/lib/storage/testDriver";
+import TextPage from "./Text";
+
+const names = [
+	"window",
+	"document",
+	"navigator",
+	"localStorage",
+	"HTMLElement",
+	"HTMLInputElement",
+	"HTMLTextAreaElement",
+	"Node",
+	"Event",
+	"IS_REACT_ACT_ENVIRONMENT",
+	"isTauri",
+] as const;
+afterEach(() => {
+	resetDatabaseForTests();
+	resetMemoryLibraryForTests();
+});
+
+async function render(options: { tauri: boolean; prefs?: Record<string, string> }) {
+	const scope = globalThis as unknown as Record<string, unknown>;
+	const saved = names.map((key) => [key, scope[key]] as const);
+	const window = new Window({
+		url: "http://localhost/#/text",
+		settings: { navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) KanataTypeTest" } },
+	});
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		HTMLInputElement: window.HTMLInputElement,
+		HTMLTextAreaElement: window.HTMLTextAreaElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+	});
+	if (options.tauri) (globalThis as Record<string, unknown>).isTauri = true;
+	for (const [key, value] of Object.entries(options.prefs ?? {}))
+		window.localStorage.setItem(key, value);
+	const db = openTestDriver();
+	const store = options.tauri ? await openLearningStore(async () => db) : null;
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	await act(async () => {
+		root.render(
+			<LanguageProvider>
+				<MemoryRouter>
+					<TextPage />
+				</MemoryRouter>
+			</LanguageProvider>,
+		);
+	});
+	await settle();
+	const done = async () => {
+		await act(async () => root.unmount());
+		window.happyDOM.cancelAsync();
+		for (const [key, value] of saved) {
+			if (value === undefined) delete scope[key];
+			else scope[key] = value;
+		}
+	};
+	return { host, window, store, done };
+}
+
+const evt = (window: Window, type: string) =>
+	new window.Event(type, { bubbles: true }) as unknown as Event;
+
+const settle = () =>
+	act(async () => {
+		await new Promise((resolve) => setTimeout(resolve, 20));
+	});
+
+const button = (host: HTMLElement, label: string) =>
+	[...host.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
+		b.textContent?.includes(label),
+	);
+
+/** Sets a textarea's value the way typing does, so React's onChange sees it. */
+function setValue(window: Window, field: HTMLTextAreaElement | HTMLInputElement, value: string) {
+	const proto =
+		field instanceof window.HTMLTextAreaElement
+			? window.HTMLTextAreaElement
+			: window.HTMLInputElement;
+	const setter = Object.getOwnPropertyDescriptor(proto.prototype, "value")?.set;
+	setter?.call(field, value);
+}
+
+async function type(window: Window, field: HTMLTextAreaElement, value: string) {
+	await act(async () => {
+		setValue(window, field, value);
+		field.dispatchEvent(evt(window, "input"));
+	});
+}
+
+async function addText(host: HTMLElement, window: Window, content: string, title = "") {
+	const paste = host.querySelector<HTMLTextAreaElement>("textarea.text-paste");
+	if (!paste) throw new Error("no paste box");
+	await act(async () => {
+		setValue(window, paste, content);
+		paste.dispatchEvent(evt(window, "input"));
+	});
+	if (title) {
+		const titleField = host.querySelector<HTMLInputElement>("input.text-input");
+		if (!titleField) throw new Error("no title field");
+		await act(async () => {
+			setValue(window, titleField, title);
+			titleField.dispatchEvent(evt(window, "input"));
+		});
+	}
+	await act(async () => button(host, "Add to library")?.click());
+	await settle();
+}
+
+test("the browser keeps pasted texts only for the page, says so, and lists them", async () => {
+	const { host, window, done } = await render({ tauri: false });
+	expect(host.textContent).toContain("kept only until you close this page");
+	expect(host.textContent).toContain("No texts yet");
+	await addText(host, window, "こんにちは、世界。\nこれはテストです。", "Greeting");
+	expect(host.textContent).toContain("Greeting");
+	expect(host.textContent).toContain("1 of 500 texts");
+	// Adding the same text again is refused as a duplicate, not stored twice.
+	await addText(host, window, "こんにちは、世界。\nこれはテストです。");
+	expect(host.textContent).toContain("Already in your library");
+	expect(host.textContent).toContain("1 of 500 texts");
+	await done();
+});
+
+test("typing a passage to the end shows its result; Backspace corrections are counted", async () => {
+	const { host, window, done } = await render({ tauri: false });
+	await addText(host, window, "ねこ いぬ", "Animals");
+	await act(async () => button(host, "Practise")?.click());
+	await settle();
+	const field = host.querySelector<HTMLTextAreaElement>("textarea.text-field");
+	if (!field) throw new Error("no typing field");
+	expect(host.querySelectorAll(".text-cell").length).toBe(5);
+	// Nothing but the passage, the field and the controls: no stray text between them.
+	const strays = [...(host.querySelector(".text-run")?.childNodes ?? [])].filter(
+		(node) => node.nodeType === 3 && node.textContent?.trim(),
+	);
+	expect(strays.length).toBe(0);
+	await type(window, field, "ね");
+	await type(window, field, "ねあ"); // wrong
+	await type(window, field, "ね"); // fixed with Backspace
+	await type(window, field, "ねこ いぬ");
+	expect(host.textContent).toContain("Well done.");
+	expect(host.textContent).toContain("History is off");
+	const stat = (label: string) =>
+		[...host.querySelectorAll(".text-stats div")]
+			.find((d) => d.querySelector("dt")?.textContent === label)
+			?.querySelector("dd")?.textContent;
+	expect(stat("Wrong")).toBe("0");
+	expect(stat("Fixed after a mistake")).toBe("1");
+	expect(stat("Removed with Backspace")).toBe("1");
+	await done();
+});
+
+test("input-method text is read only when composition ends", async () => {
+	const { host, window, done } = await render({ tauri: false });
+	await addText(host, window, "日本語", "Kanji");
+	await act(async () => button(host, "Practise")?.click());
+	await settle();
+	const field = host.querySelector<HTMLTextAreaElement>("textarea.text-field");
+	if (!field) throw new Error("no typing field");
+	await act(async () => field.dispatchEvent(evt(window, "compositionstart")));
+	// The input method shows raw kana while converting: none of it counts yet.
+	await type(window, field, "に");
+	await type(window, field, "にほ");
+	await type(window, field, "にほんご");
+	expect(host.textContent).toContain("0 of 3 characters");
+	await act(async () => {
+		setValue(window, field, "日本語");
+		field.dispatchEvent(evt(window, "input"));
+		field.dispatchEvent(evt(window, "compositionend"));
+	});
+	expect(host.textContent).toContain("Well done.");
+	await done();
+});
+
+test("with history on, a finished run is saved without the text and listed next time", async () => {
+	const { host, window, store, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+	});
+	await addText(host, window, "あい", "Two");
+	await act(async () => button(host, "Practise")?.click());
+	await settle();
+	const field = host.querySelector<HTMLTextAreaElement>("textarea.text-field");
+	if (!field) throw new Error("no typing field");
+	await type(window, field, "あい");
+	await settle();
+	expect(host.textContent).toContain("Saved to your history");
+	const runs = await store?.challenges.list();
+	expect(runs?.length).toBe(1);
+	expect(JSON.stringify(runs)).not.toContain("あい");
+	await done();
+});

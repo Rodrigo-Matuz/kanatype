@@ -45,7 +45,7 @@ test("whole mode keeps a short text as it is and caps a long one at a sentence e
 });
 
 test("a very long paragraph is cut at sentence ends, never in the middle of a character", () => {
-	const paragraph = "Hello world. ".repeat(400) + "👨\u200D👩\u200D👧 end.";
+	const paragraph = `${"Hello world. ".repeat(400)}👨\u200D👩\u200D👧 end.`;
 	const passages = buildPassages(paragraph, { kind: "paragraph" });
 	expect(passages.length).toBeGreaterThan(1);
 	for (const passage of passages) {
@@ -80,7 +80,7 @@ test("a random pick never repeats the previous one when there is a choice", () =
 });
 
 test("character mode never loses text, whatever the target", () => {
-	const text = Array.from({ length: 40 }, (_, i) => `段落${i}。` + "文".repeat(i * 7)).join(
+	const text = Array.from({ length: 40 }, (_, i) => `段落${i}。${"文".repeat(i * 7)}`).join(
 		"\n\n",
 	);
 	for (const target of [20, 50, 300, 2000]) {
