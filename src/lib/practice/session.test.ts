@@ -253,3 +253,36 @@ test("answer formats map to and from the answer-mode setting", () => {
 		expect(formatOf(info.settings)).toBe(format as never);
 	}
 });
+
+test("changing the kana mode draws a prompt from the other pool and cancels a pending advance", () => {
+	const d = deps();
+	const both = { scripts: ["hiragana", "katakana"] as ("hiragana" | "katakana")[] };
+	const mixed = begin(d, both);
+	expect(mixed.kanaMode).toBe("mixed");
+	expect(mixed.current.type === "hiragana" || mixed.current.type === "katakana").toBe(true);
+	const credited = run(d, mixed, { type: "correct" });
+	const paired = run(d, credited, { type: "kanaMode", kanaMode: "paired", at: 2000 });
+	expect(paired.kanaMode).toBe("paired");
+	expect(paired.current.type).toBe("pair");
+	expect(paired.pendingAdvance).toBe(false);
+	expect(paired.completed).toBe(1);
+	expect(run(d, paired, { type: "kanaMode", kanaMode: "paired", at: 3000 })).toBe(paired);
+	expect(run(d, paired, { type: "advance", at: 3000 }).current.type).toBe("pair");
+});
+
+test("paired mode with one kana script on keeps asking single kana", () => {
+	const d = deps();
+	const s = run(d, begin(d, { scripts: ["hiragana"] }), {
+		type: "kanaMode",
+		kanaMode: "paired",
+		at: 2000,
+	});
+	expect(s.current.type).toBe("hiragana");
+});
+
+test("a language switch keeps the same pair on screen", () => {
+	const d = deps();
+	const s = begin(d, { scripts: ["hiragana", "katakana"], kanaMode: "paired" });
+	const switched = run(d, s, { type: "language", language: "pt-BR", at: 2000 });
+	expect(shown(switched)).toBe(shown(s));
+});

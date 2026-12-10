@@ -85,6 +85,30 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 						)}
 					</section>
 				)}
+				{session.scripts.includes("hiragana") && session.scripts.includes("katakana") && (
+					<section
+						className="kana-mode-controls"
+						aria-label={t("practice.kanaMode.label")}
+					>
+						<SegmentedControl
+							legend={t("practice.kanaMode.label")}
+							value={session.kanaMode}
+							onChange={session.chooseKanaMode}
+							options={[
+								{
+									value: "mixed",
+									label: t("practice.kanaMode.mixed"),
+									ariaLabel: t("practice.kanaMode.mixedLabel"),
+								},
+								{
+									value: "paired",
+									label: t("practice.kanaMode.paired"),
+									ariaLabel: t("practice.kanaMode.pairedLabel"),
+								},
+							]}
+						/>
+					</section>
+				)}
 				<section
 					className="answer-mode-controls"
 					aria-label={t("practice.answerMode.label")}

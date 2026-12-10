@@ -1,5 +1,6 @@
 ## New
 
+- **Paired kana.** With Hiragana and Katakana both on, choose Mixed (as before) or Paired, which shows each hiragana next to its katakana. Answer with the reading; a correct pair counts for both scripts.
 - **Zoom on the desktop app.** Five zoom levels in Settings (level 2 is the usual size), also with Ctrl and + / −, and Ctrl+0 to reset. Your choice is remembered.
 - **Hold Tab to peek at the hint.** In typing mode on a computer, holding Tab shows the hint and releasing hides it, without leaving the answer field. Shift+Enter skips the question.
 - **Tips in the footer.** The practice page footer shows short tips, learning advice and encouragement instead of the GitHub link (now in Settings, under About). A new tip appears now and then; supporting the project is mentioned at most once per session.

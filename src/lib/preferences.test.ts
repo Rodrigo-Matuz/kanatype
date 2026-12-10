@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
 	answerSettings,
 	autoUpdateCheck,
+	kanaMode,
 	type Preference,
 	practiceSelection,
 	readPreference,
@@ -95,4 +96,15 @@ test("update checks are automatic unless turned off", () => {
 	expect(readPreference(autoUpdateCheck, storage)).toBe(false);
 	writePreference(autoUpdateCheck, true, storage);
 	expect(storage.values.has("kanatype-auto-update")).toBe(false);
+});
+
+test("the kana mode is mixed unless paired is chosen, and a bad value falls back", () => {
+	const storage = memoryStorage();
+	expect(readPreference(kanaMode, storage)).toBe("mixed");
+	writePreference(kanaMode, "paired", storage);
+	expect(storage.values.get("kanatype-kana-mode")).toBe("paired");
+	expect(readPreference(kanaMode, storage)).toBe("paired");
+	writePreference(kanaMode, "mixed", storage);
+	expect(storage.values.has("kanatype-kana-mode")).toBe(false);
+	expect(readPreference(kanaMode, memoryStorage({ "kanatype-kana-mode": "both" }))).toBe("mixed");
 });

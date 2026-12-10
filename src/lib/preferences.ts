@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { PracticeSelection } from "@/data/practice-pool";
 import { type AnswerSettings, parseAnswerSettings } from "@/lib/choices";
+import { type KanaMode, kanaModes } from "@/lib/practice/modes";
 import { clampLevel, DEFAULT_ZOOM_LEVEL, parseFactors, type ZoomLevel } from "@/lib/zoom";
 
 /**
@@ -166,4 +167,12 @@ export const zoomFactorsDev: Preference<number[] | null> = {
 	defaultValue: null,
 	parse: (raw) => parseFactors(parseJson(raw)),
 	serialize: (value) => (value ? JSON.stringify(value) : null),
+};
+
+/** How the two kana scripts are practised together: mixed in one pool, or as pairs. */
+export const kanaMode: Preference<KanaMode> = {
+	key: "kanatype-kana-mode",
+	defaultValue: "mixed",
+	parse: (raw) => kanaModes.find((mode) => mode === raw) ?? "mixed",
+	serialize: (mode) => (mode === "mixed" ? null : mode),
 };

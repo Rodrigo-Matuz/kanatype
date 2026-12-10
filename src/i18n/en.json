@@ -197,5 +197,11 @@
 	"zoom.tooSmall": "The window is too small for that zoom level. Make it larger first.",
 	"tips.zoomKeys": "Press Ctrl and + or − to zoom in and out, and Ctrl+0 to reset.",
 	"app.scripts.pair": "Pair",
-	"display.pairPrompt": "How are these read?"
+	"display.pairPrompt": "How are these read?",
+	"practice.kanaMode.label": "Kana mode",
+	"practice.kanaMode.mixed": "Mixed",
+	"practice.kanaMode.paired": "Paired",
+	"practice.kanaMode.mixedLabel": "Mixed: hiragana and katakana, one character at a time",
+	"practice.kanaMode.pairedLabel": "Paired: each hiragana shown with its katakana",
+	"tips.pairedKana": "With hiragana and katakana both on, choose Paired to see each hiragana next to its katakana."
 }

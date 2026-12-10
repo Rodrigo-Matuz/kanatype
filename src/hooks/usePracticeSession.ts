@@ -4,7 +4,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { answerOwners } from "@/lib/adaptive/keys";
 import { pickAdaptive } from "@/lib/adaptive/picker";
 import type { AnswerSettings } from "@/lib/choices";
-import { formatOf } from "@/lib/practice/modes";
+import { formatOf, type KanaMode } from "@/lib/practice/modes";
 import {
 	ADVANCE_DELAY_MS,
 	activityOf,
@@ -18,6 +18,7 @@ import {
 } from "@/lib/practice/session";
 import {
 	answerSettings as answerSettingsPreference,
+	kanaMode as kanaModePreference,
 	practiceSelection as practiceSelectionPreference,
 	usePreference,
 } from "@/lib/preferences";
@@ -36,6 +37,7 @@ export function usePracticeSession(tracker: ProgressTracker, onPractice: boolean
 	const { language } = useLanguage();
 	const [selection, setSelection] = usePreference(practiceSelectionPreference);
 	const [answerSettings, setAnswerSettings] = usePreference(answerSettingsPreference);
+	const [kanaMode, setKanaMode] = usePreference(kanaModePreference);
 	const format = formatOf(answerSettings);
 
 	const deps = useMemo<SessionDeps>(
@@ -52,7 +54,7 @@ export function usePracticeSession(tracker: ProgressTracker, onPractice: boolean
 	const [, render] = useReducer((count: number) => count + 1, 0);
 	if (state.current === null) {
 		state.current = startSession(
-			{ scripts: ["hiragana"], selection, language, format, at: Date.now() },
+			{ scripts: ["hiragana"], selection, language, kanaMode, format, at: Date.now() },
 			deps,
 		);
 	}
@@ -101,8 +103,8 @@ export function usePracticeSession(tracker: ProgressTracker, onPractice: boolean
 	}, [dispatch]);
 
 	const pool = useMemo(
-		() => getPracticePool(current.scripts, selection, language),
-		[current.scripts, selection, language],
+		() => getPracticePool(current.scripts, selection, language, kanaMode),
+		[current.scripts, selection, language, kanaMode],
 	);
 
 	const chooseScripts = (scripts: ScriptType[]) =>
@@ -112,6 +114,7 @@ export function usePracticeSession(tracker: ProgressTracker, onPractice: boolean
 		item: current.current,
 		scripts: current.scripts,
 		selection,
+		kanaMode,
 		answerSettings,
 		pool,
 		completed: current.completed,
@@ -131,6 +134,10 @@ export function usePracticeSession(tracker: ProgressTracker, onPractice: boolean
 		chooseSelection(next: PracticeSelection) {
 			setSelection(next);
 			dispatch({ type: "selection", selection: next, at: Date.now() });
+		},
+		chooseKanaMode(next: KanaMode) {
+			setKanaMode(next);
+			dispatch({ type: "kanaMode", kanaMode: next, at: Date.now() });
 		},
 		chooseAnswerSettings(next: AnswerSettings) {
 			if (next.style === answerSettings.style && next.choices === answerSettings.choices)

@@ -1,6 +1,7 @@
 import type { PracticeSelection } from "@/data/practice-pool";
 import type { Language } from "@/i18n/translation";
 import type { AnswerFormat, ShownAs } from "@/lib/adaptive/model";
+import type { KanaMode } from "@/lib/practice/modes";
 import { promptText } from "@/lib/prompt";
 import type { JapaneseItem, ScriptType } from "@/types";
 
@@ -18,6 +19,7 @@ export type SessionDeps = {
 		scripts: readonly ScriptType[],
 		selection: PracticeSelection,
 		language: Language,
+		kanaMode: KanaMode,
 	): JapaneseItem[];
 	pick(
 		pool: readonly JapaneseItem[],
@@ -29,6 +31,8 @@ export type SessionState = {
 	scripts: ScriptType[];
 	selection: PracticeSelection;
 	language: Language;
+	/** Mixed or paired kana; only matters while both kana scripts are on. */
+	kanaMode: KanaMode;
 	format: AnswerFormat;
 	current: JapaneseItem;
 	/** The current prompt came from the review/contrast path. */
@@ -58,6 +62,7 @@ export type SessionEvent =
 	| { type: "selection"; selection: PracticeSelection; at: number }
 	| { type: "language"; language: Language; at: number }
 	| { type: "format"; format: AnswerFormat; at: number }
+	| { type: "kanaMode"; kanaMode: KanaMode; at: number }
 	/** The practice page was left: a credited answer must not be offered again on return. */
 	| { type: "leave"; at: number }
 	| { type: "hidden"; at: number }
@@ -67,19 +72,21 @@ export type SessionStart = {
 	scripts: ScriptType[];
 	selection: PracticeSelection;
 	language: Language;
+	kanaMode?: KanaMode;
 	format: AnswerFormat;
 	at: number;
 };
 
 export function startSession(start: SessionStart, deps: SessionDeps): SessionState {
 	const { item, review } = deps.pick(
-		deps.pool(start.scripts, start.selection, start.language),
+		deps.pool(start.scripts, start.selection, start.language, start.kanaMode ?? "mixed"),
 		null,
 	);
 	return {
 		scripts: start.scripts,
 		selection: start.selection,
 		language: start.language,
+		kanaMode: start.kanaMode ?? "mixed",
 		format: start.format,
 		current: item,
 		review,
@@ -97,13 +104,13 @@ export function startSession(start: SessionStart, deps: SessionDeps): SessionSta
 /** Shows a new prompt, drawn from the pool of the given scripts, selection and language. */
 function showNext(
 	state: SessionState,
-	change: Partial<Pick<SessionState, "scripts" | "selection" | "language">>,
+	change: Partial<Pick<SessionState, "scripts" | "selection" | "language" | "kanaMode">>,
 	at: number,
 	deps: SessionDeps,
 ): SessionState {
 	const next = { ...state, ...change };
 	const { item, review } = deps.pick(
-		deps.pool(next.scripts, next.selection, next.language),
+		deps.pool(next.scripts, next.selection, next.language, next.kanaMode),
 		state.current,
 	);
 	return {
@@ -158,6 +165,10 @@ export function reduceSession(
 			return showNext(state, { scripts: event.scripts }, event.at, deps);
 		case "selection":
 			return showNext(state, { selection: event.selection }, event.at, deps);
+		case "kanaMode":
+			return event.kanaMode === state.kanaMode
+				? state
+				: showNext(state, { kanaMode: event.kanaMode }, event.at, deps);
 		case "format": {
 			if (event.format === state.format) return state;
 			// A credited answer is waiting to advance: move on now rather than re-ask it.
@@ -170,7 +181,7 @@ export function reduceSession(
 			if (state.pendingAdvance) {
 				return showNext(state, { language: event.language }, event.at, deps);
 			}
-			const pool = deps.pool(state.scripts, state.selection, event.language);
+			const pool = deps.pool(state.scripts, state.selection, event.language, state.kanaMode);
 			// Keep the same question in the new language when it exists there.
 			const same = pool.find((item) => sameItem(item, state.current));
 			if (same) return { ...state, language: event.language, current: same };

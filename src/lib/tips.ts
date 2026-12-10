@@ -29,6 +29,7 @@ export const tips: readonly Tip[] = [
 	tip("zoomKeys", "usage", { needs: ["zoom"], pointer: "fine" }),
 	tip("choiceDigits", "usage", { pointer: "fine" }),
 	tip("choiceMode", "usage"),
+	tip("pairedKana", "usage"),
 	tip("levels", "usage"),
 	tip("referenceCopy", "usage"),
 	tip("languageTheme", "usage"),
