@@ -171,5 +171,22 @@
 	"settings.about.sources.action": "View sources",
 	"settings.about.support.title": "Support the project",
 	"settings.about.support.description": "KanataType is free and open source. If it helps you, you can support its development on Ko-fi.",
-	"settings.about.support.action": "Open Ko-fi"
+	"settings.about.support.action": "Open Ko-fi",
+	"tips.choiceDigits": "In multiple choice, press 1 to 9 to pick an answer without the mouse.",
+	"tips.choiceMode": "New to a script? Try multiple choice first, then switch to typing to build recall.",
+	"tips.levels": "Practising kanji? Pick a JLPT level, and choose between “Through N” and “N only”.",
+	"tips.referenceCopy": "In the Reference, tap any character to copy it.",
+	"tips.languageTheme": "Change the language or the theme in Settings.",
+	"tips.windowDrag": "Drag the header to move the window, or double-click it to maximize.",
+	"tips.littleOften": "Short sessions most days beat one long session.",
+	"tips.recall": "Typing from memory builds recall better than picking from options.",
+	"tips.saidAloud": "Say each character out loud as you answer. It helps it stick.",
+	"tips.hiraganaFirst": "Hiragana and katakana sound the same, so learn hiragana first.",
+	"tips.missedReturn": "Missed a character? KanataType brings it back more often until it sticks.",
+	"tips.oneStep": "Fluency is built one small step at a time.",
+	"tips.slowThenSudden": "Progress feels slow, then sudden. Keep going.",
+	"tips.missedIsLearning": "Every character you miss is one you are about to learn.",
+	"tips.support": "KanataType is free and open source. You can support it in Settings, under About.",
+	"tips.contribute": "Found a bug or have an idea? Report it on GitHub from Settings, under About.",
+	"tips.label": "Tip"
 }

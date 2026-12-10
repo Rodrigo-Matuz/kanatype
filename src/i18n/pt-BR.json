@@ -171,5 +171,22 @@
 	"settings.about.sources.action": "Ver fontes",
 	"settings.about.support.title": "Apoie o projeto",
 	"settings.about.support.description": "O KanataType é gratuito e de código aberto. Se ele ajuda você, apoie o desenvolvimento no Ko-fi.",
-	"settings.about.support.action": "Abrir Ko-fi"
+	"settings.about.support.action": "Abrir Ko-fi",
+	"tips.choiceDigits": "Na múltipla escolha, pressione 1 a 9 para escolher uma resposta sem o mouse.",
+	"tips.choiceMode": "Começando um alfabeto? Experimente a múltipla escolha e depois digite para fixar de memória.",
+	"tips.levels": "Praticando kanji? Escolha um nível do JLPT, e entre “Até N” e “Somente N”.",
+	"tips.referenceCopy": "Na Referência, toque em qualquer caractere para copiá-lo.",
+	"tips.languageTheme": "Mude o idioma ou o tema em Configurações.",
+	"tips.windowDrag": "Arraste o cabeçalho para mover a janela, ou clique duas vezes nele para maximizar.",
+	"tips.littleOften": "Sessões curtas na maioria dos dias valem mais que uma sessão longa.",
+	"tips.recall": "Digitar de memória fixa melhor do que escolher entre opções.",
+	"tips.saidAloud": "Diga cada caractere em voz alta ao responder. Isso ajuda a fixar.",
+	"tips.hiraganaFirst": "Hiragana e katakana têm os mesmos sons, então aprenda o hiragana primeiro.",
+	"tips.missedReturn": "Errou um caractere? O KanataType o traz de volta com mais frequência até fixar.",
+	"tips.oneStep": "A fluência se constrói um pequeno passo de cada vez.",
+	"tips.slowThenSudden": "O progresso parece lento e depois, de repente, aparece. Continue.",
+	"tips.missedIsLearning": "Cada caractere que você erra é um que você está prestes a aprender.",
+	"tips.support": "O KanataType é gratuito e de código aberto. Você pode apoiá-lo em Configurações, em Sobre.",
+	"tips.contribute": "Encontrou um erro ou tem uma ideia? Relate no GitHub, em Configurações, em Sobre.",
+	"tips.label": "Dica"
 }

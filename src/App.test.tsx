@@ -26,6 +26,13 @@ test("Portuguese practice renders the translated shell; the header keeps only th
 	expect(html).not.toContain("Redefinir progresso");
 });
 
+test("the practice footer shows a tip instead of the GitHub link", () => {
+	const html = render("/");
+	expect(html).toContain('class="footer-tip"');
+	expect(html).not.toContain("Project on GitHub");
+	expect(html).not.toContain("Data sources");
+});
+
 test("English practice remains the default", () => {
 	const html = render("/");
 	expect(html).toContain("Learn one character at a time.");

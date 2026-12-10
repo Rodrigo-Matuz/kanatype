@@ -338,7 +338,7 @@
 @media (pointer: coarse), (max-width: 760px) { .segmented-control button { min-height: 44px; } .app-header .segmented-control button { min-height: 44px; } }
 .practice-stats { display: flex; gap: 24px; width: min(100%, 660px); color: var(--muted-foreground); font-size: 12px; }
 .practice-stats strong { color: var(--foreground); font-size: 16px; }
-.app-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px calc(clamp(20px, 4vw, 48px) + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 11px; }
+.app-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 12px calc(clamp(20px, 4vw, 48px) + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 11px; }
 .app-footer a { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
 .app-footer a:hover { color: var(--red-text); }
 .load-kanji { display: block; width: 100%; min-height: 40px; margin: 20px 0; border: 1px solid var(--border); color: var(--foreground); background: var(--card); cursor: pointer; font-weight: 700; }
@@ -496,3 +496,6 @@
 .setting-link:hover { border-color: var(--red); }
 .setting-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 @media (max-width: 760px), (pointer: coarse) { .setting-link { width: 100%; min-height: 44px; } }
+
+.footer-tip { display: flex; align-items: baseline; justify-content: center; gap: 10px; max-width: 760px; margin: 0; text-align: left; line-height: 1.5; }
+.footer-tip-label { flex: none; color: var(--red-text); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }

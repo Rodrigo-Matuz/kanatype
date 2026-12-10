@@ -1,10 +1,11 @@
 import "@/App.css";
 
-import { ExternalLink, Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
+import { Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import ChoiceAnswer from "@/components/ChoiceAnswer";
 import Display from "@/components/Display";
+import FooterTips from "@/components/FooterTips";
 import Header from "@/components/Header";
 import Input from "@/components/Input";
 import { ScrollToTop } from "@/components/ScrollToTop";
@@ -371,25 +372,7 @@ export default function App() {
 						</main>
 						<Toast toast={toast} />
 						<ScrollToTop />
-						<footer className="app-footer">
-							<span>{t("practice.footer.tagline")}</span>
-							<a
-								href="https://github.com/Rodrigo-Matuz/kanatype"
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								{t("practice.footer.github")}{" "}
-								<ExternalLink aria-hidden="true" size={14} />
-							</a>
-							<a
-								href="https://github.com/Rodrigo-Matuz/kanatype/blob/main/docs/DATA_SOURCES.md"
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								{t("practice.footer.sources")}{" "}
-								<ExternalLink aria-hidden="true" size={14} />
-							</a>
-						</footer>
+						<FooterTips />
 					</div>
 				}
 			/>
