@@ -13,7 +13,7 @@ import { useUpdate } from "@/components/update/UpdateProvider";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Language, languageName, languages } from "@/i18n/translation";
 import { isDesktopApp } from "@/lib/platform";
-import { setWindowButtons, useWindowButtons } from "@/lib/preferences";
+import { usePreference, windowButtons as windowButtonsPreference } from "@/lib/preferences";
 import packageJson from "../../package.json";
 
 type Props = {
@@ -52,7 +52,7 @@ export default function SettingsPage({ onResetProgress }: Props) {
 	const { language, setLanguage, t } = useLanguage();
 	const { theme, setTheme } = useTheme();
 	const { state } = useUpdate();
-	const windowButtons = useWindowButtons();
+	const [windowButtons, setWindowButtons] = usePreference(windowButtonsPreference);
 	const { toast, show } = useToast();
 	const [confirmReset, setConfirmReset] = useState(false);
 	const id = useId();

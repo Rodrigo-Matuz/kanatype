@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { measureHeader } from "@/lib/headerFit";
 import { isDesktopApp } from "@/lib/platform";
-import { useWindowButtons } from "@/lib/preferences";
+import { usePreference, windowButtons as windowButtonsPreference } from "@/lib/preferences";
 import { attachWindowDrag } from "@/lib/windowDrag";
 import type { ScriptType } from "@/types";
 
@@ -53,7 +53,7 @@ export default function Header(props: HeaderProps) {
 	const navigate = useNavigate();
 	const isDark = resolvedTheme === "dark";
 	const nativeWindow = isDesktopApp() ? getCurrentWindow() : null;
-	const windowButtons = useWindowButtons();
+	const [windowButtons] = usePreference(windowButtonsPreference);
 	// When the one-row header would overflow, it compacts (data-compact): the brand keeps only
 	// its mark and the script toggles shrink. The full row's required width is measured while it
 	// is shown and kept, so a wider window can bring it back; a language or page change measures
