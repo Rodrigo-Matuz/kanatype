@@ -343,6 +343,24 @@
 @media (pointer: coarse), (max-width: 760px) { .segmented-control button { min-height: 44px; } .app-header .segmented-control button { min-height: 44px; } }
 .practice-stats { display: flex; gap: 24px; width: min(100%, 660px); color: var(--muted-foreground); font-size: 12px; }
 .practice-stats strong { color: var(--foreground); font-size: 16px; }
+/* Wide layout (WIDE_LAYOUT_MIN_WIDTH in lib/layout.ts): the prompt on the left, controls, answer and
+   counts on the right. Narrower windows keep the single column above. */
+@media (min-width: 1100px) {
+  .practice-main[data-layout="wide"] { align-items: stretch; width: min(100%, 1240px); margin-inline: auto; padding: 24px 28px; }
+  .practice-main[data-layout="wide"] .practice-intro { width: 100%; }
+  .practice-frame { --cols: minmax(0, 1.05fr) minmax(0, 1fr); display: grid; grid-template-columns: var(--cols); gap: 18px; width: 100%; min-width: 0; }
+  .practice-frame[data-format="choice-9"] { --cols: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .practice-frame .practice-card { display: flex; flex-direction: column; width: auto; min-width: 0; padding: 26px; }
+  .prompt-slot .character-display { flex: 1; min-height: 240px; }
+  .practice-main[data-layout="wide"] .character-glyph { font-size: clamp(110px, 13vw, 190px); }
+  .practice-main[data-layout="wide"] .character-pair { --pair-size: clamp(70px, 8vw, 120px); }
+  .practice-controls { display: flex; flex-wrap: wrap; gap: 14px 22px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .practice-controls > section { width: auto; }
+  .practice-controls .level-controls { width: 100%; padding: 0; border: 0; background: transparent; }
+  .response-slot .answer-area { width: min(100%, 520px); }
+  .response-slot .practice-stats { width: 100%; margin-top: 14px; }
+}
+@media (min-width: 1600px) { .practice-main[data-layout="wide"] { width: min(100%, 1480px); } }
 .app-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 12px calc(clamp(20px, 4vw, 48px) + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 11px; }
 .app-footer a { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
 .app-footer a:hover { color: var(--red-text); }

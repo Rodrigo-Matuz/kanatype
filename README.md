@@ -23,13 +23,15 @@ Built with **Tauri 2**: small, fast and fully offline. Your progress stays on yo
 ## Features
 
 - **Kana and kanji**: Practise Hiragana, Katakana and Kanji, individually or combined; one tap on **All** selects every script
+- **Paired kana**: With Hiragana and Katakana both on, choose **Paired** to see each hiragana next to its katakana and answer with the shared reading. A correct pair counts for both scripts
 - **Two answer modes**: **Type** the romaji reading of a kana or a dictionary meaning of a kanji, or **Choose** from a 2×2 or 3×3 grid. Hints, skips, counts and streaks work in both
 - **Adaptive practice**: A small algorithm notes which characters you miss or mix up, brings them back more often until they stick, and offers look-alike options in choice mode. It works quietly in the background; only a first-try typed answer counts as really knowing a character
 - **JLPT levels**: Practise N5 through N1 kanji, one level at a time (**N3 only**) or cumulatively (**Through N3** = N5 + N4 + N3)
 - **Character reference**: All 2,211 kanji plus the kana, searchable by character, reading, meaning or N-level. Tap a tile to copy its character
-- **Settings**: Language, theme (light, dark or system), progress reset, app version and updates, and on desktop the window buttons, each with a short explanation
+- **Settings**: Language, theme (light, dark or system), progress reset, app version, update checks, links to the project, and on desktop the window buttons, zoom and keyboard hints, each with a short explanation
 - **English / Brazilian Portuguese**: In Portuguese, kanji meaning questions take Portuguese answers. Meaning answers and searches ignore accents (`ideia` matches `idéia`)
 - **In-app updates**: The Windows installer, the AppImage and the Android app update themselves; other installs get a notice
+- **Desktop comfort**: A two-column layout on wide windows (prompt on the left, answering on the right), five zoom levels (Ctrl and + / −, Ctrl+0 to reset), hold **Tab** to peek at the hint without leaving the field, **Shift+Enter** to skip, and rotating tips in the footer
 - **Phone-friendly**: Large tap targets, a one-row header, and the keyboard opens only when you tap the answer field, then stays open between questions
 
 ## Technologies

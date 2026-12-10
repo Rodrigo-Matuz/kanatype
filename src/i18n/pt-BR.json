@@ -206,5 +206,6 @@
 	"tips.pairedKana": "Com hiragana e katakana ativos, escolha Em pares para ver cada hiragana ao lado do seu katakana.",
 	"choice.feedback.idleTap": "Toque em uma opção.",
 	"settings.keyboardHints.title": "Dicas de teclado",
-	"settings.keyboardHints.description": "Mostra dicas sobre atalhos de teclado, como segurar Tab para espiar a dica. Os atalhos continuam funcionando com isto desligado."
+	"settings.keyboardHints.description": "Mostra dicas sobre atalhos de teclado, como segurar Tab para espiar a dica. Os atalhos continuam funcionando com isto desligado.",
+	"practice.prompt.label": "Pergunta"
 }

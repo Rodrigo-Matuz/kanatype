@@ -1,5 +1,6 @@
 ## New
 
+- **A wider layout for big windows.** From about 1100 pixels wide, the practice page puts the prompt on the left and the controls, answer and counts on the right, using the room instead of leaving it empty. Narrower windows, phones and zoomed-in windows keep the single column.
 - **Keyboard hints you can hide.** Hints about keyboard shortcuts (hold Tab, number keys, Enter) never show on phones and tablets, and Settings has a switch to hide them on a computer too. The shortcuts keep working.
 - **Paired kana.** With Hiragana and Katakana both on, choose Mixed (as before) or Paired, which shows each hiragana next to its katakana. Answer with the reading; a correct pair counts for both scripts.
 - **Zoom on the desktop app.** Five zoom levels in Settings (level 2 is the usual size), also with Ctrl and + / −, and Ctrl+0 to reset. Your choice is remembered.

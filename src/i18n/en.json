@@ -206,5 +206,6 @@
 	"tips.pairedKana": "With hiragana and katakana both on, choose Paired to see each hiragana next to its katakana.",
 	"choice.feedback.idleTap": "Tap an option.",
 	"settings.keyboardHints.title": "Keyboard hints",
-	"settings.keyboardHints.description": "Show hints about keyboard shortcuts, like holding Tab to peek at the hint. The shortcuts keep working when this is off."
+	"settings.keyboardHints.description": "Show hints about keyboard shortcuts, like holding Tab to peek at the hint. The shortcuts keep working when this is off.",
+	"practice.prompt.label": "Prompt"
 }

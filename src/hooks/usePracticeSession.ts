@@ -116,6 +116,7 @@ export function usePracticeSession(tracker: ProgressTracker, onPractice: boolean
 		selection,
 		kanaMode,
 		answerSettings,
+		format,
 		pool,
 		completed: current.completed,
 		streak: current.streak,
