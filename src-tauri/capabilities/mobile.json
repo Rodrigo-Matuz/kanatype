@@ -18,6 +18,14 @@
     "sql:allow-close",
     "dialog:allow-save",
     "fs:allow-write-text-file",
+    {
+      "identifier": "fs:allow-remove",
+      "allow": [{ "path": "$APPCONFIG/kanatype.db*" }]
+    },
+    {
+      "identifier": "fs:allow-exists",
+      "allow": [{ "path": "$APPCONFIG/kanatype.db*" }]
+    },
     "android-installer:allow-source",
     "android-installer:allow-allowed",
     "android-installer:allow-allow",

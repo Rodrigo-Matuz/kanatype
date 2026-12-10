@@ -54,6 +54,15 @@ export type LearningCounts = {
 	baselines: number;
 };
 
+/** Text that should be JSON; a damaged value gives the fallback instead of failing a whole export. */
+function parseJson<T>(text: unknown, fallback: T): T {
+	try {
+		return JSON.parse(String(text)) as T;
+	} catch {
+		return fallback;
+	}
+}
+
 export type LearningExport = {
 	app: "KanataType";
 	kind: "learning-data";
@@ -64,6 +73,8 @@ export type LearningExport = {
 	attempts: AttemptRecord[];
 	dailyTotals: SqlRow[];
 	baselines: Baseline[];
+	/** Only in a recovery export: the parts of a damaged file that could not be read. */
+	unreadable?: string[];
 };
 
 /** Everything written about practice, behind one interface (SQLite today). */
@@ -82,6 +93,8 @@ export interface LearningStore {
 	saveBaselines(baselines: readonly Baseline[]): Promise<void>;
 	hasSeededBaselines(): Promise<boolean>;
 	exportAll(): Promise<LearningExport>;
+	/** For a damaged file: whatever can be read, with the unreadable parts listed. Never throws for a section. */
+	exportReadable(): Promise<{ data: LearningExport; unreadable: string[] }>;
 	/** Deletes sessions, attempts, day totals, baselines and meta. Nothing else. */
 	deleteAll(): Promise<void>;
 }
@@ -185,6 +198,102 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 	const now = options.now ?? Date.now;
 	const dayOf = options.dayOf ?? localDay;
 	const count = async (sql: string) => Number((await driver.select(sql))[0]?.n ?? 0);
+
+	/**
+	 * Reads every section. When `tolerant`, a section that cannot be read (a damaged file) is left
+	 * empty and named in `unreadable`, so a recovery export saves what there is.
+	 */
+	async function collect(
+		tolerant: boolean,
+	): Promise<{ data: LearningExport; unreadable: string[] }> {
+		const unreadable: string[] = [];
+		const read = async <T>(name: string, fallback: T, work: () => Promise<T>): Promise<T> => {
+			try {
+				return await work();
+			} catch (error) {
+				if (!tolerant) throw error;
+				unreadable.push(name);
+				return fallback;
+			}
+		};
+		const meta = await read<Record<string, string>>("meta", {}, async () =>
+			Object.fromEntries(
+				(await driver.select("SELECT key, value FROM meta")).map((row) => [
+					String(row.key),
+					String(row.value),
+				]),
+			),
+		);
+		const sessions = await read<SessionRecord[]>("sessions", [], async () =>
+			(await driver.select("SELECT * FROM sessions ORDER BY started_at")).map(
+				(row): SessionRecord => ({
+					id: String(row.id),
+					kind: "practice",
+					startedAt: Number(row.started_at),
+					endedAt: row.ended_at === null ? null : Number(row.ended_at),
+					activeMs: Number(row.active_ms),
+					scripts: String(row.scripts),
+					kanaMode: String(row.kana_mode),
+					format: String(row.format),
+					jlptLevel: Number(row.jlpt_level),
+					jlptScope: String(row.jlpt_scope),
+					language: String(row.language),
+					platform: String(row.platform) as Platform,
+					answered: Number(row.answered),
+					firstTryCorrect: Number(row.first_try_correct),
+					bestStreak: Number(row.best_streak),
+				}),
+			),
+		);
+		const attempts = await read<AttemptRecord[]>("attempts", [], async () =>
+			(await driver.select("SELECT * FROM attempts ORDER BY at")).map(
+				(row): AttemptRecord => ({
+					id: String(row.id),
+					sessionId: String(row.session_id),
+					at: Number(row.at),
+					promptKey: String(row.prompt_key),
+					shownAs: String(row.shown_as),
+					format: String(row.format),
+					outcome: String(row.outcome) as AttemptRecord["outcome"],
+					firstTry: row.first_try === null ? null : Number(row.first_try) === 1,
+					wrongCount: Number(row.wrong_count),
+					wrongLabels: parseJson<string[]>(row.wrong_labels, []),
+					hinted: Number(row.hinted) === 1,
+					responseMs: row.response_ms === null ? null : Number(row.response_ms),
+					activeMs: Number(row.active_ms),
+				}),
+			),
+		);
+		const dailyTotals = await read<SqlRow[]>("dailyTotals", [], () =>
+			driver.select("SELECT * FROM rollups_daily ORDER BY day, shown_as, format"),
+		);
+		const baselines = await read<Baseline[]>("baselines", [], async () =>
+			(await driver.select("SELECT * FROM baselines ORDER BY prompt_key")).map(
+				(row): Baseline => ({
+					promptKey: String(row.prompt_key),
+					seen: Number(row.seen),
+					lapses: Number(row.lapses),
+					confusions: parseJson<Record<string, number>>(row.confusions, {}),
+				}),
+			),
+		);
+		const schemaVersion = await read("schemaVersion", 0, async () =>
+			Number((await driver.select("PRAGMA user_version"))[0]?.user_version ?? 0),
+		);
+		const data: LearningExport = {
+			app: "KanataType",
+			kind: "learning-data",
+			schemaVersion,
+			exportedAt: now(),
+			meta,
+			sessions,
+			attempts,
+			dailyTotals,
+			baselines,
+		};
+		if (unreadable.length > 0) data.unreadable = unreadable;
+		return { data, unreadable };
+	}
 
 	return {
 		async record({ sessions, attempts }) {
@@ -299,79 +408,9 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 			);
 		},
 
-		async exportAll() {
-			const meta = Object.fromEntries(
-				(await driver.select("SELECT key, value FROM meta")).map((row) => [
-					String(row.key),
-					String(row.value),
-				]),
-			);
-			const sessions = (
-				await driver.select("SELECT * FROM sessions ORDER BY started_at")
-			).map(
-				(row): SessionRecord => ({
-					id: String(row.id),
-					kind: "practice",
-					startedAt: Number(row.started_at),
-					endedAt: row.ended_at === null ? null : Number(row.ended_at),
-					activeMs: Number(row.active_ms),
-					scripts: String(row.scripts),
-					kanaMode: String(row.kana_mode),
-					format: String(row.format),
-					jlptLevel: Number(row.jlpt_level),
-					jlptScope: String(row.jlpt_scope),
-					language: String(row.language),
-					platform: String(row.platform) as Platform,
-					answered: Number(row.answered),
-					firstTryCorrect: Number(row.first_try_correct),
-					bestStreak: Number(row.best_streak),
-				}),
-			);
-			const attempts = (await driver.select("SELECT * FROM attempts ORDER BY at")).map(
-				(row): AttemptRecord => ({
-					id: String(row.id),
-					sessionId: String(row.session_id),
-					at: Number(row.at),
-					promptKey: String(row.prompt_key),
-					shownAs: String(row.shown_as),
-					format: String(row.format),
-					outcome: String(row.outcome) as AttemptRecord["outcome"],
-					firstTry: row.first_try === null ? null : Number(row.first_try) === 1,
-					wrongCount: Number(row.wrong_count),
-					wrongLabels: JSON.parse(String(row.wrong_labels)) as string[],
-					hinted: Number(row.hinted) === 1,
-					responseMs: row.response_ms === null ? null : Number(row.response_ms),
-					activeMs: Number(row.active_ms),
-				}),
-			);
-			const dailyTotals = await driver.select(
-				"SELECT * FROM rollups_daily ORDER BY day, shown_as, format",
-			);
-			const baselines = (
-				await driver.select("SELECT * FROM baselines ORDER BY prompt_key")
-			).map(
-				(row): Baseline => ({
-					promptKey: String(row.prompt_key),
-					seen: Number(row.seen),
-					lapses: Number(row.lapses),
-					confusions: JSON.parse(String(row.confusions)) as Record<string, number>,
-				}),
-			);
-			const version = Number(
-				(await driver.select("PRAGMA user_version"))[0]?.user_version ?? 0,
-			);
-			return {
-				app: "KanataType",
-				kind: "learning-data",
-				schemaVersion: version,
-				exportedAt: now(),
-				meta,
-				sessions,
-				attempts,
-				dailyTotals,
-				baselines,
-			};
-		},
+		exportAll: () => collect(false).then(({ data }) => data),
+
+		exportReadable: () => collect(true),
 
 		async deleteAll() {
 			await driver.transaction(async (tx) => {

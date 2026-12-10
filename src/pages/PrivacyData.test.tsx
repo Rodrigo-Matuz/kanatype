@@ -3,7 +3,12 @@ import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
-import { openLearningStore, resetDatabaseForTests } from "@/lib/storage/database";
+import {
+	openLearningStore,
+	resetDatabaseForTests,
+	setDatabaseFilesForTests,
+} from "@/lib/storage/database";
+import { MigrationError } from "@/lib/storage/migrations";
 import { openTestDriver } from "@/lib/storage/testDriver";
 import PrivacyDataPage, { formatBytes } from "./PrivacyData";
 
@@ -20,7 +25,13 @@ const names = [
 ] as const;
 afterEach(() => resetDatabaseForTests());
 
-async function render(options: { tauri: boolean; prefs?: Record<string, string>; seed?: boolean }) {
+async function render(options: {
+	tauri: boolean;
+	prefs?: Record<string, string>;
+	seed?: boolean;
+	/** The database fails to open with this error until `fixed.now` becomes true. */
+	broken?: { error: Error; fixed: { now: boolean } };
+}) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = names.map((key) => [key, scope[key]] as const);
 	const window = new Window({
@@ -41,6 +52,13 @@ async function render(options: { tauri: boolean; prefs?: Record<string, string>;
 	for (const [key, value] of Object.entries(options.prefs ?? {}))
 		window.localStorage.setItem(key, value);
 	const db = openTestDriver();
+	if (options.broken) {
+		const { error, fixed } = options.broken;
+		await openLearningStore(async () => {
+			if (!fixed.now) throw error;
+			return db;
+		});
+	}
 	if (options.seed) {
 		const store = await openLearningStore(async () => db);
 		await store?.record({
@@ -170,5 +188,120 @@ test("with history on it shows the counts, then deletes everything after confirm
 	for (const table of ["sessions", "attempts", "rollups_daily"])
 		expect(Number((await db.select(`SELECT COUNT(*) AS n FROM ${table}`))[0].n)).toBe(0);
 	expect(host.textContent).toContain("History deleted");
+	await done();
+});
+
+const ON = { "kanatype-record-history": "on" };
+const labels = (host: HTMLElement) =>
+	[...host.querySelectorAll<HTMLButtonElement>(".data-actions button")].map((b) =>
+		b.textContent?.trim(),
+	);
+
+test("a damaged file explains itself and offers retry, save-what-can-be-read and a new history", async () => {
+	const { host, done } = await render({
+		tauri: true,
+		prefs: ON,
+		broken: { error: new Error("file is not a database"), fixed: { now: false } },
+	});
+	expect(host.textContent).toContain("file is damaged and can't be read");
+	expect(host.querySelector(".data-reason code")?.textContent).toBe("file is not a database");
+	expect(labels(host)).toEqual(["Try again", "Save what can be read", "Start a new history"]);
+	await done();
+});
+
+test("a file from a newer app is never offered for deletion", async () => {
+	const { host, done } = await render({
+		tauri: true,
+		prefs: ON,
+		broken: {
+			error: new MigrationError("The database is version 9", "newer", 9),
+			fixed: { now: false },
+		},
+	});
+	expect(host.textContent).toContain("newer version of KanataType");
+	expect(labels(host)).toEqual(["Try again", "Save what can be read"]);
+	await done();
+});
+
+test("a database that is only busy offers just Try again, and recovers", async () => {
+	const fixed = { now: false };
+	const { host, done } = await render({
+		tauri: true,
+		prefs: ON,
+		broken: { error: new Error("database is locked"), fixed },
+	});
+	expect(labels(host)).toEqual(["Try again"]);
+	fixed.now = true;
+	await act(async () => button(host, "Try again")?.click());
+	await act(async () => {
+		await new Promise((resolve) => setTimeout(resolve, 30));
+	});
+	expect(host.textContent).toContain("History is working again");
+	expect(host.querySelector(".data-counts")).not.toBeNull();
+	await done();
+});
+
+test("starting a new history asks first, then deletes the files and recovers", async () => {
+	const fixed = { now: false };
+	let removed = 0;
+	setDatabaseFilesForTests({
+		removeAll: async () => {
+			removed += 1;
+			fixed.now = true;
+		},
+	});
+	const { host, done } = await render({
+		tauri: true,
+		prefs: ON,
+		broken: { error: new Error("database disk image is malformed"), fixed },
+	});
+	await act(async () => button(host, "Start a new history")?.click());
+	const dialog = document.querySelector('[role="alertdialog"]');
+	expect(dialog?.textContent).toContain("permanently deletes the damaged history file");
+	await act(async () => button(document.body, "Cancel")?.click());
+	expect(removed).toBe(0);
+	await act(async () => button(host, "Start a new history")?.click());
+	await act(async () => {
+		[...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')]
+			.find((b) => b.textContent?.includes("Start new history"))
+			?.click();
+		await new Promise((resolve) => setTimeout(resolve, 40));
+	});
+	expect(removed).toBe(1);
+	expect(host.textContent).toContain("New history started");
+	expect(host.querySelector(".data-counts")).not.toBeNull();
+	await done();
+});
+
+test("when the damaged file cannot be deleted it says so and keeps showing the problem", async () => {
+	setDatabaseFilesForTests({ removeAll: async () => Promise.reject(new Error("in use")) });
+	const { host, done } = await render({
+		tauri: true,
+		prefs: ON,
+		broken: { error: new Error("file is not a database"), fixed: { now: false } },
+	});
+	await act(async () => button(host, "Start a new history")?.click());
+	await act(async () => {
+		[...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')]
+			.find((b) => b.textContent?.includes("Start new history"))
+			?.click();
+		await new Promise((resolve) => setTimeout(resolve, 40));
+	});
+	expect(host.textContent).toContain("Couldn't remove the damaged file");
+	expect(host.textContent).toContain("file is damaged and can't be read");
+	await done();
+});
+
+test("saving what can be read from a file with nothing readable says so and writes nothing", async () => {
+	const { host, done } = await render({
+		tauri: true,
+		prefs: ON,
+		broken: { error: new Error("file is not a database"), fixed: { now: false } },
+	});
+	await act(async () => {
+		button(host, "Save what can be read")?.click();
+		await new Promise((resolve) => setTimeout(resolve, 40));
+	});
+	expect(host.textContent).toContain("Nothing in the file could be read");
 	await done();
 });

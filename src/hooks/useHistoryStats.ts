@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { capabilities } from "@/lib/platform";
 import { historyCreated, recordHistory, usePreference } from "@/lib/preferences";
-import { openLearningStore } from "@/lib/storage/database";
+import {
+	type DatabaseProblem,
+	openLearningStore,
+	readRecoverable,
+	resetDatabase,
+	retryDatabase,
+	useDatabaseStatus,
+} from "@/lib/storage/database";
 import { saveExport } from "@/lib/storage/exportFile";
 import type { LearningCounts } from "@/lib/storage/learningStore";
 
@@ -9,40 +16,60 @@ export type HistoryStats =
 	| { state: "unsupported" }
 	| { state: "empty" }
 	| { state: "loading" }
-	| { state: "unavailable" }
+	| { state: "unavailable"; problem: DatabaseProblem; reason: string }
 	| { state: "ready"; counts: LearningCounts; sizeBytes: number; since: number | null };
 
+export type ExportResult = "saved" | "cancelled" | "failed";
+export type RecoverResult = ExportResult | "partial" | "nothing";
+
 /**
- * What the history database holds, for the data page. It only opens the database when history is
- * on or a database was created before, so looking at the page never creates one.
+ * What the history database holds, for the data page, and the actions on it. It only opens the
+ * database when history is on or a database was created before, so looking at the page never
+ * creates one.
  */
 export function useHistoryStats(): {
 	stats: HistoryStats;
-	refresh: () => void;
 	deleteAll: () => Promise<boolean>;
-	exportAll: () => Promise<"saved" | "cancelled" | "failed">;
+	exportAll: () => Promise<ExportResult>;
+	/** Closes and reopens the file. True if it is usable afterwards. */
+	retry: () => Promise<boolean>;
+	/** Saves whatever a damaged file still yields. */
+	exportRecoverable: () => Promise<RecoverResult>;
+	/** Deletes the damaged files and starts an empty history. True on success. */
+	startNew: () => Promise<boolean>;
 } {
 	const supported = capabilities().history;
 	const [recording] = usePreference(recordHistory);
 	const [created] = usePreference(historyCreated);
+	const database = useDatabaseStatus();
+	const broken = database.state === "unavailable";
 	const [stats, setStats] = useState<HistoryStats>(
 		supported ? { state: "loading" } : { state: "unsupported" },
 	);
 	const [tick, setTick] = useState(0);
 	const refresh = useCallback(() => setTick((value) => value + 1), []);
 
-	// `tick` re-runs the read after a deletion.
+	// `tick` re-runs the read after an action.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: tick is the refresh trigger
 	useEffect(() => {
 		if (!supported) return;
-		if (!recording && !created) {
+		if (!recording && !created && !broken) {
 			setStats({ state: "empty" });
 			return;
 		}
 		let cancelled = false;
 		(async () => {
 			const store = await openLearningStore();
-			if (!store) return cancelled || setStats({ state: "unavailable" });
+			if (cancelled) return;
+			if (!store) {
+				const now = database;
+				setStats(
+					now.state === "unavailable"
+						? { state: "unavailable", problem: now.problem, reason: now.reason }
+						: { state: "unavailable", problem: "unreachable", reason: "" },
+				);
+				return;
+			}
 			const [counts, sizeBytes, since] = await Promise.all([
 				store.counts(),
 				store.sizeBytes(),
@@ -50,12 +77,12 @@ export function useHistoryStats(): {
 			]);
 			if (!cancelled) setStats({ state: "ready", counts, sizeBytes, since });
 		})().catch(() => {
-			if (!cancelled) setStats({ state: "unavailable" });
+			if (!cancelled) setStats({ state: "unavailable", problem: "failed", reason: "" });
 		});
 		return () => {
 			cancelled = true;
 		};
-	}, [supported, recording, created, tick]);
+	}, [supported, recording, created, broken, tick]);
 
 	const deleteAll = useCallback(async () => {
 		try {
@@ -69,15 +96,46 @@ export function useHistoryStats(): {
 		}
 	}, [refresh]);
 
-	const exportAll = useCallback(async () => {
+	const exportAll = useCallback(async (): Promise<ExportResult> => {
 		try {
 			const store = await openLearningStore();
-			if (!store) return "failed" as const;
+			if (!store) return "failed";
 			return await saveExport(await store.exportAll());
 		} catch {
-			return "failed" as const;
+			return "failed";
 		}
 	}, []);
 
-	return { stats, refresh, deleteAll, exportAll };
+	const retry = useCallback(async () => {
+		const store = await retryDatabase();
+		refresh();
+		return store !== null;
+	}, [refresh]);
+
+	const exportRecoverable = useCallback(async (): Promise<RecoverResult> => {
+		try {
+			const found = await readRecoverable();
+			if (!found) return "nothing";
+			const { data, unreadable } = found;
+			const hasRows =
+				data.sessions.length +
+					data.attempts.length +
+					data.dailyTotals.length +
+					data.baselines.length >
+				0;
+			if (!hasRows) return "nothing";
+			const result = await saveExport(data);
+			return result === "saved" && unreadable.length > 0 ? "partial" : result;
+		} catch {
+			return "failed";
+		}
+	}, []);
+
+	const startNew = useCallback(async () => {
+		const ok = await resetDatabase();
+		refresh();
+		return ok;
+	}, [refresh]);
+
+	return { stats, deleteAll, exportAll, retry, exportRecoverable, startNew };
 }

@@ -274,7 +274,12 @@ export default function SettingsPage({ onResetProgress }: Props) {
 								{capabilities().history &&
 									recording &&
 									database.state === "unavailable" && (
-										<output>{t("settings.history.unavailable")}</output>
+										<output>
+											{t("settings.history.unavailable")}{" "}
+											<Link to="/settings/data">
+												{t("settings.history.details")}
+											</Link>
+										</output>
 									)}
 							</>
 						}

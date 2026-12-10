@@ -5,7 +5,12 @@ import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { getDataByTypes } from "./data";
 import { LanguageProvider } from "./i18n/LanguageProvider";
-import { databaseStatus, openLearningStore, resetDatabaseForTests } from "./lib/storage/database";
+import {
+	databaseStatus,
+	openLearningStore,
+	resetDatabaseForTests,
+	retryDatabase,
+} from "./lib/storage/database";
 import { openTestDriver } from "./lib/storage/testDriver";
 
 const browserGlobals = [
@@ -25,7 +30,9 @@ afterEach(() => resetDatabaseForTests());
 /** Runs the app as the Android app (Tauri, no window buttons) with history on or off, then unmounts it. */
 async function practice(options: {
 	history: boolean;
-	open?: () => Promise<ReturnType<typeof openTestDriver>>;
+	open?: (
+		db: ReturnType<typeof openTestDriver>,
+	) => () => Promise<ReturnType<typeof openTestDriver>>;
 	script?: (host: HTMLElement, window: Window) => Promise<void>;
 }) {
 	const scope = globalThis as unknown as Record<string, unknown>;
@@ -48,7 +55,7 @@ async function practice(options: {
 	if (options.history) window.localStorage.setItem("kanatype-record-history", "on");
 	const db = openTestDriver();
 	if (options.open !== undefined) {
-		await openLearningStore(options.open);
+		await openLearningStore(options.open(db));
 	} else {
 		await openLearningStore(async () => db);
 	}
@@ -181,7 +188,7 @@ test("history on but the database cannot be opened: practice still works and say
 	let counted = "";
 	await practice({
 		history: true,
-		open: async () => {
+		open: () => async () => {
 			throw new Error("unable to open database file");
 		},
 		script: async (host, window) => {
@@ -192,4 +199,31 @@ test("history on but the database cannot be opened: practice still works and say
 	expect(counted).toContain("1 answered");
 	const status = databaseStatus();
 	expect(status.state).toBe("unavailable");
+});
+
+test("after the database recovers, recording resumes without restarting the app", async () => {
+	let busy = true;
+	const db = await practice({
+		history: true,
+		open: (real) => async () => {
+			if (busy) throw new Error("database is locked");
+			return real;
+		},
+		script: async (host, window) => {
+			// While the file cannot be opened the answer counts for practice but is not recorded.
+			await type(host, window, readingOnScreen(host).kana.romaji);
+			await act(async () => {
+				// The next question appears after the short advance delay.
+				await new Promise((resolve) => setTimeout(resolve, 700));
+			});
+			busy = false;
+			await act(async () => {
+				await retryDatabase();
+			});
+			await type(host, window, readingOnScreen(host).kana.romaji);
+		},
+	});
+	expect(databaseStatus()).toEqual({ state: "ready" });
+	const attempts = await db.select("SELECT first_try FROM attempts");
+	expect(attempts).toEqual([{ first_try: 1 }]);
 });

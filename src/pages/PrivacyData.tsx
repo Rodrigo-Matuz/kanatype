@@ -1,4 +1,4 @@
-import { Download, Trash2 } from "lucide-react";
+import { Download, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import DeleteHistoryDialog from "@/components/DeleteHistoryDialog";
@@ -31,8 +31,8 @@ export default function PrivacyDataPage() {
 	const { t, language } = useLanguage();
 	const caps = capabilities();
 	const [recording] = usePreference(recordHistory);
-	const { stats, deleteAll, exportAll } = useHistoryStats();
-	const [confirming, setConfirming] = useState(false);
+	const { stats, deleteAll, exportAll, retry, exportRecoverable, startNew } = useHistoryStats();
+	const [confirming, setConfirming] = useState<"delete" | "reset" | null>(null);
 	const { toast, show } = useToast();
 	const date = (at: number) =>
 		new Intl.DateTimeFormat(language, { dateStyle: "medium" }).format(new Date(at));
@@ -87,7 +87,59 @@ export default function PrivacyDataPage() {
 						{stats.state === "unsupported" && <p>{t("data.history.browser")}</p>}
 						{stats.state === "empty" && <p>{t("data.history.empty")}</p>}
 						{stats.state === "loading" && <p>{t("data.history.loading")}</p>}
-						{stats.state === "unavailable" && <p>{t("data.history.unavailable")}</p>}
+						{stats.state === "unavailable" && (
+							<>
+								<p>{t(`data.problem.${stats.problem}`)}</p>
+								{stats.reason !== "" && (
+									<p className="data-reason">
+										{t("data.problem.details")} <code>{stats.reason}</code>
+									</p>
+								)}
+								<div className="data-actions">
+									<Button
+										type="button"
+										variant="outline"
+										onClick={() =>
+											void retry().then((ok) =>
+												show(t(ok ? "data.retry.ok" : "data.retry.failed")),
+											)
+										}
+									>
+										<RefreshCw aria-hidden="true" size={16} />
+										{t("data.retry.button")}
+									</Button>
+									{(stats.problem === "corrupt" ||
+										stats.problem === "failed" ||
+										stats.problem === "newer") && (
+										<Button
+											type="button"
+											variant="outline"
+											onClick={() =>
+												void exportRecoverable().then((result) => {
+													if (result !== "cancelled")
+														show(t(`data.recover.${result}`));
+												})
+											}
+										>
+											<Download aria-hidden="true" size={16} />
+											{t("data.recover.button")}
+										</Button>
+									)}
+									{(stats.problem === "corrupt" ||
+										stats.problem === "failed") && (
+										<Button
+											type="button"
+											variant="outline"
+											aria-haspopup="dialog"
+											onClick={() => setConfirming("reset")}
+										>
+											<Trash2 aria-hidden="true" size={16} />
+											{t("data.reset.button")}
+										</Button>
+									)}
+								</div>
+							</>
+						)}
 						{stats.state === "ready" && (
 							<>
 								<dl className="data-counts">
@@ -141,7 +193,7 @@ export default function PrivacyDataPage() {
 										type="button"
 										variant="outline"
 										aria-haspopup="dialog"
-										onClick={() => setConfirming(true)}
+										onClick={() => setConfirming("delete")}
 									>
 										<Trash2 aria-hidden="true" size={16} />
 										{t("data.delete.button")}
@@ -156,12 +208,20 @@ export default function PrivacyDataPage() {
 			<ScrollToTop />
 			{confirming && (
 				<DeleteHistoryDialog
-					onCancel={() => setConfirming(false)}
+					variant={confirming}
+					onCancel={() => setConfirming(null)}
 					onConfirm={() => {
-						setConfirming(false);
-						void deleteAll().then((ok) =>
-							show(t(ok ? "data.delete.done" : "data.delete.failed")),
-						);
+						const variant = confirming;
+						setConfirming(null);
+						if (variant === "reset") {
+							void startNew().then((ok) =>
+								show(t(ok ? "data.reset.done" : "data.reset.failed")),
+							);
+						} else {
+							void deleteAll().then((ok) =>
+								show(t(ok ? "data.delete.done" : "data.delete.failed")),
+							);
+						}
 					}}
 				/>
 			)}

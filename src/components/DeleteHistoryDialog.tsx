@@ -5,12 +5,14 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { useModalShield } from "@/lib/shortcuts";
 
 type Props = {
+	/** Deleting a working history, or starting over from a damaged file. */
+	variant?: "delete" | "reset";
 	onCancel: () => void;
 	onConfirm: () => void;
 };
 
 /** Names what deleting history removes and what it keeps, before it is removed. */
-export default function DeleteHistoryDialog({ onCancel, onConfirm }: Props) {
+export default function DeleteHistoryDialog({ variant = "delete", onCancel, onConfirm }: Props) {
 	useModalShield();
 	const { t } = useLanguage();
 	const titleId = useId();
@@ -49,22 +51,22 @@ export default function DeleteHistoryDialog({ onCancel, onConfirm }: Props) {
 					}
 				}}
 			>
-				<h2 id={titleId}>{t("data.delete.title")}</h2>
+				<h2 id={titleId}>{t(`data.${variant}.title`)}</h2>
 				<div id={bodyId} className="dialog-body">
-					<p>{t("data.delete.what")}</p>
-					<p>{t("data.delete.keeps")}</p>
+					<p>{t(`data.${variant}.what`)}</p>
+					<p>{t(`data.${variant}.keeps`)}</p>
 					<p className="dialog-note">
 						<ShieldCheck aria-hidden="true" size={18} />
-						<span>{t("data.delete.effect")}</span>
+						<span>{t(`data.${variant}.effect`)}</span>
 					</p>
 				</div>
 				<div className="dialog-actions">
 					<Button ref={cancel} type="button" variant="outline" onClick={onCancel}>
-						{t("data.delete.cancel")}
+						{t(`data.${variant}.cancel`)}
 					</Button>
 					<Button ref={confirm} type="button" variant="default" onClick={onConfirm}>
 						<Trash2 aria-hidden="true" size={16} />
-						{t("data.delete.confirm")}
+						{t(`data.${variant}.confirm`)}
 					</Button>
 				</div>
 			</div>

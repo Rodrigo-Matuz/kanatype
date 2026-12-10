@@ -4,7 +4,11 @@ import { localProgressStore } from "@/lib/adaptive/storage";
 import { capabilities } from "@/lib/platform";
 import { recordHistory, usePreference } from "@/lib/preferences";
 import { seedBaselinesOnce } from "@/lib/storage/baselines";
-import { openLearningStore, reportDatabaseFailure } from "@/lib/storage/database";
+import {
+	openLearningStore,
+	reportDatabaseFailure,
+	useDatabaseStatus,
+} from "@/lib/storage/database";
 import type { Platform } from "@/lib/storage/learningStore";
 import { createRecorder, type Recorder, type SessionContext } from "@/lib/storage/recorder";
 import { onBeforeUpdate } from "@/lib/update/updater";
@@ -27,6 +31,9 @@ function platform(): Platform {
 export function useLearningRecorder(): HistorySink {
 	const [wanted] = usePreference(recordHistory);
 	const enabled = wanted && capabilities().history;
+	// While the database is unusable nothing is recorded; once it works again (retry, or a new
+	// history after a reset) a fresh recorder takes over, since a stopped one never restarts.
+	const broken = useDatabaseStatus().state === "unavailable";
 	const live = useRef<{ recorder: Recorder | null; context: SessionContext | null }>({
 		recorder: null,
 		context: null,
@@ -40,7 +47,7 @@ export function useLearningRecorder(): HistorySink {
 	});
 
 	useEffect(() => {
-		if (!enabled) return;
+		if (!enabled || broken) return;
 		// What the model knows right now is the "before history" baseline, taken once.
 		const known = localProgressStore().load();
 		openLearningStore()
@@ -60,7 +67,7 @@ export function useLearningRecorder(): HistorySink {
 			live.current.recorder = null;
 			void recorder.dispose();
 		};
-	}, [enabled]);
+	}, [enabled, broken]);
 
 	return sink.current;
 }

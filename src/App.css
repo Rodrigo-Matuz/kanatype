@@ -497,6 +497,7 @@
 .data-body { display: flex; flex-direction: column; gap: 8px; }
 .data-body p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 .data-body a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.data-reason code { font-size: 12px; overflow-wrap: anywhere; color: var(--foreground); }
 .data-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 0; }
 .data-counts div { padding: 10px 12px; border: 1px solid var(--border); background: var(--background); }
 .data-counts dt { color: var(--muted-foreground); font-size: 12px; }

@@ -298,3 +298,37 @@ test("a hundred thousand attempts are written and rolled up in a reasonable time
 	expect((await store.counts()).attempts).toBe(100_000);
 	expect(performance.now() - started).toBeLessThan(15_000);
 });
+
+test("a recovery export keeps the readable sections and names the one that is damaged", async () => {
+	const { store, db } = await setup();
+	await store.record({ sessions: [session()], attempts: [attempt()] });
+	await store.saveBaselines([
+		{ promptKey: "hiragana:あ", seen: 3, lapses: 1, confusions: { o: 1 } },
+	]);
+	const broken = {
+		...db,
+		select: async (sql: string, params?: readonly (string | number | null)[]) => {
+			if (sql.includes("FROM attempts")) throw new Error("database disk image is malformed");
+			return db.select(sql, params);
+		},
+	} as typeof db;
+	const damaged = createLearningStore(broken, { now: () => T0 });
+	await expect(damaged.exportAll()).rejects.toThrow("malformed");
+	const { data, unreadable } = await damaged.exportReadable();
+	expect(unreadable).toEqual(["attempts"]);
+	expect(data.unreadable).toEqual(["attempts"]);
+	expect(data.attempts).toEqual([]);
+	expect(data.sessions).toHaveLength(1);
+	expect(data.baselines).toHaveLength(1);
+	expect(data.dailyTotals).toHaveLength(1);
+	expect(data.schemaVersion).toBe(1);
+});
+
+test("a damaged label value does not stop the export", async () => {
+	const { store, db } = await setup();
+	await store.record({ sessions: [session()], attempts: [attempt({ id: "x" })] });
+	await db.execute("UPDATE attempts SET wrong_labels = 'not json' WHERE id = 'x'");
+	const data = await store.exportAll();
+	expect(data.attempts[0].wrongLabels).toEqual([]);
+	expect(data.unreadable).toBeUndefined();
+});
