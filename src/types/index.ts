@@ -23,5 +23,12 @@ export interface MeaningKanjiItem {
 	kunReadings: readonly string[];
 }
 
+// A hiragana and its katakana counterpart, asked together ("あ ア" has one reading)
+export interface PairItem extends BaseJapaneseItem {
+	type: "pair";
+	hiragana: string;
+	katakana: string;
+}
+
 // Any supported learning item in the application
 export type JapaneseItem = KanaItem | MeaningKanjiItem;
