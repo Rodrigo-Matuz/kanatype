@@ -20,10 +20,6 @@ export type ImportItem = {
 	bytes?: Uint8Array;
 };
 
-/** The failures that choosing another encoding could fix. */
-const fixableByEncoding = (item: ImportItem) =>
-	item.outcome.kind === "failed" && item.outcome.reason === "undecodable";
-
 async function store(
 	library: TextLibrary,
 	key: number,
@@ -114,7 +110,7 @@ export async function reimport(
 	if (!item.bytes) return item;
 	const bytes = item.bytes;
 	if (item.outcome.kind === "added") await library.remove(item.outcome.textId);
-	return store(library, item.key, item.name, decodeAs(bytes, encoding), bytes);
+	const next = await store(library, item.key, item.name, decodeAs(bytes, encoding), bytes);
+	// A reading that failed keeps the bytes, so the learner can try yet another encoding.
+	return next.outcome.kind === "failed" ? { ...next, bytes } : next;
 }
-
-export { fixableByEncoding };

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { ENCODINGS, type Encoding } from "@/lib/textTyping/decode";
 import type { TextLibrary } from "@/lib/textTyping/library";
-import { fixableByEncoding, type ImportItem, importFiles, reimport } from "./importFiles";
+import { type ImportItem, importFiles, reimport } from "./importFiles";
 
 const failureKey = (reason: string) =>
 	(reason === "too-large"
@@ -172,13 +172,12 @@ export default function AddText({ library, onChanged, notify }: Props) {
 									{item.outcome.kind === "failed" &&
 										t(failureKey(item.outcome.reason))}
 								</span>
-								{item.bytes &&
-									(item.outcome.kind !== "failed" || fixableByEncoding(item)) && (
-										<EncodingPicker
-											item={item}
-											onApply={(encoding) => void retry(item, encoding)}
-										/>
-									)}
+								{item.bytes && (
+									<EncodingPicker
+										item={item}
+										onApply={(encoding) => void retry(item, encoding)}
+									/>
+								)}
 							</li>
 						))}
 					</ul>
