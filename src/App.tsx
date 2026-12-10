@@ -16,49 +16,26 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { answerOwners } from "@/lib/adaptive/keys";
 import type { AnswerFormat } from "@/lib/adaptive/model";
 import { pickAdaptive } from "@/lib/adaptive/picker";
-import { type AnswerSettings, parseAnswerSettings } from "@/lib/choices";
+import type { AnswerSettings } from "@/lib/choices";
 import type { JLPTLevel } from "@/lib/jlpt/filter";
+import {
+	answerSettings as answerSettingsPreference,
+	practiceSelection as practiceSelectionPreference,
+	usePreference,
+} from "@/lib/preferences";
 import SettingsPage from "@/pages/Settings";
 import TablePage from "@/pages/Table";
 import type { JapaneseItem, ScriptType } from "@/types";
 
 const allScripts: ScriptType[] = ["hiragana", "katakana", "kanji"];
 const jlptLevels: readonly JLPTLevel[] = [5, 4, 3, 2, 1];
-const defaultSelection: PracticeSelection = { level: 5, scope: "through" };
-
-function savedSelection(): PracticeSelection {
-	try {
-		const saved = JSON.parse(localStorage.getItem("kanatype-practice-selection") ?? "null");
-		// Older versions also saved a `mode` (curated readings vs meanings); it is ignored.
-		if (
-			saved &&
-			[1, 2, 3, 4, 5].includes(saved.level) &&
-			["through", "exact"].includes(saved.scope)
-		) {
-			return { level: saved.level, scope: saved.scope };
-		}
-	} catch {
-		/* Private mode or invalid saved value: use a safe default. */
-	}
-	return defaultSelection;
-}
-
-function savedAnswerSettings(): AnswerSettings {
-	try {
-		return parseAnswerSettings(
-			JSON.parse(localStorage.getItem("kanatype-answer-settings") ?? "null"),
-		);
-	} catch {
-		return parseAnswerSettings(null);
-	}
-}
 
 export default function App() {
 	const { language, t } = useLanguage();
 	const location = useLocation();
 	const [activeScripts, setActiveScripts] = useState<ScriptType[]>(["hiragana"]);
-	const [selection, setSelection] = useState<PracticeSelection>(savedSelection);
-	const [answerSettings, setAnswerSettings] = useState<AnswerSettings>(savedAnswerSettings);
+	const [selection, setSelection] = usePreference(practiceSelectionPreference);
+	const [answerSettings, setAnswerSettings] = usePreference(answerSettingsPreference);
 	const tracker = useProgress();
 	const { toast } = useToast();
 	/** Whether the prompt being shown came from the review/contrast path (kept in progress). */
@@ -72,7 +49,7 @@ export default function App() {
 		[tracker],
 	);
 	const [currentItem, setCurrentItem] = useState<JapaneseItem>(() =>
-		pickNext(getPracticePool(["hiragana"], defaultSelection, language), null),
+		pickNext(getPracticePool(["hiragana"], selection, language), null),
 	);
 	const [completed, setCompleted] = useState(0);
 	const [streak, setStreak] = useState(0);
@@ -120,20 +97,6 @@ export default function App() {
 		},
 		[],
 	);
-	useEffect(() => {
-		try {
-			localStorage.setItem("kanatype-practice-selection", JSON.stringify(selection));
-		} catch {
-			/* Storage may be disabled. */
-		}
-	}, [selection]);
-	useEffect(() => {
-		try {
-			localStorage.setItem("kanatype-answer-settings", JSON.stringify(answerSettings));
-		} catch {
-			/* Storage may be disabled. */
-		}
-	}, [answerSettings]);
 	useEffect(() => {
 		if (location.pathname !== "/" && advanceTimer.current !== null) {
 			clearTimeout(advanceTimer.current);

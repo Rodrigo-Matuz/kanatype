@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { type Preference, readPreference, windowButtons, writePreference } from "./preferences";
+import {
+	answerSettings,
+	type Preference,
+	practiceSelection,
+	readPreference,
+	windowButtons,
+	writePreference,
+} from "./preferences";
 
 function memoryStorage(initial: Record<string, string> = {}) {
 	const values = new Map(Object.entries(initial));
@@ -46,4 +53,35 @@ test("a throwing parser or broken storage falls back to the default", () => {
 	};
 	expect(readPreference(windowButtons, failing)).toBe(true);
 	expect(() => writePreference(windowButtons, false, failing)).not.toThrow();
+});
+
+test("practice selection reads 1.6.1 values, ignores the old mode field and rejects junk", () => {
+	const read = (raw: string) =>
+		readPreference(practiceSelection, memoryStorage({ "kanatype-practice-selection": raw }));
+	expect(read('{"mode":"meaning","level":3,"scope":"exact"}')).toEqual({
+		level: 3,
+		scope: "exact",
+	});
+	expect(read('{"level":9,"scope":"exact"}')).toEqual({ level: 5, scope: "through" });
+	expect(read('{"level":2,"scope":"all"}')).toEqual({ level: 5, scope: "through" });
+	expect(read("not json")).toEqual({ level: 5, scope: "through" });
+	expect(readPreference(practiceSelection, memoryStorage())).toEqual({
+		level: 5,
+		scope: "through",
+	});
+});
+
+test("answer settings round-trip and fall back per field", () => {
+	const storage = memoryStorage({ "kanatype-answer-settings": '{"style":"choice","choices":9}' });
+	expect(readPreference(answerSettings, storage)).toEqual({ style: "choice", choices: 9 });
+	writePreference(answerSettings, { style: "type" as const, choices: 4 as const }, storage);
+	expect(JSON.parse(storage.values.get("kanatype-answer-settings") ?? "")).toEqual({
+		style: "type",
+		choices: 4,
+	});
+	const partial = memoryStorage({ "kanatype-answer-settings": '{"style":"choice","choices":5}' });
+	expect(readPreference(answerSettings, partial).style).toBe("choice");
+	expect(readPreference(answerSettings, partial).choices).toBe(
+		answerSettings.defaultValue.choices,
+	);
 });

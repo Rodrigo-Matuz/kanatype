@@ -1,4 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
+import type { PracticeSelection } from "@/data/practice-pool";
+import { type AnswerSettings, parseAnswerSettings } from "@/lib/choices";
 
 /**
  * Device-local preferences. Every preference is a typed definition (storage key, default, how to
@@ -103,4 +105,39 @@ export const windowButtons: Preference<boolean> = {
 	defaultValue: true,
 	parse: (raw) => raw !== "hidden",
 	serialize: (shown) => (shown ? null : "hidden"),
+};
+
+function parseJson(raw: string | null): unknown {
+	try {
+		return JSON.parse(raw ?? "null");
+	} catch {
+		return null;
+	}
+}
+
+/** Kanji level and scope for practice. */
+export const practiceSelection: Preference<PracticeSelection> = {
+	key: "kanatype-practice-selection",
+	defaultValue: { level: 5, scope: "through" },
+	parse: (raw) => {
+		const saved = parseJson(raw) as Partial<PracticeSelection> | null;
+		// Older versions also saved a `mode` (curated readings vs meanings); it is ignored.
+		if (
+			saved &&
+			[1, 2, 3, 4, 5].includes(saved.level as number) &&
+			["through", "exact"].includes(saved.scope as string)
+		) {
+			return { level: saved.level, scope: saved.scope } as PracticeSelection;
+		}
+		return { level: 5, scope: "through" };
+	},
+	serialize: (value) => JSON.stringify(value),
+};
+
+/** Typing or multiple choice, and the number of choices. */
+export const answerSettings: Preference<AnswerSettings> = {
+	key: "kanatype-answer-settings",
+	defaultValue: parseAnswerSettings(null),
+	parse: (raw) => parseAnswerSettings(parseJson(raw)),
+	serialize: (value) => JSON.stringify(value),
 };
