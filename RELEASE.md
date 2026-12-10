@@ -1,5 +1,6 @@
 ## New
 
+- **Keyboard hints you can hide.** Hints about keyboard shortcuts (hold Tab, number keys, Enter) never show on phones and tablets, and Settings has a switch to hide them on a computer too. The shortcuts keep working.
 - **Paired kana.** With Hiragana and Katakana both on, choose Mixed (as before) or Paired, which shows each hiragana next to its katakana. Answer with the reading; a correct pair counts for both scripts.
 - **Zoom on the desktop app.** Five zoom levels in Settings (level 2 is the usual size), also with Ctrl and + / −, and Ctrl+0 to reset. Your choice is remembered.
 - **Hold Tab to peek at the hint.** In typing mode on a computer, holding Tab shows the hint and releasing hides it, without leaving the answer field. Shift+Enter skips the question.

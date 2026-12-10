@@ -152,6 +152,17 @@ export const autoUpdateCheck: Preference<boolean> = {
 	serialize: (on) => (on ? null : "off"),
 };
 
+/**
+ * Whether hints about keyboard shortcuts are shown (default: yes). They never show on touch
+ * screens, whatever this says: there is no keyboard to use them with.
+ */
+export const keyboardHints: Preference<boolean> = {
+	key: "kanatype-keyboard-hints",
+	defaultValue: true,
+	parse: (raw) => raw !== "off",
+	serialize: (on) => (on ? null : "off"),
+};
+
 /** The desktop zoom level, 1 to 5 (level 2 is the normal size). */
 export const zoomLevel: Preference<ZoomLevel> = {
 	key: "kanatype-zoom",

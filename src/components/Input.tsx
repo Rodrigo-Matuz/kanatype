@@ -2,6 +2,7 @@ import { ArrowRight, Eye, SkipForward } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
+import { useKeyboardHints } from "@/hooks/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
 import { touchFirst } from "@/lib/platform";
@@ -33,6 +34,7 @@ export default function Input({
 	onHint,
 }: Props) {
 	const { language, t } = useLanguage();
+	const hints = useKeyboardHints();
 	const meaningQuestion = currentItem.type === "kanji" && currentItem.question === "meaning";
 	const meanings = getLocalizedMeanings(currentItem, language);
 	const hint =
@@ -133,7 +135,7 @@ export default function Input({
 	}
 
 	return (
-		<div className="answer-area">
+		<div className="answer-area" data-hints={hints ? "on" : "off"}>
 			<form onSubmit={checkAnswer} className="answer-form">
 				<label htmlFor="romaji-answer" className="answer-label">
 					{t("answer.label")}{" "}
@@ -175,7 +177,7 @@ export default function Input({
 					</Button>
 				</div>
 			</form>
-			<p className="answer-shortcuts">{t("answer.shortcuts")}</p>
+			{hints && <p className="answer-shortcuts">{t("answer.shortcuts")}</p>}
 			<div className="answer-meta">
 				<output
 					id="answer-feedback"

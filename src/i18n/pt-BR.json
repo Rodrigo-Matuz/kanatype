@@ -203,5 +203,8 @@
 	"practice.kanaMode.paired": "Em pares",
 	"practice.kanaMode.mixedLabel": "Misto: hiragana e katakana, um caractere de cada vez",
 	"practice.kanaMode.pairedLabel": "Em pares: cada hiragana junto com seu katakana",
-	"tips.pairedKana": "Com hiragana e katakana ativos, escolha Em pares para ver cada hiragana ao lado do seu katakana."
+	"tips.pairedKana": "Com hiragana e katakana ativos, escolha Em pares para ver cada hiragana ao lado do seu katakana.",
+	"choice.feedback.idleTap": "Toque em uma opção.",
+	"settings.keyboardHints.title": "Dicas de teclado",
+	"settings.keyboardHints.description": "Mostra dicas sobre atalhos de teclado, como segurar Tab para espiar a dica. Os atalhos continuam funcionando com isto desligado."
 }

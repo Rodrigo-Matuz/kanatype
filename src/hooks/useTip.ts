@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { capabilities, touchFirst } from "@/lib/platform";
+import { useKeyboardHints } from "@/hooks/useKeyboardHints";
+import { capabilities } from "@/lib/platform";
 import { newTipHistory, pickTip, type Tip, type TipHistory, tips } from "@/lib/tips";
 
 /** What was shown this session, shared so a tip is not repeated when the page remounts. */
@@ -13,7 +14,10 @@ export const TIP_ROTATION_MS = 60_000;
  * while `paused` is true. The tip text is not announced to screen readers when it changes.
  */
 export function useTip(paused: boolean, rotationMs = TIP_ROTATION_MS): Tip | null {
-	const context = useRef({ capabilities: capabilities(), touch: touchFirst() });
+	// Shortcut tips follow the keyboard-hint setting; `touch` means "no keyboard hints".
+	const hints = useKeyboardHints();
+	const context = useRef({ capabilities: capabilities(), touch: !hints });
+	context.current.touch = !hints;
 	const [tip, setTip] = useState<Tip | null>(() =>
 		pickTip(tips, context.current, sessionHistory),
 	);

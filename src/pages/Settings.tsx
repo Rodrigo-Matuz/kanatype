@@ -14,9 +14,10 @@ import { useZoomRequest } from "@/hooks/useZoom";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Language, languageName, languages } from "@/i18n/translation";
 import { openExternal } from "@/lib/openExternal";
-import { capabilities } from "@/lib/platform";
+import { capabilities, touchFirst } from "@/lib/platform";
 import {
 	autoUpdateCheck,
+	keyboardHints,
 	usePreference,
 	windowButtons as windowButtonsPreference,
 	zoomFactorsDev,
@@ -97,6 +98,7 @@ export default function SettingsPage({ onResetProgress }: Props) {
 	const { theme, setTheme } = useTheme();
 	const { updater, state } = useUpdate();
 	const [autoCheck, setAutoCheck] = usePreference(autoUpdateCheck);
+	const [hintsWanted, setHintsWanted] = usePreference(keyboardHints);
 	const [windowButtons, setWindowButtons] = usePreference(windowButtonsPreference);
 	const { toast, show } = useToast();
 	const zoom = useZoomRequest(show);
@@ -228,6 +230,31 @@ export default function SettingsPage({ onResetProgress }: Props) {
 								</span>
 								<span aria-hidden="true">
 									{t(windowButtons ? "settings.on" : "settings.off")}
+								</span>
+							</button>
+						</Setting>
+					)}
+
+					{!touchFirst() && (
+						<Setting
+							title={t("settings.keyboardHints.title")}
+							description={<p>{t("settings.keyboardHints.description")}</p>}
+							{...ids("hints")}
+						>
+							<button
+								type="button"
+								role="switch"
+								className="setting-switch"
+								aria-checked={hintsWanted}
+								aria-labelledby={`${id}-hints`}
+								aria-describedby={`${id}-hints-text`}
+								onClick={() => setHintsWanted(!hintsWanted)}
+							>
+								<span className="setting-switch-track" aria-hidden="true">
+									<span className="setting-switch-thumb" />
+								</span>
+								<span aria-hidden="true">
+									{t(hintsWanted ? "settings.on" : "settings.off")}
 								</span>
 							</button>
 						</Setting>

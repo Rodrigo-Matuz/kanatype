@@ -15,12 +15,15 @@ const keys = [
 	"Node",
 	"Event",
 	"IS_REACT_ACT_ENVIRONMENT",
+	"matchMedia",
 ] as const;
 const person = curriculumKanji.find((item) => item.kanji === "人");
 if (!person) throw new Error("Missing 人");
 const item: JapaneseItem = person;
 
-async function render() {
+type Setup = { hints?: "off"; touch?: boolean };
+
+async function render(setup: Setup = {}) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = keys.map((key) => [key, scope[key]] as const);
 	const window = new Window({ url: "http://localhost/#/" });
@@ -33,7 +36,9 @@ async function render() {
 		Node: window.Node,
 		Event: window.Event,
 		IS_REACT_ACT_ENVIRONMENT: true,
+		matchMedia: () => ({ matches: setup.touch === true }),
 	});
+	if (setup.hints) window.localStorage.setItem("kanatype-keyboard-hints", setup.hints);
 	const calls = { hint: 0, skip: 0, correct: 0, wrong: [] as string[] };
 	const { createRoot } = await import("react-dom/client");
 	const host = globalThis.document.createElement("div");
@@ -151,6 +156,32 @@ test("the shortcut explanation is shown for keyboard users", async () => {
 		expect(ui.host.querySelector(".answer-shortcuts")?.textContent).toBe(
 			"Hold Tab to peek at the hint · Shift+Enter to skip",
 		);
+	} finally {
+		await ui.cleanup();
+	}
+});
+
+test("the shortcut explanation is hidden on touch screens and when keyboard hints are off", async () => {
+	for (const setup of [{ touch: true }, { hints: "off" as const }]) {
+		const ui = await render(setup);
+		try {
+			expect(ui.host.querySelector(".answer-shortcuts")).toBeNull();
+			expect(ui.host.querySelector(".answer-area")?.getAttribute("data-hints")).toBe("off");
+		} finally {
+			await ui.cleanup();
+		}
+	}
+});
+
+test("hiding the hints does not turn the shortcuts off", async () => {
+	const ui = await render({ hints: "off" });
+	try {
+		await ui.press("keydown", { key: "Tab" });
+		expect(ui.feedback()).toContain("person");
+		await ui.press("keyup", { key: "Tab" });
+		const skip = await ui.press("keydown", { key: "Enter", shiftKey: true });
+		expect(skip.defaultPrevented).toBe(true);
+		expect(ui.calls.skip).toBe(1);
 	} finally {
 		await ui.cleanup();
 	}

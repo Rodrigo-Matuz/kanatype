@@ -203,5 +203,8 @@
 	"practice.kanaMode.paired": "Paired",
 	"practice.kanaMode.mixedLabel": "Mixed: hiragana and katakana, one character at a time",
 	"practice.kanaMode.pairedLabel": "Paired: each hiragana shown with its katakana",
-	"tips.pairedKana": "With hiragana and katakana both on, choose Paired to see each hiragana next to its katakana."
+	"tips.pairedKana": "With hiragana and katakana both on, choose Paired to see each hiragana next to its katakana.",
+	"choice.feedback.idleTap": "Tap an option.",
+	"settings.keyboardHints.title": "Keyboard hints",
+	"settings.keyboardHints.description": "Show hints about keyboard shortcuts, like holding Tab to peek at the hint. The shortcuts keep working when this is off."
 }

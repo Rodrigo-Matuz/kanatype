@@ -1,6 +1,7 @@
 import { SkipForward } from "lucide-react";
 import { type CSSProperties, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useKeyboardHints } from "@/hooks/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Progress } from "@/lib/adaptive/model";
 import { buildChoices, type ChoiceCount, choiceColumns } from "@/lib/choices";
@@ -29,6 +30,7 @@ export default function ChoiceAnswer({
 	onWrong,
 }: Props) {
 	const { language, t } = useLanguage();
+	const hints = useKeyboardHints();
 	const meaningQuestion = currentItem.type === "kanji" && currentItem.question === "meaning";
 	// Options are fixed per mount; the parent keys this component by question and grid size.
 	const [choices] = useState(() =>
@@ -68,10 +70,12 @@ export default function ChoiceAnswer({
 		? t("answer.feedback.correct")
 		: wrong.size > 0
 			? t("answer.feedback.wrong")
-			: t("choice.feedback.idle", { count: choices.length });
+			: hints
+				? t("choice.feedback.idle", { count: choices.length })
+				: t("choice.feedback.idleTap");
 
 	return (
-		<div className="answer-area choice-area">
+		<div className="answer-area choice-area" data-hints={hints ? "on" : "off"}>
 			<fieldset className="choice-fieldset">
 				<legend className="answer-label">
 					{t("choice.label")}{" "}
