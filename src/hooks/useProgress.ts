@@ -24,8 +24,12 @@ type Question = {
 	hinted: boolean;
 	review: boolean;
 	shownAs: ShownAs | undefined;
+	timing: Timing | null;
 	done: boolean;
 };
+
+/** How long the question took, with the time the page was hidden left out. */
+export type Timing = { responseMs: number | null; activeMs: number };
 
 export type ProgressTracker = {
 	/** Current progress snapshot (read by the adaptive picker and distractor builder). */
@@ -34,7 +38,7 @@ export type ProgressTracker = {
 	begin(item: JapaneseItem, review?: boolean, shownAs?: ShownAs): void;
 	wrong(answer: string, format: AnswerFormat, partners: readonly string[]): void;
 	hint(): void;
-	end(outcome: "correct" | "skipped", format: AnswerFormat): void;
+	end(outcome: "correct" | "skipped", format: AnswerFormat, timing?: Timing): void;
 	reset(): void;
 };
 
@@ -47,7 +51,11 @@ const defaultStore = localProgressStore();
 export function useProgress(
 	store: ProgressStore = defaultStore,
 	now: () => number = Date.now,
+	/** Told about every finished question, after the model has it (the history recorder). */
+	onResult?: (result: QuestionResult) => void,
 ): ProgressTracker {
+	const resultSink = useRef(onResult);
+	resultSink.current = onResult;
 	const state = useRef<{
 		progress: Progress;
 		question: Question | null;
@@ -77,10 +85,17 @@ export function useProgress(
 				partners: [...question.partners],
 				at: now(),
 				shownAs: question.shownAs,
+				responseMs: question.timing?.responseMs ?? null,
+				activeMs: question.timing?.activeMs ?? 0,
 				credits: scriptCredits(question.item),
 			};
 			s.progress = recordResult(s.progress, result);
 			save();
+			try {
+				resultSink.current?.(result);
+			} catch {
+				/* Recording history must never get in the way of practice. */
+			}
 		};
 		tracker.current = {
 			progress: () => s.progress,
@@ -95,6 +110,7 @@ export function useProgress(
 					hinted: false,
 					review,
 					shownAs,
+					timing: null,
 					done: false,
 				};
 			},
@@ -108,8 +124,11 @@ export function useProgress(
 			hint() {
 				if (s.question && !s.question.done) s.question.hinted = true;
 			},
-			end(outcome, format) {
-				if (s.question && !s.question.done) s.question.format ??= format;
+			end(outcome, format, timing) {
+				if (s.question && !s.question.done) {
+					s.question.format ??= format;
+					if (timing) s.question.timing = timing;
+				}
 				finish(outcome, format);
 			},
 			reset() {

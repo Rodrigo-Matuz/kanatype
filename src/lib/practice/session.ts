@@ -39,6 +39,8 @@ export type SessionState = {
 	review: boolean;
 	/** A hint was used on the current prompt. */
 	hinted: boolean;
+	/** Active time from showing the prompt to the first answer or skip; null until then. */
+	responseMs: number | null;
 	/** Correct answers this session. */
 	completed: number;
 	streak: number;
@@ -53,8 +55,8 @@ export type SessionState = {
 };
 
 export type SessionEvent =
-	| { type: "correct" }
-	| { type: "wrong" }
+	| { type: "correct"; at?: number }
+	| { type: "wrong"; at?: number }
 	| { type: "hint" }
 	| { type: "skip"; at: number }
 	| { type: "advance"; at: number }
@@ -91,6 +93,7 @@ export function startSession(start: SessionStart, deps: SessionDeps): SessionSta
 		current: item,
 		review,
 		hinted: false,
+		responseMs: null,
 		completed: 0,
 		streak: 0,
 		pendingAdvance: false,
@@ -118,6 +121,7 @@ function showNext(
 		current: item,
 		review,
 		hinted: false,
+		responseMs: null,
 		pendingAdvance: false,
 		shownAt: at,
 		hiddenMs: 0,
@@ -129,6 +133,12 @@ const sameItem = (a: JapaneseItem, b: JapaneseItem): boolean =>
 	a.type === b.type &&
 	promptText(a) === promptText(b) &&
 	(a.type !== "kanji" || a.question === (b as typeof a).question);
+
+/** The time to the first answer: kept once set, taken from `at` when this is the first. */
+function firstAnswer(state: SessionState, at: number | undefined): number | null {
+	if (state.responseMs !== null || at === undefined) return state.responseMs;
+	return activeMs(state, at);
+}
 
 export function reduceSession(
 	state: SessionState,
@@ -144,9 +154,10 @@ export function reduceSession(
 				completed: state.completed + 1,
 				streak: state.streak + 1,
 				pendingAdvance: true,
+				responseMs: firstAnswer(state, event.at),
 			};
 		case "wrong":
-			return { ...state, streak: 0 };
+			return { ...state, streak: 0, responseMs: firstAnswer(state, event.at) };
 		case "hint":
 			return state.hinted ? state : { ...state, hinted: true };
 		case "skip":

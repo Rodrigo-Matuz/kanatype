@@ -60,6 +60,9 @@ export type QuestionResult = {
 	at: number;
 	/** What was on screen: one script, a pair, or one of two scripts drawn from a mixed pool. */
 	shownAs?: ShownAs;
+	/** Active time (hidden time left out) until the first answer, and until the question ended. */
+	responseMs?: number | null;
+	activeMs?: number;
 	/** Other prompts this answer also counts for, and how much (a pair credits its two scripts). */
 	credits?: readonly PromptCredit[];
 };

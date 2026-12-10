@@ -1,0 +1,191 @@
+import { afterEach, expect, test } from "bun:test";
+import { Window } from "happy-dom";
+import { act } from "react";
+import { MemoryRouter } from "react-router-dom";
+import App from "./App";
+import { getDataByTypes } from "./data";
+import { LanguageProvider } from "./i18n/LanguageProvider";
+import { databaseStatus, openLearningStore, resetDatabaseForTests } from "./lib/storage/database";
+import { openTestDriver } from "./lib/storage/testDriver";
+
+const browserGlobals = [
+	"window",
+	"document",
+	"navigator",
+	"localStorage",
+	"HTMLElement",
+	"Node",
+	"Event",
+	"IS_REACT_ACT_ENVIRONMENT",
+	"isTauri",
+] as const;
+
+afterEach(() => resetDatabaseForTests());
+
+/** Runs the app as the Android app (Tauri, no window buttons) with history on or off, then unmounts it. */
+async function practice(options: {
+	history: boolean;
+	open?: () => Promise<ReturnType<typeof openTestDriver>>;
+	script?: (host: HTMLElement, window: Window) => Promise<void>;
+}) {
+	const scope = globalThis as unknown as Record<string, unknown>;
+	const saved = browserGlobals.map((key) => [key, scope[key]] as const);
+	const window = new Window({
+		url: "http://localhost/#/",
+		settings: { navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) KanataTypeTest" } },
+	});
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+		isTauri: true,
+	});
+	if (options.history) window.localStorage.setItem("kanatype-record-history", "on");
+	const db = openTestDriver();
+	if (options.open !== undefined) {
+		await openLearningStore(options.open);
+	} else {
+		await openLearningStore(async () => db);
+	}
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	try {
+		await act(async () => {
+			root.render(
+				<LanguageProvider>
+					<MemoryRouter>
+						<App />
+					</MemoryRouter>
+				</LanguageProvider>,
+			);
+		});
+		await options.script?.(host, window);
+	} finally {
+		await act(async () => root.unmount());
+		// Disposing the recorder flushes asynchronously.
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		window.happyDOM.cancelAsync();
+		for (const [key, value] of saved) {
+			if (value === undefined) delete scope[key];
+			else scope[key] = value;
+		}
+	}
+	return db;
+}
+
+async function type(host: HTMLElement, window: Window, answer: string) {
+	const input = host.querySelector<HTMLInputElement>("#romaji-answer");
+	const form = host.querySelector(".answer-form");
+	if (!input || !form) throw new Error("Missing answer form");
+	await act(async () => {
+		Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set?.call(
+			input,
+			answer,
+		);
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+	});
+	await act(async () => {
+		form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+	});
+}
+
+const readingOnScreen = (host: HTMLElement) => {
+	const glyph = host.querySelector(".character-glyph")?.textContent;
+	const kana = getDataByTypes(["hiragana"]).find((item) => item.kana === glyph);
+	if (!kana) throw new Error("Unknown glyph");
+	return { kana, glyph };
+};
+
+test("history off (the default): answering writes nothing", async () => {
+	const db = await practice({
+		history: false,
+		script: async (host, window) => {
+			await type(host, window, readingOnScreen(host).kana.romaji);
+		},
+	});
+	for (const table of ["sessions", "attempts", "rollups_daily"]) {
+		expect(Number((await db.select(`SELECT COUNT(*) AS n FROM ${table}`))[0].n)).toBe(0);
+	}
+});
+
+test("history on: a wrong try then the right answer is one attempt with its details", async () => {
+	let glyph = "";
+	const db = await practice({
+		history: true,
+		script: async (host, window) => {
+			const shown = readingOnScreen(host);
+			glyph = shown.glyph ?? "";
+			await type(host, window, "zzz");
+			await type(host, window, shown.kana.romaji);
+		},
+	});
+	// Setup opened the database through the memoised driver, so the same rows are visible here.
+	const attempts = await db.select("SELECT * FROM attempts");
+	expect(attempts).toHaveLength(1);
+	expect(attempts[0]).toMatchObject({
+		prompt_key: `hiragana:${glyph}`,
+		shown_as: "hiragana",
+		format: "type",
+		outcome: "correct",
+		first_try: 0,
+		wrong_count: 1,
+		wrong_labels: '["zzz"]',
+		hinted: 0,
+	});
+	expect(Number(attempts[0].response_ms)).toBeGreaterThanOrEqual(0);
+	const [session] = await db.select("SELECT * FROM sessions");
+	expect(session).toMatchObject({
+		kind: "practice",
+		scripts: "hiragana",
+		kana_mode: "mixed",
+		format: "type",
+		jlpt_level: 5,
+		jlpt_scope: "through",
+		language: "en",
+		platform: "android",
+		answered: 1,
+		first_try_correct: 0,
+	});
+	expect(attempts[0].session_id).toBe(session.id);
+	const [day] = await db.select("SELECT answered, first_try_correct FROM rollups_daily");
+	expect(day).toEqual({ answered: 1, first_try_correct: 0 });
+});
+
+test("history on: a skip is recorded as skipped", async () => {
+	const db = await practice({
+		history: true,
+		script: async (host) => {
+			const skip = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
+				button.textContent?.includes("Skip"),
+			);
+			if (!skip) throw new Error("Missing skip");
+			await act(async () => skip.click());
+		},
+	});
+	const attempts = await db.select("SELECT outcome, first_try FROM attempts");
+	expect(attempts).toEqual([{ outcome: "skipped", first_try: 0 }]);
+});
+
+test("history on but the database cannot be opened: practice still works and says so", async () => {
+	let counted = "";
+	await practice({
+		history: true,
+		open: async () => {
+			throw new Error("unable to open database file");
+		},
+		script: async (host, window) => {
+			await type(host, window, readingOnScreen(host).kana.romaji);
+			counted = host.textContent ?? "";
+		},
+	});
+	expect(counted).toContain("1 answered");
+	const status = databaseStatus();
+	expect(status.state).toBe("unavailable");
+});

@@ -18,10 +18,12 @@ import { capabilities, touchFirst } from "@/lib/platform";
 import {
 	autoUpdateCheck,
 	keyboardHints,
+	recordHistory,
 	usePreference,
 	windowButtons as windowButtonsPreference,
 	zoomFactorsDev,
 } from "@/lib/preferences";
+import { useDatabaseStatus } from "@/lib/storage/database";
 import { parseFactors, percentLabel, ZOOM_LEVELS } from "@/lib/zoom";
 import packageJson from "../../package.json";
 
@@ -99,6 +101,8 @@ export default function SettingsPage({ onResetProgress }: Props) {
 	const { updater, state } = useUpdate();
 	const [autoCheck, setAutoCheck] = usePreference(autoUpdateCheck);
 	const [hintsWanted, setHintsWanted] = usePreference(keyboardHints);
+	const [recording, setRecording] = usePreference(recordHistory);
+	const database = useDatabaseStatus();
 	const [windowButtons, setWindowButtons] = usePreference(windowButtonsPreference);
 	const { toast, show } = useToast();
 	const zoom = useZoomRequest(show);
@@ -259,6 +263,41 @@ export default function SettingsPage({ onResetProgress }: Props) {
 							</button>
 						</Setting>
 					)}
+
+					<Setting
+						title={t("settings.history.title")}
+						description={
+							<>
+								<p>{t("settings.history.description")}</p>
+								{!capabilities().history && <p>{t("settings.history.browser")}</p>}
+								{capabilities().history &&
+									recording &&
+									database.state === "unavailable" && (
+										<output>{t("settings.history.unavailable")}</output>
+									)}
+							</>
+						}
+						{...ids("history")}
+					>
+						{capabilities().history && (
+							<button
+								type="button"
+								role="switch"
+								className="setting-switch"
+								aria-checked={recording}
+								aria-labelledby={`${id}-history`}
+								aria-describedby={`${id}-history-text`}
+								onClick={() => setRecording(!recording)}
+							>
+								<span className="setting-switch-track" aria-hidden="true">
+									<span className="setting-switch-thumb" />
+								</span>
+								<span aria-hidden="true">
+									{t(recording ? "settings.on" : "settings.off")}
+								</span>
+							</button>
+						)}
+					</Setting>
 
 					<Setting
 						title={t("settings.progress.title")}

@@ -207,5 +207,9 @@
 	"choice.feedback.idleTap": "Tap an option.",
 	"settings.keyboardHints.title": "Keyboard hints",
 	"settings.keyboardHints.description": "Show hints about keyboard shortcuts, like holding Tab to peek at the hint. The shortcuts keep working when this is off.",
-	"practice.prompt.label": "Prompt"
+	"practice.prompt.label": "Prompt",
+	"settings.history.title": "Record practice history",
+	"settings.history.description": "Keeps a private record of your answers on this device (when, which character, right or wrong, how long it took) so you can see your progress over time. Off by default. Nothing leaves your device, and you can turn it off at any time.",
+	"settings.history.browser": "Available in the desktop and Android apps, not in the browser.",
+	"settings.history.unavailable": "History can't be saved on this device right now. Practice is not affected."
 }

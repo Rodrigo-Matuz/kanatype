@@ -15,6 +15,7 @@ There are no accounts, no analytics and no tracking.
 | `theme` | Light, dark or system | `next-themes` (`src/components/theme-provider.tsx`) |
 | `kanatype-window-buttons` | Whether the desktop window buttons are shown | `src/lib/preferences.ts` |
 | `kanatype-auto-update` | Whether the app checks for updates by itself (absent means yes) | `src/lib/preferences.ts` |
+| `kanatype-record-history` | Whether practice is recorded in the history database (absent means no; see the database section below) | `src/lib/preferences.ts` |
 | `kanatype-keyboard-hints` | Whether hints about keyboard shortcuts are shown (absent means shown; never shown on touch screens) | `src/lib/preferences.ts` |
 | `kanatype-kana-mode` | Whether hiragana and katakana are practised mixed or as pairs (absent means mixed) | `src/lib/preferences.ts` |
 | `kanatype-zoom` | The desktop zoom level, 1 to 5 (absent means the normal size) | `src/lib/preferences.ts` |

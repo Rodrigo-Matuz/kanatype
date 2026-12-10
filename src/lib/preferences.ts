@@ -163,6 +163,17 @@ export const keyboardHints: Preference<boolean> = {
 	serialize: (on) => (on ? null : "off"),
 };
 
+/**
+ * Whether answers are recorded in the local history database (default: no). Nothing is written
+ * to the database while this is off.
+ */
+export const recordHistory: Preference<boolean> = {
+	key: "kanatype-record-history",
+	defaultValue: false,
+	parse: (raw) => raw === "on",
+	serialize: (on) => (on ? "on" : null),
+};
+
 /** The desktop zoom level, 1 to 5 (level 2 is the normal size). */
 export const zoomLevel: Preference<ZoomLevel> = {
 	key: "kanatype-zoom",

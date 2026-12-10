@@ -7,6 +7,7 @@ import type { AnswerSettings } from "@/lib/choices";
 import { formatOf, type KanaMode } from "@/lib/practice/modes";
 import {
 	ADVANCE_DELAY_MS,
+	activeMs,
 	activityOf,
 	questionKeyOf,
 	reduceSession,
@@ -23,6 +24,7 @@ import {
 	usePreference,
 } from "@/lib/preferences";
 import type { ScriptType } from "@/types";
+import type { HistorySink } from "./useLearningRecorder";
 import type { ProgressTracker } from "./useProgress";
 
 const allScripts: ScriptType[] = ["hiragana", "katakana", "kanji"];
@@ -33,7 +35,11 @@ const allScripts: ScriptType[] = ["hiragana", "katakana", "kanji"];
  * page visibility. It lives above the routes, so the session survives a visit to Settings.
  * `onPractice` is whether the practice page is on screen.
  */
-export function usePracticeSession(tracker: ProgressTracker, onPractice: boolean) {
+export function usePracticeSession(
+	tracker: ProgressTracker,
+	onPractice: boolean,
+	history?: Pick<HistorySink, "setContext">,
+) {
 	const { language } = useLanguage();
 	const [selection, setSelection] = usePreference(practiceSelectionPreference);
 	const [answerSettings, setAnswerSettings] = usePreference(answerSettingsPreference);
@@ -67,6 +73,27 @@ export function usePracticeSession(tracker: ProgressTracker, onPractice: boolean
 		[deps],
 	);
 	const current = state.current;
+
+	// What a history session would start with, kept current for the recorder.
+	const scriptList = current.scripts.join(",");
+	useEffect(() => {
+		history?.setContext({
+			scripts: scriptList,
+			kanaMode,
+			format,
+			jlptLevel: selection.level,
+			jlptScope: selection.scope,
+			language,
+		});
+	}, [history, scriptList, kanaMode, format, selection.level, selection.scope, language]);
+
+	/** How long the prompt has been in front of the learner, and until their first answer. */
+	const timing = () => {
+		const live = state.current;
+		if (live === null) return undefined;
+		const active = activeMs(live, Date.now());
+		return { responseMs: live.responseMs ?? active, activeMs: active };
+	};
 
 	const shownAs = shownAsOf(current);
 	useEffect(() => {
@@ -149,16 +176,16 @@ export function usePracticeSession(tracker: ProgressTracker, onPractice: boolean
 
 		onCorrect() {
 			if (state.current?.pendingAdvance) return;
-			tracker.end("correct", format);
-			dispatch({ type: "correct" });
+			tracker.end("correct", format, timing());
+			dispatch({ type: "correct", at: Date.now() });
 		},
 		onSkip() {
-			tracker.end("skipped", format);
+			tracker.end("skipped", format, timing());
 			dispatch({ type: "skip", at: Date.now() });
 		},
 		onWrong(answer: string) {
 			tracker.wrong(answer, format, answerOwners(answer, current.current, pool, language));
-			dispatch({ type: "wrong" });
+			dispatch({ type: "wrong", at: Date.now() });
 		},
 		onHint() {
 			tracker.hint();

@@ -207,5 +207,9 @@
 	"choice.feedback.idleTap": "Toque em uma opção.",
 	"settings.keyboardHints.title": "Dicas de teclado",
 	"settings.keyboardHints.description": "Mostra dicas sobre atalhos de teclado, como segurar Tab para espiar a dica. Os atalhos continuam funcionando com isto desligado.",
-	"practice.prompt.label": "Pergunta"
+	"practice.prompt.label": "Pergunta",
+	"settings.history.title": "Registrar o histórico de prática",
+	"settings.history.description": "Guarda um registro privado das suas respostas neste dispositivo (quando, qual caractere, certo ou errado, quanto tempo levou) para você acompanhar seu progresso ao longo do tempo. Desligado por padrão. Nada sai do seu dispositivo, e você pode desligar quando quiser.",
+	"settings.history.browser": "Disponível nos aplicativos de computador e Android, não no navegador.",
+	"settings.history.unavailable": "Não foi possível salvar o histórico neste dispositivo agora. A prática não é afetada."
 }

@@ -2,6 +2,7 @@ import "@/App.css";
 
 import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
+import { useLearningRecorder } from "@/hooks/useLearningRecorder";
 import { usePracticeSession } from "@/hooks/usePracticeSession";
 import { useProgress } from "@/hooks/useProgress";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -12,9 +13,10 @@ import TablePage from "@/pages/Table";
 export default function App() {
 	const { t } = useLanguage();
 	const location = useLocation();
-	const tracker = useProgress();
+	const history = useLearningRecorder();
+	const tracker = useProgress(undefined, undefined, history.record);
 	// Above the routes, so a visit to Settings keeps the session going.
-	const session = usePracticeSession(tracker, location.pathname === "/");
+	const session = usePracticeSession(tracker, location.pathname === "/", history);
 
 	useEffect(() => {
 		document.title = t("app.title");

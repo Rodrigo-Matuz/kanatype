@@ -1,5 +1,6 @@
 ## New
 
+- **Optional practice history.** In the desktop and Android apps, Settings has a new switch, off by default, that keeps a private record of your answers on your device (when, which character, right or wrong, how long it took) in a local database. Nothing is sent anywhere, and the privacy page lists every field. Results pages that use it come later.
 - **A wider layout for big windows.** From about 1100 pixels wide, the practice page puts the prompt on the left and the controls, answer and counts on the right, using the room instead of leaving it empty. Narrower windows, phones and zoomed-in windows keep the single column.
 - **Keyboard hints you can hide.** Hints about keyboard shortcuts (hold Tab, number keys, Enter) never show on phones and tablets, and Settings has a switch to hide them on a computer too. The shortcuts keep working.
 - **Paired kana.** With Hiragana and Katakana both on, choose Mixed (as before) or Paired, which shows each hiragana next to its katakana. Answer with the reading; a correct pair counts for both scripts.
