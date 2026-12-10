@@ -188,5 +188,7 @@
 	"tips.missedIsLearning": "Cada caractere que você erra é um que você está prestes a aprender.",
 	"tips.support": "O KanataType é gratuito e de código aberto. Você pode apoiá-lo em Configurações, em Sobre.",
 	"tips.contribute": "Encontrou um erro ou tem uma ideia? Relate no GitHub, em Configurações, em Sobre.",
-	"tips.label": "Dica"
+	"tips.label": "Dica",
+	"answer.shortcuts": "Segure Tab para espiar a dica · Shift+Enter para pular",
+	"tips.tabHint": "No modo de digitação, segure Tab para espiar a dica sem sair do campo."
 }

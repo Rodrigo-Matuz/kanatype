@@ -499,3 +499,6 @@
 
 .footer-tip { display: flex; align-items: baseline; justify-content: center; gap: 10px; max-width: 760px; margin: 0; text-align: left; line-height: 1.5; }
 .footer-tip-label { flex: none; color: var(--red-text); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+
+.answer-shortcuts { margin: 6px 0 0; color: var(--muted-foreground); font-size: 11px; }
+@media (pointer: coarse) { .answer-shortcuts { display: none; } }

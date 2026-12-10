@@ -25,6 +25,7 @@ const tip = (id: string, kind: TipKind, extra: Partial<Tip> = {}): Tip => ({
 });
 
 export const tips: readonly Tip[] = [
+	tip("tabHint", "usage", { pointer: "fine" }),
 	tip("choiceDigits", "usage", { pointer: "fine" }),
 	tip("choiceMode", "usage"),
 	tip("levels", "usage"),

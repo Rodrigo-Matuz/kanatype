@@ -1,5 +1,6 @@
 ## New
 
+- **Hold Tab to peek at the hint.** In typing mode on a computer, holding Tab shows the hint and releasing hides it, without leaving the answer field. Shift+Enter skips the question.
 - **Tips in the footer.** The practice page footer shows short tips, learning advice and encouragement instead of the GitHub link (now in Settings, under About). A new tip appears now and then; supporting the project is mentioned at most once per session.
 - **About in Settings.** Links to the project on GitHub, bug reports and ideas, the data sources and licenses, and supporting the project.
 - **Update checks you control.** Settings has a switch for checking for updates when the app starts, and a Check now button.

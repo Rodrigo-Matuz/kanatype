@@ -19,7 +19,7 @@ export type ShortcutOptions = {
 };
 
 /** Return true when the event was handled: lower layers then do not see it. */
-export type ShortcutHandler = (event: KeyboardEvent) => boolean | undefined;
+export type ShortcutHandler = (event: KeyboardEvent) => boolean | undefined | void;
 
 type Entry = ShortcutOptions & { handler: ShortcutHandler };
 type EventTargetLike = Pick<EventTarget, "addEventListener" | "removeEventListener">;

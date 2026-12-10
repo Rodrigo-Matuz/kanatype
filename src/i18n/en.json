@@ -188,5 +188,7 @@
 	"tips.missedIsLearning": "Every character you miss is one you are about to learn.",
 	"tips.support": "KanataType is free and open source. You can support it in Settings, under About.",
 	"tips.contribute": "Found a bug or have an idea? Report it on GitHub from Settings, under About.",
-	"tips.label": "Tip"
+	"tips.label": "Tip",
+	"answer.shortcuts": "Hold Tab to peek at the hint · Shift+Enter to skip",
+	"tips.tabHint": "In typing mode, hold Tab to peek at the hint without leaving the field."
 }

@@ -6,6 +6,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
 import { touchFirst } from "@/lib/platform";
 import { normalizeAnswer } from "@/lib/practice";
+import { hasModifier, isComposing, useShortcut } from "@/lib/shortcuts";
 import type { JapaneseItem } from "@/types";
 
 type Props = {
@@ -43,6 +44,9 @@ export default function Input({
 	const [answer, setAnswer] = useState("");
 	const [feedback, setFeedback] = useState<"idle" | "correct" | "wrong">("idle");
 	const [showHint, setShowHint] = useState(false);
+	/** Tab is held: the hint is shown only for as long as it is. */
+	const [peeking, setPeeking] = useState(false);
+	const hinted = useRef(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const answered = useRef(false);
 
@@ -54,6 +58,8 @@ export default function Input({
 		setAnswer("");
 		setFeedback("idle");
 		setShowHint(false);
+		setPeeking(false);
+		hinted.current = false;
 		answered.current = false;
 	}
 
@@ -64,6 +70,52 @@ export default function Input({
 	useEffect(() => {
 		if (!touchFirst()) inputRef.current?.focus();
 	}, [questionKey]);
+
+	// A hint is recorded once per question, however it was asked for.
+	function noteHint() {
+		if (hinted.current) return;
+		hinted.current = true;
+		onHint?.();
+	}
+
+	// Desktop keyboard: hold Tab to peek at the hint without leaving the field (releasing hides
+	// it), Shift+Enter skips. Shift+Tab is left alone, so focus can still leave the field.
+	const fromAnswerField = (event: KeyboardEvent) => event.target === inputRef.current;
+	useShortcut(
+		(event) => {
+			if (!fromAnswerField(event) || isComposing(event) || feedback === "correct") return;
+			if (event.key === "Tab" && !hasModifier(event, { shift: true })) {
+				event.preventDefault();
+				noteHint();
+				setPeeking(true);
+				return true;
+			}
+			if (event.key === "Enter" && event.shiftKey && !hasModifier(event)) {
+				event.preventDefault();
+				onSkip();
+				return true;
+			}
+		},
+		{ layer: "page" },
+	);
+	useShortcut(
+		(event) => {
+			if (event.key === "Tab") setPeeking(false);
+		},
+		{ layer: "page", phase: "keyup", whileModal: true },
+	);
+	// Losing focus or the window while Tab is down must not leave the hint showing.
+	useEffect(() => {
+		if (!peeking) return;
+		const stop = () => setPeeking(false);
+		const input = inputRef.current;
+		input?.addEventListener("blur", stop);
+		document.addEventListener("visibilitychange", stop);
+		return () => {
+			input?.removeEventListener("blur", stop);
+			document.removeEventListener("visibilitychange", stop);
+		};
+	}, [peeking]);
 
 	function checkAnswer(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -123,19 +175,22 @@ export default function Input({
 					</Button>
 				</div>
 			</form>
+			<p className="answer-shortcuts">{t("answer.shortcuts")}</p>
 			<div className="answer-meta">
 				<output
 					id="answer-feedback"
 					aria-live="polite"
-					data-idle={feedback === "idle" && !showHint ? "" : undefined}
+					data-idle={feedback === "idle" && !showHint && !peeking ? "" : undefined}
 				>
 					{feedback === "correct"
 						? t("answer.feedback.correct")
-						: feedback === "wrong"
-							? t("answer.feedback.wrong")
-							: showHint
-								? hint
-								: t("answer.feedback.idle")}
+						: peeking
+							? hint
+							: feedback === "wrong"
+								? t("answer.feedback.wrong")
+								: showHint
+									? hint
+									: t("answer.feedback.idle")}
 				</output>
 				<div className="answer-actions">
 					<Button
@@ -144,7 +199,7 @@ export default function Input({
 						variant="ghost"
 						onMouseDown={keepFocus}
 						onClick={() => {
-							if (!showHint) onHint?.();
+							noteHint();
 							setShowHint(true);
 							setFeedback("idle");
 						}}
@@ -158,6 +213,7 @@ export default function Input({
 						variant="ghost"
 						onMouseDown={keepFocus}
 						onClick={onSkip}
+						aria-keyshortcuts="Shift+Enter"
 						disabled={feedback === "correct"}
 					>
 						<SkipForward aria-hidden="true" size={16} /> {t("answer.skip")}
