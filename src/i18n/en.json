@@ -158,5 +158,18 @@
 	"settings.version.web": "This is the web version; the desktop and Android apps update themselves.",
 	"settings.updates.title": "Update checks",
 	"settings.updates.description": "When on, KanataType looks for a new version when it starts by contacting GitHub, which can see your IP address and the app version. Your progress and settings are never sent. Turn it off to check only when you press Check now.",
-	"settings.updates.check": "Check now"
+	"settings.updates.check": "Check now",
+	"settings.about.title": "About",
+	"settings.about.github.title": "Project on GitHub",
+	"settings.about.github.description": "Read the source code, download releases and follow development.",
+	"settings.about.github.action": "Open GitHub",
+	"settings.about.issues.title": "Report a bug or suggest an idea",
+	"settings.about.issues.description": "Found a problem or have an idea? Open an issue on GitHub (a free GitHub account is needed).",
+	"settings.about.issues.action": "Open issues",
+	"settings.about.sources.title": "Data sources and licenses",
+	"settings.about.sources.description": "Where the kanji data comes from, who made it and under which licenses.",
+	"settings.about.sources.action": "View sources",
+	"settings.about.support.title": "Support the project",
+	"settings.about.support.description": "KanataType is free and open source. If it helps you, you can support its development on Ko-fi.",
+	"settings.about.support.action": "Open Ko-fi"
 }

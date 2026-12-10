@@ -1,5 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { RotateCcw } from "lucide-react";
+import { ExternalLink, RotateCcw } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useId, useState } from "react";
 import Header from "@/components/Header";
@@ -12,6 +12,7 @@ import UpdateBanner from "@/components/update/UpdateBanner";
 import { useUpdate } from "@/components/update/UpdateProvider";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Language, languageName, languages } from "@/i18n/translation";
+import { openExternal } from "@/lib/openExternal";
 import { capabilities } from "@/lib/platform";
 import {
 	autoUpdateCheck,
@@ -49,6 +50,42 @@ function Setting({
 			</div>
 			<div className="setting-control">{children}</div>
 		</section>
+	);
+}
+
+const REPO = "https://github.com/Rodrigo-Matuz/kanatype";
+const aboutLinks = [
+	{ name: "github", url: REPO },
+	{ name: "issues", url: `${REPO}/issues` },
+	{ name: "sources", url: `${REPO}/blob/main/docs/DATA_SOURCES.md` },
+	{ name: "support", url: "https://ko-fi.com/matuz" },
+] as const;
+
+/** An external link styled as a button; opens in the system browser. */
+function LinkButton({
+	url,
+	label,
+	describedBy,
+}: {
+	url: string;
+	label: string;
+	describedBy: string;
+}) {
+	return (
+		<a
+			className="setting-link"
+			href={url}
+			target="_blank"
+			rel="noopener noreferrer"
+			aria-describedby={describedBy}
+			onClick={(event) => {
+				event.preventDefault();
+				void openExternal(url);
+			}}
+		>
+			{label}
+			<ExternalLink aria-hidden="true" size={16} />
+		</a>
 	);
 }
 
@@ -217,6 +254,26 @@ export default function SettingsPage({ onResetProgress }: Props) {
 					>
 						<UpdateBanner notify={show} />
 					</Setting>
+				</div>
+				<h2 className="settings-group">{t("settings.about.title")}</h2>
+				<div className="settings-list">
+					{aboutLinks.map(({ name, url }) => {
+						const key = `settings.about.${name}` as const;
+						return (
+							<Setting
+								key={name}
+								title={t(`${key}.title`)}
+								description={<p>{t(`${key}.description`)}</p>}
+								{...ids(`about-${name}`)}
+							>
+								<LinkButton
+									url={url}
+									label={t(`${key}.action`)}
+									describedBy={`${id}-about-${name}-text`}
+								/>
+							</Setting>
+						);
+					})}
 				</div>
 			</main>
 			<Toast toast={toast} />

@@ -65,6 +65,9 @@ test("settings page: language dropdown, theme, progress and version, each descri
 	const descriptions = html.match(/class="setting-description"/g) ?? [];
 	expect(sections.length).toBeGreaterThanOrEqual(4);
 	expect(descriptions.length).toBe(sections.length);
+	// The GitHub link moved here from the practice footer.
+	expect(html).toContain("Projeto no GitHub");
+	expect(html).toContain("https://github.com/Rodrigo-Matuz/kanatype/issues");
 	// Window buttons are a desktop-app setting only.
 	expect(html).not.toContain("Botões da janela");
 });
