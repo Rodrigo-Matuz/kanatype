@@ -9,6 +9,7 @@
 
 ## Changed
 
+- **A quieter practice heading.** The practice page keeps its small title and headline, and drops the sentence under them.
 - **Clearer privacy wording.** The app says it contacts GitHub to check for updates (nothing about your progress is sent).
 
 ## Fixes

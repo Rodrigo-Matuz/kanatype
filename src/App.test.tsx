@@ -33,6 +33,12 @@ test("the practice footer shows a tip instead of the GitHub link", () => {
 	expect(html).not.toContain("Data sources");
 });
 
+test("the practice heading is the eyebrow and the headline, without a sentence under them", () => {
+	const html = render("/");
+	expect(html).toContain("Learn one character at a time.");
+	expect(html).not.toContain("recognize JLPT-aligned kanji meanings");
+});
+
 test("English practice remains the default", () => {
 	const html = render("/");
 	expect(html).toContain("Learn one character at a time.");

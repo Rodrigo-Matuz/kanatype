@@ -31,7 +31,6 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 				<div className="practice-intro">
 					<p className="eyebrow">{t("practice.eyebrow")}</p>
 					<h1>{t("practice.title")}</h1>
-					<p>{t("practice.intro")}</p>
 				</div>
 				{session.scripts.includes("kanji") && (
 					<section className="level-controls" aria-label={t("practice.settings.label")}>
