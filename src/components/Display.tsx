@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { promptGlyphs } from "@/lib/prompt";
 import type { JapaneseItem } from "@/types";
@@ -16,10 +17,14 @@ export default function Display({ item }: Props) {
 					{promptGlyphs(item).map((glyph, index) => {
 						const script = index === 0 ? "hiragana" : "katakana";
 						return (
-							<span key={script} className="pair-half" data-script={script}>
-								<span className="pair-glyph">{glyph}</span>
-								<span className="pair-label">{t(`app.scripts.${script}`)}</span>
-							</span>
+							<Fragment key={script}>
+								{/* The dot between the two halves says they are one pair. */}
+								{index === 1 && <span className="pair-dot" aria-hidden="true" />}
+								<span className="pair-half" data-script={script}>
+									<span className="pair-glyph">{glyph}</span>
+									<span className="pair-label">{t(`app.scripts.${script}`)}</span>
+								</span>
+							</Fragment>
 						);
 					})}
 				</span>

@@ -149,5 +149,9 @@ test("the pair display shows both glyphs with their script labels and a plural c
 	expect(html).toContain("Hiragana");
 	expect(html).toContain("Katakana");
 	expect(html).toContain("How are these read?");
+	// A dot between the halves, hidden from screen readers, marks them as one pair.
+	expect(html).toContain('class="pair-dot" aria-hidden="true"');
+	expect(html.indexOf("pair-dot")).toBeGreaterThan(html.indexOf("きゃ"));
+	expect(html.indexOf("pair-dot")).toBeLessThan(html.indexOf("キャ"));
 	expect(html.indexOf("きゃ")).toBeLessThan(html.indexOf("キャ"));
 });
