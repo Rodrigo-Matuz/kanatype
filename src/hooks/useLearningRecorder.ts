@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
 import type { QuestionResult } from "@/lib/adaptive/model";
+import { localProgressStore } from "@/lib/adaptive/storage";
 import { capabilities } from "@/lib/platform";
 import { recordHistory, usePreference } from "@/lib/preferences";
+import { seedBaselinesOnce } from "@/lib/storage/baselines";
 import { openLearningStore, reportDatabaseFailure } from "@/lib/storage/database";
 import type { Platform } from "@/lib/storage/learningStore";
 import { createRecorder, type Recorder, type SessionContext } from "@/lib/storage/recorder";
@@ -39,6 +41,11 @@ export function useLearningRecorder(): HistorySink {
 
 	useEffect(() => {
 		if (!enabled) return;
+		// What the model knows right now is the "before history" baseline, taken once.
+		const known = localProgressStore().load();
+		openLearningStore()
+			.then((store) => (store ? seedBaselinesOnce(store, known) : false))
+			.catch(() => false);
 		const recorder = createRecorder({
 			getStore: () => openLearningStore(),
 			platform: platform(),

@@ -154,6 +154,10 @@ test("history on: a wrong try then the right answer is one attempt with its deta
 		first_try_correct: 0,
 	});
 	expect(attempts[0].session_id).toBe(session.id);
+	// Turning history on took the "before history" baselines, once.
+	expect((await db.select("SELECT 1 FROM meta WHERE key = 'seeded_from_progress'")).length).toBe(
+		1,
+	);
 	const [day] = await db.select("SELECT answered, first_try_correct FROM rollups_daily");
 	expect(day).toEqual({ answered: 1, first_try_correct: 0 });
 });
