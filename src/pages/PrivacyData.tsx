@@ -1,0 +1,149 @@
+import { Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import DeleteHistoryDialog from "@/components/DeleteHistoryDialog";
+import Header from "@/components/Header";
+import { ScrollToTop } from "@/components/ScrollToTop";
+import { Button } from "@/components/ui/button";
+import { Toast, useToast } from "@/components/ui/toast";
+import { useHistoryStats } from "@/hooks/useHistoryStats";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { capabilities } from "@/lib/platform";
+import { recordHistory, usePreference } from "@/lib/preferences";
+
+/** Bytes as KB or MB, with one decimal where it helps. */
+export function formatBytes(bytes: number): string {
+	if (bytes < 1024) return `${bytes} B`;
+	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(bytes < 10 * 1024 ? 1 : 0)} KB`;
+	return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
+	return (
+		<section className="data-block">
+			<h2>{title}</h2>
+			<div className="data-body">{children}</div>
+		</section>
+	);
+}
+
+export default function PrivacyDataPage() {
+	const { t, language } = useLanguage();
+	const caps = capabilities();
+	const [recording] = usePreference(recordHistory);
+	const { stats, deleteAll } = useHistoryStats();
+	const [confirming, setConfirming] = useState(false);
+	const { toast, show } = useToast();
+	const date = (at: number) =>
+		new Intl.DateTimeFormat(language, { dateStyle: "medium" }).format(new Date(at));
+	const storage = caps.androidApp
+		? t("data.where.android")
+		: caps.desktopApp
+			? t("data.where.desktop")
+			: t("data.where.browser");
+
+	return (
+		<div className="app-shell settings-shell">
+			<Header mode="settings" />
+			<main className="settings-main">
+				<div className="settings-intro">
+					<p className="eyebrow">{t("data.eyebrow")}</p>
+					<h1>{t("data.title")}</h1>
+					<p>{t("data.intro")}</p>
+				</div>
+
+				<div className="data-list">
+					<Block title={t("data.collected.title")}>
+						<p>
+							{t(
+								recording && caps.history
+									? "data.collected.on"
+									: "data.collected.off",
+							)}
+						</p>
+						{caps.history && (
+							<>
+								<p>{t("data.collected.fields")}</p>
+								<p>{t("data.collected.never")}</p>
+							</>
+						)}
+						<p>
+							<Link to="/settings">{t("data.collected.switch")}</Link>
+						</p>
+					</Block>
+
+					<Block title={t("data.stored.title")}>
+						<p>{storage}</p>
+						<p>{t("data.stored.prefs")}</p>
+					</Block>
+
+					<Block title={t("data.leaves.title")}>
+						<p>{t("data.leaves.nothing")}</p>
+						{caps.updates && <p>{t("data.leaves.updates")}</p>}
+						<p>{t("data.leaves.ai")}</p>
+					</Block>
+
+					<Block title={t("data.history.title")}>
+						{stats.state === "unsupported" && <p>{t("data.history.browser")}</p>}
+						{stats.state === "empty" && <p>{t("data.history.empty")}</p>}
+						{stats.state === "loading" && <p>{t("data.history.loading")}</p>}
+						{stats.state === "unavailable" && <p>{t("data.history.unavailable")}</p>}
+						{stats.state === "ready" && (
+							<>
+								<dl className="data-counts">
+									<div>
+										<dt>{t("data.history.answers")}</dt>
+										<dd>{stats.counts.attempts}</dd>
+									</div>
+									<div>
+										<dt>{t("data.history.sessions")}</dt>
+										<dd>{stats.counts.sessions}</dd>
+									</div>
+									<div>
+										<dt>{t("data.history.days")}</dt>
+										<dd>{stats.counts.days}</dd>
+									</div>
+									<div>
+										<dt>{t("data.history.size")}</dt>
+										<dd>{formatBytes(stats.sizeBytes)}</dd>
+									</div>
+									{stats.since !== null && (
+										<div>
+											<dt>{t("data.history.since")}</dt>
+											<dd>{date(stats.since)}</dd>
+										</div>
+									)}
+								</dl>
+								<p>{t("data.history.retention")}</p>
+								<div className="data-actions">
+									<Button
+										type="button"
+										variant="outline"
+										aria-haspopup="dialog"
+										onClick={() => setConfirming(true)}
+									>
+										<Trash2 aria-hidden="true" size={16} />
+										{t("data.delete.button")}
+									</Button>
+								</div>
+							</>
+						)}
+					</Block>
+				</div>
+			</main>
+			<Toast toast={toast} />
+			<ScrollToTop />
+			{confirming && (
+				<DeleteHistoryDialog
+					onCancel={() => setConfirming(false)}
+					onConfirm={() => {
+						setConfirming(false);
+						void deleteAll().then((ok) =>
+							show(t(ok ? "data.delete.done" : "data.delete.failed")),
+						);
+					}}
+				/>
+			)}
+		</div>
+	);
+}

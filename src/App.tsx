@@ -7,6 +7,7 @@ import { usePracticeSession } from "@/hooks/usePracticeSession";
 import { useProgress } from "@/hooks/useProgress";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import PracticePage from "@/pages/Practice";
+import PrivacyDataPage from "@/pages/PrivacyData";
 import SettingsPage from "@/pages/Settings";
 import TablePage from "@/pages/Table";
 
@@ -32,6 +33,7 @@ export default function App() {
 				path="/settings"
 				element={<SettingsPage onResetProgress={() => tracker.reset()} />}
 			/>
+			<Route path="/settings/data" element={<PrivacyDataPage />} />
 		</Routes>
 	);
 }

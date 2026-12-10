@@ -1,7 +1,8 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { ExternalLink, RotateCcw } from "lucide-react";
+import { ExternalLink, RotateCcw, ShieldCheck } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useId, useState } from "react";
+import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import ResetProgressDialog from "@/components/ResetProgressDialog";
 import { ScrollToTop } from "@/components/ScrollToTop";
@@ -297,6 +298,21 @@ export default function SettingsPage({ onResetProgress }: Props) {
 								</span>
 							</button>
 						)}
+					</Setting>
+
+					<Setting
+						title={t("settings.data.title")}
+						description={<p>{t("settings.data.description")}</p>}
+						{...ids("data")}
+					>
+						<Link
+							className="setting-link"
+							to="/settings/data"
+							aria-describedby={`${id}-data-text`}
+						>
+							{t("settings.data.action")}
+							<ShieldCheck aria-hidden="true" size={16} />
+						</Link>
 					</Setting>
 
 					<Setting

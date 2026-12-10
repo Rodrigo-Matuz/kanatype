@@ -174,6 +174,17 @@ export const recordHistory: Preference<boolean> = {
 	serialize: (on) => (on ? "on" : null),
 };
 
+/**
+ * Set once the history database has been created on this device, so the data page knows there
+ * is something to show or delete without opening (and so creating) a database when there never was.
+ */
+export const historyCreated: Preference<boolean> = {
+	key: "kanatype-history-created",
+	defaultValue: false,
+	parse: (raw) => raw === "yes",
+	serialize: (yes) => (yes ? "yes" : null),
+};
+
 /** The desktop zoom level, 1 to 5 (level 2 is the normal size). */
 export const zoomLevel: Preference<ZoomLevel> = {
 	key: "kanatype-zoom",

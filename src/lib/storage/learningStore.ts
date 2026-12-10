@@ -385,6 +385,8 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 					await tx.execute(`DELETE FROM ${table}`);
 				}
 			});
+			// Hand the space back to the file, so the size shown afterwards is true. Best effort.
+			await driver.execute("VACUUM").catch(() => undefined);
 		},
 	};
 }

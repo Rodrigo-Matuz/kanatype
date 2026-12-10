@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { historyCreated, writePreference } from "@/lib/preferences";
 import { createLearningStore, type LearningStore } from "./learningStore";
 import { migrate } from "./migrations";
 import { migrations } from "./schema";
@@ -10,6 +11,14 @@ export type DatabaseStatus =
 	| { state: "opening" }
 	| { state: "ready" }
 	| { state: "unavailable"; reason: string };
+
+function markCreated() {
+	try {
+		writePreference(historyCreated, true);
+	} catch {
+		/* Storage unavailable: the data page then shows no stats, nothing else changes. */
+	}
+}
 
 /** How long individual answers are kept (12 months). */
 export const RAW_RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
@@ -38,6 +47,7 @@ export function openLearningStore(
 			await migrate(driver, migrations);
 			const store = createLearningStore(driver);
 			// Raw answers are kept for 12 months; the daily totals stay. Best effort.
+			markCreated();
 			await store.purgeAttemptsBefore(Date.now() - RAW_RETENTION_MS).catch(() => 0);
 			setStatus({ state: "ready" });
 			return store;
