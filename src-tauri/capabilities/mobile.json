@@ -12,6 +12,10 @@
   "permissions": [
     "core:default",
     "opener:default",
+    "sql:allow-load",
+    "sql:allow-select",
+    "sql:allow-execute",
+    "sql:allow-close",
     "android-installer:allow-source",
     "android-installer:allow-allowed",
     "android-installer:allow-allow",

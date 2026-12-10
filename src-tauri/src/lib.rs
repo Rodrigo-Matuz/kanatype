@@ -3,7 +3,10 @@ mod mobile_update;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
+    // The local learning database (src/lib/storage). Opened by name from the app's data folder.
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_sql::Builder::default().build());
     // Desktop only: the updater (mobile updates use their own channels, see
     // docs/IN_APP_UPDATER_PLAN.md) and remembering the window's size, position and monitor.
     #[cfg(desktop)]

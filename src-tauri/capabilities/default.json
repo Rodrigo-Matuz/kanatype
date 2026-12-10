@@ -13,6 +13,10 @@
     "core:window:allow-start-dragging",
     "core:webview:allow-set-webview-zoom",
     "opener:default",
+    "sql:allow-load",
+    "sql:allow-select",
+    "sql:allow-execute",
+    "sql:allow-close",
     "updater:allow-check",
     "updater:allow-download-and-install",
     "process:allow-restart"
