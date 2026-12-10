@@ -2,6 +2,7 @@ import { RotateCcw, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { useModalShield } from "@/lib/shortcuts";
 
 type Props = {
 	onCancel: () => void;
@@ -14,6 +15,7 @@ type Props = {
  * unreliable in mobile webviews and can't hold this much text.
  */
 export default function ResetProgressDialog({ onCancel, onConfirm }: Props) {
+	useModalShield();
 	const { t } = useLanguage();
 	const titleId = useId();
 	const bodyId = useId();

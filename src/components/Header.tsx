@@ -19,6 +19,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { measureHeader } from "@/lib/headerFit";
 import { capabilities } from "@/lib/platform";
 import { usePreference, windowButtons as windowButtonsPreference } from "@/lib/preferences";
+import { useShortcut } from "@/lib/shortcuts";
 import { attachWindowDrag } from "@/lib/windowDrag";
 import type { ScriptType } from "@/types";
 
@@ -104,18 +105,19 @@ export default function Header(props: HeaderProps) {
 		function onPointerDown(event: PointerEvent) {
 			if (!menuArea.current?.contains(event.target as Node)) setMenuOpen(false);
 		}
-		function onKeyDown(event: KeyboardEvent) {
+		document.addEventListener("pointerdown", onPointerDown);
+		return () => document.removeEventListener("pointerdown", onPointerDown);
+	}, [menuOpen]);
+	useShortcut(
+		(event) => {
 			if (event.key !== "Escape") return;
 			setMenuOpen(false);
 			menuToggle.current?.focus();
-		}
-		document.addEventListener("pointerdown", onPointerDown);
-		document.addEventListener("keydown", onKeyDown);
-		return () => {
-			document.removeEventListener("pointerdown", onPointerDown);
-			document.removeEventListener("keydown", onKeyDown);
-		};
-	}, [menuOpen]);
+			return true;
+		},
+		{ layer: "menu" },
+		menuOpen,
+	);
 
 	const brand = (
 		<>

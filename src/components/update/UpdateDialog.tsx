@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { copyText } from "@/lib/clipboard";
 import { openExternal } from "@/lib/openExternal";
+import { useModalShield } from "@/lib/shortcuts";
 import { NIX_UPDATE_COMMAND, releaseUrl } from "@/lib/update/updater";
 import ReleaseNotes from "./ReleaseNotes";
 import { useUpdate } from "./UpdateProvider";
@@ -18,6 +19,7 @@ type Props = {
  * this installation can do (update here, the Nix command, or a pointer to the package manager).
  */
 export default function UpdateDialog({ onClose, notify }: Props) {
+	useModalShield();
 	const { t } = useLanguage();
 	const { updater, state } = useUpdate();
 	const titleId = useId();

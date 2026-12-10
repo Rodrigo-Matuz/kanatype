@@ -1,3 +1,5 @@
+import { shortcuts } from "@/lib/shortcuts";
+
 /**
  * The desktop app is a webview, so by default it offers browser features that make no sense in
  * an app: the right-click menu (Save as, Print, Inspect…) and page shortcuts (save, print, view
@@ -33,13 +35,18 @@ export function installDesktopGuards(
 	const onContextMenu = (event: Event) => {
 		if (!isEditable(event.target)) event.preventDefault();
 	};
-	const onKeyDown = (event: KeyboardEvent) => {
-		if (blocksBrowserShortcut(event)) event.preventDefault();
-	};
 	target.addEventListener("contextmenu", onContextMenu);
-	target.addEventListener("keydown", onKeyDown);
+	// App-wide, even under a dialog.
+	const removeKeys = shortcuts.register(
+		(event) => {
+			if (!blocksBrowserShortcut(event)) return;
+			event.preventDefault();
+			return true;
+		},
+		{ layer: "global", whileModal: true },
+	);
 	return () => {
 		target.removeEventListener("contextmenu", onContextMenu);
-		target.removeEventListener("keydown", onKeyDown);
+		removeKeys();
 	};
 }

@@ -1,9 +1,10 @@
 import { SkipForward } from "lucide-react";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Progress } from "@/lib/adaptive/model";
 import { buildChoices, type ChoiceCount, choiceColumns } from "@/lib/choices";
+import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/shortcuts";
 import type { JapaneseItem } from "@/types";
 
 type Props = {
@@ -16,14 +17,6 @@ type Props = {
 	onSkip: () => void;
 	/** Called with the rejected option's label (used by the background progress tracker). */
 	onWrong: (answer: string) => void;
-};
-
-const typingTarget = (target: EventTarget | null) => {
-	const element = target as Element | null;
-	return (
-		typeof element?.closest === "function" &&
-		element.closest("input, select, textarea, [contenteditable]") !== null
-	);
 };
 
 export default function ChoiceAnswer({
@@ -60,16 +53,16 @@ export default function ChoiceAnswer({
 	};
 
 	// Desktop shortcut: digits pick options in reading order. Touch devices simply tap.
-	useEffect(() => {
-		function onKeyDown(event: KeyboardEvent) {
-			if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-			if (typingTarget(event.target) || !/^[1-9]$/.test(event.key)) return;
+	useShortcut(
+		(event) => {
+			if (event.repeat || hasModifier(event) || isComposing(event)) return;
+			if (isTypingTarget(event.target) || !/^[1-9]$/.test(event.key)) return;
 			event.preventDefault();
 			choose.current(Number(event.key) - 1);
-		}
-		window.addEventListener("keydown", onKeyDown);
-		return () => window.removeEventListener("keydown", onKeyDown);
-	}, []);
+			return true;
+		},
+		{ layer: "page" },
+	);
 
 	const status = solved
 		? t("answer.feedback.correct")
