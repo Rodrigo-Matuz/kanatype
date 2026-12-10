@@ -6,7 +6,10 @@ pub fn run() {
     // The local learning database (src/lib/storage). Opened by name from the app's data folder.
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_sql::Builder::default().build());
+        .plugin(tauri_plugin_sql::Builder::default().build())
+        // Saving an export: the system save dialog picks the file, the fs plugin writes it.
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init());
     // Desktop only: the updater (mobile updates use their own channels, see
     // docs/IN_APP_UPDATER_PLAN.md) and remembering the window's size, position and monitor.
     #[cfg(desktop)]

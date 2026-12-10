@@ -252,5 +252,9 @@
 	"data.delete.cancel": "Cancelar",
 	"data.delete.confirm": "Apagar histórico",
 	"data.delete.done": "Histórico apagado",
-	"data.delete.failed": "Não foi possível apagar o histórico"
+	"data.delete.failed": "Não foi possível apagar o histórico",
+	"data.export.button": "Exportar dados",
+	"data.export.note": "Exportar salva tudo isso, mais seus totais iniciais, em um arquivo JSON, no lugar que você escolher. Nada é enviado a lugar nenhum.",
+	"data.export.done": "Dados exportados",
+	"data.export.failed": "Não foi possível salvar o arquivo"
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { capabilities } from "@/lib/platform";
 import { historyCreated, recordHistory, usePreference } from "@/lib/preferences";
 import { openLearningStore } from "@/lib/storage/database";
+import { saveExport } from "@/lib/storage/exportFile";
 import type { LearningCounts } from "@/lib/storage/learningStore";
 
 export type HistoryStats =
@@ -19,6 +20,7 @@ export function useHistoryStats(): {
 	stats: HistoryStats;
 	refresh: () => void;
 	deleteAll: () => Promise<boolean>;
+	exportAll: () => Promise<"saved" | "cancelled" | "failed">;
 } {
 	const supported = capabilities().history;
 	const [recording] = usePreference(recordHistory);
@@ -67,5 +69,15 @@ export function useHistoryStats(): {
 		}
 	}, [refresh]);
 
-	return { stats, refresh, deleteAll };
+	const exportAll = useCallback(async () => {
+		try {
+			const store = await openLearningStore();
+			if (!store) return "failed" as const;
+			return await saveExport(await store.exportAll());
+		} catch {
+			return "failed" as const;
+		}
+	}, []);
+
+	return { stats, refresh, deleteAll, exportAll };
 }

@@ -17,6 +17,8 @@
     "sql:allow-select",
     "sql:allow-execute",
     "sql:allow-close",
+    "dialog:allow-save",
+    "fs:allow-write-text-file",
     "updater:allow-check",
     "updater:allow-download-and-install",
     "process:allow-restart"

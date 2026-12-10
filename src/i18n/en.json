@@ -252,5 +252,9 @@
 	"data.delete.cancel": "Cancel",
 	"data.delete.confirm": "Delete history",
 	"data.delete.done": "History deleted",
-	"data.delete.failed": "Couldn't delete history"
+	"data.delete.failed": "Couldn't delete history",
+	"data.export.button": "Export data",
+	"data.export.note": "Export saves everything above, plus your starting totals, as one JSON file you choose where to keep. Nothing is sent anywhere.",
+	"data.export.done": "Data exported",
+	"data.export.failed": "Couldn't save the file"
 }

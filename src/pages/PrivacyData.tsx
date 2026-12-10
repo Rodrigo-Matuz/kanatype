@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Download, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import DeleteHistoryDialog from "@/components/DeleteHistoryDialog";
@@ -31,7 +31,7 @@ export default function PrivacyDataPage() {
 	const { t, language } = useLanguage();
 	const caps = capabilities();
 	const [recording] = usePreference(recordHistory);
-	const { stats, deleteAll } = useHistoryStats();
+	const { stats, deleteAll, exportAll } = useHistoryStats();
 	const [confirming, setConfirming] = useState(false);
 	const { toast, show } = useToast();
 	const date = (at: number) =>
@@ -115,7 +115,28 @@ export default function PrivacyDataPage() {
 									)}
 								</dl>
 								<p>{t("data.history.retention")}</p>
+								<p>{t("data.export.note")}</p>
 								<div className="data-actions">
+									<Button
+										type="button"
+										variant="outline"
+										onClick={() =>
+											void exportAll().then((result) => {
+												if (result !== "cancelled") {
+													show(
+														t(
+															result === "saved"
+																? "data.export.done"
+																: "data.export.failed",
+														),
+													);
+												}
+											})
+										}
+									>
+										<Download aria-hidden="true" size={16} />
+										{t("data.export.button")}
+									</Button>
 									<Button
 										type="button"
 										variant="outline"
