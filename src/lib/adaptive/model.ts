@@ -58,7 +58,21 @@ export type QuestionResult = {
 	/** Prompts whose answer equals one of the wrong answers (contrast partners). */
 	partners: readonly string[];
 	at: number;
+	/** What was on screen: one script, a pair, or one of two scripts drawn from a mixed pool. */
+	shownAs?: ShownAs;
+	/** Other prompts this answer also counts for, and how much (a pair credits its two scripts). */
+	credits?: readonly PromptCredit[];
 };
+
+export type ShownAs = "hiragana" | "katakana" | "pair" | "mixed" | "kanji";
+export type PromptCredit = { key: string; weight: number };
+
+/**
+ * How much a pair answer counts for each of its two scripts, against 1 for a single-script
+ * answer: recognising either glyph is enough to get a pair right, so it is weaker evidence for
+ * each one. Tunable.
+ */
+export const PAIR_CREDIT = 0.4;
 
 export const PRIOR_RECOGNIZE = 0.3;
 export const PRIOR_RECALL = 0.1;
@@ -125,14 +139,17 @@ export function need(stats: PromptStats | undefined, now: number): number {
 	return clamp01(1 - Math.max(recall, 0.6 * recognize));
 }
 
-/** Applies one finished question. Returns a new Progress (inputs are not mutated). */
-export function recordResult(
-	progress: Progress,
+/**
+ * The new stats of one prompt after a finished question, and whether it was a first-try success
+ * (null when the question was abandoned without an attempt, so it says nothing either way).
+ */
+function updateStats(
+	previous: PromptStats | undefined,
 	result: QuestionResult,
-	random: () => number = Math.random,
-): Progress {
-	const counter = progress.counter + 1;
-	const previous = progress.prompts[result.key];
+	counter: number,
+	lastSeen: number,
+	random: () => number,
+): { stats: PromptStats; firstTry: boolean | null } {
 	const stats: PromptStats = previous
 		? { ...previous, confusions: { ...previous.confusions } }
 		: newStats();
@@ -202,8 +219,45 @@ export function recordResult(
 	}
 
 	stats.seen += 1;
-	stats.lastSeen = progress.counter;
+	stats.lastSeen = lastSeen;
 	stats.lastSeenAt = result.at;
+	return { stats, firstTry };
+}
+
+/** Applies one finished question. Returns a new Progress (inputs are not mutated). */
+export function recordResult(
+	progress: Progress,
+	result: QuestionResult,
+	random: () => number = Math.random,
+): Progress {
+	const counter = progress.counter + 1;
+	const { stats, firstTry } = updateStats(
+		progress.prompts[result.key],
+		result,
+		counter,
+		progress.counter,
+		random,
+	);
+	const prompts = { ...progress.prompts, [result.key]: stats };
+	// An answer that counts for other prompts too (a pair is both its hiragana and its katakana)
+	// moves them part of the way, and only when there was an attempt to learn from.
+	if (firstTry !== null) {
+		for (const credit of result.credits ?? []) {
+			if (credit.key === result.key) continue;
+			prompts[credit.key] = partialStats(
+				prompts[credit.key],
+				updateStats(
+					prompts[credit.key],
+					{ ...result, key: credit.key },
+					counter,
+					progress.counter,
+					random,
+				).stats,
+				credit.weight,
+				result.at,
+			);
+		}
+	}
 
 	const contrast = progress.contrast.filter((entry) => entry.key !== result.key);
 	for (const partner of result.partners) {
@@ -214,11 +268,36 @@ export function recordResult(
 	return {
 		version: 1,
 		counter,
-		prompts: { ...progress.prompts, [result.key]: stats },
+		prompts,
 		contrast: contrast.slice(-10),
 		recent: [...progress.recent, { key: result.key, firstTry, review: result.review }].slice(
 			-RECENT_LIMIT,
 		),
+	};
+}
+
+/**
+ * Moves a prompt's knowledge `weight` of the way from what it was (after forgetting) to what a
+ * full answer would have made it. Counters, relearning steps and confusions stay as they were:
+ * those belong to a question actually asked about this prompt.
+ */
+function partialStats(
+	previous: PromptStats | undefined,
+	full: PromptStats,
+	weight: number,
+	at: number,
+): PromptStats {
+	const before = previous ?? newStats();
+	const decayed = currentKnowledge(previous, at);
+	const towards = (from: number, to: number) => from + weight * (to - from);
+	return {
+		...before,
+		recall: clamp01(towards(decayed.recall, full.recall)),
+		recognize: clamp01(towards(decayed.recognize, full.recognize)),
+		stability: towards(before.stability, full.stability),
+		lastRecallAt:
+			full.lastRecallAt > before.lastRecallAt ? full.lastRecallAt : before.lastRecallAt,
+		lastSeenAt: at,
 	};
 }
 

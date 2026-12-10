@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
-import { promptKey } from "@/lib/adaptive/keys";
+import { promptKey, scriptCredits } from "@/lib/adaptive/keys";
 import {
 	type AnswerFormat,
 	type Progress,
 	type QuestionResult,
 	recordResult,
+	type ShownAs,
 } from "@/lib/adaptive/model";
 
 import {
@@ -22,6 +23,7 @@ type Question = {
 	partners: Set<string>;
 	hinted: boolean;
 	review: boolean;
+	shownAs: ShownAs | undefined;
 	done: boolean;
 };
 
@@ -29,7 +31,7 @@ export type ProgressTracker = {
 	/** Current progress snapshot (read by the adaptive picker and distractor builder). */
 	progress(): Progress;
 	/** Starts tracking a newly shown question; an unfinished previous one is abandoned. */
-	begin(item: JapaneseItem, review?: boolean): void;
+	begin(item: JapaneseItem, review?: boolean, shownAs?: ShownAs): void;
 	wrong(answer: string, format: AnswerFormat, partners: readonly string[]): void;
 	hint(): void;
 	end(outcome: "correct" | "skipped", format: AnswerFormat): void;
@@ -74,13 +76,15 @@ export function useProgress(
 				review: question.review,
 				partners: [...question.partners],
 				at: now(),
+				shownAs: question.shownAs,
+				credits: scriptCredits(question.item),
 			};
 			s.progress = recordResult(s.progress, result);
 			save();
 		};
 		tracker.current = {
 			progress: () => s.progress,
-			begin(item, review = false) {
+			begin(item, review = false, shownAs) {
 				if (s.question?.item === item && !s.question.done) return;
 				finish("abandoned", null);
 				s.question = {
@@ -90,6 +94,7 @@ export function useProgress(
 					partners: new Set(),
 					hinted: false,
 					review,
+					shownAs,
 					done: false,
 				};
 			},

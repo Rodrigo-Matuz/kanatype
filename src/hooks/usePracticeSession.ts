@@ -13,6 +13,7 @@ import {
 	type SessionDeps,
 	type SessionEvent,
 	type SessionState,
+	shownAsOf,
 	startSession,
 } from "@/lib/practice/session";
 import {
@@ -65,9 +66,10 @@ export function usePracticeSession(tracker: ProgressTracker, onPractice: boolean
 	);
 	const current = state.current;
 
+	const shownAs = shownAsOf(current);
 	useEffect(() => {
-		tracker.begin(current.current, current.review);
-	}, [tracker, current.current, current.review]);
+		tracker.begin(current.current, current.review, shownAs);
+	}, [tracker, current.current, current.review, shownAs]);
 
 	// A credited answer stays on screen briefly, then the next prompt follows.
 	useEffect(() => {

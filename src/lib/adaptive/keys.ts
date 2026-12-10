@@ -1,4 +1,5 @@
 import type { Language } from "@/i18n/translation";
+import { PAIR_CREDIT, type PromptCredit } from "@/lib/adaptive/model";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
 import type { JapaneseItem } from "@/types";
 
@@ -11,6 +12,15 @@ export function promptKey(item: JapaneseItem): string {
 	// A pair is keyed by its hiragana, so it never collides with the single-script entries.
 	if (item.type === "pair") return `pair:${item.hiragana}`;
 	return `${item.type}:${item.kana}`;
+}
+
+/** The single-script prompts a pair answer also counts for, at the pair weight. */
+export function scriptCredits(item: JapaneseItem): PromptCredit[] {
+	if (item.type !== "pair") return [];
+	return [
+		{ key: `hiragana:${item.hiragana}`, weight: PAIR_CREDIT },
+		{ key: `katakana:${item.katakana}`, weight: PAIR_CREDIT },
+	];
 }
 
 /**

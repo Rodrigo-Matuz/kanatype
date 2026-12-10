@@ -1,6 +1,6 @@
 import type { PracticeSelection } from "@/data/practice-pool";
 import type { Language } from "@/i18n/translation";
-import type { AnswerFormat } from "@/lib/adaptive/model";
+import type { AnswerFormat, ShownAs } from "@/lib/adaptive/model";
 import { promptText } from "@/lib/prompt";
 import type { JapaneseItem, ScriptType } from "@/types";
 
@@ -228,4 +228,13 @@ export function questionKeyOf(
 	selection: PracticeSelection,
 ): string {
 	return `${language}-${item.type}-${promptText(item)}-${selection.level}-${selection.scope}`;
+}
+
+/** How the prompt reached the learner, for the learning record: see `ShownAs`. */
+export function shownAsOf(state: Pick<SessionState, "current" | "scripts">): ShownAs {
+	const item = state.current;
+	if (item.type === "kanji" || item.type === "pair") return item.type;
+	return state.scripts.includes("hiragana") && state.scripts.includes("katakana")
+		? "mixed"
+		: item.type;
 }
