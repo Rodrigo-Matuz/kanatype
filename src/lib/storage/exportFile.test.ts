@@ -12,6 +12,8 @@ const data: LearningExport = {
 	attempts: [],
 	dailyTotals: [],
 	baselines: [],
+	textChallenges: [],
+	texts: [],
 };
 
 test("the file name uses the local date", () => {

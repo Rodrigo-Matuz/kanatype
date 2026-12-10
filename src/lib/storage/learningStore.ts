@@ -1,4 +1,7 @@
+import type { TextLibrary, TextRecord } from "@/lib/textTyping/library";
+import { type ChallengeLog, type ChallengeResult, createChallengeLog } from "./challengeLog";
 import type { SqlDriver, SqlRow, SqlTransaction, SqlValue } from "./sql";
+import { createSqlTextLibrary } from "./textLibrary";
 
 export type Platform = "desktop" | "android" | "web";
 
@@ -52,6 +55,8 @@ export type LearningCounts = {
 	attempts: number;
 	days: number;
 	baselines: number;
+	/** Typing runs recorded from the text library. */
+	challenges: number;
 };
 
 /** Text that should be JSON; a damaged value gives the fallback instead of failing a whole export. */
@@ -73,12 +78,20 @@ export type LearningExport = {
 	attempts: AttemptRecord[];
 	dailyTotals: SqlRow[];
 	baselines: Baseline[];
+	/** Typing runs. */
+	textChallenges: ChallengeResult[];
+	/** The learner's own texts, with their content. */
+	texts: TextRecord[];
 	/** Only in a recovery export: the parts of a damaged file that could not be read. */
 	unreadable?: string[];
 };
 
 /** Everything written about practice, behind one interface (SQLite today). */
 export interface LearningStore {
+	/** The learner's texts: kept whether or not history is recorded. */
+	texts: TextLibrary;
+	/** Typing runs; written only while history is on. */
+	challenges: ChallengeLog;
 	/** Writes sessions (created or updated), attempts and their day totals in one transaction. */
 	record(batch: {
 		sessions: readonly SessionRecord[];
@@ -95,7 +108,7 @@ export interface LearningStore {
 	exportAll(): Promise<LearningExport>;
 	/** For a damaged file: whatever can be read, with the unreadable parts listed. Never throws for a section. */
 	exportReadable(): Promise<{ data: LearningExport; unreadable: string[] }>;
-	/** Deletes sessions, attempts, day totals, baselines and meta. Nothing else. */
+	/** Deletes sessions, attempts, day totals, baselines, typing runs and meta. Not the texts, not settings. */
 	deleteAll(): Promise<void>;
 }
 
@@ -196,6 +209,8 @@ function rollUp(attempts: readonly AttemptRecord[], dayOf: (at: number) => strin
 
 export function createLearningStore(driver: SqlDriver, options: StoreOptions = {}): LearningStore {
 	const now = options.now ?? Date.now;
+	const texts = createSqlTextLibrary(driver, { now });
+	const challenges = createChallengeLog(driver, { now });
 	const dayOf = options.dayOf ?? localDay;
 	const count = async (sql: string) => Number((await driver.select(sql))[0]?.n ?? 0);
 
@@ -277,6 +292,18 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 				}),
 			),
 		);
+		const textChallenges = await read<ChallengeResult[]>("textChallenges", [], () =>
+			challenges.list({ limit: 1_000_000 }),
+		);
+		const textRecords = await read<TextRecord[]>("texts", [], async () => {
+			const summaries = await texts.list();
+			const out: TextRecord[] = [];
+			for (const summary of summaries) {
+				const record = await texts.get(summary.id);
+				if (record) out.push(record);
+			}
+			return out;
+		});
 		const schemaVersion = await read("schemaVersion", 0, async () =>
 			Number((await driver.select("PRAGMA user_version"))[0]?.user_version ?? 0),
 		);
@@ -290,12 +317,16 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 			attempts,
 			dailyTotals,
 			baselines,
+			textChallenges,
+			texts: textRecords,
 		};
 		if (unreadable.length > 0) data.unreadable = unreadable;
 		return { data, unreadable };
 	}
 
 	return {
+		texts,
+		challenges,
 		async record({ sessions, attempts }) {
 			if (sessions.length === 0 && attempts.length === 0) return;
 			const stamp = now();
@@ -361,6 +392,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 				attempts: await count("SELECT COUNT(*) AS n FROM attempts"),
 				days: await count("SELECT COUNT(DISTINCT day) AS n FROM rollups_daily"),
 				baselines: await count("SELECT COUNT(*) AS n FROM baselines"),
+				challenges: await count("SELECT COUNT(*) AS n FROM text_challenges"),
 			};
 		},
 
@@ -415,6 +447,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 		async deleteAll() {
 			await driver.transaction(async (tx) => {
 				for (const table of [
+					"text_challenges",
 					"attempts",
 					"sessions",
 					"rollups_daily",

@@ -7,11 +7,22 @@ export function openTestDriver(path = ":memory:"): SqlDriver & { raw: Database }
 	db.exec("PRAGMA foreign_keys = ON");
 	const raw: RawSql = {
 		async execute(sql, params) {
-			const result = db.query(sql).run(...(params as SqlValue[]));
-			return { rowsAffected: result.changes };
+			// Statements are finalized after use: bun keeps cached ones alive, and a connection with live
+			// statements stays open after close(), which locks the file on Windows.
+			const statement = db.query(sql);
+			try {
+				return { rowsAffected: statement.run(...(params as SqlValue[])).changes };
+			} finally {
+				statement.finalize();
+			}
 		},
 		async select(sql, params) {
-			return db.query(sql).all(...(params as SqlValue[])) as SqlRow[];
+			const statement = db.query(sql);
+			try {
+				return statement.all(...(params as SqlValue[])) as SqlRow[];
+			} finally {
+				statement.finalize();
+			}
 		},
 		async close() {
 			db.close();

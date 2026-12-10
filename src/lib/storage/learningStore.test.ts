@@ -56,13 +56,13 @@ const attempt = (over: Partial<AttemptRecord> = {}): AttemptRecord => ({
 	...over,
 });
 
-test("the schema creates exactly the documented tables at version 1", async () => {
+test("the schema creates exactly the documented tables at the latest version", async () => {
 	const { db } = await setup();
 	const tables = (
 		await db.select("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
 	).map((row) => row.name);
 	expect(tables).toEqual([...TABLES].sort());
-	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(1);
+	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(2);
 });
 
 test("one answer becomes one attempt with every field, and updates its day totals", async () => {
@@ -232,7 +232,13 @@ test("history starts at the first recorded answer and counts are reported", asyn
 	});
 	await store.record({ sessions: [], attempts: [attempt({ at: T0 - DAY })] });
 	expect(await store.historyStartedAt()).toBe(T0 + 1000);
-	expect(await store.counts()).toEqual({ sessions: 1, attempts: 3, days: 2, baselines: 0 });
+	expect(await store.counts()).toEqual({
+		sessions: 1,
+		attempts: 3,
+		days: 2,
+		baselines: 0,
+		challenges: 0,
+	});
 	expect(await store.sizeBytes()).toBeGreaterThan(0);
 });
 
@@ -243,7 +249,13 @@ test("retention drops old raw attempts but keeps sessions and day totals", async
 		attempts: [attempt({ at: T0 - 400 * DAY }), attempt({ at: T0 - 10 * DAY }), attempt()],
 	});
 	expect(await store.purgeAttemptsBefore(T0 - 365 * DAY)).toBe(1);
-	expect(await store.counts()).toEqual({ sessions: 1, attempts: 2, days: 3, baselines: 0 });
+	expect(await store.counts()).toEqual({
+		sessions: 1,
+		attempts: 2,
+		days: 3,
+		baselines: 0,
+		challenges: 0,
+	});
 });
 
 test("baselines are saved once as undated totals", async () => {
@@ -269,7 +281,7 @@ test("export lists every store, versioned, and delete all empties them", async (
 	expect(data).toMatchObject({
 		app: "KanataType",
 		kind: "learning-data",
-		schemaVersion: 1,
+		schemaVersion: 2,
 		exportedAt: T0,
 	});
 	expect(data.sessions).toHaveLength(1);
@@ -321,7 +333,7 @@ test("a recovery export keeps the readable sections and names the one that is da
 	expect(data.sessions).toHaveLength(1);
 	expect(data.baselines).toHaveLength(1);
 	expect(data.dailyTotals).toHaveLength(1);
-	expect(data.schemaVersion).toBe(1);
+	expect(data.schemaVersion).toBe(2);
 });
 
 test("a damaged label value does not stop the export", async () => {

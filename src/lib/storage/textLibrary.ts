@@ -1,0 +1,140 @@
+import {
+	type AddTextInput,
+	type AddTextResult,
+	deriveTitle,
+	MAX_LIBRARY_BYTES,
+	MAX_TEXTS,
+	newId,
+	prepareText,
+	type TextLibrary,
+	type TextRecord,
+	type TextSource,
+	type TextSummary,
+} from "@/lib/textTyping/library";
+import type { SqlDriver, SqlRow } from "./sql";
+
+const SUMMARY_COLUMNS = "id, title, source, bytes, graphemes, created_at, last_practiced_at";
+
+function toSummary(row: SqlRow): TextSummary {
+	return {
+		id: String(row.id),
+		title: String(row.title),
+		source: String(row.source) as TextSource,
+		bytes: Number(row.bytes),
+		graphemes: Number(row.graphemes),
+		createdAt: Number(row.created_at),
+		lastPracticedAt: row.last_practiced_at === null ? null : Number(row.last_practiced_at),
+	};
+}
+
+/** The text library in the local database. */
+export function createSqlTextLibrary(
+	driver: SqlDriver,
+	options: { now?: () => number; uuid?: () => string } = {},
+): TextLibrary {
+	const now = options.now ?? Date.now;
+	const uuid = options.uuid ?? newId;
+	return {
+		async add(input: AddTextInput): Promise<AddTextResult> {
+			const prepared = prepareText(input);
+			if (!prepared.ok) return prepared;
+			const result = await driver.transaction(async (tx): Promise<AddTextResult> => {
+				const same = await tx.select(
+					`SELECT ${SUMMARY_COLUMNS} FROM texts WHERE bytes = ? AND content = ? LIMIT 1`,
+					[prepared.bytes, prepared.content],
+				);
+				if (same.length > 0) return { ok: true, text: toSummary(same[0]), duplicate: true };
+				const [usage] = await tx.select(
+					"SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS total FROM texts",
+				);
+				if (
+					Number(usage.n) >= MAX_TEXTS ||
+					Number(usage.total) + prepared.bytes > MAX_LIBRARY_BYTES
+				) {
+					return { ok: false, reason: "library-full" };
+				}
+				const id = uuid();
+				const at = now();
+				await tx.execute(
+					"INSERT INTO texts (id, title, source, content, bytes, graphemes, created_at, last_practiced_at, updated_at) VALUES (?,?,?,?,?,?,?,NULL,?)",
+					[
+						id,
+						prepared.title,
+						input.source,
+						prepared.content,
+						prepared.bytes,
+						prepared.graphemes,
+						at,
+						at,
+					],
+				);
+				return {
+					ok: true,
+					duplicate: false,
+					text: {
+						id,
+						title: prepared.title,
+						source: input.source,
+						bytes: prepared.bytes,
+						graphemes: prepared.graphemes,
+						createdAt: at,
+						lastPracticedAt: null,
+					},
+				};
+			});
+			return result;
+		},
+
+		async list() {
+			return (
+				await driver.select(
+					`SELECT ${SUMMARY_COLUMNS} FROM texts ORDER BY created_at DESC, rowid DESC`,
+				)
+			).map(toSummary);
+		},
+
+		async get(id): Promise<TextRecord | null> {
+			const rows = await driver.select(
+				`SELECT ${SUMMARY_COLUMNS}, content FROM texts WHERE id = ?`,
+				[id],
+			);
+			return rows.length === 0
+				? null
+				: { ...toSummary(rows[0]), content: String(rows[0].content) };
+		},
+
+		async rename(id, title) {
+			const clean = title.replace(/\s+/g, " ").trim();
+			if (clean === "") return false;
+			const result = await driver.execute(
+				"UPDATE texts SET title = ?, updated_at = ? WHERE id = ?",
+				[deriveTitle("", undefined, clean), now(), id],
+			);
+			return result.rowsAffected > 0;
+		},
+
+		async remove(id) {
+			return (await driver.execute("DELETE FROM texts WHERE id = ?", [id])).rowsAffected > 0;
+		},
+
+		async removeAll() {
+			const result = await driver.execute("DELETE FROM texts");
+			await driver.execute("VACUUM").catch(() => undefined);
+			return result.rowsAffected;
+		},
+
+		async markPracticed(id, at) {
+			await driver.execute(
+				"UPDATE texts SET last_practiced_at = ?, updated_at = ? WHERE id = ?",
+				[at, now(), id],
+			);
+		},
+
+		async usage() {
+			const [row] = await driver.select(
+				"SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS total FROM texts",
+			);
+			return { count: Number(row.n), bytes: Number(row.total) };
+		},
+	};
+}

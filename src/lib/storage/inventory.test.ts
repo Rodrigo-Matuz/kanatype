@@ -16,7 +16,7 @@ test("every table and column in the schema is listed in docs/PRIVACY_INVENTORY.m
 			if (!match) continue;
 			const columns = match[2]
 				.split("\n")
-				.map((line) => /^\s*([a-z_]+) (?:TEXT|INTEGER)/.exec(line)?.[1])
+				.map((line) => /^\s*([a-z_]+) (?:TEXT|INTEGER|REAL)/.exec(line)?.[1])
 				.filter((name): name is string => Boolean(name));
 			created.set(match[1], columns);
 		}

@@ -82,7 +82,56 @@ export const migrations: readonly Migration[] = [
 			)`,
 		],
 	},
+	{
+		version: 2,
+		statements: [
+			// The learner's own texts for typing practice. User content, not analytics: it is kept
+			// whether or not practice history is recorded, and only "Delete text library" removes it.
+			`CREATE TABLE texts (
+				id TEXT PRIMARY KEY NOT NULL,
+				title TEXT NOT NULL,
+				source TEXT NOT NULL,
+				content TEXT NOT NULL,
+				bytes INTEGER NOT NULL,
+				graphemes INTEGER NOT NULL,
+				created_at INTEGER NOT NULL,
+				last_practiced_at INTEGER,
+				updated_at INTEGER NOT NULL
+			)`,
+			// One finished (or stopped) run through a passage. Written only while practice history
+			// is on. The text is not stored here; deleting a text keeps its results, unnamed.
+			`CREATE TABLE text_challenges (
+				id TEXT PRIMARY KEY NOT NULL,
+				text_id TEXT REFERENCES texts(id) ON DELETE SET NULL,
+				at INTEGER NOT NULL,
+				characters INTEGER NOT NULL,
+				typed INTEGER NOT NULL,
+				correct INTEGER NOT NULL,
+				incorrect INTEGER NOT NULL,
+				corrected INTEGER NOT NULL,
+				deleted INTEGER NOT NULL,
+				active_ms INTEGER NOT NULL,
+				idle_ms INTEGER NOT NULL,
+				cpm REAL,
+				wpm5 REAL,
+				accuracy REAL,
+				completed INTEGER NOT NULL,
+				error_graphemes TEXT NOT NULL,
+				updated_at INTEGER NOT NULL
+			)`,
+			"CREATE INDEX text_challenges_text ON text_challenges (text_id, at)",
+			"CREATE INDEX text_challenges_at ON text_challenges (at)",
+		],
+	},
 ];
 
 /** Every table the app creates, for the inventory test and for deleting. */
-export const TABLES = ["meta", "sessions", "attempts", "rollups_daily", "baselines"] as const;
+export const TABLES = [
+	"meta",
+	"sessions",
+	"attempts",
+	"rollups_daily",
+	"baselines",
+	"texts",
+	"text_challenges",
+] as const;
