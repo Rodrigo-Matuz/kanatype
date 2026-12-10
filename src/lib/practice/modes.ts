@@ -1,0 +1,41 @@
+import type { AnswerFormat } from "@/lib/adaptive/model";
+import type { AnswerSettings } from "@/lib/choices";
+import type { JapaneseItem } from "@/types";
+
+/**
+ * The practice modes as data. An item kind is what is asked (a kana, or a kanji meaning); an
+ * answer format is how it is answered. A new kind or format is added here and in the page's view
+ * map, not by branching inside the session.
+ */
+export type ItemKind = JapaneseItem["type"];
+
+export const itemKinds: Record<ItemKind, { labelKey: `app.scripts.${ItemKind}` }> = {
+	hiragana: { labelKey: "app.scripts.hiragana" },
+	katakana: { labelKey: "app.scripts.katakana" },
+	kanji: { labelKey: "app.scripts.kanji" },
+};
+
+type FormatInfo = {
+	/** The answer-mode setting that selects this format. */
+	settings: AnswerSettings;
+	/** Card tagline shown above the prompt. */
+	taglineKey: "practice.card.tagline" | "practice.card.taglineChoice";
+};
+
+export const answerFormats: Record<AnswerFormat, FormatInfo> = {
+	type: { settings: { style: "type", choices: 4 }, taglineKey: "practice.card.tagline" },
+	"choice-4": {
+		settings: { style: "choice", choices: 4 },
+		taglineKey: "practice.card.taglineChoice",
+	},
+	"choice-9": {
+		settings: { style: "choice", choices: 9 },
+		taglineKey: "practice.card.taglineChoice",
+	},
+};
+
+/** The answer format for the answer-mode setting (the choice count only matters for choice). */
+export function formatOf(settings: AnswerSettings): AnswerFormat {
+	if (settings.style === "type") return "type";
+	return settings.choices === 9 ? "choice-9" : "choice-4";
+}

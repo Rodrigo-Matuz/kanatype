@@ -1,0 +1,194 @@
+import { Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
+import ChoiceAnswer from "@/components/ChoiceAnswer";
+import Display from "@/components/Display";
+import FooterTips from "@/components/FooterTips";
+import Header from "@/components/Header";
+import Input from "@/components/Input";
+import { ScrollToTop } from "@/components/ScrollToTop";
+import { SegmentedControl } from "@/components/ui/segmented";
+import { getPracticePool } from "@/data/practice-pool";
+import type { PracticeSession } from "@/hooks/usePracticeSession";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import type { JLPTLevel } from "@/lib/jlpt/filter";
+
+const jlptLevels: readonly JLPTLevel[] = [5, 4, 3, 2, 1];
+
+export default function PracticePage({ session }: { session: PracticeSession }) {
+	const { language, t } = useLanguage();
+	const kanjiCount = getPracticePool(["kanji"], session.selection, language).length;
+	const englishCount =
+		language !== "en" ? getPracticePool(["kanji"], session.selection, "en").length : kanjiCount;
+
+	return (
+		<div className="app-shell">
+			<Header
+				mode="practice"
+				activeScripts={session.scripts}
+				onToggle={session.toggleScript}
+				onSelectAll={session.selectAllScripts}
+			/>
+			<main className="practice-main">
+				<div className="practice-intro">
+					<p className="eyebrow">{t("practice.eyebrow")}</p>
+					<h1>{t("practice.title")}</h1>
+					<p>{t("practice.intro")}</p>
+				</div>
+				{session.scripts.includes("kanji") && (
+					<section className="level-controls" aria-label={t("practice.settings.label")}>
+						<SegmentedControl
+							className="settings-control level-control"
+							legend={t("practice.settings.level")}
+							value={session.selection.level}
+							onChange={(level) =>
+								session.chooseSelection({ ...session.selection, level })
+							}
+							options={jlptLevels.map((level) => ({
+								value: level,
+								label: `N${level}`,
+							}))}
+						/>
+						<SegmentedControl
+							className="settings-control"
+							legend={t("practice.settings.coverage")}
+							value={session.selection.scope}
+							onChange={(scope) =>
+								session.chooseSelection({ ...session.selection, scope })
+							}
+							options={[
+								{
+									value: "through",
+									label: t("practice.coverage.through", {
+										level: session.selection.level,
+									}),
+								},
+								{
+									value: "exact",
+									label: t("practice.coverage.exact", {
+										level: session.selection.level,
+									}),
+								},
+							]}
+						/>
+						<p>
+							{t("practice.count", {
+								count: kanjiCount,
+								description: t("practice.count.meanings"),
+							})}
+						</p>
+						{kanjiCount < englishCount && (
+							<p>
+								{t("practice.count.partial", {
+									count: kanjiCount,
+									total: englishCount,
+								})}
+							</p>
+						)}
+					</section>
+				)}
+				<section
+					className="answer-mode-controls"
+					aria-label={t("practice.answerMode.label")}
+				>
+					<SegmentedControl
+						legend={t("practice.answerMode.label")}
+						value={session.answerSettings.style}
+						onChange={(style) =>
+							session.chooseAnswerSettings({ ...session.answerSettings, style })
+						}
+						options={[
+							{
+								value: "type",
+								label: (
+									<>
+										<Keyboard aria-hidden="true" size={16} />
+										{t("practice.answerMode.type")}
+									</>
+								),
+							},
+							{
+								value: "choice",
+								label: (
+									<>
+										<LayoutGrid aria-hidden="true" size={16} />
+										{t("practice.answerMode.choice")}
+									</>
+								),
+							},
+						]}
+					/>
+					{session.answerSettings.style === "choice" && (
+						<SegmentedControl
+							legend={t("practice.choiceGrid.label")}
+							value={session.answerSettings.choices}
+							onChange={(choices) =>
+								session.chooseAnswerSettings({ ...session.answerSettings, choices })
+							}
+							options={[
+								{
+									value: 4,
+									ariaLabel: t("practice.choiceGrid.four"),
+									label: (
+										<>
+											<Grid2x2 aria-hidden="true" size={16} />
+											2×2
+										</>
+									),
+								},
+								{
+									value: 9,
+									ariaLabel: t("practice.choiceGrid.nine"),
+									label: (
+										<>
+											<Grid3x3 aria-hidden="true" size={16} />
+											3×3
+										</>
+									),
+								},
+							]}
+						/>
+					)}
+				</section>
+				<div className="practice-card">
+					<div className="practice-card-top">
+						<span>{t(`app.scripts.${session.item.type}`).toUpperCase()}</span>
+						<span>
+							{t(
+								session.answerSettings.style === "choice"
+									? "practice.card.taglineChoice"
+									: "practice.card.tagline",
+							)}
+						</span>
+					</div>
+					<Display item={session.item} />
+					{session.answerSettings.style === "choice" ? (
+						<ChoiceAnswer
+							key={`${session.questionKey}-${session.answerSettings.choices}`}
+							currentItem={session.item}
+							pool={session.pool}
+							count={session.answerSettings.choices}
+							progress={session.progress()}
+							onCorrect={session.onCorrect}
+							onSkip={session.onSkip}
+							onWrong={session.onWrong}
+						/>
+					) : (
+						<Input
+							questionKey={session.questionKey}
+							currentItem={session.item}
+							onCorrect={session.onCorrect}
+							onSkip={session.onSkip}
+							onWrong={session.onWrong}
+							onHint={session.onHint}
+						/>
+					)}
+				</div>
+				<section className="practice-stats" aria-label={t("practice.progress.label")}>
+					<span>{t("practice.progress.answered", { count: session.completed })}</span>
+					<span>{t("practice.progress.streak", { count: session.streak })}</span>
+				</section>
+			</main>
+			<ScrollToTop />
+			<FooterTips />
+		</div>
+	);
+}

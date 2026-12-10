@@ -1,0 +1,234 @@
+import type { PracticeSelection } from "@/data/practice-pool";
+import type { Language } from "@/i18n/translation";
+import type { AnswerFormat } from "@/lib/adaptive/model";
+import type { JapaneseItem, ScriptType } from "@/types";
+
+/** How long a correct answer stays on screen before the next prompt. */
+export const ADVANCE_DELAY_MS = 550;
+
+/**
+ * The practice session as a pure state machine. Everything that depends on the outside world
+ * (the pool of prompts and the adaptive draw) is passed in as `SessionDeps`, so the same events
+ * always lead to the same state, and a seeded draw makes a whole session reproducible.
+ * Timers, progress tracking and storage are the hook's job (`usePracticeSession`).
+ */
+export type SessionDeps = {
+	pool(
+		scripts: readonly ScriptType[],
+		selection: PracticeSelection,
+		language: Language,
+	): JapaneseItem[];
+	pick(
+		pool: readonly JapaneseItem[],
+		previous: JapaneseItem | null,
+	): { item: JapaneseItem; review: boolean };
+};
+
+export type SessionState = {
+	scripts: ScriptType[];
+	selection: PracticeSelection;
+	language: Language;
+	format: AnswerFormat;
+	current: JapaneseItem;
+	/** The current prompt came from the review/contrast path. */
+	review: boolean;
+	/** A hint was used on the current prompt. */
+	hinted: boolean;
+	/** Correct answers this session. */
+	completed: number;
+	streak: number;
+	/** A correct answer was credited and the next prompt is waiting for the delay to pass. */
+	pendingAdvance: boolean;
+	/** Session start, and when the current prompt was first shown (epoch ms). */
+	startedAt: number;
+	shownAt: number;
+	/** Time the page spent hidden since `shownAt`; `hiddenSince` is set while it is hidden. */
+	hiddenMs: number;
+	hiddenSince: number | null;
+};
+
+export type SessionEvent =
+	| { type: "correct" }
+	| { type: "wrong" }
+	| { type: "hint" }
+	| { type: "skip"; at: number }
+	| { type: "advance"; at: number }
+	| { type: "scripts"; scripts: ScriptType[]; at: number }
+	| { type: "selection"; selection: PracticeSelection; at: number }
+	| { type: "language"; language: Language; at: number }
+	| { type: "format"; format: AnswerFormat; at: number }
+	/** The practice page was left: a credited answer must not be offered again on return. */
+	| { type: "leave"; at: number }
+	| { type: "hidden"; at: number }
+	| { type: "visible"; at: number };
+
+export type SessionStart = {
+	scripts: ScriptType[];
+	selection: PracticeSelection;
+	language: Language;
+	format: AnswerFormat;
+	at: number;
+};
+
+export function startSession(start: SessionStart, deps: SessionDeps): SessionState {
+	const { item, review } = deps.pick(
+		deps.pool(start.scripts, start.selection, start.language),
+		null,
+	);
+	return {
+		scripts: start.scripts,
+		selection: start.selection,
+		language: start.language,
+		format: start.format,
+		current: item,
+		review,
+		hinted: false,
+		completed: 0,
+		streak: 0,
+		pendingAdvance: false,
+		startedAt: start.at,
+		shownAt: start.at,
+		hiddenMs: 0,
+		hiddenSince: null,
+	};
+}
+
+/** Shows a new prompt, drawn from the pool of the given scripts, selection and language. */
+function showNext(
+	state: SessionState,
+	change: Partial<Pick<SessionState, "scripts" | "selection" | "language">>,
+	at: number,
+	deps: SessionDeps,
+): SessionState {
+	const next = { ...state, ...change };
+	const { item, review } = deps.pick(
+		deps.pool(next.scripts, next.selection, next.language),
+		state.current,
+	);
+	return {
+		...next,
+		current: item,
+		review,
+		hinted: false,
+		pendingAdvance: false,
+		shownAt: at,
+		hiddenMs: 0,
+		hiddenSince: state.hiddenSince === null ? null : at,
+	};
+}
+
+const sameItem = (a: JapaneseItem, b: JapaneseItem): boolean =>
+	a.type === "kanji" || b.type === "kanji"
+		? a.type === "kanji" &&
+			b.type === "kanji" &&
+			a.kanji === b.kanji &&
+			a.question === b.question
+		: a.type === b.type && a.kana === b.kana;
+
+export function reduceSession(
+	state: SessionState,
+	event: SessionEvent,
+	deps: SessionDeps,
+): SessionState {
+	switch (event.type) {
+		case "correct":
+			// A second answer while the first one waits to advance must not be credited twice.
+			if (state.pendingAdvance) return state;
+			return {
+				...state,
+				completed: state.completed + 1,
+				streak: state.streak + 1,
+				pendingAdvance: true,
+			};
+		case "wrong":
+			return { ...state, streak: 0 };
+		case "hint":
+			return state.hinted ? state : { ...state, hinted: true };
+		case "skip":
+			// A credited answer keeps its streak; skipping then only moves on sooner.
+			return showNext(
+				state.pendingAdvance ? state : { ...state, streak: 0 },
+				{},
+				event.at,
+				deps,
+			);
+		case "advance":
+			return showNext(state, {}, event.at, deps);
+		case "leave":
+			return state.pendingAdvance ? showNext(state, {}, event.at, deps) : state;
+		case "scripts":
+			return showNext(state, { scripts: event.scripts }, event.at, deps);
+		case "selection":
+			return showNext(state, { selection: event.selection }, event.at, deps);
+		case "format": {
+			if (event.format === state.format) return state;
+			// A credited answer is waiting to advance: move on now rather than re-ask it.
+			const moved = state.pendingAdvance ? showNext(state, {}, event.at, deps) : state;
+			return { ...moved, format: event.format };
+		}
+		case "language": {
+			if (event.language === state.language) return state;
+			// A credited answer must not be asked again in the new language: draw a fresh one.
+			if (state.pendingAdvance) {
+				return showNext(state, { language: event.language }, event.at, deps);
+			}
+			const pool = deps.pool(state.scripts, state.selection, event.language);
+			// Keep the same question in the new language when it exists there.
+			const same = pool.find((item) => sameItem(item, state.current));
+			if (same) return { ...state, language: event.language, current: same };
+			return showNext(state, { language: event.language }, event.at, deps);
+		}
+		case "hidden":
+			return state.hiddenSince === null ? { ...state, hiddenSince: event.at } : state;
+		case "visible":
+			if (state.hiddenSince === null) return state;
+			return {
+				...state,
+				hiddenMs: state.hiddenMs + Math.max(0, event.at - state.hiddenSince),
+				hiddenSince: null,
+			};
+	}
+}
+
+/** How long the current prompt has been in front of the learner, not counting hidden time. */
+export function activeMs(state: SessionState, now: number): number {
+	const paused =
+		state.hiddenMs + (state.hiddenSince === null ? 0 : Math.max(0, now - state.hiddenSince));
+	return Math.max(0, now - state.shownAt - paused);
+}
+
+/** What the learner is doing right now, for the footer tips, Discord and similar. */
+export type PracticeActivity = {
+	scripts: readonly ScriptType[];
+	/** The script of the prompt on screen. */
+	itemType: JapaneseItem["type"];
+	format: AnswerFormat;
+	answered: number;
+	streak: number;
+	startedAt: number;
+};
+
+export function activityOf(state: SessionState): PracticeActivity {
+	return {
+		scripts: state.scripts,
+		itemType: state.current.type,
+		format: state.format,
+		answered: state.completed,
+		streak: state.streak,
+		startedAt: state.startedAt,
+	};
+}
+
+/**
+ * Identifies the question on screen. It stays the same while the same prompt is shown, so the
+ * answer field keeps its focus (and the phone keyboard stays up) between re-renders, and changes
+ * for every new prompt, language or JLPT selection.
+ */
+export function questionKeyOf(
+	language: Language,
+	item: JapaneseItem,
+	selection: PracticeSelection,
+): string {
+	const prompt = item.type === "kanji" ? item.kanji : item.kana;
+	return `${language}-${item.type}-${prompt}-${selection.level}-${selection.scope}`;
+}

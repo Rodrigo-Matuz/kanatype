@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
+import { getPracticePool, type PracticeSelection } from "@/data/practice-pool";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { answerOwners } from "@/lib/adaptive/keys";
+import { pickAdaptive } from "@/lib/adaptive/picker";
+import type { AnswerSettings } from "@/lib/choices";
+import { formatOf } from "@/lib/practice/modes";
+import {
+	ADVANCE_DELAY_MS,
+	activityOf,
+	questionKeyOf,
+	reduceSession,
+	type SessionDeps,
+	type SessionEvent,
+	type SessionState,
+	startSession,
+} from "@/lib/practice/session";
+import {
+	answerSettings as answerSettingsPreference,
+	practiceSelection as practiceSelectionPreference,
+	usePreference,
+} from "@/lib/preferences";
+import type { ScriptType } from "@/types";
+import type { ProgressTracker } from "./useProgress";
+
+const allScripts: ScriptType[] = ["hiragana", "katakana", "kanji"];
+
+/**
+ * Runs the practice session: the pure reducer in `lib/practice/session.ts`, plus the parts that
+ * touch the outside world: the advance timer, the progress tracker, the stored preferences and
+ * page visibility. It lives above the routes, so the session survives a visit to Settings.
+ * `onPractice` is whether the practice page is on screen.
+ */
+export function usePracticeSession(tracker: ProgressTracker, onPractice: boolean) {
+	const { language } = useLanguage();
+	const [selection, setSelection] = usePreference(practiceSelectionPreference);
+	const [answerSettings, setAnswerSettings] = usePreference(answerSettingsPreference);
+	const format = formatOf(answerSettings);
+
+	const deps = useMemo<SessionDeps>(
+		() => ({
+			pool: getPracticePool,
+			pick: (pool, previous) => pickAdaptive(pool, tracker.progress(), previous, Date.now()),
+		}),
+		[tracker],
+	);
+
+	// The state is kept in a ref and changed synchronously, so two events in one tick (a double
+	// tap on a correct answer) see each other, and the reducer runs exactly once per event.
+	const state = useRef<SessionState | null>(null);
+	const [, render] = useReducer((count: number) => count + 1, 0);
+	if (state.current === null) {
+		state.current = startSession(
+			{ scripts: ["hiragana"], selection, language, format, at: Date.now() },
+			deps,
+		);
+	}
+	const dispatch = useCallback(
+		(event: SessionEvent) => {
+			if (state.current === null) return;
+			state.current = reduceSession(state.current, event, deps);
+			render();
+		},
+		[deps],
+	);
+	const current = state.current;
+
+	useEffect(() => {
+		tracker.begin(current.current, current.review);
+	}, [tracker, current.current, current.review]);
+
+	// A credited answer stays on screen briefly, then the next prompt follows.
+	useEffect(() => {
+		if (!current.pendingAdvance) return;
+		const timer = setTimeout(
+			() => dispatch({ type: "advance", at: Date.now() }),
+			ADVANCE_DELAY_MS,
+		);
+		return () => clearTimeout(timer);
+	}, [current.pendingAdvance, dispatch]);
+
+	useEffect(() => {
+		if (language !== current.language) dispatch({ type: "language", language, at: Date.now() });
+	}, [language, current.language, dispatch]);
+
+	useEffect(() => {
+		if (format !== current.format) dispatch({ type: "format", format, at: Date.now() });
+	}, [format, current.format, dispatch]);
+
+	useEffect(() => {
+		if (!onPractice) dispatch({ type: "leave", at: Date.now() });
+	}, [onPractice, dispatch]);
+
+	useEffect(() => {
+		const onVisibility = () =>
+			dispatch({ type: document.hidden ? "hidden" : "visible", at: Date.now() });
+		document.addEventListener("visibilitychange", onVisibility);
+		return () => document.removeEventListener("visibilitychange", onVisibility);
+	}, [dispatch]);
+
+	const pool = useMemo(
+		() => getPracticePool(current.scripts, selection, language),
+		[current.scripts, selection, language],
+	);
+
+	const chooseScripts = (scripts: ScriptType[]) =>
+		dispatch({ type: "scripts", scripts, at: Date.now() });
+
+	return {
+		item: current.current,
+		scripts: current.scripts,
+		selection,
+		answerSettings,
+		pool,
+		completed: current.completed,
+		streak: current.streak,
+		questionKey: questionKeyOf(language, current.current, selection),
+		activity: activityOf(current),
+		progress: () => tracker.progress(),
+
+		toggleScript(script: ScriptType) {
+			if (!current.scripts.includes(script))
+				return chooseScripts([...current.scripts, script]);
+			if (current.scripts.length > 1) {
+				chooseScripts(current.scripts.filter((value) => value !== script));
+			}
+		},
+		selectAllScripts: () => chooseScripts(allScripts),
+		chooseSelection(next: PracticeSelection) {
+			setSelection(next);
+			dispatch({ type: "selection", selection: next, at: Date.now() });
+		},
+		chooseAnswerSettings(next: AnswerSettings) {
+			if (next.style === answerSettings.style && next.choices === answerSettings.choices)
+				return;
+			setAnswerSettings(next);
+			dispatch({ type: "format", format: formatOf(next), at: Date.now() });
+		},
+
+		onCorrect() {
+			if (state.current?.pendingAdvance) return;
+			tracker.end("correct", format);
+			dispatch({ type: "correct" });
+		},
+		onSkip() {
+			tracker.end("skipped", format);
+			dispatch({ type: "skip", at: Date.now() });
+		},
+		onWrong(answer: string) {
+			tracker.wrong(answer, format, answerOwners(answer, current.current, pool, language));
+			dispatch({ type: "wrong" });
+		},
+		onHint() {
+			tracker.hint();
+			dispatch({ type: "hint" });
+		},
+	};
+}
+
+export type PracticeSession = ReturnType<typeof usePracticeSession>;

@@ -11,3 +11,5 @@
 - **Clearer privacy wording.** The app says it contacts GitHub to check for updates (nothing about your progress is sent).
 
 ## Fixes
+
+- **Skip right after a correct answer.** Pressing Skip while a correct answer was still showing no longer skips the next question too, and keeps your streak.
