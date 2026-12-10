@@ -1,0 +1,390 @@
+import type { SqlDriver, SqlRow, SqlTransaction, SqlValue } from "./sql";
+
+export type Platform = "desktop" | "android" | "web";
+
+export type SessionRecord = {
+	id: string;
+	kind: "practice";
+	startedAt: number;
+	endedAt: number | null;
+	activeMs: number;
+	scripts: string;
+	kanaMode: string;
+	format: string;
+	jlptLevel: number;
+	jlptScope: string;
+	language: string;
+	platform: Platform;
+	answered: number;
+	firstTryCorrect: number;
+	bestStreak: number;
+};
+
+export type AttemptRecord = {
+	id: string;
+	sessionId: string;
+	at: number;
+	promptKey: string;
+	/** hiragana, katakana, pair, mixed or kanji. */
+	shownAs: string;
+	format: string;
+	outcome: "correct" | "skipped" | "abandoned";
+	firstTry: boolean | null;
+	wrongCount: number;
+	/** A few of the wrong answers given (at most 3, 32 characters each), for the confusions list. */
+	wrongLabels: string[];
+	hinted: boolean;
+	/** Time from showing the prompt to the first answer, hidden time left out; null if none. */
+	responseMs: number | null;
+	/** Time the prompt was in front of the learner until it was finished. */
+	activeMs: number;
+};
+
+export type Baseline = {
+	promptKey: string;
+	seen: number;
+	lapses: number;
+	confusions: Record<string, number>;
+};
+
+export type LearningCounts = {
+	sessions: number;
+	attempts: number;
+	days: number;
+	baselines: number;
+};
+
+export type LearningExport = {
+	app: "KanataType";
+	kind: "learning-data";
+	schemaVersion: number;
+	exportedAt: number;
+	meta: Record<string, string>;
+	sessions: SessionRecord[];
+	attempts: AttemptRecord[];
+	dailyTotals: SqlRow[];
+	baselines: Baseline[];
+};
+
+/** Everything written about practice, behind one interface (SQLite today). */
+export interface LearningStore {
+	/** Writes sessions (created or updated), attempts and their day totals in one transaction. */
+	record(batch: {
+		sessions: readonly SessionRecord[];
+		attempts: readonly AttemptRecord[];
+	}): Promise<void>;
+	counts(): Promise<LearningCounts>;
+	/** The size of the database file, in bytes. */
+	sizeBytes(): Promise<number>;
+	historyStartedAt(): Promise<number | null>;
+	/** Raw attempts older than `before` are deleted; sessions and day totals are kept. */
+	purgeAttemptsBefore(before: number): Promise<number>;
+	saveBaselines(baselines: readonly Baseline[]): Promise<void>;
+	hasSeededBaselines(): Promise<boolean>;
+	exportAll(): Promise<LearningExport>;
+	/** Deletes sessions, attempts, day totals, baselines and meta. Nothing else. */
+	deleteAll(): Promise<void>;
+}
+
+export type StoreOptions = {
+	now?: () => number;
+	/** The local calendar day of a time, as YYYY-MM-DD. */
+	dayOf?: (at: number) => string;
+};
+
+export function localDay(at: number): string {
+	const date = new Date(at);
+	const pad = (value: number) => String(value).padStart(2, "0");
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+const CHUNK = 100;
+const flag = (value: boolean | null): number | null => (value === null ? null : value ? 1 : 0);
+
+function placeholders(rows: number, columns: number): string {
+	const row = `(${Array.from({ length: columns }, () => "?").join(",")})`;
+	return Array.from({ length: rows }, () => row).join(",");
+}
+
+async function insertAttempts(tx: SqlTransaction, attempts: readonly AttemptRecord[], now: number) {
+	for (let start = 0; start < attempts.length; start += CHUNK) {
+		const chunk = attempts.slice(start, start + CHUNK);
+		const values: SqlValue[] = chunk.flatMap((a) => [
+			a.id,
+			a.sessionId,
+			a.at,
+			a.promptKey,
+			a.shownAs,
+			a.format,
+			a.outcome,
+			flag(a.firstTry),
+			a.wrongCount,
+			JSON.stringify(a.wrongLabels.slice(0, 3).map((label) => label.slice(0, 32))),
+			a.hinted ? 1 : 0,
+			a.responseMs === null ? null : Math.round(a.responseMs),
+			Math.round(a.activeMs),
+			now,
+		]);
+		await tx.execute(
+			`INSERT INTO attempts (id, session_id, at, prompt_key, shown_as, format, outcome, first_try, wrong_count, wrong_labels, hinted, response_ms, active_ms, updated_at) VALUES ${placeholders(chunk.length, 14)}`,
+			values,
+		);
+	}
+}
+
+type Rollup = {
+	answered: number;
+	firstTryCorrect: number;
+	skipped: number;
+	hinted: number;
+	activeMs: number;
+	responseMsSum: number;
+	responseCount: number;
+};
+
+function rollUp(attempts: readonly AttemptRecord[], dayOf: (at: number) => string) {
+	const groups = new Map<
+		string,
+		{ day: string; shownAs: string; format: string; total: Rollup }
+	>();
+	for (const a of attempts) {
+		const day = dayOf(a.at);
+		const key = `${day}|${a.shownAs}|${a.format}`;
+		let group = groups.get(key);
+		if (!group) {
+			group = {
+				day,
+				shownAs: a.shownAs,
+				format: a.format,
+				total: {
+					answered: 0,
+					firstTryCorrect: 0,
+					skipped: 0,
+					hinted: 0,
+					activeMs: 0,
+					responseMsSum: 0,
+					responseCount: 0,
+				},
+			};
+			groups.set(key, group);
+		}
+		group.total.answered += 1;
+		if (a.firstTry === true) group.total.firstTryCorrect += 1;
+		if (a.outcome === "skipped") group.total.skipped += 1;
+		if (a.hinted) group.total.hinted += 1;
+		group.total.activeMs += Math.round(a.activeMs);
+		if (a.responseMs !== null) {
+			group.total.responseMsSum += Math.round(a.responseMs);
+			group.total.responseCount += 1;
+		}
+	}
+	return [...groups.values()];
+}
+
+export function createLearningStore(driver: SqlDriver, options: StoreOptions = {}): LearningStore {
+	const now = options.now ?? Date.now;
+	const dayOf = options.dayOf ?? localDay;
+	const count = async (sql: string) => Number((await driver.select(sql))[0]?.n ?? 0);
+
+	return {
+		async record({ sessions, attempts }) {
+			if (sessions.length === 0 && attempts.length === 0) return;
+			const stamp = now();
+			await driver.transaction(async (tx) => {
+				for (const s of sessions) {
+					await tx.execute(
+						`INSERT INTO sessions (id, kind, started_at, ended_at, active_ms, scripts, kana_mode, format, jlpt_level, jlpt_scope, language, platform, answered, first_try_correct, best_streak, updated_at)
+						VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+						ON CONFLICT(id) DO UPDATE SET ended_at = excluded.ended_at, active_ms = excluded.active_ms, answered = excluded.answered, first_try_correct = excluded.first_try_correct, best_streak = excluded.best_streak, updated_at = excluded.updated_at`,
+						[
+							s.id,
+							s.kind,
+							s.startedAt,
+							s.endedAt,
+							Math.round(s.activeMs),
+							s.scripts,
+							s.kanaMode,
+							s.format,
+							s.jlptLevel,
+							s.jlptScope,
+							s.language,
+							s.platform,
+							s.answered,
+							s.firstTryCorrect,
+							s.bestStreak,
+							stamp,
+						],
+					);
+				}
+				await insertAttempts(tx, attempts, stamp);
+				for (const { day, shownAs, format, total } of rollUp(attempts, dayOf)) {
+					await tx.execute(
+						`INSERT INTO rollups_daily (day, shown_as, format, answered, first_try_correct, skipped, hinted, active_ms, response_ms_sum, response_count, updated_at)
+						VALUES (?,?,?,?,?,?,?,?,?,?,?)
+						ON CONFLICT(day, shown_as, format) DO UPDATE SET answered = answered + excluded.answered, first_try_correct = first_try_correct + excluded.first_try_correct, skipped = skipped + excluded.skipped, hinted = hinted + excluded.hinted, active_ms = active_ms + excluded.active_ms, response_ms_sum = response_ms_sum + excluded.response_ms_sum, response_count = response_count + excluded.response_count, updated_at = excluded.updated_at`,
+						[
+							day,
+							shownAs,
+							format,
+							total.answered,
+							total.firstTryCorrect,
+							total.skipped,
+							total.hinted,
+							total.activeMs,
+							total.responseMsSum,
+							total.responseCount,
+							stamp,
+						],
+					);
+				}
+				if (attempts.length > 0) {
+					await tx.execute(
+						"INSERT OR IGNORE INTO meta (key, value) VALUES ('history_started_at', ?)",
+						[String(Math.min(...attempts.map((a) => a.at)))],
+					);
+				}
+			});
+		},
+
+		async counts() {
+			return {
+				sessions: await count("SELECT COUNT(*) AS n FROM sessions"),
+				attempts: await count("SELECT COUNT(*) AS n FROM attempts"),
+				days: await count("SELECT COUNT(DISTINCT day) AS n FROM rollups_daily"),
+				baselines: await count("SELECT COUNT(*) AS n FROM baselines"),
+			};
+		},
+
+		async sizeBytes() {
+			return count(
+				"SELECT page_count * page_size AS n FROM pragma_page_count(), pragma_page_size()",
+			);
+		},
+
+		async historyStartedAt() {
+			const rows = await driver.select(
+				"SELECT value FROM meta WHERE key = 'history_started_at'",
+			);
+			return rows.length ? Number(rows[0].value) : null;
+		},
+
+		async purgeAttemptsBefore(before) {
+			return (await driver.execute("DELETE FROM attempts WHERE at < ?", [before]))
+				.rowsAffected;
+		},
+
+		async saveBaselines(baselines) {
+			const stamp = now();
+			await driver.transaction(async (tx) => {
+				for (const b of baselines) {
+					await tx.execute(
+						"INSERT INTO baselines (prompt_key, seen, lapses, confusions, seeded_at) VALUES (?,?,?,?,?) ON CONFLICT(prompt_key) DO UPDATE SET seen = excluded.seen, lapses = excluded.lapses, confusions = excluded.confusions",
+						[b.promptKey, b.seen, b.lapses, JSON.stringify(b.confusions), stamp],
+					);
+				}
+				await tx.execute(
+					"INSERT OR REPLACE INTO meta (key, value) VALUES ('seeded_from_progress', ?)",
+					[String(stamp)],
+				);
+			});
+		},
+
+		async hasSeededBaselines() {
+			return (
+				(
+					await driver.select(
+						"SELECT 1 AS yes FROM meta WHERE key = 'seeded_from_progress'",
+					)
+				).length > 0
+			);
+		},
+
+		async exportAll() {
+			const meta = Object.fromEntries(
+				(await driver.select("SELECT key, value FROM meta")).map((row) => [
+					String(row.key),
+					String(row.value),
+				]),
+			);
+			const sessions = (
+				await driver.select("SELECT * FROM sessions ORDER BY started_at")
+			).map(
+				(row): SessionRecord => ({
+					id: String(row.id),
+					kind: "practice",
+					startedAt: Number(row.started_at),
+					endedAt: row.ended_at === null ? null : Number(row.ended_at),
+					activeMs: Number(row.active_ms),
+					scripts: String(row.scripts),
+					kanaMode: String(row.kana_mode),
+					format: String(row.format),
+					jlptLevel: Number(row.jlpt_level),
+					jlptScope: String(row.jlpt_scope),
+					language: String(row.language),
+					platform: String(row.platform) as Platform,
+					answered: Number(row.answered),
+					firstTryCorrect: Number(row.first_try_correct),
+					bestStreak: Number(row.best_streak),
+				}),
+			);
+			const attempts = (await driver.select("SELECT * FROM attempts ORDER BY at")).map(
+				(row): AttemptRecord => ({
+					id: String(row.id),
+					sessionId: String(row.session_id),
+					at: Number(row.at),
+					promptKey: String(row.prompt_key),
+					shownAs: String(row.shown_as),
+					format: String(row.format),
+					outcome: String(row.outcome) as AttemptRecord["outcome"],
+					firstTry: row.first_try === null ? null : Number(row.first_try) === 1,
+					wrongCount: Number(row.wrong_count),
+					wrongLabels: JSON.parse(String(row.wrong_labels)) as string[],
+					hinted: Number(row.hinted) === 1,
+					responseMs: row.response_ms === null ? null : Number(row.response_ms),
+					activeMs: Number(row.active_ms),
+				}),
+			);
+			const dailyTotals = await driver.select(
+				"SELECT * FROM rollups_daily ORDER BY day, shown_as, format",
+			);
+			const baselines = (
+				await driver.select("SELECT * FROM baselines ORDER BY prompt_key")
+			).map(
+				(row): Baseline => ({
+					promptKey: String(row.prompt_key),
+					seen: Number(row.seen),
+					lapses: Number(row.lapses),
+					confusions: JSON.parse(String(row.confusions)) as Record<string, number>,
+				}),
+			);
+			const version = Number(
+				(await driver.select("PRAGMA user_version"))[0]?.user_version ?? 0,
+			);
+			return {
+				app: "KanataType",
+				kind: "learning-data",
+				schemaVersion: version,
+				exportedAt: now(),
+				meta,
+				sessions,
+				attempts,
+				dailyTotals,
+				baselines,
+			};
+		},
+
+		async deleteAll() {
+			await driver.transaction(async (tx) => {
+				for (const table of [
+					"attempts",
+					"sessions",
+					"rollups_daily",
+					"baselines",
+					"meta",
+				]) {
+					await tx.execute(`DELETE FROM ${table}`);
+				}
+			});
+		},
+	};
+}

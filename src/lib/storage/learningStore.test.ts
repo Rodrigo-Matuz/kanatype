@@ -1,0 +1,300 @@
+import { expect, test } from "bun:test";
+import {
+	type AttemptRecord,
+	createLearningStore,
+	localDay,
+	type SessionRecord,
+} from "./learningStore";
+import { migrate } from "./migrations";
+import { migrations, TABLES } from "./schema";
+import { openTestDriver } from "./testDriver";
+
+const DAY = 86_400_000;
+const T0 = new Date(2026, 5, 10, 12, 0, 0).getTime();
+
+async function setup(now = T0) {
+	const db = openTestDriver();
+	await migrate(db, migrations);
+	const store = createLearningStore(db, { now: () => now });
+	return { db, store };
+}
+
+const session = (over: Partial<SessionRecord> = {}): SessionRecord => ({
+	id: "s1",
+	kind: "practice",
+	startedAt: T0,
+	endedAt: null,
+	activeMs: 0,
+	scripts: "hiragana",
+	kanaMode: "mixed",
+	format: "type",
+	jlptLevel: 5,
+	jlptScope: "through",
+	language: "en",
+	platform: "desktop",
+	answered: 0,
+	firstTryCorrect: 0,
+	bestStreak: 0,
+	...over,
+});
+
+let counter = 0;
+const attempt = (over: Partial<AttemptRecord> = {}): AttemptRecord => ({
+	id: `a${++counter}`,
+	sessionId: "s1",
+	at: T0,
+	promptKey: "hiragana:あ",
+	shownAs: "hiragana",
+	format: "type",
+	outcome: "correct",
+	firstTry: true,
+	wrongCount: 0,
+	wrongLabels: [],
+	hinted: false,
+	responseMs: 1500,
+	activeMs: 2000,
+	...over,
+});
+
+test("the schema creates exactly the documented tables at version 1", async () => {
+	const { db } = await setup();
+	const tables = (
+		await db.select("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+	).map((row) => row.name);
+	expect(tables).toEqual([...TABLES].sort());
+	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(1);
+});
+
+test("one answer becomes one attempt with every field, and updates its day totals", async () => {
+	const { store, db } = await setup();
+	await store.record({
+		sessions: [session({ answered: 1, firstTryCorrect: 1, bestStreak: 1, activeMs: 2000 })],
+		attempts: [
+			attempt({
+				id: "only",
+				wrongLabels: ["ka"],
+				wrongCount: 1,
+				firstTry: false,
+				hinted: true,
+			}),
+		],
+	});
+	const rows = await db.select("SELECT * FROM attempts");
+	expect(rows).toHaveLength(1);
+	expect(rows[0]).toMatchObject({
+		id: "only",
+		session_id: "s1",
+		at: T0,
+		prompt_key: "hiragana:あ",
+		shown_as: "hiragana",
+		format: "type",
+		outcome: "correct",
+		first_try: 0,
+		wrong_count: 1,
+		wrong_labels: '["ka"]',
+		hinted: 1,
+		response_ms: 1500,
+		active_ms: 2000,
+		updated_at: T0,
+	});
+	const [day] = await db.select("SELECT * FROM rollups_daily");
+	expect(day).toMatchObject({
+		day: localDay(T0),
+		shown_as: "hiragana",
+		format: "type",
+		answered: 1,
+		first_try_correct: 0,
+		hinted: 1,
+		active_ms: 2000,
+		response_ms_sum: 1500,
+		response_count: 1,
+	});
+});
+
+test("day totals add up across batches, split by day, mode and format", async () => {
+	const { store, db } = await setup();
+	await store.record({
+		sessions: [session()],
+		attempts: [attempt(), attempt({ outcome: "skipped", firstTry: false, responseMs: null })],
+	});
+	await store.record({
+		sessions: [],
+		attempts: [
+			attempt(),
+			attempt({ shownAs: "pair", promptKey: "pair:あ" }),
+			attempt({ at: T0 + DAY }),
+		],
+	});
+	const rows = await db.select(
+		"SELECT day, shown_as, answered, first_try_correct, skipped, response_count FROM rollups_daily ORDER BY day, shown_as",
+	);
+	expect(rows).toEqual([
+		{
+			day: localDay(T0),
+			shown_as: "hiragana",
+			answered: 3,
+			first_try_correct: 2,
+			skipped: 1,
+			response_count: 2,
+		},
+		{
+			day: localDay(T0),
+			shown_as: "pair",
+			answered: 1,
+			first_try_correct: 1,
+			skipped: 0,
+			response_count: 1,
+		},
+		{
+			day: localDay(T0 + DAY),
+			shown_as: "hiragana",
+			answered: 1,
+			first_try_correct: 1,
+			skipped: 0,
+			response_count: 1,
+		},
+	]);
+});
+
+test("a session is created once and updated by later batches, not duplicated", async () => {
+	const { store, db } = await setup();
+	await store.record({ sessions: [session()], attempts: [attempt()] });
+	await store.record({
+		sessions: [
+			session({
+				endedAt: T0 + 60_000,
+				answered: 5,
+				firstTryCorrect: 4,
+				bestStreak: 3,
+				activeMs: 40_000,
+				language: "pt-BR",
+			}),
+		],
+		attempts: [],
+	});
+	const rows = await db.select("SELECT * FROM sessions");
+	expect(rows).toHaveLength(1);
+	// The start settings never change; the running totals do.
+	expect(rows[0]).toMatchObject({
+		ended_at: T0 + 60_000,
+		answered: 5,
+		first_try_correct: 4,
+		best_streak: 3,
+		active_ms: 40_000,
+		language: "en",
+	});
+});
+
+test("a batch is all or nothing", async () => {
+	const { store } = await setup();
+	await store.record({ sessions: [session()], attempts: [attempt({ id: "dup" })] });
+	const failed = store.record({
+		sessions: [],
+		attempts: [attempt({ id: "fresh" }), attempt({ id: "dup" })],
+	});
+	await expect(failed).rejects.toThrow();
+	expect((await store.counts()).attempts).toBe(1);
+	expect((await store.counts()).days).toBe(1);
+});
+
+test("an attempt needs its session", async () => {
+	const { store } = await setup();
+	await expect(
+		store.record({ sessions: [], attempts: [attempt({ sessionId: "ghost" })] }),
+	).rejects.toThrow();
+});
+
+test("wrong labels are trimmed to three of at most 32 characters", async () => {
+	const { store, db } = await setup();
+	await store.record({
+		sessions: [session()],
+		attempts: [attempt({ wrongLabels: ["a", "b", "c", "d", "x".repeat(40)] })],
+	});
+	expect(
+		JSON.parse(String((await db.select("SELECT wrong_labels FROM attempts"))[0].wrong_labels)),
+	).toEqual(["a", "b", "c"]);
+	await store.record({ sessions: [], attempts: [attempt({ wrongLabels: ["y".repeat(40)] })] });
+	const labels = JSON.parse(
+		String(
+			(await db.select("SELECT wrong_labels FROM attempts ORDER BY rowid DESC LIMIT 1"))[0]
+				.wrong_labels,
+		),
+	);
+	expect(labels[0]).toHaveLength(32);
+});
+
+test("history starts at the first recorded answer and counts are reported", async () => {
+	const { store } = await setup();
+	expect(await store.historyStartedAt()).toBeNull();
+	await store.record({
+		sessions: [session()],
+		attempts: [attempt({ at: T0 + 5000 }), attempt({ at: T0 + 1000 })],
+	});
+	await store.record({ sessions: [], attempts: [attempt({ at: T0 - DAY })] });
+	expect(await store.historyStartedAt()).toBe(T0 + 1000);
+	expect(await store.counts()).toEqual({ sessions: 1, attempts: 3, days: 2, baselines: 0 });
+	expect(await store.sizeBytes()).toBeGreaterThan(0);
+});
+
+test("retention drops old raw attempts but keeps sessions and day totals", async () => {
+	const { store } = await setup();
+	await store.record({
+		sessions: [session()],
+		attempts: [attempt({ at: T0 - 400 * DAY }), attempt({ at: T0 - 10 * DAY }), attempt()],
+	});
+	expect(await store.purgeAttemptsBefore(T0 - 365 * DAY)).toBe(1);
+	expect(await store.counts()).toEqual({ sessions: 1, attempts: 2, days: 3, baselines: 0 });
+});
+
+test("baselines are saved once as undated totals", async () => {
+	const { store } = await setup();
+	expect(await store.hasSeededBaselines()).toBe(false);
+	await store.saveBaselines([
+		{ promptKey: "hiragana:あ", seen: 9, lapses: 2, confusions: { o: 2 } },
+	]);
+	expect(await store.hasSeededBaselines()).toBe(true);
+	const data = await store.exportAll();
+	expect(data.baselines).toEqual([
+		{ promptKey: "hiragana:あ", seen: 9, lapses: 2, confusions: { o: 2 } },
+	]);
+});
+
+test("export lists every store, versioned, and delete all empties them", async () => {
+	const { store, db } = await setup();
+	await store.record({ sessions: [session()], attempts: [attempt()] });
+	await store.saveBaselines([
+		{ promptKey: "kanji-meaning:日", seen: 1, lapses: 0, confusions: {} },
+	]);
+	const data = await store.exportAll();
+	expect(data).toMatchObject({
+		app: "KanataType",
+		kind: "learning-data",
+		schemaVersion: 1,
+		exportedAt: T0,
+	});
+	expect(data.sessions).toHaveLength(1);
+	expect(data.attempts).toHaveLength(1);
+	expect(data.attempts[0].firstTry).toBe(true);
+	expect(data.dailyTotals).toHaveLength(1);
+	expect(data.baselines).toHaveLength(1);
+	expect(Object.keys(data.meta).sort()).toEqual(["history_started_at", "seeded_from_progress"]);
+	await store.deleteAll();
+	for (const table of TABLES)
+		expect(Number((await db.select(`SELECT COUNT(*) AS n FROM ${table}`))[0].n)).toBe(0);
+});
+
+test("a hundred thousand attempts are written and rolled up in a reasonable time", async () => {
+	const { store } = await setup();
+	await store.record({ sessions: [session()], attempts: [] });
+	const started = performance.now();
+	for (let batch = 0; batch < 100; batch++) {
+		await store.record({
+			sessions: [],
+			attempts: Array.from({ length: 1000 }, (_, i) =>
+				attempt({ at: T0 + (batch * 1000 + i) * 60_000, promptKey: `hiragana:${i % 71}` }),
+			),
+		});
+	}
+	expect((await store.counts()).attempts).toBe(100_000);
+	expect(performance.now() - started).toBeLessThan(15_000);
+});

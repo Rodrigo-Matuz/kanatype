@@ -22,6 +22,20 @@ There are no accounts, no analytics and no tracking.
 | `kanatype-update-seen` | The last version whose update notice was shown | `src/lib/update/updater.ts` |
 | `kanatype-update-preview` | Development only: fakes an update to preview the update screens (not in production builds) | `src/components/update/UpdateProvider.tsx` |
 
+## Stored on the device (SQLite database `kanatype.db`)
+
+Only the desktop and Android apps have this database, and it records nothing unless **Record practice history** is on in Settings (off by default). It lives in the app's own data folder: `%APPDATA%\me.matuz.kanatype\` on Windows, the app's private storage on Android (removed with the app). The code is in `src/lib/storage/`; each table and every column is listed here, and `src/lib/storage/inventory.test.ts` fails when one is missing.
+
+| Table | Columns | Purpose |
+|---|---|---|
+| `meta` | `key`, `value` | When history started, and whether the baselines below were taken |
+| `sessions` | `id`, `kind`, `started_at`, `ended_at`, `active_ms`, `scripts`, `kana_mode`, `format`, `jlpt_level`, `jlpt_scope`, `language`, `platform`, `answered`, `first_try_correct`, `best_streak`, `updated_at` | One run of continuous practice: when, how long, with which settings, and its totals. Used for practice time and streaks in Results |
+| `attempts` | `id`, `session_id`, `at`, `prompt_key`, `shown_as`, `format`, `outcome`, `first_try`, `wrong_count`, `wrong_labels`, `hinted`, `response_ms`, `active_ms`, `updated_at` | One finished question: which character, how it was shown, right or wrong, wrong answers given (up to 3, 32 characters each), whether a hint was used, how long it took. Kept for 12 months. Used for accuracy, hardest and easiest characters, confusions and answer speed |
+| `rollups_daily` | `day`, `shown_as`, `format`, `answered`, `first_try_correct`, `skipped`, `hinted`, `active_ms`, `response_ms_sum`, `response_count`, `updated_at` | Totals per day, kept for ever. Used for charts and the practice calendar |
+| `baselines` | `prompt_key`, `seen`, `lapses`, `confusions`, `seeded_at` | What the adaptive model already knew per character before history was recorded (no dates, labelled as such in Results) |
+
+Not recorded: what you typed beyond the wrong-answer summary, keystroke timings, device identifiers, location. Ids are random UUIDs and times are UTC milliseconds.
+
 ## Sent over the network
 
 | What | When | To | Data sent | Code |
