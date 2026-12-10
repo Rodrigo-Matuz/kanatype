@@ -12,6 +12,7 @@ import type { Language } from "@/i18n/translation";
 import { copyText } from "@/lib/clipboard";
 import { systemConfirmsCopy, touchFirst } from "@/lib/platform";
 import { normalizeMeaningAnswer } from "@/lib/practice";
+import { promptText } from "@/lib/prompt";
 import type { JapaneseItem, KanaItem } from "@/types";
 
 const allItems: JapaneseItem[] = [...getDataByTypes(["hiragana", "katakana"]), ...curriculumKanji];
@@ -38,7 +39,7 @@ export function filterReferenceItems(
 				`n${item.jlptLevel}` === trimmed
 			);
 		}
-		return item.kana.includes(trimmed) || item.romaji.toLowerCase().includes(trimmed);
+		return promptText(item).includes(trimmed) || item.romaji.toLowerCase().includes(trimmed);
 	});
 }
 

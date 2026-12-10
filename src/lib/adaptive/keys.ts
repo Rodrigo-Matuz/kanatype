@@ -7,7 +7,10 @@ import type { JapaneseItem } from "@/types";
  * same concept in English and Portuguese, so both share one progress entry).
  */
 export function promptKey(item: JapaneseItem): string {
-	return item.type === "kanji" ? `kanji-meaning:${item.kanji}` : `${item.type}:${item.kana}`;
+	if (item.type === "kanji") return `kanji-meaning:${item.kanji}`;
+	// A pair is keyed by its hiragana, so it never collides with the single-script entries.
+	if (item.type === "pair") return `pair:${item.hiragana}`;
+	return `${item.type}:${item.kana}`;
 }
 
 /**

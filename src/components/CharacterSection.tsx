@@ -1,5 +1,6 @@
 import { CharacterCard } from "@/components/CharacterCard";
 import { SectionHeader } from "@/components/SectionHeader";
+import { promptText } from "@/lib/prompt";
 import type { JapaneseItem } from "@/types";
 
 type Props = {
@@ -31,10 +32,7 @@ export function CharacterSection({ title, items, onCopy }: Props) {
 			<div className="character-grid">
 				{items.map((item) => {
 					// Generate stable unique keys to help React reconciliation
-					const uniqueKey =
-						item.type === "kanji"
-							? `${item.type}-${item.kanji}`
-							: `${item.type}-${item.kana}`;
+					const uniqueKey = `${item.type}-${promptText(item)}`;
 
 					return <CharacterCard key={uniqueKey} item={item} onCopy={onCopy} />;
 				})}

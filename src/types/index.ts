@@ -31,4 +31,4 @@ export interface PairItem extends BaseJapaneseItem {
 }
 
 // Any supported learning item in the application
-export type JapaneseItem = KanaItem | MeaningKanjiItem;
+export type JapaneseItem = KanaItem | PairItem | MeaningKanjiItem;

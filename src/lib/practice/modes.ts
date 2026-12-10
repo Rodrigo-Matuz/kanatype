@@ -9,9 +9,14 @@ import type { JapaneseItem } from "@/types";
  */
 export type ItemKind = JapaneseItem["type"];
 
+/** With both kana scripts on: practise them mixed in one pool, or as hiragana/katakana pairs. */
+export type KanaMode = "mixed" | "paired";
+export const kanaModes: readonly KanaMode[] = ["mixed", "paired"];
+
 export const itemKinds: Record<ItemKind, { labelKey: `app.scripts.${ItemKind}` }> = {
 	hiragana: { labelKey: "app.scripts.hiragana" },
 	katakana: { labelKey: "app.scripts.katakana" },
+	pair: { labelKey: "app.scripts.pair" },
 	kanji: { labelKey: "app.scripts.kanji" },
 };
 

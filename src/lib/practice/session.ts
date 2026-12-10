@@ -1,6 +1,7 @@
 import type { PracticeSelection } from "@/data/practice-pool";
 import type { Language } from "@/i18n/translation";
 import type { AnswerFormat } from "@/lib/adaptive/model";
+import { promptText } from "@/lib/prompt";
 import type { JapaneseItem, ScriptType } from "@/types";
 
 /** How long a correct answer stays on screen before the next prompt. */
@@ -118,12 +119,9 @@ function showNext(
 }
 
 const sameItem = (a: JapaneseItem, b: JapaneseItem): boolean =>
-	a.type === "kanji" || b.type === "kanji"
-		? a.type === "kanji" &&
-			b.type === "kanji" &&
-			a.kanji === b.kanji &&
-			a.question === b.question
-		: a.type === b.type && a.kana === b.kana;
+	a.type === b.type &&
+	promptText(a) === promptText(b) &&
+	(a.type !== "kanji" || a.question === (b as typeof a).question);
 
 export function reduceSession(
 	state: SessionState,
@@ -229,6 +227,5 @@ export function questionKeyOf(
 	item: JapaneseItem,
 	selection: PracticeSelection,
 ): string {
-	const prompt = item.type === "kanji" ? item.kanji : item.kana;
-	return `${language}-${item.type}-${prompt}-${selection.level}-${selection.scope}`;
+	return `${language}-${item.type}-${promptText(item)}-${selection.level}-${selection.scope}`;
 }

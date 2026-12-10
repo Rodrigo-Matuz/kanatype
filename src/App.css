@@ -297,6 +297,10 @@
 .practice-card-top span:first-child { color: var(--red-text); }
 .character-display { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: clamp(150px, 26vh, 240px); }
 .character-glyph { font-size: clamp(88px, 17vh, 156px); font-weight: 600; line-height: 1.12; user-select: none; }
+.character-pair { display: flex; align-items: flex-start; justify-content: center; gap: clamp(14px, 4vw, 40px); font-size: inherit; line-height: 1; }
+.pair-half { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pair-glyph { font-size: clamp(52px, 11vh, 96px); line-height: 1.12; }
+.pair-label { color: var(--muted-foreground); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .character-caption { margin-top: 6px; color: var(--muted-foreground); font-size: 12px; }
 .answer-area { width: min(100%, 450px); margin: auto; }
 .answer-label { display: flex; justify-content: space-between; margin-bottom: 9px; font-size: 12px; font-weight: 700; }
@@ -434,6 +438,7 @@
   /* Phones: a smaller character and a roomier answer field, so the placeholder fits. */
   .character-display { min-height: 0; padding: 4px 0 16px; }
   .character-glyph { font-size: clamp(72px, 24vw, 112px); }
+  .pair-glyph { font-size: clamp(44px, 15vw, 76px); }
   .character-caption { text-align: center; }
   .answer-control input { font-size: 16px; }
   .answer-control button { width: 44px; height: 44px; padding: 0; }

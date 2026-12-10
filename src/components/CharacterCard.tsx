@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { promptText } from "@/lib/prompt";
 import type { JapaneseItem } from "@/types";
 
 type Props = { item: JapaneseItem; onCopy?: (character: string) => void };
@@ -10,7 +11,7 @@ const FLASH_MS = 450;
 
 export function CharacterCard({ item, onCopy }: Props) {
 	const { language, t } = useLanguage();
-	const character = item.type === "kanji" ? item.kanji : item.kana;
+	const character = promptText(item);
 	const meanings = getLocalizedMeanings(item, language);
 	const readings =
 		// A no-break space keeps each "·" at the end of a line, never the start of the next.

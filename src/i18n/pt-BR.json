@@ -195,5 +195,7 @@
 	"settings.zoom.description": "Deixa tudo na tela menor ou maior. O nível 2 (100%) é o tamanho normal. Você também pode pressionar Ctrl e + ou −, e Ctrl+0 para voltar ao normal.",
 	"settings.zoom.dev": "Desenvolvimento: fatores de zoom para testar (cinco números crescentes).",
 	"zoom.tooSmall": "A janela é pequena demais para esse nível de zoom. Aumente-a primeiro.",
-	"tips.zoomKeys": "Pressione Ctrl e + ou − para aumentar e diminuir o zoom, e Ctrl+0 para restaurar."
+	"tips.zoomKeys": "Pressione Ctrl e + ou − para aumentar e diminuir o zoom, e Ctrl+0 para restaurar.",
+	"app.scripts.pair": "Par",
+	"display.pairPrompt": "Como estes são lidos?"
 }

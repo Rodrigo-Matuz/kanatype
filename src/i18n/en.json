@@ -195,5 +195,7 @@
 	"settings.zoom.description": "Make everything on screen smaller or larger. Level 2 (100%) is the normal size. You can also press Ctrl and + or −, and Ctrl+0 to go back to normal.",
 	"settings.zoom.dev": "Development: zoom factors to try (five increasing numbers).",
 	"zoom.tooSmall": "The window is too small for that zoom level. Make it larger first.",
-	"tips.zoomKeys": "Press Ctrl and + or − to zoom in and out, and Ctrl+0 to reset."
+	"tips.zoomKeys": "Press Ctrl and + or − to zoom in and out, and Ctrl+0 to reset.",
+	"app.scripts.pair": "Pair",
+	"display.pairPrompt": "How are these read?"
 }

@@ -3,6 +3,7 @@ import { Window } from "happy-dom";
 import { act } from "react";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { emptyProgress } from "@/lib/adaptive/model";
+import { promptText } from "@/lib/prompt";
 import type { JapaneseItem } from "@/types";
 import { type PracticeSession, usePracticeSession } from "./usePracticeSession";
 import type { ProgressTracker } from "./useProgress";
@@ -23,8 +24,7 @@ function fakeTracker() {
 	const calls: string[] = [];
 	const tracker: ProgressTracker = {
 		progress: () => emptyProgress(),
-		begin: (item: JapaneseItem) =>
-			void calls.push(`begin:${item.type === "kanji" ? item.kanji : item.kana}`),
+		begin: (item: JapaneseItem) => void calls.push(`begin:${promptText(item)}`),
 		wrong: (answer) => void calls.push(`wrong:${answer}`),
 		hint: () => void calls.push("hint"),
 		end: (outcome, format) => void calls.push(`end:${outcome}:${format}`),
@@ -85,7 +85,7 @@ async function mount(onPractice = true) {
 	return { session, calls, render, wait, cleanup, act };
 }
 
-const glyph = (item: JapaneseItem) => (item.type === "kanji" ? item.kanji : item.kana);
+const glyph = (item: JapaneseItem) => promptText(item);
 
 test("two correct answers in one tick are credited once, then the prompt advances once", async () => {
 	const ui = await mount();

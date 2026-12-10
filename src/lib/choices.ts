@@ -1,6 +1,7 @@
 import { getDataByTypes } from "@/data";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import similarKanji from "@/data/jlpt/similar.json";
+import { getPairs } from "@/data/pairs";
 import { curriculumKanji } from "@/data/practice-pool";
 import type { Language } from "@/i18n/translation";
 import { promptKey } from "@/lib/adaptive/keys";
@@ -8,7 +9,7 @@ import { need, type Progress } from "@/lib/adaptive/model";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
 import { normalizeMeaningAnswer } from "@/lib/practice";
 import { kanaLookalike, soundSimilarity } from "@/lib/similarity";
-import type { JapaneseItem } from "@/types";
+import type { JapaneseItem, KanaItem, PairItem } from "@/types";
 
 export type AnswerStyle = "type" | "choice";
 export type ChoiceCount = 4 | 9;
@@ -65,7 +66,7 @@ function distractorTiers(item: JapaneseItem, pool: readonly JapaneseItem[]): Jap
 		sameType.filter((candidate) => small(candidate) === small(item)),
 		sameType,
 		pool.filter((candidate) => !isMeaningQuestion(candidate)),
-		getDataByTypes([item.type]),
+		item.type === "pair" ? getPairs() : getDataByTypes([item.type]),
 	];
 }
 
@@ -124,11 +125,21 @@ function scoreCandidate(
 		if (candidate.jlptLevel === item.jlptLevel) score += 0.5;
 		return score + glossShape(correct, label, language);
 	}
-	if (candidate.type === item.type && kanaLookalike(item.kana, candidate.kana, item.type)) {
-		score += 3;
-	}
+	if (looksAlike(item, candidate)) score += 3;
 	if (candidate.type !== "kanji") score += 2 * soundSimilarity(item.romaji, candidate.romaji);
 	return score;
+}
+
+/** Same-script kana that look alike; a pair does when either of its glyphs does. */
+function looksAlike(item: KanaItem | PairItem, candidate: JapaneseItem): boolean {
+	if (item.type === "pair") {
+		return (
+			candidate.type === "pair" &&
+			(kanaLookalike(item.hiragana, candidate.hiragana, "hiragana") ||
+				kanaLookalike(item.katakana, candidate.katakana, "katakana"))
+		);
+	}
+	return candidate.type === item.type && kanaLookalike(item.kana, candidate.kana, item.type);
 }
 
 /** Look-alike kanji (siikamiika/similar-kanji, MIT), symmetric, limited to the curriculum. */

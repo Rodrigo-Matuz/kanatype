@@ -1,8 +1,10 @@
 import { getDataByTypes } from "@/data";
 import curriculum from "@/data/jlpt/curriculum.json";
 import ptMeanings from "@/data/jlpt/pt-meanings.json";
+import { getPairs } from "@/data/pairs";
 import type { Language } from "@/i18n/translation";
 import { filterKanjiByLevel, type JLPTLevel, type JLPTScope } from "@/lib/jlpt/filter";
+import type { KanaMode } from "@/lib/practice/modes";
 import type { JapaneseItem, KanaScript, MeaningKanjiItem, ScriptType } from "@/types";
 
 export type PracticeSelection = { level: JLPTLevel; scope: JLPTScope };
@@ -28,9 +30,12 @@ export function getPracticePool(
 	types: ScriptType[],
 	selection: PracticeSelection,
 	language: Language = "en",
+	kanaMode: KanaMode = "mixed",
 ): JapaneseItem[] {
 	const kanaTypes = types.filter((type): type is KanaScript => type !== "kanji");
-	const pool: JapaneseItem[] = getDataByTypes(kanaTypes);
+	// Paired kana need both scripts; with only one on, the mode has nothing to pair.
+	const paired = kanaMode === "paired" && kanaTypes.length === 2;
+	const pool: JapaneseItem[] = paired ? getPairs() : getDataByTypes(kanaTypes);
 	if (!types.includes("kanji")) return pool;
 
 	const eligible =
