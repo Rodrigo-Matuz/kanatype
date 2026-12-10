@@ -12,7 +12,7 @@ import UpdateBanner from "@/components/update/UpdateBanner";
 import { useUpdate } from "@/components/update/UpdateProvider";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Language, languageName, languages } from "@/i18n/translation";
-import { isDesktopApp } from "@/lib/platform";
+import { capabilities } from "@/lib/platform";
 import { usePreference, windowButtons as windowButtonsPreference } from "@/lib/preferences";
 import packageJson from "../../package.json";
 
@@ -118,7 +118,7 @@ export default function SettingsPage({ onResetProgress }: Props) {
 						/>
 					</Setting>
 
-					{isDesktopApp() && (
+					{capabilities().windowControls && (
 						<Setting
 							title={t("settings.window.title")}
 							description={<p>{t("settings.window.description")}</p>}

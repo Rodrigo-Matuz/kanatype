@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { measureHeader } from "@/lib/headerFit";
-import { isDesktopApp } from "@/lib/platform";
+import { capabilities } from "@/lib/platform";
 import { usePreference, windowButtons as windowButtonsPreference } from "@/lib/preferences";
 import { attachWindowDrag } from "@/lib/windowDrag";
 import type { ScriptType } from "@/types";
@@ -52,7 +52,8 @@ export default function Header(props: HeaderProps) {
 	const { language, t } = useLanguage();
 	const navigate = useNavigate();
 	const isDark = resolvedTheme === "dark";
-	const nativeWindow = isDesktopApp() ? getCurrentWindow() : null;
+	const { windowControls } = capabilities();
+	const nativeWindow = windowControls ? getCurrentWindow() : null;
 	const [windowButtons] = usePreference(windowButtonsPreference);
 	// When the one-row header would overflow, it compacts (data-compact): the brand keeps only
 	// its mark and the script toggles shrink. The full row's required width is measured while it
@@ -92,9 +93,9 @@ export default function Header(props: HeaderProps) {
 	// Desktop app: the whole header moves the window (hold and move); clicks still click.
 	useEffect(() => {
 		const header = headerRef.current;
-		if (!header || !isDesktopApp()) return;
+		if (!header || !windowControls) return;
 		return attachWindowDrag(header, getCurrentWindow());
-	}, []);
+	}, [windowControls]);
 	const menuArea = useRef<HTMLDivElement>(null);
 	const menuToggle = useRef<HTMLButtonElement>(null);
 

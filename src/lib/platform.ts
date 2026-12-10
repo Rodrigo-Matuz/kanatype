@@ -33,3 +33,44 @@ export function systemConfirmsCopy(
 export function touchFirst(): boolean {
 	return globalThis.matchMedia?.("(pointer: coarse)").matches ?? false;
 }
+
+/** What the current environment can do. Features and tips read these instead of sniffing the platform. */
+export type Capabilities = {
+	/** Running inside Tauri on Windows or Linux. */
+	desktopApp: boolean;
+	/** Running inside the Tauri Android app. */
+	androidApp: boolean;
+	/** Native window buttons, dragging and the window-state restore. */
+	windowControls: boolean;
+	/** Webview zoom levels and their shortcuts. */
+	zoom: boolean;
+	/** Discord Rich Presence (local IPC to the Discord desktop client). */
+	discord: boolean;
+	/** Connecting an AI assistant through MCP. */
+	mcp: boolean;
+	/** The local database (history, text library). The browser build is a demo without it. */
+	history: boolean;
+	/** In-app update checks (the app contacts GitHub). */
+	updates: boolean;
+};
+
+export type PlatformEnv = { tauri: boolean; userAgent: string };
+
+export function detectEnv(): PlatformEnv {
+	return { tauri: isTauri(), userAgent: globalThis.navigator?.userAgent ?? "" };
+}
+
+export function capabilities(env: PlatformEnv = detectEnv()): Capabilities {
+	const mobile = /Android|iPhone|iPad|iPod/i.test(env.userAgent);
+	const desktopApp = env.tauri && !mobile;
+	return {
+		desktopApp,
+		androidApp: env.tauri && /Android/i.test(env.userAgent),
+		windowControls: desktopApp,
+		zoom: desktopApp,
+		discord: desktopApp,
+		mcp: desktopApp,
+		history: env.tauri,
+		updates: env.tauri,
+	};
+}
