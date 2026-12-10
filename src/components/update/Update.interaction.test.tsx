@@ -20,7 +20,9 @@ const keys = [
 ] as const;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function renderWith(kind: InstallKind, installs: string[]) {
+type Options = { autoCheck?: boolean; checks?: number[]; path?: string };
+
+async function renderWith(kind: InstallKind, installs: string[], options: Options = {}) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = keys.map((key) => [key, scope[key]] as const);
 	const window = new Window({ url: "http://localhost/#/" });
@@ -29,6 +31,7 @@ async function renderWith(kind: InstallKind, installs: string[]) {
 		configurable: true,
 		value: { writeText: async (text: string) => copied.push(text) },
 	});
+	if (options.autoCheck === false) window.localStorage.setItem("kanatype-auto-update", "off");
 	Object.assign(globalThis, {
 		window,
 		document: window.document,
@@ -41,11 +44,14 @@ async function renderWith(kind: InstallKind, installs: string[]) {
 	});
 	const adapter: UpdateAdapter = {
 		installKind: async () => kind,
-		check: async () => ({
-			version: "1.5.0",
-			currentVersion: "1.4.0",
-			notes: "## New\n\n- **Updates** in the app",
-		}),
+		check: async () => {
+			options.checks?.push(1);
+			return {
+				version: "1.5.0",
+				currentVersion: "1.4.0",
+				notes: "## New\n\n- **Updates** in the app",
+			};
+		},
 		install: async () => {
 			installs.push(kind);
 		},
@@ -57,7 +63,7 @@ async function renderWith(kind: InstallKind, installs: string[]) {
 	await act(async () => {
 		root.render(
 			<LanguageProvider>
-				<MemoryRouter>
+				<MemoryRouter initialEntries={[options.path ?? "/"]}>
 					<UpdateProvider adapter={adapter} startupDelay={0}>
 						<Routes>
 							<Route path="/" element={<p id="practice" />} />
@@ -125,6 +131,33 @@ test("Nix installs only offer to copy the flake update command", async () => {
 		expect(ui.copied).toEqual(["nix flake update kanatype"]);
 		expect(ui.host.querySelector(".toast")?.textContent).toContain("then rebuild");
 		expect(installs).toEqual([]);
+	} finally {
+		await ui.cleanup();
+	}
+});
+
+test("with automatic checks off nothing is checked at start-up, and Check now checks once", async () => {
+	const checks: number[] = [];
+	const ui = await renderWith("nsis", [], { autoCheck: false, checks, path: "/settings" });
+	try {
+		expect(checks).toEqual([]);
+		expect(ui.host.querySelector('[role="switch"][aria-checked="false"]')).not.toBeNull();
+		await act(async () => ui.button(/Check now/)?.click());
+		await act(async () => {
+			await wait(20);
+		});
+		expect(checks).toEqual([1]);
+		expect(ui.host.querySelector(".update-banner")?.textContent).toContain("New update v1.5.0");
+	} finally {
+		await ui.cleanup();
+	}
+});
+
+test("with automatic checks on, the check runs once at start-up", async () => {
+	const checks: number[] = [];
+	const ui = await renderWith("nsis", [], { checks, path: "/settings" });
+	try {
+		expect(checks).toEqual([1]);
 	} finally {
 		await ui.cleanup();
 	}

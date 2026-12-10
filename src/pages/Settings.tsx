@@ -13,7 +13,11 @@ import { useUpdate } from "@/components/update/UpdateProvider";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Language, languageName, languages } from "@/i18n/translation";
 import { capabilities } from "@/lib/platform";
-import { usePreference, windowButtons as windowButtonsPreference } from "@/lib/preferences";
+import {
+	autoUpdateCheck,
+	usePreference,
+	windowButtons as windowButtonsPreference,
+} from "@/lib/preferences";
 import packageJson from "../../package.json";
 
 type Props = {
@@ -51,7 +55,8 @@ function Setting({
 export default function SettingsPage({ onResetProgress }: Props) {
 	const { language, setLanguage, t } = useLanguage();
 	const { theme, setTheme } = useTheme();
-	const { state } = useUpdate();
+	const { updater, state } = useUpdate();
+	const [autoCheck, setAutoCheck] = usePreference(autoUpdateCheck);
 	const [windowButtons, setWindowButtons] = usePreference(windowButtonsPreference);
 	const { toast, show } = useToast();
 	const [confirmReset, setConfirmReset] = useState(false);
@@ -159,6 +164,41 @@ export default function SettingsPage({ onResetProgress }: Props) {
 							{t("app.progress.reset")}
 						</Button>
 					</Setting>
+
+					{updater && (
+						<Setting
+							title={t("settings.updates.title")}
+							description={<p>{t("settings.updates.description")}</p>}
+							{...ids("updates")}
+						>
+							<div className="setting-actions">
+								<button
+									type="button"
+									role="switch"
+									className="setting-switch"
+									aria-checked={autoCheck}
+									aria-labelledby={`${id}-updates`}
+									aria-describedby={`${id}-updates-text`}
+									onClick={() => setAutoCheck(!autoCheck)}
+								>
+									<span className="setting-switch-track" aria-hidden="true">
+										<span className="setting-switch-thumb" />
+									</span>
+									<span aria-hidden="true">
+										{t(autoCheck ? "settings.on" : "settings.off")}
+									</span>
+								</button>
+								<Button
+									type="button"
+									variant="outline"
+									disabled={state.status === "checking"}
+									onClick={() => void updater.check()}
+								>
+									{t("settings.updates.check")}
+								</Button>
+							</div>
+						</Setting>
+					)}
 
 					<Setting
 						title={t("settings.version.title")}

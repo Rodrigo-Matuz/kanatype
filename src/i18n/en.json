@@ -20,7 +20,7 @@
 	"app.progress.reset": "Reset progress",
 	"app.progress.title": "Reset your practice progress?",
 	"app.progress.what": "KanataType adapts practice to you in the background. A small algorithm notes which characters you miss or mix up, brings them back a little more often until they stick, and offers look-alike options in choice mode. That history is your progress.",
-	"app.progress.privacy": "Your progress is stored only on this device. There are no accounts, analytics or tracking, and nothing is sent anywhere.",
+	"app.progress.privacy": "Your progress is stored only on this device. There are no accounts, analytics or tracking. The app contacts GitHub only to check for updates, and that never includes your progress.",
 	"app.progress.effect": "Resetting erases this history, so practice starts fresh as if you were new. Your settings (language, theme, answer mode and kanji level) are kept. This can't be undone.",
 	"app.progress.confirmButton": "Reset progress",
 	"app.progress.cancel": "Cancel",
@@ -155,5 +155,8 @@
 	"settings.version.description": "KanataType {version}.",
 	"settings.version.current": "You have the latest version.",
 	"settings.version.checking": "Checking for updates…",
-	"settings.version.web": "This is the web version; the desktop and Android apps update themselves."
+	"settings.version.web": "This is the web version; the desktop and Android apps update themselves.",
+	"settings.updates.title": "Update checks",
+	"settings.updates.description": "When on, KanataType looks for a new version when it starts by contacting GitHub, which can see your IP address and the app version. Your progress and settings are never sent. Turn it off to check only when you press Check now.",
+	"settings.updates.check": "Check now"
 }

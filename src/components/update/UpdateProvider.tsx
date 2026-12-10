@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { isAndroidApp, isMobileDevice } from "@/lib/platform";
+import { autoUpdateCheck, usePreference } from "@/lib/preferences";
 import {
 	createUpdater,
 	type InstallKind,
@@ -67,9 +68,9 @@ async function defaultAdapter(): Promise<UpdateAdapter | null> {
 const UpdateContext = createContext<Updater | null>(null);
 
 /**
- * Checks for a new release once, a few seconds after start-up, and announces it once per
- * version with a notice that leads to the settings page. Browsers and development builds
- * never check (except the opt-in preview above).
+ * Checks for a new release once, a few seconds after start-up (unless the user turned that off
+ * in Settings), and announces it once per version with a notice that leads to the settings page.
+ * Browsers and development builds never check (except the opt-in preview above).
  */
 export function UpdateProvider({
 	children,
@@ -85,6 +86,7 @@ export function UpdateProvider({
 		adapter ? createUpdater(adapter, runBeforeUpdate) : null,
 	);
 	const [notice, setNotice] = useState<string | null>(null);
+	const [autoCheck] = usePreference(autoUpdateCheck);
 
 	useEffect(() => {
 		if (adapter !== undefined) return;
@@ -98,7 +100,7 @@ export function UpdateProvider({
 	}, [adapter]);
 
 	useEffect(() => {
-		if (!updater) return;
+		if (!updater || !autoCheck) return;
 		const timer = setTimeout(async () => {
 			const state = await updater.check();
 			if (state.status !== "available") return;
@@ -108,7 +110,7 @@ export function UpdateProvider({
 			setNotice(version);
 		}, startupDelay);
 		return () => clearTimeout(timer);
-	}, [updater, startupDelay]);
+	}, [updater, autoCheck, startupDelay]);
 
 	useEffect(() => {
 		if (!notice) return;

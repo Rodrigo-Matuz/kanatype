@@ -14,6 +14,7 @@ There are no accounts, no analytics and no tracking.
 | `kanatype-language` | The chosen language | `src/i18n/LanguageProvider.tsx` |
 | `theme` | Light, dark or system | `next-themes` (`src/components/theme-provider.tsx`) |
 | `kanatype-window-buttons` | Whether the desktop window buttons are shown | `src/lib/preferences.ts` |
+| `kanatype-auto-update` | Whether the app checks for updates by itself (absent means yes) | `src/lib/preferences.ts` |
 | `kanatype-update-seen` | The last version whose update notice was shown | `src/lib/update/updater.ts` |
 | `kanatype-update-preview` | Development only: fakes an update to preview the update screens (not in production builds) | `src/components/update/UpdateProvider.tsx` |
 
@@ -21,8 +22,8 @@ There are no accounts, no analytics and no tracking.
 
 | What | When | To | Data sent | Code |
 |---|---|---|---|---|
-| Update check (desktop) | A few seconds after start-up | GitHub Releases (`latest.json`) | The request itself: IP address, app version and platform in the request | `src/lib/update/native.ts`, `src/components/update/UpdateProvider.tsx` |
-| Update check (Android) | A few seconds after start-up | GitHub Releases (`mobile.json`) | The same | `src/lib/update/android.ts` |
+| Update check (desktop) | A few seconds after start-up, unless turned off in Settings, and when the user taps Check now | GitHub Releases (`latest.json`) | The request itself: IP address, app version and platform in the request | `src/lib/update/native.ts`, `src/components/update/UpdateProvider.tsx` |
+| Update check (Android) | The same | GitHub Releases (`mobile.json`) | The same | `src/lib/update/android.ts` |
 | Update download | Only after the user taps Update | GitHub Releases | The same | `src/lib/update/*` |
 | Links | Only when the user opens one | The default browser | Nothing from the app | `src/lib/openExternal.ts` |
 

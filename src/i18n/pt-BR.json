@@ -20,7 +20,7 @@
 	"app.progress.reset": "Redefinir progresso",
 	"app.progress.title": "Redefinir seu progresso de prática?",
 	"app.progress.what": "O KanataType adapta a prática a você em segundo plano. Um pequeno algoritmo anota quais caracteres você erra ou confunde, traz esses caracteres de volta com um pouco mais de frequência até você fixá-los e oferece opções parecidas no modo de escolha. Esse histórico é o seu progresso.",
-	"app.progress.privacy": "Seu progresso fica salvo apenas neste dispositivo. Não há contas, análises nem rastreamento, e nada é enviado a lugar nenhum.",
+	"app.progress.privacy": "Seu progresso fica salvo apenas neste dispositivo. Não há contas, análises nem rastreamento. O app só contacta o GitHub para verificar atualizações, e isso nunca inclui o seu progresso.",
 	"app.progress.effect": "Redefinir apaga esse histórico, e a prática recomeça do zero, como se você fosse novo. Suas configurações (idioma, tema, modo de resposta e nível de kanji) são mantidas. Isso não pode ser desfeito.",
 	"app.progress.confirmButton": "Redefinir progresso",
 	"app.progress.cancel": "Cancelar",
@@ -155,5 +155,8 @@
 	"settings.version.description": "KanataType {version}.",
 	"settings.version.current": "Você está na versão mais recente.",
 	"settings.version.checking": "Procurando atualizações…",
-	"settings.version.web": "Esta é a versão web; os apps para desktop e Android se atualizam sozinhos."
+	"settings.version.web": "Esta é a versão web; os apps para desktop e Android se atualizam sozinhos.",
+	"settings.updates.title": "Verificação de atualizações",
+	"settings.updates.description": "Quando ativada, o KanataType procura uma nova versão ao iniciar, contactando o GitHub, que pode ver seu endereço IP e a versão do app. Seu progresso e suas configurações nunca são enviados. Desative para verificar apenas ao tocar em Verificar agora.",
+	"settings.updates.check": "Verificar agora"
 }

@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import {
 	answerSettings,
+	autoUpdateCheck,
 	type Preference,
 	practiceSelection,
 	readPreference,
@@ -84,4 +85,14 @@ test("answer settings round-trip and fall back per field", () => {
 	expect(readPreference(answerSettings, partial).choices).toBe(
 		answerSettings.defaultValue.choices,
 	);
+});
+
+test("update checks are automatic unless turned off", () => {
+	const storage = memoryStorage();
+	expect(readPreference(autoUpdateCheck, storage)).toBe(true);
+	writePreference(autoUpdateCheck, false, storage);
+	expect(storage.values.get("kanatype-auto-update")).toBe("off");
+	expect(readPreference(autoUpdateCheck, storage)).toBe(false);
+	writePreference(autoUpdateCheck, true, storage);
+	expect(storage.values.has("kanatype-auto-update")).toBe(false);
 });

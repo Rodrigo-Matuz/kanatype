@@ -141,3 +141,11 @@ export const answerSettings: Preference<AnswerSettings> = {
 	parse: (raw) => parseAnswerSettings(parseJson(raw)),
 	serialize: (value) => JSON.stringify(value),
 };
+
+/** Whether the app looks for a new version by itself when it starts (default: yes). */
+export const autoUpdateCheck: Preference<boolean> = {
+	key: "kanatype-auto-update",
+	defaultValue: true,
+	parse: (raw) => raw !== "off",
+	serialize: (on) => (on ? null : "off"),
+};

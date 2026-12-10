@@ -471,6 +471,7 @@
 .setting-description p + p { margin-top: 4px; }
 .setting-control { flex: 0 0 auto; display: flex; justify-content: flex-end; }
 .setting-control .update-banner { width: auto; margin: 0; }
+.setting-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 20px; }
 .setting-select { min-width: 200px; height: 40px; padding: 0 36px 0 12px; border: 1px solid var(--border); border-radius: 0; background: var(--background) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--foreground); font: inherit; font-size: 14px; appearance: none; cursor: pointer; }
 .setting-select:focus-visible, .setting-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .setting-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -483,6 +484,7 @@
   .setting { flex-direction: column; align-items: stretch; padding: 16px; }
   .setting-copy { flex: none; }
   .setting-control { justify-content: flex-start; }
+  .setting-actions { flex-direction: column; align-items: stretch; width: 100%; }
   .setting-select, .setting-control > button, .setting-control .update-banner { width: 100%; min-height: 44px; }
   .setting-segmented, .setting-segmented .segmented-options { width: 100%; }
   .setting-segmented .segmented-options button { flex: 1 1 0; }
