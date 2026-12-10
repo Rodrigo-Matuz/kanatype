@@ -1,20 +1,22 @@
-import { RotateCcw, ShieldCheck } from "lucide-react";
+import { ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { useModalShield } from "@/lib/shortcuts";
 
 type Props = {
+	/** Deleting a working history, or starting over from a damaged file. */
+	variant?: "delete" | "reset";
 	onCancel: () => void;
 	onConfirm: () => void;
 };
 
-/**
- * Explains the hidden adaptive progress before erasing it: what is kept, that it never leaves
- * the device, and what a reset changes. A React modal rather than window.confirm(), which is
- * unreliable in mobile webviews and can't hold this much text.
- */
-export default function ResetProgressDialog({ onCancel, onConfirm }: Props) {
+/** Names what deleting learning data removes and what it keeps, before anything is removed. */
+export default function DeleteLearningDataDialog({
+	variant = "delete",
+	onCancel,
+	onConfirm,
+}: Props) {
 	useModalShield();
 	const { t } = useLanguage();
 	const titleId = useId();
@@ -44,7 +46,6 @@ export default function ResetProgressDialog({ onCancel, onConfirm }: Props) {
 						event.stopPropagation();
 						onCancel();
 					}
-					// Keep Tab inside the two buttons.
 					if (event.key === "Tab") {
 						event.preventDefault();
 						(document.activeElement === cancel.current
@@ -54,22 +55,22 @@ export default function ResetProgressDialog({ onCancel, onConfirm }: Props) {
 					}
 				}}
 			>
-				<h2 id={titleId}>{t("app.progress.title")}</h2>
+				<h2 id={titleId}>{t(`data.${variant}.title`)}</h2>
 				<div id={bodyId} className="dialog-body">
-					<p>{t("app.progress.what")}</p>
+					<p>{t(`data.${variant}.what`)}</p>
+					<p>{t(`data.${variant}.keeps`)}</p>
 					<p className="dialog-note">
 						<ShieldCheck aria-hidden="true" size={18} />
-						<span>{t("app.progress.privacy")}</span>
+						<span>{t(`data.${variant}.effect`)}</span>
 					</p>
-					<p>{t("app.progress.effect")}</p>
 				</div>
 				<div className="dialog-actions">
 					<Button ref={cancel} type="button" variant="outline" onClick={onCancel}>
-						{t("app.progress.cancel")}
+						{t(`data.${variant}.cancel`)}
 					</Button>
 					<Button ref={confirm} type="button" variant="default" onClick={onConfirm}>
-						<RotateCcw aria-hidden="true" size={16} />
-						{t("app.progress.confirmButton")}
+						<Trash2 aria-hidden="true" size={16} />
+						{t(`data.${variant}.confirm`)}
 					</Button>
 				</div>
 			</div>

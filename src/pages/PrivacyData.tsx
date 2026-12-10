@@ -1,7 +1,7 @@
 import { Download, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import DeleteHistoryDialog from "@/components/DeleteHistoryDialog";
+import DeleteLearningDataDialog from "@/components/DeleteLearningDataDialog";
 import Header from "@/components/Header";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,12 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 	);
 }
 
-export default function PrivacyDataPage() {
+type Props = {
+	/** Clears the practice algorithm's progress (local storage, every build). */
+	onResetProgress: () => void;
+};
+
+export default function PrivacyDataPage({ onResetProgress }: Props) {
 	const { t, language } = useLanguage();
 	const caps = capabilities();
 	const [recording] = usePreference(recordHistory);
@@ -67,9 +72,11 @@ export default function PrivacyDataPage() {
 								<p>{t("data.collected.never")}</p>
 							</>
 						)}
-						<p>
-							<Link to="/settings">{t("data.collected.switch")}</Link>
-						</p>
+						{caps.history && (
+							<p>
+								<Link to="/settings">{t("data.collected.switch")}</Link>
+							</p>
+						)}
 					</Block>
 
 					<Block title={t("data.stored.title")}>
@@ -189,25 +196,30 @@ export default function PrivacyDataPage() {
 										<Download aria-hidden="true" size={16} />
 										{t("data.export.button")}
 									</Button>
-									<Button
-										type="button"
-										variant="outline"
-										aria-haspopup="dialog"
-										onClick={() => setConfirming("delete")}
-									>
-										<Trash2 aria-hidden="true" size={16} />
-										{t("data.delete.button")}
-									</Button>
 								</div>
 							</>
 						)}
+					</Block>
+					<Block title={t("data.delete.block.title")}>
+						<p>{t("data.delete.block.description")}</p>
+						<div className="data-actions">
+							<Button
+								type="button"
+								variant="outline"
+								aria-haspopup="dialog"
+								onClick={() => setConfirming("delete")}
+							>
+								<Trash2 aria-hidden="true" size={16} />
+								{t("data.delete.button")}
+							</Button>
+						</div>
 					</Block>
 				</div>
 			</main>
 			<Toast toast={toast} />
 			<ScrollToTop />
 			{confirming && (
-				<DeleteHistoryDialog
+				<DeleteLearningDataDialog
 					variant={confirming}
 					onCancel={() => setConfirming(null)}
 					onConfirm={() => {
@@ -218,8 +230,14 @@ export default function PrivacyDataPage() {
 								show(t(ok ? "data.reset.done" : "data.reset.failed")),
 							);
 						} else {
-							void deleteAll().then((ok) =>
-								show(t(ok ? "data.delete.done" : "data.delete.failed")),
+							void deleteAll(onResetProgress).then((result) =>
+								show(
+									t(
+										result === "done"
+											? "data.delete.done"
+											: "data.delete.partial",
+									),
+								),
 							);
 						}
 					}}

@@ -562,7 +562,7 @@ test("answers are recorded in the background progress store in both answer modes
 	}
 });
 
-test("reset progress, on the settings page, explains itself in a dialog, then clears the stored progress", async () => {
+test("delete all learning data, on the data page, explains itself in a dialog, then clears the stored progress", async () => {
 	const globals = saveGlobals();
 	const window = new Window({ url: "http://localhost/#/" });
 	window.localStorage.setItem(
@@ -584,7 +584,7 @@ test("reset progress, on the settings page, explains itself in a dialog, then cl
 	globalThis.document.body.append(host);
 	const root = createRoot(host);
 	const buttonByName = (name: string) =>
-		[...host.querySelectorAll<HTMLButtonElement>(".settings-list button")].find(
+		[...host.querySelectorAll<HTMLButtonElement>(".data-list button")].find(
 			(button) =>
 				button.getAttribute("aria-label") === name || button.textContent?.trim() === name,
 		);
@@ -592,19 +592,19 @@ test("reset progress, on the settings page, explains itself in a dialog, then cl
 		await act(async () => {
 			root.render(
 				<LanguageProvider>
-					<MemoryRouter initialEntries={["/settings"]}>
+					<MemoryRouter initialEntries={["/settings/data"]}>
 						<App />
 					</MemoryRouter>
 				</LanguageProvider>,
 			);
 		});
-		const reset = buttonByName("Reset progress");
+		const reset = buttonByName("Delete all learning data");
 		if (!reset) throw new Error("Missing reset button");
 		await act(async () => reset.click());
 		const dialog = () => host.querySelector<HTMLElement>('[role="alertdialog"]');
 		// The dialog explains the algorithm and privacy; nothing is cleared until confirmed.
-		expect(dialog()?.textContent).toContain("small algorithm");
-		expect(dialog()?.textContent).toContain("stored only on this device");
+		expect(dialog()?.textContent).toContain("practice algorithm's progress");
+		expect(dialog()?.textContent).toContain("only on this device");
 		expect(window.localStorage.getItem("kanatype-progress-v1")).not.toBeNull();
 		const inDialog = (name: string) =>
 			[...(dialog()?.querySelectorAll("button") ?? [])].find(
@@ -614,11 +614,11 @@ test("reset progress, on the settings page, explains itself in a dialog, then cl
 		expect(dialog()).toBeNull();
 		expect(window.localStorage.getItem("kanatype-progress-v1")).not.toBeNull();
 
-		await act(async () => buttonByName("Reset progress")?.click());
-		await act(async () => inDialog("Reset progress")?.click());
+		await act(async () => buttonByName("Delete all learning data")?.click());
+		await act(async () => inDialog("Delete all learning data")?.click());
 		expect(dialog()).toBeNull();
 		expect(window.localStorage.getItem("kanatype-progress-v1")).toBeNull();
-		expect(host.querySelector(".toast")?.textContent).toBe("Progress reset");
+		expect(host.querySelector(".toast")?.textContent).toBe("Learning data deleted");
 	} finally {
 		await act(async () => root.unmount());
 		window.happyDOM.cancelAsync();

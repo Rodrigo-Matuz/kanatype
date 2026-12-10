@@ -1,10 +1,9 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { ExternalLink, RotateCcw, ShieldCheck } from "lucide-react";
+import { ExternalLink, ShieldCheck } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
-import ResetProgressDialog from "@/components/ResetProgressDialog";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
@@ -27,11 +26,6 @@ import {
 import { useDatabaseStatus } from "@/lib/storage/database";
 import { parseFactors, percentLabel, ZOOM_LEVELS } from "@/lib/zoom";
 import packageJson from "../../package.json";
-
-type Props = {
-	/** Clears the adaptive-practice progress (after the confirmation dialog). */
-	onResetProgress: () => void;
-};
 
 /** One setting: a title and a short description, with its control beside or below them. */
 function Setting({
@@ -96,7 +90,7 @@ function LinkButton({
 	);
 }
 
-export default function SettingsPage({ onResetProgress }: Props) {
+export default function SettingsPage() {
 	const { language, setLanguage, t } = useLanguage();
 	const { theme, setTheme } = useTheme();
 	const { updater, state } = useUpdate();
@@ -108,7 +102,6 @@ export default function SettingsPage({ onResetProgress }: Props) {
 	const { toast, show } = useToast();
 	const zoom = useZoomRequest(show);
 	const [devFactors, setDevFactors] = usePreference(zoomFactorsDev);
-	const [confirmReset, setConfirmReset] = useState(false);
 	const id = useId();
 	const ids = (name: string) => ({
 		titleId: `${id}-${name}`,
@@ -320,23 +313,6 @@ export default function SettingsPage({ onResetProgress }: Props) {
 						</Link>
 					</Setting>
 
-					<Setting
-						title={t("settings.progress.title")}
-						description={<p>{t("settings.progress.description")}</p>}
-						{...ids("progress")}
-					>
-						<Button
-							type="button"
-							variant="outline"
-							aria-haspopup="dialog"
-							aria-describedby={`${id}-progress-text`}
-							onClick={() => setConfirmReset(true)}
-						>
-							<RotateCcw aria-hidden="true" size={16} />
-							{t("app.progress.reset")}
-						</Button>
-					</Setting>
-
 					{updater && (
 						<Setting
 							title={t("settings.updates.title")}
@@ -413,16 +389,6 @@ export default function SettingsPage({ onResetProgress }: Props) {
 			</main>
 			<Toast toast={toast} />
 			<ScrollToTop />
-			{confirmReset && (
-				<ResetProgressDialog
-					onCancel={() => setConfirmReset(false)}
-					onConfirm={() => {
-						setConfirmReset(false);
-						onResetProgress();
-						show(t("app.progress.done"));
-					}}
-				/>
-			)}
 		</div>
 	);
 }

@@ -19,6 +19,7 @@ export type HistoryStats =
 	| { state: "unavailable"; problem: DatabaseProblem; reason: string }
 	| { state: "ready"; counts: LearningCounts; sizeBytes: number; since: number | null };
 
+export type DeleteResult = "done" | "progress-only";
 export type ExportResult = "saved" | "cancelled" | "failed";
 export type RecoverResult = ExportResult | "partial" | "nothing";
 
@@ -29,7 +30,11 @@ export type RecoverResult = ExportResult | "partial" | "nothing";
  */
 export function useHistoryStats(): {
 	stats: HistoryStats;
-	deleteAll: () => Promise<boolean>;
+	/**
+	 * Deletes the practice algorithm's progress (`resetProgress`) and, if there is one, the history
+	 * database. `progress-only` means the history could not be cleared (damaged or unreadable file).
+	 */
+	deleteAll: (resetProgress: () => void) => Promise<DeleteResult>;
 	exportAll: () => Promise<ExportResult>;
 	/** Closes and reopens the file. True if it is usable afterwards. */
 	retry: () => Promise<boolean>;
@@ -84,17 +89,24 @@ export function useHistoryStats(): {
 		};
 	}, [supported, recording, created, broken, tick]);
 
-	const deleteAll = useCallback(async () => {
-		try {
-			const store = await openLearningStore();
-			if (!store) return false;
-			await store.deleteAll();
-			refresh();
-			return true;
-		} catch {
-			return false;
-		}
-	}, [refresh]);
+	const deleteAll = useCallback(
+		async (resetProgress: () => void): Promise<DeleteResult> => {
+			// The practice algorithm's progress lives in local storage in every build.
+			resetProgress();
+			// The database is only touched if there is one: looking or deleting never creates a file.
+			if (!supported || (!recording && !created && !broken)) return "done";
+			try {
+				const store = await openLearningStore();
+				if (!store) return "progress-only";
+				await store.deleteAll();
+				refresh();
+				return "done";
+			} catch {
+				return "progress-only";
+			}
+		},
+		[supported, recording, created, broken, refresh],
+	);
 
 	const exportAll = useCallback(async (): Promise<ExportResult> => {
 		try {

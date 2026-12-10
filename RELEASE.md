@@ -12,6 +12,7 @@
 
 ## Changed
 
+- **One place to delete your learning data.** Reset progress moved from Settings to Privacy and your data, as Delete all learning data. It clears the practice algorithm's progress and, if you recorded one, your history together, after a confirmation that says exactly what goes.
 - **A quieter practice heading.** The practice page keeps its small title and headline, and drops the sentence under them.
 - **Clearer privacy wording.** The app says it contacts GitHub to check for updates (nothing about your progress is sent).
 

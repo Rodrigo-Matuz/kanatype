@@ -4,6 +4,7 @@ import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import {
+	databaseStatus,
 	openLearningStore,
 	resetDatabaseForTests,
 	setDatabaseFilesForTests,
@@ -29,6 +30,8 @@ async function render(options: {
 	tauri: boolean;
 	prefs?: Record<string, string>;
 	seed?: boolean;
+	/** Called when the practice algorithm's progress is cleared. */
+	onReset?: () => void;
 	/** The database fails to open with this error until `fixed.now` becomes true. */
 	broken?: { error: Error; fixed: { now: boolean } };
 }) {
@@ -106,7 +109,7 @@ async function render(options: {
 		root.render(
 			<LanguageProvider>
 				<MemoryRouter>
-					<PrivacyDataPage />
+					<PrivacyDataPage onResetProgress={options.onReset ?? (() => {})} />
 				</MemoryRouter>
 			</LanguageProvider>,
 		);
@@ -137,27 +140,60 @@ test("formatBytes", () => {
 	expect(formatBytes(3 * 1024 * 1024)).toBe("3.0 MB");
 });
 
-test("in the browser it says history is not available and offers no delete", async () => {
-	const { host, done } = await render({ tauri: false });
+/** Opens the delete dialog, confirms it and lets the deletion finish. */
+async function confirmDeleteAll(host: HTMLElement) {
+	await act(async () => button(host, "Delete all learning data")?.click());
+	await act(async () => {
+		[...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')]
+			.find((b) => b.textContent?.includes("Delete all learning data"))
+			?.click();
+		await new Promise((resolve) => setTimeout(resolve, 30));
+	});
+}
+
+test("in the browser there is no history, but the algorithm's progress can still be deleted", async () => {
+	let resets = 0;
+	const { host, done } = await render({
+		tauri: false,
+		onReset: () => {
+			resets += 1;
+		},
+	});
 	expect(host.textContent).toContain("History is available in the desktop and Android apps.");
-	expect(button(host, "Delete history")).toBeUndefined();
 	expect(host.textContent).not.toContain("update check");
+	await confirmDeleteAll(host);
+	expect(resets).toBe(1);
+	expect(host.textContent).toContain("Learning data deleted");
+	expect(databaseStatus().state).toBe("idle");
 	await done();
 });
 
-test("with history never turned on it shows no stats and does not create a database", async () => {
-	const { host, done } = await render({ tauri: true });
+test("with history never turned on it shows no stats, and deleting never creates a database", async () => {
+	let resets = 0;
+	const { host, done } = await render({
+		tauri: true,
+		onReset: () => {
+			resets += 1;
+		},
+	});
 	expect(host.textContent).toContain("No history has been recorded on this device.");
 	expect(host.textContent).toContain("Practice history is off");
-	expect(button(host, "Delete history")).toBeUndefined();
+	await confirmDeleteAll(host);
+	expect(resets).toBe(1);
+	expect(host.textContent).toContain("Learning data deleted");
+	expect(databaseStatus().state).toBe("idle");
 	await done();
 });
 
-test("with history on it shows the counts, then deletes everything after confirmation", async () => {
+test("with history on it shows the counts, then deletes history and progress together after confirmation", async () => {
+	let resets = 0;
 	const { host, db, done } = await render({
 		tauri: true,
 		prefs: { "kanatype-record-history": "on" },
 		seed: true,
+		onReset: () => {
+			resets += 1;
+		},
 	});
 	const text = host.textContent ?? "";
 	expect(text).toContain("Practice history is on");
@@ -171,31 +207,32 @@ test("with history on it shows the counts, then deletes everything after confirm
 		["Days practised", "1"],
 	]);
 	expect(text).toContain("update check");
-	await act(async () => button(host, "Delete history")?.click());
-	expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain(
-		"can't be undone",
-	);
-	// Cancel keeps the data.
+	await act(async () => button(host, "Delete all learning data")?.click());
+	const dialog = document.querySelector('[role="alertdialog"]')?.textContent ?? "";
+	expect(dialog).toContain("practice history");
+	expect(dialog).toContain("practice algorithm's progress");
+	expect(dialog).toContain("can't be undone");
+	// Cancel keeps everything.
 	await act(async () => button(document.body, "Cancel")?.click());
+	expect(resets).toBe(0);
 	expect(Number((await db.select("SELECT COUNT(*) AS n FROM attempts"))[0].n)).toBe(2);
-	await act(async () => button(host, "Delete history")?.click());
-	await act(async () => {
-		[...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')]
-			.find((b) => b.textContent?.includes("Delete history"))
-			?.click();
-		await new Promise((resolve) => setTimeout(resolve, 20));
-	});
+	await confirmDeleteAll(host);
+	expect(resets).toBe(1);
 	for (const table of ["sessions", "attempts", "rollups_daily"])
 		expect(Number((await db.select(`SELECT COUNT(*) AS n FROM ${table}`))[0].n)).toBe(0);
-	expect(host.textContent).toContain("History deleted");
+	expect(host.textContent).toContain("Learning data deleted");
 	await done();
 });
 
 const ON = { "kanatype-record-history": "on" };
-const labels = (host: HTMLElement) =>
-	[...host.querySelectorAll<HTMLButtonElement>(".data-actions button")].map((b) =>
-		b.textContent?.trim(),
+const labels = (host: HTMLElement) => {
+	const history = [...host.querySelectorAll(".data-block")].find(
+		(block) => block.querySelector("h2")?.textContent === "Your history",
 	);
+	return [...(history?.querySelectorAll<HTMLButtonElement>(".data-actions button") ?? [])].map(
+		(b) => b.textContent?.trim(),
+	);
+};
 
 test("a damaged file explains itself and offers retry, save-what-can-be-read and a new history", async () => {
 	const { host, done } = await render({
@@ -220,6 +257,28 @@ test("a file from a newer app is never offered for deletion", async () => {
 	});
 	expect(host.textContent).toContain("newer version of KanataType");
 	expect(labels(host)).toEqual(["Try again", "Save what can be read"]);
+	await done();
+});
+
+test("deleting learning data with an unusable history clears the progress and says the file is untouched", async () => {
+	let resets = 0;
+	const { host, done } = await render({
+		tauri: true,
+		prefs: ON,
+		onReset: () => {
+			resets += 1;
+		},
+		broken: {
+			error: new MigrationError("The database is version 9", "newer", 9),
+			fixed: { now: false },
+		},
+	});
+	await confirmDeleteAll(host);
+	expect(resets).toBe(1);
+	expect(host.textContent).toContain(
+		"Progress deleted, but the history file couldn't be cleared",
+	);
+	expect(databaseStatus()).toMatchObject({ state: "unavailable", problem: "newer" });
 	await done();
 });
 

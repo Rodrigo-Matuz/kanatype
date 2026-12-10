@@ -56,7 +56,7 @@ test("Portuguese reference header keeps the brand and links to practice and sett
 	expect(html).toContain("SEU ESPAÇO PARA PRATICAR JAPONÊS");
 });
 
-test("settings page: language dropdown, theme, progress and version, each described", () => {
+test("settings page: language dropdown, theme, privacy link and version, each described", () => {
 	const html = render("/settings", "pt-BR");
 	expect(html).toContain('data-mode="settings"');
 	expect(html).toMatch(/<select[^>]*class="setting-select"/);
@@ -64,13 +64,7 @@ test("settings page: language dropdown, theme, progress and version, each descri
 		'<option value="pt-BR" lang="pt-BR" selected="">Português (Brasil)</option>',
 	);
 	expect(html).toContain("English</option>");
-	for (const text of [
-		"Idioma",
-		"Tema",
-		"Progresso da prática",
-		"Redefinir progresso",
-		"Versão",
-	]) {
+	for (const text of ["Idioma", "Tema", "Privacidade e seus dados", "Versão"]) {
 		expect(html).toContain(text);
 	}
 	// Every setting has a description, tied to its control for screen readers.
@@ -83,6 +77,22 @@ test("settings page: language dropdown, theme, progress and version, each descri
 	expect(html).toContain("https://github.com/Rodrigo-Matuz/kanatype/issues");
 	// Window buttons are a desktop-app setting only.
 	expect(html).not.toContain("Botões da janela");
+});
+
+test("privacy and data page renders in Portuguese with the delete action in the browser build", () => {
+	const html = render("/settings/data", "pt-BR");
+	for (const text of [
+		"Seus dados.",
+		"O que é registrado",
+		"Onde fica guardado",
+		"O que sai do seu dispositivo",
+		"Apagar todos os dados de aprendizado",
+	]) {
+		expect(html).toContain(text);
+	}
+	// The browser build has no history database, so no history actions are offered.
+	expect(html).toContain("O histórico está disponível nos aplicativos de computador e Android.");
+	expect(html).not.toContain("Exportar dados");
 });
 
 test("practice starts with kana reading, without hiding the script selector", () => {

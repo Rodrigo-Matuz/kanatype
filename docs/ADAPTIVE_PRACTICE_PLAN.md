@@ -109,7 +109,7 @@ interface ProgressStore { load(): Progress; save(progress: Progress): void }
 - **Desktop and web**: `localStorage` (`kanatype-progress-v1`), validated on load, debounced saves.
 - **Mobile**: swaps in the Tauri store or SQLite.
 - **Size**: about 120 bytes per prompt, under 300 kB even after every N1 kanji has been seen.
-- **Reset progress** goes in the header menu with a confirmation. It is the only visible control.
+- **Reset progress** is the only visible control, behind a confirmation. (In 2.0 it moved to Privacy and your data as *Delete all learning data*, which also clears the optional history.)
 
 ## B. Confusable distractors
 

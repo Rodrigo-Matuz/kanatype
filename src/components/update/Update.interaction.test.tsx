@@ -68,10 +68,7 @@ async function renderWith(kind: InstallKind, installs: string[], options: Option
 						<Routes>
 							<Route path="/" element={<p id="practice" />} />
 							<Route path="/table" element={<TablePage />} />
-							<Route
-								path="/settings"
-								element={<SettingsPage onResetProgress={() => {}} />}
-							/>
+							<Route path="/settings" element={<SettingsPage />} />
 						</Routes>
 					</UpdateProvider>
 				</MemoryRouter>

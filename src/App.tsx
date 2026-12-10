@@ -29,11 +29,11 @@ export default function App() {
 		<Routes>
 			<Route path="/" element={<PracticePage session={session} />} />
 			<Route path="/table" element={<TablePage />} />
+			<Route path="/settings" element={<SettingsPage />} />
 			<Route
-				path="/settings"
-				element={<SettingsPage onResetProgress={() => tracker.reset()} />}
+				path="/settings/data"
+				element={<PrivacyDataPage onResetProgress={() => tracker.reset()} />}
 			/>
-			<Route path="/settings/data" element={<PrivacyDataPage />} />
 		</Routes>
 	);
 }
