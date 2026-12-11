@@ -42,6 +42,7 @@ export default function TextPage() {
 	const { toast, show } = useToast();
 	const [texts, setTexts] = useState<TextSummary[]>([]);
 	const [usage, setUsage] = useState<LibraryUsage>({ count: 0, bytes: 0 });
+	const [runCounts, setRunCounts] = useState<Record<string, number>>({});
 	const [version, setVersion] = useState(0);
 	const [run, setRun] = useState<Run | null>(null);
 	const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -52,10 +53,16 @@ export default function TextPage() {
 	useEffect(() => {
 		if (!library) return;
 		let cancelled = false;
-		void Promise.all([library.list(), library.usage()]).then(([list, used]) => {
+		const challenges = services.state === "ready" ? services.challenges : null;
+		void Promise.all([
+			library.list(),
+			library.usage(),
+			challenges ? challenges.countsByText().catch(() => ({})) : Promise.resolve({}),
+		]).then(([list, used, counts]) => {
 			if (cancelled) return;
 			setTexts(list);
 			setUsage(used);
+			setRunCounts(counts);
 		});
 		return () => {
 			cancelled = true;
@@ -164,6 +171,8 @@ export default function TextPage() {
 							library={library}
 							texts={texts}
 							usage={usage}
+							challenges={services.state === "ready" ? services.challenges : null}
+							runCounts={runCounts}
 							showPractised={recording}
 							onPractise={(id) => void start(id)}
 							onRandom={startRandom}

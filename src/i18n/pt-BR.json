@@ -376,5 +376,6 @@
 	"text.result.howAccuracy": "A precisão só conta um caractere como certo se estava certo na primeira vez que você o digitou; corrigir depois não muda isso.",
 	"text.result.howTime": "O tempo começa na sua primeira tecla e termina no último caractere. Pausas com mais de 30 segundos ficam de fora.",
 	"text.preferences.noHistory": "O histórico está desligado.",
-	"text.result.turnOn": "Ligue nas Configurações"
+	"text.result.turnOn": "Ligue nas Configurações",
+	"text.library.runs": "Tentativas anteriores ({count})"
 }

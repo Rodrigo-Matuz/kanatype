@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ChallengeResult } from "@/lib/storage/challengeLog";
 import type { TypingMetrics } from "@/lib/textTyping/typing";
+import RunsList from "./RunsList";
 import { formatDuration } from "./TypingRun";
 
 /** Whether the run was written to the history: yes, not asked to (history off), failed, or nothing to write. */
@@ -37,8 +38,6 @@ export default function ResultView({
 			? t("text.result.none")
 			: new Intl.NumberFormat(language, { maximumFractionDigits: digits }).format(value);
 	const accuracy = percent(metrics.accuracy);
-	const date = (at: number) =>
-		new Intl.DateTimeFormat(language, { dateStyle: "medium" }).format(new Date(at));
 
 	const cells: { label: string; value: string }[] = [
 		{ label: t("text.result.cpm"), value: number(metrics.cpm) },
@@ -109,19 +108,7 @@ export default function ResultView({
 			{earlier.length > 0 && (
 				<>
 					<h3>{t("text.result.history")}</h3>
-					<ol className="text-history" aria-label={t("text.result.historyHeader")}>
-						{earlier.slice(0, 8).map((run) => (
-							<li key={run.id}>
-								<span>{date(run.at)}</span>
-								<span>{number(run.cpm)}</span>
-								<span>
-									{run.accuracy === null
-										? t("text.result.none")
-										: `${number(percent(run.accuracy))}%`}
-								</span>
-							</li>
-						))}
-					</ol>
+					<RunsList runs={earlier} />
 				</>
 			)}
 

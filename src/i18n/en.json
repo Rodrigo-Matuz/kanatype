@@ -376,5 +376,6 @@
 	"text.result.howAccuracy": "Accuracy counts a character as right only if it was right the first time you typed it; fixing it afterwards does not change it.",
 	"text.result.howTime": "Typing time starts with your first key and stops at the last character. Pauses longer than 30 seconds are left out.",
 	"text.preferences.noHistory": "History is off.",
-	"text.result.turnOn": "Turn it on in Settings"
+	"text.result.turnOn": "Turn it on in Settings",
+	"text.library.runs": "Earlier runs ({count})"
 }

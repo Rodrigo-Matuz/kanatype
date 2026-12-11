@@ -128,6 +128,7 @@ interface ChallengeLog {
   record(input: { textId: string | null; at: number; metrics: TypingMetrics }): Promise<ChallengeResult>;
   list(options?: { textId?: string; limit?: number }): Promise<ChallengeResult[]>;  // newest first
   count(): Promise<number>;
+  countsByText(): Promise<Record<string, number>>;   // runs per text; texts with none are absent
 }
 ```
 

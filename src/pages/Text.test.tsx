@@ -207,3 +207,53 @@ test("with history on, a finished run is saved without the text and listed next 
 	expect(JSON.stringify(runs)).not.toContain("あい");
 	await done();
 });
+
+test("the library shows each text's earlier runs, on demand, and a deleted text's runs go with it", async () => {
+	const { host, window, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+	});
+	await addText(host, window, "あい", "Two");
+	await addText(host, window, "うえ", "Never practised");
+	const practise = async (title: string, typed: string) => {
+		const row = [...host.querySelectorAll(".text-row")].find((r) =>
+			r.textContent?.includes(title),
+		);
+		await act(async () => row?.querySelector<HTMLButtonElement>("button")?.click());
+		await settle();
+		const field = host.querySelector<HTMLTextAreaElement>("textarea.text-field");
+		if (!field) throw new Error("no typing field");
+		await type(window, field, typed);
+		await settle();
+		await act(async () => button(host, "Back to your texts")?.click());
+		await settle();
+	};
+	await practise("Two", "あい");
+	await practise("Two", "あい");
+	const rowOf = (title: string) =>
+		[...host.querySelectorAll(".text-row")].find((r) => r.textContent?.includes(title));
+	const summary = rowOf("Two")?.querySelector("summary");
+	expect(summary?.textContent).toBe("Earlier runs (2)");
+	// A text never practised has no runs entry.
+	expect(rowOf("Never practised")?.querySelector("summary")).toBeNull();
+	// Closed: nothing read yet. Open: the two runs, newest first.
+	expect(rowOf("Two")?.querySelectorAll(".text-history li").length).toBe(0);
+	const details = rowOf("Two")?.querySelector("details");
+	await act(async () => {
+		if (details) details.open = true;
+		details?.dispatchEvent(new window.Event("toggle") as unknown as Event);
+	});
+	await settle();
+	expect(rowOf("Two")?.querySelectorAll(".text-history li").length).toBe(2);
+	// Deleting the text takes its runs out of the list.
+	await act(async () => {
+		[...(rowOf("Two")?.querySelectorAll("button") ?? [])]
+			.find((b) => b.textContent === "Delete")
+			?.click();
+	});
+	await act(async () => button(host, "Delete it")?.click());
+	await settle();
+	expect(rowOf("Two")).toBeUndefined();
+	expect(host.querySelectorAll("summary").length).toBe(0);
+	await done();
+});

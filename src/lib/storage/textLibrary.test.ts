@@ -180,6 +180,23 @@ test("the SQL library keeps texts when the history is deleted, and its runs keep
 	expect(run.characters).toBe(10);
 });
 
+test("runs are counted per text, and a deleted text's runs are no longer counted under it", async () => {
+	const db = openTestDriver();
+	await migrate(db, migrations);
+	const store = createLearningStore(db, { now: () => T0 });
+	const one = await store.texts.add({ content: "one", source: "paste" });
+	const two = await store.texts.add({ content: "two", source: "paste" });
+	const never = await store.texts.add({ content: "never practised", source: "paste" });
+	if (!one.ok || !two.ok || !never.ok) throw new Error("not added");
+	for (const id of [one.text.id, one.text.id, two.text.id])
+		await store.challenges.record({ textId: id, at: T0, metrics: sampleMetrics() });
+	await store.challenges.record({ textId: null, at: T0, metrics: sampleMetrics() });
+	expect(await store.challenges.countsByText()).toEqual({ [one.text.id]: 2, [two.text.id]: 1 });
+	await store.texts.remove(one.text.id);
+	expect(await store.challenges.countsByText()).toEqual({ [two.text.id]: 1 });
+	expect(await store.challenges.count()).toBe(4);
+});
+
 function sampleMetrics() {
 	return {
 		characters: 10,

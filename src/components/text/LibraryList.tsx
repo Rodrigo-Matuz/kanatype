@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import type { ChallengeLog } from "@/lib/storage/challengeLog";
 import {
 	type LibraryUsage,
 	MAX_LIBRARY_BYTES,
@@ -8,6 +9,7 @@ import {
 	type TextLibrary,
 	type TextSummary,
 } from "@/lib/textTyping/library";
+import RunsRow from "./RunsRow";
 
 export function formatSize(bytes: number): string {
 	if (bytes < 1024) return `${bytes} B`;
@@ -19,6 +21,9 @@ type Props = {
 	library: TextLibrary;
 	texts: readonly TextSummary[];
 	usage: LibraryUsage;
+	/** Where earlier runs are read from (null where none are kept), and how many each text has. */
+	challenges: ChallengeLog | null;
+	runCounts: Record<string, number>;
 	/** Whether the "last practised" dates mean anything (they are only kept while history is on). */
 	showPractised: boolean;
 	onPractise: (id: string) => void;
@@ -31,6 +36,8 @@ export default function LibraryList({
 	library,
 	texts,
 	usage,
+	challenges,
+	runCounts,
 	showPractised,
 	onPractise,
 	onRandom,
@@ -123,6 +130,13 @@ export default function LibraryList({
 												text.lastPracticedAt !== null &&
 												` · ${t("text.library.practised", { date: date(text.lastPracticedAt) })}`}
 										</p>
+										{challenges && (runCounts[text.id] ?? 0) > 0 && (
+											<RunsRow
+												challenges={challenges}
+												textId={text.id}
+												count={runCounts[text.id] ?? 0}
+											/>
+										)}
 									</div>
 									{deleting === text.id ? (
 										<div className="text-row-actions">

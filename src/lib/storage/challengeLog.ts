@@ -52,6 +52,8 @@ export interface ChallengeLog {
 	/** Newest first, for one text or for all. */
 	list(options?: { textId?: string; limit?: number }): Promise<ChallengeResult[]>;
 	count(): Promise<number>;
+	/** How many runs each text has (texts without runs are absent). */
+	countsByText(): Promise<Record<string, number>>;
 }
 
 function parseErrors(value: unknown): ChallengeResult["errorGraphemes"] {
@@ -135,6 +137,12 @@ export function createChallengeLog(
 						[limit],
 					);
 			return rows.map(toResultRow);
+		},
+		async countsByText() {
+			const rows = await driver.select(
+				"SELECT text_id, COUNT(*) AS n FROM text_challenges WHERE text_id IS NOT NULL GROUP BY text_id",
+			);
+			return Object.fromEntries(rows.map((row) => [String(row.text_id), Number(row.n)]));
 		},
 		async count() {
 			return Number(
