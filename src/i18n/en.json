@@ -215,7 +215,7 @@
 	"data.collected.never": "Never recorded: your name, account, location, device identifiers, or keystroke timing.",
 	"data.collected.switch": "Turn history on or off in Settings",
 	"data.stored.title": "Where it is stored",
-	"data.where.desktop": "History is a database file in KanaType's folder inside your user profile (on Windows, %APPDATA%\\me.matuz.kanatype). Uninstalling can leave it behind, so delete your history here first if you want it gone.",
+	"data.where.desktop": "History and your texts are in a database file in KanaType's folder inside your user profile (on Windows, %APPDATA%\\me.matuz.kanatype; on Linux, ~/.config/me.matuz.kanatype). Uninstalling can leave it behind, so delete your learning data here first if you want it gone.",
 	"data.where.android": "History is a database in the app's private storage. Only KanaType can read it, and it is removed when you uninstall the app.",
 	"data.where.browser": "The browser version keeps settings and practice progress in this browser's storage. It has no history database.",
 	"data.stored.prefs": "Settings and the practice algorithm's summary are kept in the app's local storage on this device.",
