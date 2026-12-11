@@ -1,6 +1,17 @@
 mod install_kind;
 mod mobile_update;
 
+#[cfg(desktop)]
+mod discord;
+/// Discord status exists on desktop only; these keep the command names valid elsewhere.
+#[cfg(not(desktop))]
+mod discord {
+    #[tauri::command]
+    pub fn discord_set_enabled(_enabled: bool) {}
+    #[tauri::command]
+    pub fn discord_update(_payload: Option<serde_json::Value>) {}
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // The local learning database (src/lib/storage). Opened by name from the app's data folder.
@@ -14,6 +25,7 @@ pub fn run() {
     // docs/IN_APP_UPDATER_PLAN.md) and remembering the window's size, position and monitor.
     #[cfg(desktop)]
     let builder = builder
+        .manage(discord::DiscordHandle::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(
@@ -40,10 +52,22 @@ pub fn run() {
     builder
         .invoke_handler(tauri::generate_handler![
             install_kind::install_kind,
-            mobile_update::verify_update
+            mobile_update::verify_update,
+            discord::discord_set_enabled,
+            discord::discord_update
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            // Quitting takes the Discord status down with it.
+            #[cfg(desktop)]
+            if let tauri::RunEvent::Exit = event {
+                use tauri::Manager;
+                app.state::<discord::DiscordHandle>().shutdown();
+            }
+            #[cfg(not(desktop))]
+            let _ = (app, event);
+        });
 }
 
 /// The default window (1120x820) or a remembered one can be larger than a small or newly
