@@ -64,12 +64,16 @@ export default function Header(props: HeaderProps) {
 	// again.
 	const headerRef = useRef<HTMLElement>(null);
 	const [compact, setCompact] = useState(false);
+	// Still too wide when compact (a narrow desktop window with its window buttons): the script
+	// toggles move to a row of their own.
+	const [wrapped, setWrapped] = useState(false);
 	const requiredWidth = useRef<number | null>(null);
 	const [menuOpen, setMenuOpen] = useState(false);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the copy changes
 	useLayoutEffect(() => {
 		requiredWidth.current = null;
 		setCompact(false);
+		setWrapped(false);
 	}, [language, props.mode, windowButtons]);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a language change must re-measure even when compact stays false
 	useLayoutEffect(() => {
@@ -82,6 +86,20 @@ export default function Header(props: HeaderProps) {
 			if (requiredWidth.current === null || requiredWidth.current <= 0) return;
 			const next = header.clientWidth < requiredWidth.current;
 			if (next !== compact) setCompact(next);
+			const scripts = header.querySelector<HTMLElement>(".script-switcher");
+			if (!next || !scripts) {
+				if (wrapped) setWrapped(false);
+				return;
+			}
+			// Do the toggles fit on the first row? Asked of the unwrapped layout, put back at once.
+			// Transitions are off meanwhile: the buttons' padding would otherwise still be mid-way.
+			const was = header.getAttribute("data-wrap");
+			header.setAttribute("data-measuring", "");
+			header.removeAttribute("data-wrap");
+			const overflows = scripts.scrollWidth - scripts.clientWidth > 1;
+			if (was !== null) header.setAttribute("data-wrap", was);
+			header.removeAttribute("data-measuring");
+			if (overflows !== wrapped) setWrapped(overflows);
 		};
 		update();
 		const observer = typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
@@ -92,7 +110,7 @@ export default function Header(props: HeaderProps) {
 			active = false;
 			observer?.disconnect();
 		};
-	}, [compact, language, props.mode, windowButtons]);
+	}, [compact, wrapped, language, props.mode, windowButtons]);
 	// Desktop app: the whole header moves the window (hold and move); clicks still click.
 	useEffect(() => {
 		const header = headerRef.current;
@@ -139,6 +157,7 @@ export default function Header(props: HeaderProps) {
 			className="app-header"
 			data-mode={props.mode}
 			data-compact={compact ? "true" : undefined}
+			data-wrap={wrapped ? "true" : undefined}
 		>
 			<div className="header-leading">
 				{props.mode === "practice" ? (
