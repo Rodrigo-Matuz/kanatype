@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { capabilities } from "@/lib/platform";
 import { historyCreated, recordHistory, usePreference } from "@/lib/preferences";
+import { notifyLearningDataChanged } from "@/lib/storage/changes";
 import {
 	type DatabaseProblem,
 	openLearningStore,
@@ -103,6 +104,9 @@ export function useHistoryStats(): {
 				return "done";
 			} catch {
 				return "progress-only";
+			} finally {
+				// Whatever happened, what a page shows may have changed.
+				notifyLearningDataChanged();
 			}
 		},
 		[supported, recording, created, broken, refresh],
@@ -146,6 +150,7 @@ export function useHistoryStats(): {
 	const startNew = useCallback(async () => {
 		const ok = await resetDatabase();
 		refresh();
+		notifyLearningDataChanged();
 		return ok;
 	}, [refresh]);
 

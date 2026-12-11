@@ -105,6 +105,9 @@ function dayNumber(day: string): number {
 	return Math.round(Date.UTC(year, month - 1, date) / DAY_MS);
 }
 
+/** Days from `from` to `to` (negative when `to` is earlier). */
+export const daysBetween = (from: string, to: string): number => dayNumber(to) - dayNumber(from);
+
 export function addDays(day: string, days: number): string {
 	const date = new Date((dayNumber(day) + days) * DAY_MS);
 	const pad = (value: number) => String(value).padStart(2, "0");

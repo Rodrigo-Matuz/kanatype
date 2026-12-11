@@ -1,0 +1,194 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import Header from "@/components/Header";
+import BarList from "@/components/results/BarList";
+import CalendarChart from "@/components/results/CalendarChart";
+import CharactersSection from "@/components/results/CharactersSection";
+import Definitions from "@/components/results/Definitions";
+import Tiles from "@/components/results/Tiles";
+import TrendChart from "@/components/results/TrendChart";
+import { ScrollToTop } from "@/components/ScrollToTop";
+import { SegmentedControl } from "@/components/ui/segmented";
+import { type ResultsState, useResults } from "@/hooks/useResults";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { showStreak, usePreference } from "@/lib/preferences";
+import {
+	CALENDAR_WEEKS,
+	calendar,
+	groupBy,
+	inWindow,
+	perDay,
+	rankCharacters,
+	streaks,
+	sumTotals,
+	trend,
+	WINDOWS,
+	type Window,
+} from "@/lib/results/stats";
+
+const windowLabels = {
+	7: "results.window.d7",
+	30: "results.window.d30",
+	90: "results.window.d90",
+	all: "results.window.all",
+} as const;
+
+type Ready = Extract<ResultsState, { state: "ready" }>;
+
+/** Everything shown for a window, worked out once per read. */
+function Report({ ready, span, streakOn }: { ready: Ready; span: Window; streakOn: boolean }) {
+	const { t } = useLanguage();
+	const { data, today, recording } = ready;
+	const view = useMemo(() => {
+		const days = perDay(data.days);
+		const inside = data.days.filter((row) => inWindow(row.day, span, today));
+		const totals = sumTotals(inside);
+		return {
+			days,
+			totals,
+			daysPractised: [...days].filter(
+				([day, total]) => total.answered > 0 && inWindow(day, span, today),
+			).length,
+			trend: trend(days, span, today),
+			scripts: groupBy(data.days, "shownAs", span, today),
+			formats: groupBy(data.days, "format", span, today),
+			calendar: calendar(days, today, CALENDAR_WEEKS),
+			characters: rankCharacters(data.characters),
+			streak: streaks([...days.keys()], today),
+		};
+	}, [data, span, today]);
+	const empty = view.totals.answered === 0;
+
+	return (
+		<>
+			{!recording && <p className="text-note">{t("results.state.paused")}</p>}
+			<Tiles
+				totals={view.totals}
+				sessions={data.sessions}
+				daysPractised={view.daysPractised}
+				streak={streakOn ? view.streak : null}
+			/>
+			{empty && <p className="results-empty">{t("results.state.noneInWindow")}</p>}
+
+			{!empty && (
+				<section className="results-section" aria-labelledby="results-trend">
+					<h2 id="results-trend">{t("results.trend.title")}</h2>
+					<TrendChart
+						start={view.trend.start}
+						end={view.trend.end}
+						points={view.trend.points}
+					/>
+				</section>
+			)}
+
+			<section className="results-section" aria-labelledby="results-calendar">
+				<h2 id="results-calendar">{t("results.calendar.title")}</h2>
+				<p className="results-note">
+					{t("results.calendar.note", { weeks: CALENDAR_WEEKS })}
+				</p>
+				<CalendarChart weeks={view.calendar} />
+			</section>
+
+			{!empty && (
+				<div className="results-pair">
+					<section className="results-section" aria-labelledby="results-script">
+						<h2 id="results-script">{t("results.script.title")}</h2>
+						<BarList
+							title={t("results.script.title")}
+							groups={view.scripts}
+							labelOf={(key) => t(`results.script.${key as "hiragana"}`)}
+						/>
+					</section>
+					<section className="results-section" aria-labelledby="results-mode">
+						<h2 id="results-mode">{t("results.mode.title")}</h2>
+						<p className="results-note">{t("results.mode.note")}</p>
+						<BarList
+							title={t("results.mode.title")}
+							groups={view.formats}
+							labelOf={(key) => t(`results.format.${key as "type"}`)}
+						/>
+					</section>
+				</div>
+			)}
+			{!empty && <p className="results-note">{t("results.bar.note")}</p>}
+
+			<section className="results-section" aria-labelledby="results-chars">
+				<h2 id="results-chars">{t("results.chars.title")}</h2>
+				{view.characters.all.length === 0 ? (
+					<p className="results-empty">{t("results.state.noneInWindow")}</p>
+				) : (
+					<CharactersSection
+						report={view.characters}
+						baselines={data.baselines}
+						allTime={span === "all"}
+					/>
+				)}
+			</section>
+
+			<Definitions />
+		</>
+	);
+}
+
+export default function ResultsPage() {
+	const { t } = useLanguage();
+	const [span, setSpan] = useState<Window>(30);
+	const [streakOn] = usePreference(showStreak);
+	const state = useResults(span);
+	const ready = state.state === "ready" ? state : null;
+	const noData = ready !== null && ready.data.days.length === 0;
+
+	return (
+		<div className="app-shell settings-shell">
+			<Header mode="results" />
+			<main className="settings-main results-main">
+				<div className="settings-intro">
+					<p className="eyebrow">{t("results.eyebrow")}</p>
+					<h1>{t("results.title")}</h1>
+					<p>{t("results.intro")}</p>
+				</div>
+
+				{state.state === "unsupported" && (
+					<p className="text-note">{t("results.state.browser")}</p>
+				)}
+				{(state.state === "off" || (ready && noData && !ready.recording)) && (
+					<p className="text-note">
+						{t("results.state.off")}{" "}
+						<Link to="/settings">{t("results.state.settings")}</Link>
+					</p>
+				)}
+				{state.state === "loading" && (
+					<p className="text-hint">{t("results.state.loading")}</p>
+				)}
+				{state.state === "unavailable" && (
+					<output className="text-hint">
+						{t("results.state.unavailable")}{" "}
+						<Link to="/settings/data">{t("settings.history.details")}</Link>
+					</output>
+				)}
+				{ready && noData && ready.recording && (
+					<p className="text-note">{t("results.state.empty")}</p>
+				)}
+
+				{ready && !noData && (
+					<>
+						<SegmentedControl
+							className="settings-control results-window"
+							legend={t("results.window.legend")}
+							value={String(span)}
+							onChange={(next) =>
+								setSpan(next === "all" ? "all" : (Number(next) as Window))
+							}
+							options={WINDOWS.map((value) => ({
+								value: String(value),
+								label: t(windowLabels[value]),
+							}))}
+						/>
+						<Report ready={ready} span={span} streakOn={streakOn} />
+					</>
+				)}
+			</main>
+			<ScrollToTop />
+		</div>
+	);
+}

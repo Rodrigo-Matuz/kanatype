@@ -1,0 +1,79 @@
+import { useEffect, useState } from "react";
+import { flushPendingWrites } from "@/lib/closeFlush";
+import { capabilities } from "@/lib/platform";
+import { historyCreated, recordHistory, usePreference } from "@/lib/preferences";
+import { startOfDay, type Window, windowStart } from "@/lib/results/stats";
+import { onLearningDataChanged } from "@/lib/storage/changes";
+import {
+	type DatabaseProblem,
+	databaseStatus,
+	openLearningStore,
+	useDatabaseStatus,
+} from "@/lib/storage/database";
+import { localDay, type ResultsData } from "@/lib/storage/learningStore";
+
+export type ResultsState =
+	/** The browser version keeps no history. */
+	| { state: "unsupported" }
+	/** History is off and no database was ever created: nothing to read. */
+	| { state: "off" }
+	| { state: "loading" }
+	| { state: "unavailable"; problem: DatabaseProblem }
+	| { state: "ready"; data: ResultsData; today: string; recording: boolean };
+
+/**
+ * What the history holds, for the Results page. It never creates a database: with history off and
+ * no database made before, it reports "off". It reads again when the window changes and when the
+ * learning data is deleted, so a deletion empties the page at once.
+ */
+export function useResults(span: Window): ResultsState {
+	const supported = capabilities().history;
+	const [recording] = usePreference(recordHistory);
+	const [created] = usePreference(historyCreated);
+	const broken = useDatabaseStatus().state === "unavailable";
+	const [state, setState] = useState<ResultsState>(
+		supported ? { state: "loading" } : { state: "unsupported" },
+	);
+	const [tick, setTick] = useState(0);
+
+	useEffect(() => onLearningDataChanged(() => setTick((value) => value + 1)), []);
+
+	// `tick` re-runs the read after a deletion.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: tick is the refresh trigger
+	useEffect(() => {
+		if (!supported) return;
+		if (!recording && !created && !broken) {
+			setState({ state: "off" });
+			return;
+		}
+		let cancelled = false;
+		const unavailable = (): ResultsState => {
+			const status = databaseStatus();
+			return {
+				state: "unavailable",
+				problem: status.state === "unavailable" ? status.problem : "unreachable",
+			};
+		};
+		(async () => {
+			// Answers from the last few seconds are still buffered: write them first.
+			await flushPendingWrites();
+			const store = await openLearningStore();
+			if (cancelled) return;
+			if (!store) {
+				setState(unavailable());
+				return;
+			}
+			const today = localDay(Date.now());
+			const start = windowStart(span, today);
+			const data = await store.readResults(start === null ? null : startOfDay(start));
+			if (!cancelled) setState({ state: "ready", data, today, recording });
+		})().catch(() => {
+			if (!cancelled) setState(unavailable());
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [supported, recording, created, broken, span, tick]);
+
+	return state;
+}

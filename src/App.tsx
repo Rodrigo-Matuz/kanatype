@@ -9,6 +9,7 @@ import { useProgress } from "@/hooks/useProgress";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import PracticePage from "@/pages/Practice";
 import PrivacyDataPage from "@/pages/PrivacyData";
+import ResultsPage from "@/pages/Results";
 import SettingsPage from "@/pages/Settings";
 import TablePage from "@/pages/Table";
 import TextPage from "@/pages/Text";
@@ -31,6 +32,7 @@ export default function App() {
 	return (
 		<Routes>
 			<Route path="/" element={<PracticePage session={session} />} />
+			<Route path="/results" element={<ResultsPage />} />
 			<Route path="/table" element={<TablePage />} />
 			<Route path="/text" element={<TextPage />} />
 			<Route path="/settings" element={<SettingsPage />} />

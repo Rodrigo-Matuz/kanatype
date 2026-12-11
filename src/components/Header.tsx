@@ -1,6 +1,7 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
 	BookOpen,
+	ChartColumn,
 	FileText,
 	Keyboard,
 	Layers3,
@@ -26,7 +27,7 @@ import type { ScriptType } from "@/types";
 
 const scriptOptions: ScriptType[] = ["hiragana", "katakana", "kanji"];
 
-type Page = "practice" | "text" | "table" | "settings";
+type Page = "practice" | "text" | "results" | "table" | "settings";
 
 type HeaderProps =
 	| {
@@ -35,11 +36,12 @@ type HeaderProps =
 			onToggle: (script: ScriptType) => void;
 			onSelectAll: () => void;
 	  }
-	| { mode: "text" | "table" | "settings" };
+	| { mode: "text" | "results" | "table" | "settings" };
 
 const pages = [
 	{ page: "practice", path: "/", label: "app.navigation.practice", Icon: Keyboard },
 	{ page: "text", path: "/text", label: "app.navigation.text", Icon: FileText },
+	{ page: "results", path: "/results", label: "app.navigation.results", Icon: ChartColumn },
 	{ page: "table", path: "/table", label: "app.navigation.reference", Icon: BookOpen },
 	{ page: "settings", path: "/settings", label: "app.navigation.settings", Icon: Settings },
 ] as const;
@@ -208,7 +210,9 @@ export default function Header(props: HeaderProps) {
 							? "app.header.reference"
 							: props.mode === "text"
 								? "app.header.text"
-								: "app.header.settings",
+								: props.mode === "results"
+									? "app.header.results"
+									: "app.header.settings",
 					)}
 				</p>
 			)}

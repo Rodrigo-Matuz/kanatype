@@ -1,0 +1,313 @@
+import { afterEach, expect, test } from "bun:test";
+import { Window } from "happy-dom";
+import { act } from "react";
+import { renderToString } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { notifyLearningDataChanged } from "@/lib/storage/changes";
+import { openLearningStore, resetDatabaseForTests } from "@/lib/storage/database";
+import type { AttemptRecord, SessionRecord } from "@/lib/storage/learningStore";
+import { openTestDriver } from "@/lib/storage/testDriver";
+import ResultsPage from "./Results";
+
+const names = [
+	"window",
+	"document",
+	"navigator",
+	"localStorage",
+	"HTMLElement",
+	"Node",
+	"Event",
+	"IS_REACT_ACT_ENVIRONMENT",
+	"isTauri",
+] as const;
+afterEach(() => resetDatabaseForTests());
+
+const DAY = 86_400_000;
+
+const settle = () =>
+	act(async () => {
+		await new Promise((resolve) => setTimeout(resolve, 30));
+	});
+
+let counter = 0;
+const session = (id: string, startedAt: number): SessionRecord => ({
+	id,
+	kind: "practice",
+	startedAt,
+	endedAt: null,
+	activeMs: 0,
+	scripts: "hiragana",
+	kanaMode: "mixed",
+	format: "type",
+	jlptLevel: 5,
+	jlptScope: "through",
+	language: "en",
+	platform: "desktop",
+	answered: 0,
+	firstTryCorrect: 0,
+	bestStreak: 0,
+});
+
+/** `count` answers to one prompt, `right` of them right at the first try. */
+function answers(
+	sessionId: string,
+	at: number,
+	promptKey: string,
+	count: number,
+	right: number,
+	over: Partial<AttemptRecord> = {},
+): AttemptRecord[] {
+	return Array.from({ length: count }, (_, i) => ({
+		id: `a${++counter}`,
+		sessionId,
+		at: at + i,
+		promptKey,
+		shownAs: "hiragana",
+		format: "type",
+		outcome: "correct" as const,
+		firstTry: i < right,
+		wrongCount: i < right ? 0 : 1,
+		wrongLabels: [],
+		hinted: false,
+		responseMs: 2000,
+		activeMs: 2500,
+		...over,
+	}));
+}
+
+async function render(options: {
+	tauri: boolean;
+	prefs?: Record<string, string>;
+	seed?: (now: number) => { sessions: SessionRecord[]; attempts: AttemptRecord[] };
+}) {
+	const scope = globalThis as unknown as Record<string, unknown>;
+	const saved = names.map((key) => [key, scope[key]] as const);
+	const window = new Window({
+		url: "http://localhost/#/results",
+		settings: { navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) KanaTypeTest" } },
+	});
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+	});
+	if (options.tauri) (globalThis as Record<string, unknown>).isTauri = true;
+	for (const [key, value] of Object.entries(options.prefs ?? {}))
+		window.localStorage.setItem(key, value);
+	const db = openTestDriver();
+	const store = options.tauri ? await openLearningStore(async () => db) : null;
+	if (options.seed && store) await store.record(options.seed(Date.now()));
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	await act(async () => {
+		root.render(
+			<LanguageProvider>
+				<MemoryRouter>
+					<ResultsPage />
+				</MemoryRouter>
+			</LanguageProvider>,
+		);
+	});
+	await settle();
+	const done = async () => {
+		await act(async () => root.unmount());
+		window.happyDOM.cancelAsync();
+		for (const [key, value] of saved) {
+			if (value === undefined) delete scope[key];
+			else scope[key] = value;
+		}
+	};
+	return { host, store, done };
+}
+
+/** Text of the tile whose label contains `label`, as "label|value|detail"; undefined if none. */
+const tile = (host: HTMLElement, label: string) => {
+	const found = [...host.querySelectorAll(".results-tile")].find((el) =>
+		el.querySelector("dt")?.textContent?.includes(label),
+	);
+	return found
+		? Array.from(found.querySelectorAll("dt, dd"), (el) => el.textContent).join("|")
+		: undefined;
+};
+
+const click = async (host: HTMLElement, label: string) => {
+	const target = [...host.querySelectorAll<HTMLButtonElement>("button")].find(
+		(b) => b.textContent === label,
+	);
+	if (!target) throw new Error(`no button ${label}`);
+	await act(async () => target.click());
+	await settle();
+};
+
+/** Practice today and yesterday, and one day 40 days ago. */
+const history = (now: number) => ({
+	sessions: [session("s1", now), session("s2", now - DAY), session("s3", now - 40 * DAY)],
+	attempts: [
+		...answers("s1", now, "hiragana:あ", 12, 9),
+		...answers("s2", now - DAY, "hiragana:い", 12, 6),
+		...answers("s3", now - 40 * DAY, "katakana:ア", 20, 20, {
+			shownAs: "katakana",
+			format: "choice-4",
+		}),
+	],
+});
+
+test("the browser version says where results are kept and shows no numbers", async () => {
+	const { host, done } = await render({ tauri: false });
+	expect(host.textContent).toContain("Results are kept by the desktop and Android apps");
+	expect(host.querySelector(".results-tiles")).toBeNull();
+	await done();
+});
+
+test("with history off and no database there is nothing to show, and a way to turn it on", async () => {
+	const { host, done } = await render({ tauri: true });
+	expect(host.textContent).toContain("Practice history is off");
+	expect(host.querySelector("a[href='/settings']")?.textContent).toBe("Open Settings");
+	expect(host.querySelector(".results-tiles")).toBeNull();
+	await done();
+});
+
+test("history on but empty says nothing is recorded yet", async () => {
+	const { host, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+	});
+	expect(host.textContent).toContain("Nothing recorded yet");
+	expect(host.querySelector(".results-tiles")).toBeNull();
+	await done();
+});
+
+test("the tiles are worked out from the window, and the window can be widened", async () => {
+	const { host, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+		seed: history,
+	});
+	// 30 days: 24 answers, 15 of them right at the first try (62.5%), 24 timed at 2 s, 60 s of practice.
+	expect(tile(host, "Answers")).toBe("Answers|24|Skipped: 0 · With a hint: 0");
+	expect(tile(host, "Accuracy")).toBe("Accuracy|63%|Likely between 43% and 79%");
+	expect(tile(host, "Recognition time")).toBe("Recognition time|2 s|Average of 24 timed answers");
+	expect(tile(host, "Practice time")).toBe("Practice time|1 min|Sessions: 2");
+	expect(tile(host, "Days practised")).toBe("Days practised|2|In this time window");
+	// The streak is off by default.
+	expect(tile(host, "Daily streak")).toBeUndefined();
+
+	await click(host, "All time");
+	expect(tile(host, "Answers")?.startsWith("Answers|44|")).toBe(true);
+	expect(tile(host, "Days practised")).toBe("Days practised|3|In this time window");
+	expect(tile(host, "Practice time")).toBe("Practice time|2 min|Sessions: 3");
+
+	await click(host, "7 days");
+	expect(tile(host, "Answers")?.startsWith("Answers|24|")).toBe(true);
+	await done();
+});
+
+test("the streak shows only when switched on, and counts days in a row", async () => {
+	const { host, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on", "kanatype-results-streak": "on" },
+		seed: history,
+	});
+	// Today and yesterday are in a row; the day 40 days back is a separate run.
+	expect(tile(host, "Daily streak")).toBe("Daily streak|2|Days in a row · longest 2");
+	await done();
+});
+
+test("a figure from too few answers is not shown as a percentage", async () => {
+	const { host, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+		seed: (now) => ({
+			sessions: [session("s1", now)],
+			attempts: answers("s1", now, "hiragana:あ", 4, 4),
+		}),
+	});
+	expect(tile(host, "Accuracy")).toBe("Accuracy|Not enough practice yet: 4 of 10 answers");
+	expect(tile(host, "Recognition time")).toBe(
+		"Recognition time|Not enough practice yet: 4 of 10 answers",
+	);
+	// One character with 4 answers: no ranking, and the grid marks it as too thin.
+	expect(host.textContent).toContain(
+		"need at least 4 characters with 10 answers each. So far: 0.",
+	);
+	expect(host.querySelector(".results-ranking")).toBeNull();
+	expect(host.querySelector(".results-char")?.getAttribute("data-ranked")).toBe("false");
+	expect(host.querySelector(".results-bar-value")?.textContent).toBe(
+		"Not enough practice yet: 4 of 10 answers",
+	);
+	await done();
+});
+
+test("every chart has the numbers behind it as a table", async () => {
+	const { host, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+		seed: history,
+	});
+	const tables = [...host.querySelectorAll("details.results-table table")];
+	// Accuracy over time, the calendar, and the two bar charts.
+	expect(tables.map((t) => t.querySelector("caption")?.textContent)).toEqual([
+		"Accuracy over time",
+		"Practice calendar",
+		"By script",
+		"By answer mode",
+	]);
+	// Two practice days inside 30 days, in the trend; three in the 26-week calendar.
+	expect(tables[0].querySelectorAll("tbody tr")).toHaveLength(2);
+	expect(tables[1].querySelectorAll("tbody tr")).toHaveLength(3);
+	// Each chart is an image with a name.
+	const labels = [...host.querySelectorAll("svg[role='img'] > title")].map(
+		(el) => el.textContent,
+	);
+	expect(labels).toHaveLength(2);
+	expect(labels.every((label) => (label?.length ?? 0) > 20)).toBe(true);
+	await done();
+});
+
+test("deleting the learning data empties the page at once", async () => {
+	const { host, store, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+		seed: history,
+	});
+	expect(host.querySelector(".results-tiles")).not.toBeNull();
+	await act(async () => {
+		await store?.deleteAll();
+		notifyLearningDataChanged();
+	});
+	await settle();
+	expect(host.querySelector(".results-tiles")).toBeNull();
+	expect(host.textContent).toContain("Nothing recorded yet");
+	await done();
+});
+
+test("with recording off, earlier results stay and the page says new practice is not added", async () => {
+	const { host, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-history-created": "yes" },
+		seed: history,
+	});
+	expect(host.textContent).toContain("Recording is off now");
+	expect(tile(host, "Answers")?.startsWith("Answers|24|")).toBe(true);
+	await done();
+});
+
+test("the empty state renders on the server without a browser", () => {
+	const html = renderToString(
+		<LanguageProvider>
+			<MemoryRouter>
+				<ResultsPage />
+			</MemoryRouter>
+		</LanguageProvider>,
+	);
+	expect(html).toContain("Your results.");
+	expect(html).not.toContain("results-tiles");
+});

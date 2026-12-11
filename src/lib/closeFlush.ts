@@ -34,3 +34,9 @@ export async function runBeforeClose(limitMs: number = CLOSE_WAIT_MS): Promise<v
 	await Promise.race([running, limit]);
 	clearTimeout(timer);
 }
+
+/**
+ * Writes what is buffered now (the answers of the last few seconds), for a page that is about to
+ * read the history. Waits at most `limitMs`.
+ */
+export const flushPendingWrites = (limitMs = 1500): Promise<void> => runBeforeClose(limitMs);

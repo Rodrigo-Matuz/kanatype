@@ -438,7 +438,7 @@ test("the header menu opens, closes on Escape or an outside tap, and closes afte
 		// The menu holds the other pages; settings moved out of the header.
 		const pageLinks = () =>
 			[...host.querySelectorAll("#header-menu button")].map((button) => button.textContent);
-		expect(pageLinks()).toEqual(["Text", "Reference", "Settings"]);
+		expect(pageLinks()).toEqual(["Text", "Results", "Reference", "Settings"]);
 		expect(host.querySelector(".app-header .language-switch, .app-header select")).toBeNull();
 		expect(toggle().getAttribute("aria-expanded")).toBe("false");
 
@@ -469,7 +469,7 @@ test("the header menu opens, closes on Escape or an outside tap, and closes afte
 		await act(async () => reference.click());
 		expect(host.textContent).toContain("Character reference.");
 		expect(menuOpen()).toBe(false);
-		expect(pageLinks()).toEqual(["Practice", "Text", "Settings"]);
+		expect(pageLinks()).toEqual(["Practice", "Text", "Results", "Settings"]);
 	} finally {
 		await act(async () => root.unmount());
 		window.happyDOM.cancelAsync();
