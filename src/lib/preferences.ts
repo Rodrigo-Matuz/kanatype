@@ -193,12 +193,12 @@ export const showStreak: Preference<boolean> = {
 	serialize: (on) => (on ? "on" : null),
 };
 
-/** Whether the Discord status is shown on the user's Discord profile (desktop only; off by default). */
+/** Whether the Discord status is shown on the user's Discord profile (desktop only; on by default, absent means yes). */
 export const discordStatus: Preference<boolean> = {
 	key: "kanatype-discord",
-	defaultValue: false,
-	parse: (raw) => raw === "on",
-	serialize: (on) => (on ? "on" : null),
+	defaultValue: true,
+	parse: (raw) => raw !== "off",
+	serialize: (on) => (on ? null : "off"),
 };
 
 /** Whether the Discord status names the scripts and the answer mode (absent means yes). */

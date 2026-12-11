@@ -490,7 +490,7 @@
 	"results.defs.insights.term": "What stands out",
 	"results.defs.insights.text": "Remarks appear only when the data is clear, and none is a prediction. A repeated wrong answer needs 3 occurrences. A kana row needs 30 answers and a likely range clearly below the other kana. A comparison with the period before needs 50 answers on each side and ranges that do not overlap; for speed, 50 timed answers on each side and a change of at least 20%.",
 	"settings.discord.title": "Discord status",
-	"settings.discord.description": "Shows on your Discord profile that you are using KanaType and what kind of practice, for example \"Practising kana · Typing\". It never shares a character, an answer, a text or your accuracy. Discord shows it to your Discord contacts. Off by default; it needs the Discord app open on this computer.",
+	"settings.discord.description": "Shows on your Discord profile that you are using KanaType and what kind of practice, for example \"Practising kana · Typing\". It never shares a character, an answer, a text or your accuracy. Discord shows it to your Discord contacts. On by default; turn it off here any time. It needs the Discord app open on this computer.",
 	"settings.discordMode.title": "Show scripts and mode",
 	"settings.discordMode.description": "Adds which scripts and answer mode you are practising. When off, Discord only says \"Practising Japanese\".",
 	"settings.discordStreak.title": "Show streak",

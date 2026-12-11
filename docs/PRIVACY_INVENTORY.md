@@ -18,7 +18,7 @@ There are no accounts, no analytics and no tracking.
 | `kanatype-record-history` | Whether practice is recorded in the history database (absent means no; see the database section below) | `src/lib/preferences.ts` |
 | `kanatype-history-created` | Whether the history database has been created on this device (absent means no) | `src/lib/preferences.ts` |
 | `kanatype-results-streak` | Whether Results shows the daily streak (absent means no) | `src/lib/preferences.ts` |
-| `kanatype-discord` | Whether the Discord status is shown (absent means no; desktop app only) | `src/lib/preferences.ts` |
+| `kanatype-discord` | Whether the Discord status is shown (absent means yes; desktop app only) | `src/lib/preferences.ts` |
 | `kanatype-discord-mode` | Whether the Discord status names the scripts and answer mode (absent means yes) | `src/lib/preferences.ts` |
 | `kanatype-discord-streak` | Whether the Discord status shows the answers-in-a-row count (absent means no) | `src/lib/preferences.ts` |
 | `kanatype-text-length` | How much of a text one typing run covers (absent means about 300 characters) | `src/lib/preferences.ts` |
@@ -53,7 +53,7 @@ Not recorded: what you typed beyond the wrong-answer summary, keystroke timings,
 | Update check (desktop) | A few seconds after start-up, unless turned off in Settings, and when the user taps Check now | GitHub Releases (`latest.json`) | The request itself: IP address, app version and platform in the request | `src/lib/update/native.ts`, `src/components/update/UpdateProvider.tsx` |
 | Update check (Android) | The same | GitHub Releases (`mobile.json`) | The same | `src/lib/update/android.ts` |
 | Update download | Only after the user taps Update | GitHub Releases | The same | `src/lib/update/*` |
-| Discord status (desktop) | Only while "Discord status" is on in Settings, and only to the Discord app running on the same computer (a local connection, not the internet from here; Discord then shows it on your profile to your Discord contacts) | The Discord desktop app | A short text such as "Practising kana · Typing", the scripts and mode if allowed, the streak if allowed, the time the session started and a "View on GitHub" button. Never a character you were asked, an answer, a text, its title, your accuracy or your language | `src/lib/discord/payload.ts`, `src-tauri/src/discord.rs` |
+| Discord status (desktop) | Whenever the desktop app is open and "Discord status" is on in Settings (it is on by default), and only to the Discord app running on the same computer (a local connection, not the internet from here; Discord then shows it on your profile to your Discord contacts) | The Discord desktop app | A short text such as "Practising kana · Typing", the scripts and mode if allowed, the streak if allowed, the time the session started and a "View on GitHub" button. Never a character you were asked, an answer, a text, its title, your accuracy or your language | `src/lib/discord/payload.ts`, `src-tauri/src/discord.rs` |
 | Links | Only when the user opens one | The default browser | Nothing from the app | `src/lib/openExternal.ts` |
 
 No learning data (answers, progress, settings) is part of any request. Nothing else is sent.

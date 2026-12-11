@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
 	answerSettings,
 	autoUpdateCheck,
+	discordStatus,
 	kanaMode,
 	type Preference,
 	practiceSelection,
@@ -31,6 +32,17 @@ test("window buttons are shown unless the user hid them", () => {
 	expect(storage.values.has("kanatype-window-buttons")).toBe(false);
 	expect(readPreference(windowButtons, storage)).toBe(true);
 	expect(readPreference(windowButtons, undefined)).toBe(true);
+});
+
+test("the Discord status is on until the user turns it off", () => {
+	const storage = memoryStorage();
+	expect(readPreference(discordStatus, storage)).toBe(true);
+	writePreference(discordStatus, false, storage);
+	expect(storage.values.get("kanatype-discord")).toBe("off");
+	expect(readPreference(discordStatus, storage)).toBe(false);
+	writePreference(discordStatus, true, storage);
+	expect(storage.values.has("kanatype-discord")).toBe(false);
+	expect(readPreference(discordStatus, storage)).toBe(true);
 });
 
 test("a throwing parser or broken storage falls back to the default", () => {

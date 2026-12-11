@@ -490,7 +490,7 @@
 	"results.defs.insights.term": "O que se destaca",
 	"results.defs.insights.text": "Os destaques só aparecem quando os dados são claros, e nenhum é uma previsão. Uma resposta errada repetida precisa de 3 ocorrências. Uma linha de kana precisa de 30 respostas e de uma faixa provável claramente abaixo dos outros kana. Comparar com o período anterior precisa de 50 respostas de cada lado e de faixas que não se sobrepõem; para a velocidade, 50 respostas cronometradas de cada lado e uma mudança de pelo menos 20%.",
 	"settings.discord.title": "Status no Discord",
-	"settings.discord.description": "Mostra no seu perfil do Discord que você está usando o KanaType e que tipo de prática, por exemplo \"Practising kana · Typing\" (o texto aparece em inglês). Nunca compartilha um caractere, uma resposta, um texto ou sua precisão. O Discord mostra aos seus contatos do Discord. Desligado por padrão; precisa do app do Discord aberto neste computador.",
+	"settings.discord.description": "Mostra no seu perfil do Discord que você está usando o KanaType e que tipo de prática, por exemplo \"Practising kana · Typing\" (o texto aparece em inglês). Nunca compartilha um caractere, uma resposta, um texto ou sua precisão. O Discord mostra aos seus contatos do Discord. Ligado por padrão; você pode desligar aqui a qualquer momento. Precisa do app do Discord aberto neste computador.",
 	"settings.discordMode.title": "Mostrar escritas e modo",
 	"settings.discordMode.description": "Acrescenta quais escritas e qual modo de resposta você pratica. Desligado, o Discord só diz \"Practising Japanese\".",
 	"settings.discordStreak.title": "Mostrar sequência",
