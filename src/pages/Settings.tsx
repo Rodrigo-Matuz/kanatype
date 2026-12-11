@@ -19,6 +19,7 @@ import {
 	autoUpdateCheck,
 	keyboardHints,
 	recordHistory,
+	showStreak,
 	usePreference,
 	windowButtons as windowButtonsPreference,
 	zoomFactorsDev,
@@ -97,6 +98,7 @@ export default function SettingsPage() {
 	const [autoCheck, setAutoCheck] = usePreference(autoUpdateCheck);
 	const [hintsWanted, setHintsWanted] = usePreference(keyboardHints);
 	const [recording, setRecording] = usePreference(recordHistory);
+	const [streak, setStreak] = usePreference(showStreak);
 	const database = useDatabaseStatus();
 	const [windowButtons, setWindowButtons] = usePreference(windowButtonsPreference);
 	const { toast, show } = useToast();
@@ -297,6 +299,31 @@ export default function SettingsPage() {
 							</button>
 						)}
 					</Setting>
+
+					{capabilities().history && (
+						<Setting
+							title={t("settings.streak.title")}
+							description={<p>{t("settings.streak.description")}</p>}
+							{...ids("streak")}
+						>
+							<button
+								type="button"
+								role="switch"
+								className="setting-switch"
+								aria-checked={streak}
+								aria-labelledby={`${id}-streak`}
+								aria-describedby={`${id}-streak-text`}
+								onClick={() => setStreak(!streak)}
+							>
+								<span className="setting-switch-track" aria-hidden="true">
+									<span className="setting-switch-thumb" />
+								</span>
+								<span aria-hidden="true">
+									{t(streak ? "settings.on" : "settings.off")}
+								</span>
+							</button>
+						</Setting>
+					)}
 
 					<Setting
 						title={t("settings.data.title")}

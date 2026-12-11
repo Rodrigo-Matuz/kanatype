@@ -377,5 +377,7 @@
 	"text.result.howTime": "O tempo começa na sua primeira tecla e termina no último caractere. Pausas com mais de 30 segundos ficam de fora.",
 	"text.preferences.noHistory": "O histórico está desligado.",
 	"text.result.turnOn": "Ligue nas Configurações",
-	"text.library.runs": "Tentativas anteriores ({count})"
+	"text.library.runs": "Tentativas anteriores ({count})",
+	"settings.streak.title": "Mostrar sequência diária",
+	"settings.streak.description": "Mostra em Resultados quantos dias seguidos você praticou. Desligado por padrão, para a prática ficar sem pressão. Só conta dias em que você praticou com o histórico ligado."
 }

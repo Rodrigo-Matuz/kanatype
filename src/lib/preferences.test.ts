@@ -6,6 +6,7 @@ import {
 	type Preference,
 	practiceSelection,
 	readPreference,
+	showStreak,
 	windowButtons,
 	writePreference,
 } from "./preferences";
@@ -107,4 +108,17 @@ test("the kana mode is mixed unless paired is chosen, and a bad value falls back
 	writePreference(kanaMode, "mixed", storage);
 	expect(storage.values.has("kanatype-kana-mode")).toBe(false);
 	expect(readPreference(kanaMode, memoryStorage({ "kanatype-kana-mode": "both" }))).toBe("mixed");
+});
+
+test("the daily streak is hidden unless switched on", () => {
+	const storage = memoryStorage();
+	expect(readPreference(showStreak, storage)).toBe(false);
+	writePreference(showStreak, true, storage);
+	expect(storage.values.get("kanatype-results-streak")).toBe("on");
+	expect(readPreference(showStreak, storage)).toBe(true);
+	writePreference(showStreak, false, storage);
+	expect(storage.values.has("kanatype-results-streak")).toBe(false);
+	expect(readPreference(showStreak, memoryStorage({ "kanatype-results-streak": "yes" }))).toBe(
+		false,
+	);
 });

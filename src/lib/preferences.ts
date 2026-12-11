@@ -185,6 +185,14 @@ export const historyCreated: Preference<boolean> = {
 	serialize: (yes) => (yes ? "yes" : null),
 };
 
+/** Whether Results shows the daily streak (days in a row with practice). Off by default. */
+export const showStreak: Preference<boolean> = {
+	key: "kanatype-results-streak",
+	defaultValue: false,
+	parse: (raw) => raw === "on",
+	serialize: (on) => (on ? "on" : null),
+};
+
 /** The desktop zoom level, 1 to 5 (level 2 is the normal size). */
 export const zoomLevel: Preference<ZoomLevel> = {
 	key: "kanatype-zoom",

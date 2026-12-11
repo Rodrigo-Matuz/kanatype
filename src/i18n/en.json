@@ -377,5 +377,7 @@
 	"text.result.howTime": "Typing time starts with your first key and stops at the last character. Pauses longer than 30 seconds are left out.",
 	"text.preferences.noHistory": "History is off.",
 	"text.result.turnOn": "Turn it on in Settings",
-	"text.library.runs": "Earlier runs ({count})"
+	"text.library.runs": "Earlier runs ({count})",
+	"settings.streak.title": "Show daily streak",
+	"settings.streak.description": "Shows on Results how many days in a row you have practised. Off by default, so practice stays free of pressure. It only counts days you practised with history on."
 }
