@@ -5,19 +5,23 @@ import BarList from "@/components/results/BarList";
 import CalendarChart from "@/components/results/CalendarChart";
 import CharactersSection from "@/components/results/CharactersSection";
 import Definitions from "@/components/results/Definitions";
+import Insights from "@/components/results/Insights";
 import Tiles from "@/components/results/Tiles";
 import TrendChart from "@/components/results/TrendChart";
+import TypingSummary from "@/components/results/TypingSummary";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { type ResultsState, useResults } from "@/hooks/useResults";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { showStreak, usePreference } from "@/lib/preferences";
+import { comparison, confusions, improvements, rowPatterns } from "@/lib/results/insights";
 import {
 	CALENDAR_WEEKS,
 	calendar,
 	groupBy,
 	inWindow,
 	perDay,
+	previousRange,
 	rankCharacters,
 	streaks,
 	sumTotals,
@@ -38,11 +42,22 @@ type Ready = Extract<ResultsState, { state: "ready" }>;
 /** Everything shown for a window, worked out once per read. */
 function Report({ ready, span, streakOn }: { ready: Ready; span: Window; streakOn: boolean }) {
 	const { t } = useLanguage();
-	const { data, today, recording } = ready;
+	const { data, insight, runs, today, recording } = ready;
 	const view = useMemo(() => {
 		const days = perDay(data.days);
 		const inside = data.days.filter((row) => inWindow(row.day, span, today));
 		const totals = sumTotals(inside);
+		const characters = rankCharacters(data.characters);
+		const before = previousRange(span, today);
+		const previousTotals = sumTotals(
+			before ? data.days.filter((row) => row.day >= before.from && row.day <= before.to) : [],
+		);
+		const insights = [
+			...comparison(totals, previousTotals),
+			...improvements(data.characters, insight.previous),
+			...rowPatterns(data.characters),
+			...confusions(insight.mistakes, data.characters),
+		];
 		return {
 			days,
 			totals,
@@ -53,10 +68,11 @@ function Report({ ready, span, streakOn }: { ready: Ready; span: Window; streakO
 			scripts: groupBy(data.days, "shownAs", span, today),
 			formats: groupBy(data.days, "format", span, today),
 			calendar: calendar(days, today, CALENDAR_WEEKS),
-			characters: rankCharacters(data.characters),
+			characters,
+			insights,
 			streak: streaks([...days.keys()], today),
 		};
-	}, [data, span, today]);
+	}, [data, insight, span, today]);
 	const empty = view.totals.answered === 0;
 
 	return (
@@ -69,6 +85,13 @@ function Report({ ready, span, streakOn }: { ready: Ready; span: Window; streakO
 				streak={streakOn ? view.streak : null}
 			/>
 			{empty && <p className="results-empty">{t("results.state.noneInWindow")}</p>}
+
+			{!empty && (
+				<section className="results-section" aria-labelledby="results-insights">
+					<h2 id="results-insights">{t("results.insights.title")}</h2>
+					<Insights items={view.insights} />
+				</section>
+			)}
 
 			{!empty && (
 				<section className="results-section" aria-labelledby="results-trend">
@@ -124,6 +147,13 @@ function Report({ ready, span, streakOn }: { ready: Ready; span: Window; streakO
 					/>
 				)}
 			</section>
+
+			{runs.length > 0 && (
+				<section className="results-section" aria-labelledby="results-typing">
+					<h2 id="results-typing">{t("results.typing.title")}</h2>
+					<TypingSummary runs={runs} />
+				</section>
+			)}
 
 			<Definitions />
 		</>

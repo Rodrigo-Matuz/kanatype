@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { flushPendingWrites } from "@/lib/closeFlush";
 import { capabilities } from "@/lib/platform";
 import { historyCreated, recordHistory, usePreference } from "@/lib/preferences";
-import { startOfDay, type Window, windowStart } from "@/lib/results/stats";
+import { previousRange, startOfDay, type Window, windowStart } from "@/lib/results/stats";
+import type { ChallengeResult } from "@/lib/storage/challengeLog";
 import { onLearningDataChanged } from "@/lib/storage/changes";
 import {
 	type DatabaseProblem,
@@ -10,7 +11,7 @@ import {
 	openLearningStore,
 	useDatabaseStatus,
 } from "@/lib/storage/database";
-import { localDay, type ResultsData } from "@/lib/storage/learningStore";
+import { type InsightData, localDay, type ResultsData } from "@/lib/storage/learningStore";
 
 export type ResultsState =
 	/** The browser version keeps no history. */
@@ -19,7 +20,14 @@ export type ResultsState =
 	| { state: "off" }
 	| { state: "loading" }
 	| { state: "unavailable"; problem: DatabaseProblem }
-	| { state: "ready"; data: ResultsData; today: string; recording: boolean };
+	| {
+			state: "ready";
+			data: ResultsData;
+			insight: InsightData;
+			runs: ChallengeResult[];
+			today: string;
+			recording: boolean;
+	  };
 
 /**
  * What the history holds, for the Results page. It never creates a database: with history off and
@@ -65,8 +73,17 @@ export function useResults(span: Window): ResultsState {
 			}
 			const today = localDay(Date.now());
 			const start = windowStart(span, today);
-			const data = await store.readResults(start === null ? null : startOfDay(start));
-			if (!cancelled) setState({ state: "ready", data, today, recording });
+			const sinceAt = start === null ? null : startOfDay(start);
+			const data = await store.readResults(sinceAt);
+			const before = previousRange(span, today);
+			const insight = await store.readInsightData(
+				sinceAt ?? 0,
+				before ? startOfDay(before.from) : null,
+			);
+			const runs = (await store.challenges.list({ limit: 500 })).filter(
+				(run) => run.at >= (sinceAt ?? 0),
+			);
+			if (!cancelled) setState({ state: "ready", data, insight, runs, today, recording });
 		})().catch(() => {
 			if (!cancelled) setState(unavailable());
 		});

@@ -620,6 +620,8 @@
 .results-char .results-glyph { font-size: 24px; }
 .results-char-value { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .results-char-count { color: var(--muted-foreground); font-size: 11px; font-variant-numeric: tabular-nums; }
+.results-insights { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.results-insights li { padding: 10px 12px; border-left: 3px solid var(--red); background: color-mix(in srgb, var(--muted) 35%, transparent); font-size: 13px; line-height: 1.5; }
 .results-defs { padding: 14px 20px; border: 1px solid var(--border); background: var(--card); }
 .results-defs summary { font-size: 14px; }
 .results-defs dl { margin: 8px 0 0; }

@@ -130,6 +130,13 @@ export function startOfDay(day: string): number {
 	return new Date(year, month - 1, date).getTime();
 }
 
+/** The period just before the window, of the same length; null for all time. */
+export function previousRange(window: Window, today: string): { from: string; to: string } | null {
+	if (window === "all") return null;
+	const start = addDays(today, -(window - 1));
+	return { from: addDays(start, -window), to: addDays(start, -1) };
+}
+
 export function inWindow(day: string, window: Window, today: string): boolean {
 	const start = windowStart(window, today);
 	return day <= today && (start === null || day >= start);

@@ -471,5 +471,22 @@
 	"results.defs.history.text": "Only practice recorded while \"Record practice history\" was on. Nothing before that is estimated. Daily totals are kept for ever and each answer for 12 months, so per-character numbers cover the last 12 months.",
 	"results.window.d7": "7 days",
 	"results.window.d30": "30 days",
-	"results.window.d90": "90 days"
+	"results.window.d90": "90 days",
+	"results.insights.title": "What stands out",
+	"results.insights.none": "No clear patterns yet. Remarks appear only when there is enough practice to be sure.",
+	"results.insight.confusion": "For {glyph} you often answered “{answer}” ({count} times).",
+	"results.insight.row": "The {row} row is harder for you: {rowAccuracy}% right at the first try, against {restAccuracy}% for the other kana.",
+	"results.insight.improved": "You are getting {glyph} right more often: {before}% before, {after}% now.",
+	"results.insight.accuracyUp": "Compared with the period before, your accuracy rose from {before}% to {after}%.",
+	"results.insight.accuracyDown": "Compared with the period before, your accuracy fell from {before}% to {after}%.",
+	"results.insight.speedFaster": "You are answering faster: {before} s on average before, {after} s now.",
+	"results.insight.speedSlower": "Your answers are slower: {before} s on average before, {after} s now.",
+	"results.typing.title": "Typing your own texts",
+	"results.typing.runs": "Runs",
+	"results.typing.cpm": "Characters per minute",
+	"results.typing.accuracy": "Accuracy",
+	"results.typing.sub": "Average of {n} runs",
+	"results.typing.thin": "Averages need at least {needed} runs: {n} so far.",
+	"results.defs.insights.term": "What stands out",
+	"results.defs.insights.text": "Remarks appear only when the data is clear, and none is a prediction. A repeated wrong answer needs 3 occurrences. A kana row needs 30 answers and a likely range clearly below the other kana. A comparison with the period before needs 50 answers on each side and ranges that do not overlap; for speed, 50 timed answers on each side and a change of at least 20%."
 }

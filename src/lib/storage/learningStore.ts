@@ -67,6 +67,11 @@ export type DailyTotals = UsageTotals & { day: string; shownAs: string; format: 
 /** Totals for one character (prompt key) over a stretch of time, from the raw attempts. */
 export type CharacterTotals = UsageTotals & { promptKey: string };
 
+export type InsightData = {
+	previous: CharacterTotals[];
+	mistakes: { promptKey: string; labels: string[] }[];
+};
+
 /** What the Results page reads: all day totals, plus the per-character totals of a window. */
 export type ResultsData = {
 	days: DailyTotals[];
@@ -131,6 +136,11 @@ export interface LearningStore {
 	 * `sinceAt` is the start of the window in epoch milliseconds, or null for all time.
 	 */
 	readResults(sinceAt: number | null): Promise<ResultsData>;
+	/**
+	 * What the insights need beyond `readResults`: the per-character totals of the period before the
+	 * window (`previousSinceAt` up to `sinceAt`), and the wrong answers given inside the window.
+	 */
+	readInsightData(sinceAt: number, previousSinceAt: number | null): Promise<InsightData>;
 	/** The size of the database file, in bytes. */
 	sizeBytes(): Promise<number>;
 	historyStartedAt(): Promise<number | null>;
@@ -156,6 +166,16 @@ export function localDay(at: number): string {
 	const pad = (value: number) => String(value).padStart(2, "0");
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
+
+const emptyUsage = (): UsageTotals => ({
+	answered: 0,
+	firstTryCorrect: 0,
+	skipped: 0,
+	hinted: 0,
+	activeMs: 0,
+	responseMsSum: 0,
+	responseCount: 0,
+});
 
 const CHUNK = 100;
 const flag = (value: boolean | null): number | null => (value === null ? null : value ? 1 : 0);
@@ -465,6 +485,35 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 				sessions,
 				baselines: await count("SELECT COUNT(*) AS n FROM baselines"),
 			};
+		},
+
+		async readInsightData(sinceAt, previousSinceAt) {
+			const previous =
+				previousSinceAt === null
+					? []
+					: (
+							await driver.select(
+								`SELECT prompt_key, COUNT(*) AS answered,
+									SUM(CASE WHEN first_try = 1 THEN 1 ELSE 0 END) AS first_try_correct
+								FROM attempts WHERE at >= ? AND at < ? GROUP BY prompt_key`,
+								[previousSinceAt, sinceAt],
+							)
+						).map((row) => ({
+							...emptyUsage(),
+							promptKey: String(row.prompt_key),
+							answered: Number(row.answered ?? 0),
+							firstTryCorrect: Number(row.first_try_correct ?? 0),
+						}));
+			const mistakes = (
+				await driver.select(
+					"SELECT prompt_key, wrong_labels FROM attempts WHERE at >= ? AND wrong_count > 0 ORDER BY at DESC LIMIT 5000",
+					[sinceAt],
+				)
+			).map((row) => ({
+				promptKey: String(row.prompt_key),
+				labels: parseJson<unknown[]>(row.wrong_labels, []).map(String),
+			}));
+			return { previous, mistakes };
 		},
 
 		async sizeBytes() {

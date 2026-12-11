@@ -471,5 +471,22 @@
 	"results.defs.history.text": "Só a prática registrada enquanto \"Registrar o histórico de prática\" estava ligado. Nada de antes é estimado. Os totais diários ficam para sempre e cada resposta por 12 meses, então os números por caractere cobrem os últimos 12 meses.",
 	"results.window.d7": "7 dias",
 	"results.window.d30": "30 dias",
-	"results.window.d90": "90 dias"
+	"results.window.d90": "90 dias",
+	"results.insights.title": "O que se destaca",
+	"results.insights.none": "Nenhum padrão claro ainda. Os destaques só aparecem quando há prática suficiente para ter certeza.",
+	"results.insight.confusion": "Para {glyph} você respondeu várias vezes “{answer}” ({count} vezes).",
+	"results.insight.row": "A linha {row} é mais difícil para você: {rowAccuracy}% certas de primeira, contra {restAccuracy}% nos outros kana.",
+	"results.insight.improved": "Você está acertando {glyph} mais vezes: {before}% antes, {after}% agora.",
+	"results.insight.accuracyUp": "Em comparação com o período anterior, sua precisão subiu de {before}% para {after}%.",
+	"results.insight.accuracyDown": "Em comparação com o período anterior, sua precisão caiu de {before}% para {after}%.",
+	"results.insight.speedFaster": "Você está respondendo mais rápido: {before} s em média antes, {after} s agora.",
+	"results.insight.speedSlower": "Suas respostas estão mais lentas: {before} s em média antes, {after} s agora.",
+	"results.typing.title": "Digitando seus próprios textos",
+	"results.typing.runs": "Tentativas",
+	"results.typing.cpm": "Caracteres por minuto",
+	"results.typing.accuracy": "Precisão",
+	"results.typing.sub": "Média de {n} tentativas",
+	"results.typing.thin": "As médias precisam de pelo menos {needed} tentativas: {n} até agora.",
+	"results.defs.insights.term": "O que se destaca",
+	"results.defs.insights.text": "Os destaques só aparecem quando os dados são claros, e nenhum é uma previsão. Uma resposta errada repetida precisa de 3 ocorrências. Uma linha de kana precisa de 30 respostas e de uma faixa provável claramente abaixo dos outros kana. Comparar com o período anterior precisa de 50 respostas de cada lado e de faixas que não se sobrepõem; para a velocidade, 50 respostas cronometradas de cada lado e uma mudança de pelo menos 20%."
 }

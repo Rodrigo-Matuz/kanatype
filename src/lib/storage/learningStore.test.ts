@@ -456,3 +456,35 @@ test("old attempts are purged but the day totals stay, so Results keeps the long
 	expect(data.characters).toEqual([]);
 	expect(data.days[0]?.answered).toBe(1);
 });
+
+test("insight data holds the period before the window and the wrong answers inside it", async () => {
+	const { store } = await setup();
+	await store.record({
+		sessions: [session({ id: "s1" }), session({ id: "s2", startedAt: T0 - 10 * DAY })],
+		attempts: [
+			attempt({
+				sessionId: "s2",
+				at: T0 - 10 * DAY,
+				firstTry: false,
+				wrongCount: 1,
+				wrongLabels: ["x"],
+			}),
+			attempt({ sessionId: "s2", at: T0 - 10 * DAY + 1 }),
+			attempt({
+				sessionId: "s1",
+				at: T0,
+				firstTry: false,
+				wrongCount: 2,
+				wrongLabels: ["nu", "ma"],
+			}),
+			attempt({ sessionId: "s1", at: T0 + 1 }),
+		],
+	});
+	const data = await store.readInsightData(T0 - DAY, T0 - 20 * DAY);
+	expect(data.previous.map((c) => [c.promptKey, c.answered, c.firstTryCorrect])).toEqual([
+		["hiragana:あ", 2, 1],
+	]);
+	// Only attempts inside the window, and only those with wrong answers.
+	expect(data.mistakes).toEqual([{ promptKey: "hiragana:あ", labels: ["nu", "ma"] }]);
+	expect((await store.readInsightData(T0 - DAY, null)).previous).toEqual([]);
+});

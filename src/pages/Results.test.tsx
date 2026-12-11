@@ -311,3 +311,79 @@ test("the empty state renders on the server without a browser", () => {
 	expect(html).toContain("Your results.");
 	expect(html).not.toContain("results-tiles");
 });
+
+/** Gives the wrong answers (not the right ones) the wrong label that was typed. */
+const withLabels = (list: AttemptRecord[], label: string) =>
+	list.map((a) => (a.firstTry ? a : { ...a, wrongLabels: [label] }));
+
+test("a repeated wrong answer becomes a remark only with enough evidence", async () => {
+	const many = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+		seed: (now) => ({
+			sessions: [session("s1", now)],
+			attempts: withLabels(answers("s1", now, "hiragana:め", 12, 6), "nu"),
+		}),
+	});
+	expect(many.host.querySelector(".results-insights")?.textContent).toBe(
+		"For め you often answered “nu” (6 times).",
+	);
+	await many.done();
+});
+
+test("a wrong answer repeated only twice is not a remark", async () => {
+	const few = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+		seed: (now) => ({
+			sessions: [session("s1", now)],
+			attempts: withLabels(answers("s1", now, "hiragana:め", 12, 10), "nu"),
+		}),
+	});
+	expect(few.host.querySelector(".results-insights")).toBeNull();
+	expect(few.host.textContent).toContain("No clear patterns yet");
+	await few.done();
+});
+
+test("typing runs get a section, with averages only from three runs", async () => {
+	const metrics = {
+		characters: 10,
+		typed: 10,
+		correct: 9,
+		incorrect: 1,
+		corrected: 0,
+		firstTryCorrect: 9,
+		firstTryWrong: 1,
+		deleted: 0,
+		activeMs: 20_000,
+		idleMs: 0,
+		idleGaps: 0,
+		cpm: 30,
+		wpm5: null,
+		accuracy: 0.9,
+		completed: false,
+		errorGraphemes: [],
+	};
+	const { host, store, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+		seed: history,
+	});
+	expect(host.textContent).not.toContain("Typing your own texts");
+	await act(async () => {
+		await store?.challenges.record({ textId: null, at: Date.now(), metrics });
+		await store?.challenges.record({ textId: null, at: Date.now(), metrics });
+		notifyLearningDataChanged();
+	});
+	await settle();
+	expect(host.textContent).toContain("Typing your own texts");
+	expect(host.textContent).toContain("Averages need at least 3 runs: 2 so far.");
+	await act(async () => {
+		await store?.challenges.record({ textId: null, at: Date.now(), metrics });
+		notifyLearningDataChanged();
+	});
+	await settle();
+	expect(host.textContent).toContain("Characters per minute30");
+	expect(host.textContent).toContain("Accuracy90%");
+	await done();
+});
