@@ -39,7 +39,7 @@ async function practice(options: {
 	const saved = browserGlobals.map((key) => [key, scope[key]] as const);
 	const window = new Window({
 		url: "http://localhost/#/",
-		settings: { navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) KanataTypeTest" } },
+		settings: { navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) KanaTypeTest" } },
 	});
 	Object.assign(globalThis, {
 		window,

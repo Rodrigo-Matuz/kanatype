@@ -1,4 +1,4 @@
-//! How this copy of KanataType was installed, so the frontend knows whether it may update
+//! How this copy of KanaType was installed, so the frontend knows whether it may update
 //! itself or should only tell the user (src/lib/update/updater.ts). Read-only: it never
 //! writes, launches or elevates anything.
 

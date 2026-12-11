@@ -1,4 +1,4 @@
-# KanataType
+# KanaType
 
 A clean, focused app for learning and practising Japanese kana (Hiragana & Katakana) and JLPT-aligned kanji, for **Windows**, **Linux** and **Android**, in **English** and **Brazilian Portuguese**.
 
@@ -56,10 +56,10 @@ The Windows installer and the AppImage update themselves from inside the app. `.
 
 ### Android
 
-Download `KanataType_<version>_arm64.apk` from the [latest release](https://github.com/Rodrigo-Matuz/kanatype/releases/latest) on your phone and open it (Android 7.0 or newer, 64-bit ARM, which is almost every phone from recent years). Android asks once to allow your browser to install apps.
+Download `KanaType_<version>_arm64.apk` from the [latest release](https://github.com/Rodrigo-Matuz/kanatype/releases/latest) on your phone and open it (Android 7.0 or newer, 64-bit ARM, which is almost every phone from recent years). Android asks once to allow your browser to install apps.
 
-- **"App scan recommended" from Google Play Protect.** Android shows this for apps that don't come from Google Play and that Google hasn't seen yet, which includes every new KanataType version for a while after release. It doesn't mean something was found. Tap **Scan app** and Google checks it, or **Install without scanning**.
-- **Updates** happen inside the app: **Settings** → **Check it out** → **Update**. The first time, Android asks you to allow KanataType to install apps; your progress is kept.
+- **"App scan recommended" from Google Play Protect.** Android shows this for apps that don't come from Google Play and that Google hasn't seen yet, which includes every new KanaType version for a while after release. It doesn't mean something was found. Tap **Scan app** and Google checks it, or **Install without scanning**.
+- **Updates** happen inside the app: **Settings** → **Check it out** → **Update**. The first time, Android asks you to allow KanaType to install apps; your progress is kept.
 
 ### NixOS / Home Manager (x86_64 Linux)
 
@@ -139,7 +139,7 @@ bun run build
 
 ## Permissions & Security
 
-KanataType follows **Tauri 2**'s capability-based permission model and only requests what it needs: window controls, opening links in your browser, and installing its own updates. You can inspect them in [`src-tauri/capabilities/default.json`](src-tauri/capabilities/default.json) (desktop) and [`src-tauri/capabilities/mobile.json`](src-tauri/capabilities/mobile.json) (Android).
+KanaType follows **Tauri 2**'s capability-based permission model and only requests what it needs: window controls, opening links in your browser, and installing its own updates. You can inspect them in [`src-tauri/capabilities/default.json`](src-tauri/capabilities/default.json) (desktop) and [`src-tauri/capabilities/mobile.json`](src-tauri/capabilities/mobile.json) (Android).
 
 Updates are signed, and the app checks the signature (and, on Android, the file's size and SHA-256 hash) before installing. Nothing else goes over the network: practice, the dictionary and your progress all work offline.
 
@@ -270,20 +270,20 @@ Contributions are welcome! Feel free to open issues or submit pull requests for:
 
 ## Credits
 
-KanataType stands on data that other people generously shared:
+KanaType stands on data that other people generously shared:
 
 - **Kanji readings and meanings**: [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) by **Jim Breen** and the [Electronic Dictionary Research and Development Group (EDRDG)](https://www.edrdg.org/), used under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ([licence](https://www.edrdg.org/edrdg/licence.html)).
-- **Portuguese kanji meanings**: contributed to KANJIDIC by **Markus Pristovsek** and **Wladimir Carvalho**. They are why KanataType can teach kanji in Portuguese.
+- **Portuguese kanji meanings**: contributed to KANJIDIC by **Markus Pristovsek** and **Wladimir Carvalho**. They are why KanaType can teach kanji in Portuguese.
 - **JLPT level lists**: [Tanos JLPT resources](http://www.tanos.co.uk/jlpt/), compiled into a level table by [KanjiAPI](https://github.com/onlyskin/kanjiapi.dev).
 - **Look-alike kanji**: [similar-kanji](https://github.com/siikamiika/similar-kanji) by **siikamiika** (MIT), used for the multiple-choice options.
 
-Thank you all. Full source, checksum and licence details are in [Data Sources](docs/DATA_SOURCES.md); no upstream party endorses KanataType.
+Thank you all. Full source, checksum and licence details are in [Data Sources](docs/DATA_SOURCES.md); no upstream party endorses KanaType.
 
 ---
 
 ## Support the Project
 
-If you find **KanataType** useful and want to support its development, consider [sponsoring me on Ko-fi](https://ko-fi.com/matuz).
+If you find **KanaType** useful and want to support its development, consider [sponsoring me on Ko-fi](https://ko-fi.com/matuz).
 
 Any amount is greatly appreciated!
 

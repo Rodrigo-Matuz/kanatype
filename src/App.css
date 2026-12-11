@@ -8,7 +8,7 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
-  /* The one KanataType red, in both themes. */
+  /* The one KanaType red, in both themes. */
   --red: oklch(0.4463 0.1678 27.4784);
   /* Red as text: on the dark background the red is too dim to read (2.5:1), so dark mode
      uses the text colour there and keeps red for fills, borders and icons. */

@@ -6,7 +6,7 @@ function setup() {
 	const window = new Window();
 	const document = window.document;
 	document.body.innerHTML =
-		'<header id="area"><span id="empty">KanataType</span><button id="button">Kanji</button></header>';
+		'<header id="area"><span id="empty">KanaType</span><button id="button">Kanji</button></header>';
 	const area = document.getElementById("area") as unknown as HTMLElement;
 	const calls: string[] = [];
 	let clicks = 0;

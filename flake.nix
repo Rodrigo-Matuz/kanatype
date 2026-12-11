@@ -1,5 +1,5 @@
 {
-  description = "KanataType — NixOS and Home Manager installation";
+  description = "KanaType — NixOS and Home Manager installation";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -68,11 +68,11 @@
         in
         {
           options.programs.kanatype = {
-            enable = lib.mkEnableOption "KanataType";
+            enable = lib.mkEnableOption "KanaType";
             package = lib.mkOption {
               type = lib.types.package;
               default = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
-              description = "KanataType package to install.";
+              description = "KanaType package to install.";
             };
           };
           config = lib.mkIf cfg.enable {

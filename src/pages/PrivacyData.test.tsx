@@ -39,7 +39,7 @@ async function render(options: {
 	const saved = names.map((key) => [key, scope[key]] as const);
 	const window = new Window({
 		url: "http://localhost/#/settings/data",
-		settings: { navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) KanataTypeTest" } },
+		settings: { navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) KanaTypeTest" } },
 	});
 	Object.assign(globalThis, {
 		window,
@@ -255,7 +255,7 @@ test("a file from a newer app is never offered for deletion", async () => {
 			fixed: { now: false },
 		},
 	});
-	expect(host.textContent).toContain("newer version of KanataType");
+	expect(host.textContent).toContain("newer version of KanaType");
 	expect(labels(host)).toEqual(["Try again", "Save what can be read"]);
 	await done();
 });

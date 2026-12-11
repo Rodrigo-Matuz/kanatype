@@ -279,7 +279,7 @@ test("export lists every store, versioned, and delete all empties them", async (
 	]);
 	const data = await store.exportAll();
 	expect(data).toMatchObject({
-		app: "KanataType",
+		app: "KanaType",
 		kind: "learning-data",
 		schemaVersion: 2,
 		exportedAt: T0,

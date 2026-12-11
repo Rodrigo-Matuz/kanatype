@@ -1,6 +1,6 @@
 {
 	"$schema": "https://schema.tauri.app/config/2",
-	"productName": "KanataType",
+	"productName": "KanaType",
 	"mainBinaryName": "kanatype",
 	"version": "1.6.1",
 	"identifier": "me.matuz.kanatype",
@@ -13,7 +13,7 @@
 	"app": {
 		"windows": [
 			{
-				"title": "KanataType",
+				"title": "KanaType",
 				"width": 1120,
 				"height": 820,
 				"decorations": false,

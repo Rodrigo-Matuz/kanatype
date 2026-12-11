@@ -102,7 +102,7 @@ test("the brand on the reference page goes back to practice", async () => {
 		});
 		const brand = host.querySelector<HTMLButtonElement>("button.brand-home");
 		if (!brand) throw new Error("Missing brand button");
-		expect(brand.getAttribute("aria-label")).toBe("KanataType, back to practice");
+		expect(brand.getAttribute("aria-label")).toBe("KanaType, back to practice");
 		expect(brand.hasAttribute("data-tauri-drag-region")).toBe(false);
 		expect(brand.textContent).toContain("YOUR JAPANESE PRACTICE SPACE");
 		expect(host.querySelector("p.header-section-label")?.textContent).toBe(

@@ -4,6 +4,6 @@ Comment=Practice Japanese kana and kanji with instant feedback
 Exec={{exec}}
 StartupWMClass=kanatype
 Icon={{icon}}
-Name=KanataType
+Name=KanaType
 Terminal=false
 Type=Application

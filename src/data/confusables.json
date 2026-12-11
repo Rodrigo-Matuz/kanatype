@@ -1,5 +1,5 @@
 {
-	"$comment": "Groups of kana that learners commonly confuse by shape. Hand-curated for KanataType (MIT), cross-checked against https://en.wiktionary.org/wiki/Appendix:Easily_confused_Japanese_kana and common learner guides. Members of a group are look-alikes of each other.",
+	"$comment": "Groups of kana that learners commonly confuse by shape. Hand-curated for KanaType (MIT), cross-checked against https://en.wiktionary.org/wiki/Appendix:Easily_confused_Japanese_kana and common learner guides. Members of a group are look-alikes of each other.",
 	"hiragana": [
 		["き", "さ", "ち"],
 		["ち", "ら"],

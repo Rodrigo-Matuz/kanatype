@@ -3,7 +3,7 @@ import { exportFileName, saveExport, serializeExport } from "./exportFile";
 import type { LearningExport } from "./learningStore";
 
 const data: LearningExport = {
-	app: "KanataType",
+	app: "KanaType",
 	kind: "learning-data",
 	schemaVersion: 1,
 	exportedAt: new Date(2026, 0, 5, 9).getTime(),

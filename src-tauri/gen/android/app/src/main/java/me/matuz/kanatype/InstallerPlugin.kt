@@ -50,7 +50,7 @@ class InstallerPlugin(private val activity: Activity) : Plugin(activity) {
 
   private fun updatesDir(): File = File(activity.cacheDir, "updates").apply { mkdirs() }
 
-  /** Which app installed KanataType (a store package, or null/the package installer). */
+  /** Which app installed KanaType (a store package, or null/the package installer). */
   @Command
   fun source(invoke: Invoke) {
     val name = activity.packageName
@@ -69,7 +69,7 @@ class InstallerPlugin(private val activity: Activity) : Plugin(activity) {
     invoke.resolve(result)
   }
 
-  /** Whether the user allowed KanataType to install apps ("Install unknown apps"). */
+  /** Whether the user allowed KanaType to install apps ("Install unknown apps"). */
   @Command
   fun allowed(invoke: Invoke) {
     val result = JSObject()
@@ -80,7 +80,7 @@ class InstallerPlugin(private val activity: Activity) : Plugin(activity) {
     invoke.resolve(result)
   }
 
-  /** Opens the "Install unknown apps" setting for KanataType. */
+  /** Opens the "Install unknown apps" setting for KanaType. */
   @Command
   fun allow(invoke: Invoke) {
     if (Build.VERSION.SDK_INT >= 26) {

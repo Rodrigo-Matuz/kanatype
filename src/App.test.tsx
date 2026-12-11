@@ -20,7 +20,7 @@ test("Portuguese practice renders the translated shell; the header keeps only th
 	expect(html).toContain("Navegação do aplicativo");
 	expect(html).toContain("Configurações");
 	expect(html).toContain("カ");
-	expect(html).toContain("KanataType");
+	expect(html).toContain("KanaType");
 	// Language, reset and update moved to the settings page.
 	expect(html).not.toContain("Português (Brasil)");
 	expect(html).not.toContain("Redefinir progresso");
@@ -98,7 +98,7 @@ test("privacy and data page renders in Portuguese with the delete action in the 
 test("practice starts with kana reading, without hiding the script selector", () => {
 	const html = render("/");
 	expect(html).toContain("ROMAJI");
-	expect(html).toContain("KanataType");
+	expect(html).toContain("KanaType");
 	expect(html).toContain("Kanji");
 });
 

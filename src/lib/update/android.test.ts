@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { androidKind, isNewer, parseMobileFeed } from "./android";
 
 const apk = {
-	url: "https://github.com/Rodrigo-Matuz/kanatype/releases/download/v1.5.0/KanataType_1.5.0_arm64.apk",
+	url: "https://github.com/Rodrigo-Matuz/kanatype/releases/download/v1.5.0/KanaType_1.5.0_arm64.apk",
 	sha256: "a".repeat(64),
 	size: 1234,
 	signature: "c2ln",

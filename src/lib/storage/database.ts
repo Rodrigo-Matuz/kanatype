@@ -9,7 +9,7 @@ import { openTauriSql } from "./tauriSql";
 
 /**
  * Why the database is not usable, which decides what the data page offers:
- * - `newer`: written by a newer KanataType. Left alone; update the app.
+ * - `newer`: written by a newer KanaType. Left alone; update the app.
  * - `corrupt`: the file is damaged. Export what can be read, or start a new history.
  * - `failed`: an upgrade step failed and was rolled back, or writes keep failing.
  * - `unreachable`: it cannot be opened right now (in use, no permission, no space). Try again.

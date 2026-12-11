@@ -69,7 +69,7 @@ function parseJson<T>(text: unknown, fallback: T): T {
 }
 
 export type LearningExport = {
-	app: "KanataType";
+	app: "KanaType";
 	kind: "learning-data";
 	schemaVersion: number;
 	exportedAt: number;
@@ -308,7 +308,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 			Number((await driver.select("PRAGMA user_version"))[0]?.user_version ?? 0),
 		);
 		const data: LearningExport = {
-			app: "KanataType",
+			app: "KanaType",
 			kind: "learning-data",
 			schemaVersion,
 			exportedAt: now(),

@@ -31,7 +31,7 @@ async function render(options: { tauri: boolean; prefs?: Record<string, string> 
 	const saved = names.map((key) => [key, scope[key]] as const);
 	const window = new Window({
 		url: "http://localhost/#/text",
-		settings: { navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) KanataTypeTest" } },
+		settings: { navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) KanaTypeTest" } },
 	});
 	Object.assign(globalThis, {
 		window,

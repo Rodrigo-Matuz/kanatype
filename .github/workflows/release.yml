@@ -175,13 +175,13 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -1)
           test -n "$APK"
-          OUT="KanataType_${VERSION}_arm64.apk"
+          OUT="KanaType_${VERSION}_arm64.apk"
           cp "$APK" "$OUT"
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$APKSIGNER" verify --print-certs "$OUT" | tee certs.txt
-          # Must be the KanataType release key, or installed apps would refuse the update.
+          # Must be the KanaType release key, or installed apps would refuse the update.
           grep -qi 'SHA-256 digest: 921a5e0b95ba28a84ac5a691255e6636da2f0f257bf2003a8271cc1d3c8e12ff' certs.txt \
-            || { echo "APK is not signed with the KanataType release key"; exit 1; }
+            || { echo "APK is not signed with the KanaType release key"; exit 1; }
           bun tauri signer sign --app-version "$VERSION" "$OUT"
           gh release upload "$GITHUB_REF_NAME" "$OUT" "$OUT.sig" --clobber
 

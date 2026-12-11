@@ -13,6 +13,7 @@
 
 ## Changed
 
+- **The app is now called KanaType.** The name had an extra "ta" (KanataType) that was never intended. The app, its window, the Android icon label and the download file names (`KanaType_<version>_arm64.apk`) all use the new name; your progress, history and settings are kept.
 - **One place to delete your learning data.** Reset progress moved from Settings to Privacy and your data, as Delete all learning data. It clears the practice algorithm's progress and, if you recorded one, your history together, after a confirmation that says exactly what goes.
 - **A stricter security policy.** The app now refuses to load or run anything from outside itself (a content security policy), which matters now that you can bring your own text.
 - **A quieter practice heading.** The practice page keeps its small title and headline, and drops the sentence under them.

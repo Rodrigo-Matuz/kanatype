@@ -1,6 +1,6 @@
 # Privacy inventory
 
-What KanataType stores on the device and what it sends over the network, with the code that does it. The privacy wording in the app and the README must match this file, and `src/lib/privacyInventory.test.ts` fails when a new storage key appears in the code without an entry here.
+What KanaType stores on the device and what it sends over the network, with the code that does it. The privacy wording in the app and the README must match this file, and `src/lib/privacyInventory.test.ts` fails when a new storage key appears in the code without an entry here.
 
 There are no accounts, no analytics and no tracking.
 

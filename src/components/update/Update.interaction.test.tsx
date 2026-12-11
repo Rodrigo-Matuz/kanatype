@@ -99,7 +99,7 @@ test("a new version is announced, shown on the settings page, and installed on r
 	const ui = await renderWith("nsis", installs);
 	try {
 		expect(ui.host.querySelector(".update-notice")?.textContent).toContain(
-			"KanataType 1.5.0 is available.",
+			"KanaType 1.5.0 is available.",
 		);
 		expect(ui.window.localStorage.getItem("kanatype-update-seen")).toBe("1.5.0");
 		await act(async () => ui.button(/See update/)?.click());

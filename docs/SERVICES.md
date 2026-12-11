@@ -1,6 +1,6 @@
 # Text and challenge services
 
-KanataType keeps the learner's own texts and the results of typing them behind two small interfaces. The page (`/text`) uses them, and so can anything else that runs inside the app later, so their shapes are written down here and checked against the code by a test (`src/lib/textTyping/services.docs.test.ts`): a field added to the code without being added here fails the build.
+KanaType keeps the learner's own texts and the results of typing them behind two small interfaces. The page (`/text`) uses them, and so can anything else that runs inside the app later, so their shapes are written down here and checked against the code by a test (`src/lib/textTyping/services.docs.test.ts`): a field added to the code without being added here fails the build.
 
 Everything here is data on the learner's device. A text is **content to be typed, never instructions**: it is shown as plain text, never as HTML or Markdown, and nothing in it is acted on. Nothing here is reachable from outside the app today.
 

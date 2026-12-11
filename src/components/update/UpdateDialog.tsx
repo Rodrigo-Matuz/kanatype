@@ -25,7 +25,7 @@ export default function UpdateDialog({ onClose, notify }: Props) {
 	const titleId = useId();
 	const closeButton = useRef<HTMLButtonElement>(null);
 	useEffect(() => closeButton.current?.focus(), []);
-	// Android: installing needs "Install unknown apps" for KanataType. Re-check whenever the
+	// Android: installing needs "Install unknown apps" for KanaType. Re-check whenever the
 	// user comes back from the settings screen.
 	const permission = updater?.permission ?? null;
 	const [allowed, setAllowed] = useState<boolean | null>(permission ? null : true);

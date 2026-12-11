@@ -1,8 +1,8 @@
 # In-app updater plan
 
-Status: **plan only, nothing implemented.** KanataType 1.3.0 has no updater plugin, no signing key, no update feed (`uploadUpdaterJson: false`), and the release publishes only a Windows `.msi` and a Linux `.deb`. `flake.nix` is bumped by hand after each release. Every existing install will have to update manually **once**, to the first release that contains the updater.
+Status: **plan only, nothing implemented.** KanaType 1.3.0 has no updater plugin, no signing key, no update feed (`uploadUpdaterJson: false`), and the release publishes only a Windows `.msi` and a Linux `.deb`. `flake.nix` is bumped by hand after each release. Every existing install will have to update manually **once**, to the first release that contains the updater.
 
-Reference design: [wallpaper-picker-ui `docs/in-app-updater.md`](https://github.com/Rodrigo-Matuz/wallpaper-picker-ui/blob/main/docs/in-app-updater.md). We reuse its rules: an update being available does not mean we may install it; nothing installs without consent; fail closed when the install kind is unknown. KanataType is simpler: it has no long-running work or unsaved drafts, only the debounced progress saver, which must be flushed before an install.
+Reference design: [wallpaper-picker-ui `docs/in-app-updater.md`](https://github.com/Rodrigo-Matuz/wallpaper-picker-ui/blob/main/docs/in-app-updater.md). We reuse its rules: an update being available does not mean we may install it; nothing installs without consent; fail closed when the install kind is unknown. KanaType is simpler: it has no long-running work or unsaved drafts, only the debounced progress saver, which must be flushed before an install.
 
 ## Principles
 
@@ -26,9 +26,9 @@ The app detects how it was installed with `getBundleType()` from `@tauri-apps/ap
 | Windows, NSIS per-user install | bundle type `nsis` | `latest.json`, key `windows-x86_64-nsis` | Downloads and verifies, flushes progress, runs the installer in `passive` mode; Windows closes the app and the installer reopens it. |
 | Windows, MSI (1.x installs) | bundle type `msi` | none | Notice with a link: install the new NSIS build once (uninstall the MSI first). Progress lives in the WebView2 profile keyed by the identifier `me.matuz.kanatype`, so it should carry over; **verify during acceptance**. |
 | Linux AppImage | bundle type `appimage` | `latest.json`, key `linux-x86_64-appimage` | Downloads and verifies, replaces the AppImage file, relaunches (process plugin). Only if the AppImage file is writable; otherwise a notice. |
-| Linux `.deb` installed with apt/dpkg | bundle type `deb`, not Nix | release metadata only | Notice: "KanataType 1.5.0 is available. Update through your package manager or download the new .deb." The updater plugin *can* install `.deb` through `pkexec dpkg -i`; we don't, because the package manager owns those files. |
+| Linux `.deb` installed with apt/dpkg | bundle type `deb`, not Nix | release metadata only | Notice: "KanaType 1.5.0 is available. Update through your package manager or download the new .deb." The updater plugin *can* install `.deb` through `pkexec dpkg -i`; we don't, because the package manager owns those files. |
 | **Nix / NixOS / Home Manager** | `KANATYPE_INSTALL_KIND=nix` or `/nix/store/` path | release metadata only | Notice: "Run `nix flake update kanatype` and rebuild." Never writes to the Nix store. If the flake on `main` hasn't been bumped yet, the notice still shows: the user will get the new version once the CI flake bump lands (see the release pipeline below). |
-| Android, sideloaded APK from GitHub | Android, installer is not Play | `mobile.json`, `android` entry | Downloads the APK into the app cache, checks its SHA-256 and Minisign signature, flushes progress, opens the system installer. Android always asks the user to confirm and refuses an APK signed with another key. The first time, the user must allow "install unknown apps" for KanataType. |
+| Android, sideloaded APK from GitHub | Android, installer is not Play | `mobile.json`, `android` entry | Downloads the APK into the app cache, checks its SHA-256 and Minisign signature, flushes progress, opens the system installer. Android always asks the user to confirm and refuses an APK signed with another key. The first time, the user must allow "install unknown apps" for KanaType. |
 | Android, Google Play | installer `com.android.vending` | Play In-App Updates API (flexible flow) | Play downloads and installs; the app shows Play's own prompt. Needs a small Kotlin plugin. The Play build must **not** declare `REQUEST_INSTALL_PACKAGES` (Play restricts that permission), so the APK channel is a separate build flavour. |
 | iOS (App Store / TestFlight) | iOS | `mobile.json` `ios` entry (or the App Store lookup API) | Notice with an "Open App Store" button. iOS apps cannot install themselves; the App Store does it. |
 | Browser | not running in Tauri | none | Nothing. The browser build is development-only today; if it is ever hosted as a PWA, a service-worker "reload to update" prompt replaces this. |
@@ -57,7 +57,7 @@ The feeds are **generated in our own job** from the uploaded `.sig` files, not b
 
 ## User experience (decided)
 
-1. **Check:** one silent check a few seconds after launch. If a newer version exists, a toast: "KanataType 1.5.0 is available", with a button that opens the reference page. Shown once per version (`kanatype-update-seen`).
+1. **Check:** one silent check a few seconds after launch. If a newer version exists, a toast: "KanaType 1.5.0 is available", with a button that opens the reference page. Shown once per version (`kanatype-update-seen`).
 2. **Reference page:** a "New update v1.5.0" banner with a **Check it out** button.
 3. **Update card** (modal, same style as the reset-progress dialog):
    - **Header:** "New update v1.5.0".
@@ -166,7 +166,7 @@ The release pipeline section above still describes the jobs; where it differs, t
 
 ## Android implementation plan (1.5.0)
 
-Decisions: GitHub APK only, `arm64-v8a` only, portrait, Android 7+ (minSdk 24), name "KanataType", desktop icon. Other ABIs, Google Play and iOS only on demand.
+Decisions: GitHub APK only, `arm64-v8a` only, portrait, Android 7+ (minSdk 24), name "KanaType", desktop icon. Other ABIs, Google Play and iOS only on demand.
 
 **Done**
 - Toolchain on the dev PC (see the `kanatype` skill), Android project in `src-tauri/gen/android`, desktop/mobile capability split, a debug arm64 APK builds locally (commit `fd21527`).
@@ -174,7 +174,7 @@ Decisions: GitHub APK only, `arm64-v8a` only, portrait, Android 7+ (minSdk 24), 
 
 **Step 2: signed APK in CI**
 - Gradle `signingConfigs.release` in `app/build.gradle.kts`, read from a git-ignored `keystore.properties` (or environment variables). It falls back to unsigned when they are absent, so local builds keep working.
-- `release.yml`: a third parallel build job on ubuntu with JDK 21 (`actions/setup-java`), `android-actions/setup-android`, NDK 29, the Rust `aarch64-linux-android` target and the shared Rust cache. It decodes the keystore, runs `bun tauri android build --apk --target aarch64`, renames the APK to `KanataType_<version>_arm64.apk`, verifies it with `apksigner verify --print-certs` against the fingerprint above, and uploads it to the draft.
+- `release.yml`: a third parallel build job on ubuntu with JDK 21 (`actions/setup-java`), `android-actions/setup-android`, NDK 29, the Rust `aarch64-linux-android` target and the shared Rust cache. It decodes the keystore, runs `bun tauri android build --apk --target aarch64`, renames the APK to `KanaType_<version>_arm64.apk`, verifies it with `apksigner verify --print-certs` against the fingerprint above, and uploads it to the draft.
 - `ci.yml` warm-cache: add the Android target so tags reuse it.
 - The `ready` job requires the `.apk` and the `.rpm`.
 
@@ -189,7 +189,7 @@ Decisions: GitHub APK only, `arm64-v8a` only, portrait, Android 7+ (minSdk 24), 
   - `download_mobile_update` streams the APK to the app cache with progress events, then checks the size, SHA-256 and the Minisign signature against the configured updater pubkey (`minisign-verify` crate).
 - A small Kotlin plugin, either reviewed from `tauri-plugin-android-installer` or our own:
   - `canInstall()`;
-  - `requestInstallPermission()` (opens "Install unknown apps" for KanataType);
+  - `requestInstallPermission()` (opens "Install unknown apps" for KanaType);
   - `install(path)` (a FileProvider URI and an `ACTION_VIEW` intent).
   - `REQUEST_INSTALL_PACKAGES` goes in the manifest.
 - `src/lib/update/android.ts`: an `UpdateAdapter` built on those commands.

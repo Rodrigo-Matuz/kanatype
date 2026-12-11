@@ -98,13 +98,13 @@ mod tests {
         let cache = std::env::temp_dir().join("kanatype-cache-test");
         let updates = cache.join("updates");
         std::fs::create_dir_all(&updates).unwrap();
-        let inside = updates.join("KanataType.apk");
-        let outside = cache.join("KanataType.apk");
+        let inside = updates.join("KanaType.apk");
+        let outside = cache.join("KanaType.apk");
         std::fs::write(&inside, b"x").unwrap();
         std::fs::write(&outside, b"x").unwrap();
         assert!(in_updates_dir(&cache, &inside));
         assert!(!in_updates_dir(&cache, &outside));
-        assert!(!in_updates_dir(&cache, &updates.join("../KanataType.apk")));
+        assert!(!in_updates_dir(&cache, &updates.join("../KanaType.apk")));
         std::fs::remove_dir_all(cache).unwrap();
     }
 }

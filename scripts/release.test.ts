@@ -20,13 +20,13 @@ test("the repository's RELEASE.md is well formed", async () => {
 
 test("the feed has the NSIS entry, a Windows alias and the AppImage", () => {
 	const feed = buildFeed("v1.4.0", "## New", "2026-12-04T00:00:00Z", [
-		{ name: "KanataType_1.4.0_x64-setup.exe", signature: "win\n" },
+		{ name: "KanaType_1.4.0_x64-setup.exe", signature: "win\n" },
 		{ name: "kanatype_1.4.0_amd64.AppImage", signature: "linux" },
 	]);
 	expect(feed.version).toBe("1.4.0");
 	expect(feed.platforms["windows-x86_64"]).toEqual(feed.platforms["windows-x86_64-nsis"]);
 	expect(feed.platforms["windows-x86_64-nsis"]).toEqual({
-		url: "https://github.com/Rodrigo-Matuz/kanatype/releases/download/v1.4.0/KanataType_1.4.0_x64-setup.exe",
+		url: "https://github.com/Rodrigo-Matuz/kanatype/releases/download/v1.4.0/KanaType_1.4.0_x64-setup.exe",
 		signature: "win",
 	});
 	expect(feed.platforms["linux-x86_64-appimage"].signature).toBe("linux");
@@ -35,7 +35,7 @@ test("the feed has the NSIS entry, a Windows alias and the AppImage", () => {
 
 test("the mobile feed points at this release's arm64 APK with its checksum and signature", () => {
 	const feed = buildMobileFeed("v1.5.0", "## New", "2027-01-01T00:00:00Z", {
-		name: "KanataType_1.5.0_arm64.apk",
+		name: "KanaType_1.5.0_arm64.apk",
 		signature: "sig\n",
 		size: 42,
 		sha256: "b".repeat(64),
@@ -45,7 +45,7 @@ test("the mobile feed points at this release's arm64 APK with its checksum and s
 		notes: "## New",
 		pub_date: "2027-01-01T00:00:00Z",
 		android: {
-			url: "https://github.com/Rodrigo-Matuz/kanatype/releases/download/v1.5.0/KanataType_1.5.0_arm64.apk",
+			url: "https://github.com/Rodrigo-Matuz/kanatype/releases/download/v1.5.0/KanaType_1.5.0_arm64.apk",
 			size: 42,
 			sha256: "b".repeat(64),
 			signature: "sig",
