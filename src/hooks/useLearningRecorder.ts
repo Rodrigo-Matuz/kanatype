@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { QuestionResult } from "@/lib/adaptive/model";
 import { localProgressStore } from "@/lib/adaptive/storage";
+import { onBeforeClose } from "@/lib/closeFlush";
 import { capabilities } from "@/lib/platform";
 import { recordHistory, usePreference } from "@/lib/preferences";
 import { seedBaselinesOnce } from "@/lib/storage/baselines";
@@ -62,8 +63,11 @@ export function useLearningRecorder(): HistorySink {
 		live.current.recorder = recorder;
 		// An installer may close the app as it starts: write what is buffered first.
 		const stopWaiting = onBeforeUpdate(() => void recorder.flush());
+		// Closing the window waits for the write; otherwise answers from the last seconds are lost.
+		const stopClosing = onBeforeClose(() => recorder.flush());
 		return () => {
 			stopWaiting();
+			stopClosing();
 			live.current.recorder = null;
 			void recorder.dispose();
 		};

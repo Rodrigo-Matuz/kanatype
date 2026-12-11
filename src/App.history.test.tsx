@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { getDataByTypes } from "./data";
 import { LanguageProvider } from "./i18n/LanguageProvider";
+import { runBeforeClose } from "./lib/closeFlush";
 import {
 	databaseStatus,
 	openLearningStore,
@@ -33,7 +34,11 @@ async function practice(options: {
 	open?: (
 		db: ReturnType<typeof openTestDriver>,
 	) => () => Promise<ReturnType<typeof openTestDriver>>;
-	script?: (host: HTMLElement, window: Window) => Promise<void>;
+	script?: (
+		host: HTMLElement,
+		window: Window,
+		db: ReturnType<typeof openTestDriver>,
+	) => Promise<void>;
 }) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = browserGlobals.map((key) => [key, scope[key]] as const);
@@ -73,7 +78,7 @@ async function practice(options: {
 				</LanguageProvider>,
 			);
 		});
-		await options.script?.(host, window);
+		await options.script?.(host, window, db);
 	} finally {
 		await act(async () => root.unmount());
 		// Disposing the recorder flushes asynchronously.
@@ -182,6 +187,25 @@ test("history on: a skip is recorded as skipped", async () => {
 	});
 	const attempts = await db.select("SELECT outcome, first_try FROM attempts");
 	expect(attempts).toEqual([{ outcome: "skipped", first_try: 0 }]);
+});
+
+test("closing the window writes the answers still waiting for the timer", async () => {
+	let before = -1;
+	let after = -1;
+	await practice({
+		history: true,
+		script: async (host, window, db) => {
+			await type(host, window, readingOnScreen(host).kana.romaji);
+			const count = async () =>
+				Number((await db.select("SELECT COUNT(*) AS n FROM attempts"))[0].n);
+			// The answer is buffered: the 3 s timer has not fired.
+			before = await count();
+			await act(async () => runBeforeClose());
+			after = await count();
+		},
+	});
+	expect(before).toBe(0);
+	expect(after).toBe(1);
 });
 
 test("history on but the database cannot be opened: practice still works and says so", async () => {
