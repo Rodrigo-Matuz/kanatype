@@ -17,6 +17,9 @@ import { openExternal } from "@/lib/openExternal";
 import { capabilities, touchFirst } from "@/lib/platform";
 import {
 	autoUpdateCheck,
+	discordMode,
+	discordStatus,
+	discordStreak,
 	keyboardHints,
 	recordHistory,
 	showStreak,
@@ -99,6 +102,9 @@ export default function SettingsPage() {
 	const [hintsWanted, setHintsWanted] = usePreference(keyboardHints);
 	const [recording, setRecording] = usePreference(recordHistory);
 	const [streak, setStreak] = usePreference(showStreak);
+	const [discord, setDiscord] = usePreference(discordStatus);
+	const [discordShowMode, setDiscordShowMode] = usePreference(discordMode);
+	const [discordShowStreak, setDiscordShowStreak] = usePreference(discordStreak);
 	const database = useDatabaseStatus();
 	const [windowButtons, setWindowButtons] = usePreference(windowButtonsPreference);
 	const { toast, show } = useToast();
@@ -320,6 +326,81 @@ export default function SettingsPage() {
 								</span>
 								<span aria-hidden="true">
 									{t(streak ? "settings.on" : "settings.off")}
+								</span>
+							</button>
+						</Setting>
+					)}
+
+					{capabilities().discord && (
+						<Setting
+							title={t("settings.discord.title")}
+							description={<p>{t("settings.discord.description")}</p>}
+							{...ids("discord")}
+						>
+							<button
+								type="button"
+								role="switch"
+								className="setting-switch"
+								aria-checked={discord}
+								aria-labelledby={`${id}-discord`}
+								aria-describedby={`${id}-discord-text`}
+								onClick={() => setDiscord(!discord)}
+							>
+								<span className="setting-switch-track" aria-hidden="true">
+									<span className="setting-switch-thumb" />
+								</span>
+								<span aria-hidden="true">
+									{t(discord ? "settings.on" : "settings.off")}
+								</span>
+							</button>
+						</Setting>
+					)}
+
+					{capabilities().discord && discord && (
+						<Setting
+							title={t("settings.discordMode.title")}
+							description={<p>{t("settings.discordMode.description")}</p>}
+							{...ids("discordmode")}
+						>
+							<button
+								type="button"
+								role="switch"
+								className="setting-switch"
+								aria-checked={discordShowMode}
+								aria-labelledby={`${id}-discordmode`}
+								aria-describedby={`${id}-discordmode-text`}
+								onClick={() => setDiscordShowMode(!discordShowMode)}
+							>
+								<span className="setting-switch-track" aria-hidden="true">
+									<span className="setting-switch-thumb" />
+								</span>
+								<span aria-hidden="true">
+									{t(discordShowMode ? "settings.on" : "settings.off")}
+								</span>
+							</button>
+						</Setting>
+					)}
+
+					{capabilities().discord && discord && (
+						<Setting
+							title={t("settings.discordStreak.title")}
+							description={<p>{t("settings.discordStreak.description")}</p>}
+							{...ids("discordstreak")}
+						>
+							<button
+								type="button"
+								role="switch"
+								className="setting-switch"
+								aria-checked={discordShowStreak}
+								aria-labelledby={`${id}-discordstreak`}
+								aria-describedby={`${id}-discordstreak-text`}
+								onClick={() => setDiscordShowStreak(!discordShowStreak)}
+							>
+								<span className="setting-switch-track" aria-hidden="true">
+									<span className="setting-switch-thumb" />
+								</span>
+								<span aria-hidden="true">
+									{t(discordShowStreak ? "settings.on" : "settings.off")}
 								</span>
 							</button>
 						</Setting>

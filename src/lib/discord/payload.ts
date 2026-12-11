@@ -1,0 +1,122 @@
+import type { AnswerFormat } from "@/lib/adaptive/model";
+import type { KanaMode } from "@/lib/practice/modes";
+import type { ScriptType } from "@/types";
+
+/**
+ * What Discord may be told. This is the one place that decides it: an allow-list, not a filter.
+ * The builder takes only the fields below, so a prompt character, an answer, a text or its title,
+ * accuracy, or the language cannot reach Discord even if the caller holds them.
+ */
+export type PresenceActivity =
+	| {
+			kind: "practice";
+			scripts: readonly ScriptType[];
+			kanaMode: KanaMode;
+			format: AnswerFormat;
+			/** Correct answers in a row (the practice page's count). */
+			streak: number;
+	  }
+	| { kind: "text" }
+	| { kind: "idle" };
+
+export type PresenceOptions = {
+	/** Say which scripts and which answer mode; otherwise only "Practising Japanese". */
+	showMode: boolean;
+	showStreak: boolean;
+	/** When the status started, in milliseconds since 1970. */
+	startedAt: number;
+};
+
+export type DiscordPayload = {
+	details: string;
+	state?: string;
+	largeImage: string;
+	largeText: string;
+	smallImage?: string;
+	smallText?: string;
+	startMs: number;
+	button: { label: string; url: string };
+};
+
+export const REPOSITORY_URL = "https://github.com/Rodrigo-Matuz/kanatype";
+/** Discord's limits: text 128 bytes, image keys 32 bytes, button labels 32 characters. */
+export const TEXT_LIMIT_BYTES = 128;
+/** Only a streak of this many or more is worth showing. */
+export const MIN_STREAK = 2;
+
+const encoder = new TextEncoder();
+
+/** At most `limit` UTF-8 bytes, never cutting a character in half. */
+export function limitBytes(text: string, limit: number = TEXT_LIMIT_BYTES): string {
+	if (encoder.encode(text).length <= limit) return text;
+	let out = "";
+	for (const char of text) {
+		if (encoder.encode(out + char).length > limit) break;
+		out += char;
+	}
+	return out;
+}
+
+const SCRIPT_NAMES: Record<ScriptType, string> = {
+	hiragana: "Hiragana",
+	katakana: "Katakana",
+	kanji: "Kanji",
+};
+const SCRIPT_ORDER: ScriptType[] = ["hiragana", "katakana", "kanji"];
+
+export function buildPresence(
+	activity: PresenceActivity,
+	options: PresenceOptions,
+): DiscordPayload {
+	const base = {
+		largeImage: "logo",
+		largeText: "KanaType",
+		startMs: Math.max(1, Math.round(options.startedAt)),
+		button: { label: "View on GitHub", url: REPOSITORY_URL },
+	};
+	const generic = { ...base, details: "Practising Japanese" };
+	if (activity.kind === "idle") return { ...base, details: "Using KanaType" };
+
+	const streak =
+		activity.kind === "practice" && options.showStreak && activity.streak >= MIN_STREAK
+			? `${Math.floor(activity.streak)} in a row`
+			: undefined;
+	if (!options.showMode) {
+		return { ...generic, ...(streak ? { state: limitBytes(streak) } : {}) };
+	}
+
+	if (activity.kind === "text") {
+		return {
+			...base,
+			details: "Typing a custom text",
+			smallImage: "mode_text",
+			smallText: "Custom text",
+		};
+	}
+
+	const scripts = SCRIPT_ORDER.filter((script) => activity.scripts.includes(script));
+	const hasKana = scripts.includes("hiragana") || scripts.includes("katakana");
+	const hasKanji = scripts.includes("kanji");
+	const paired =
+		activity.kanaMode === "paired" &&
+		scripts.includes("hiragana") &&
+		scripts.includes("katakana");
+	const what = paired
+		? "kana pairs"
+		: hasKana && hasKanji
+			? "kana and kanji"
+			: hasKanji
+				? "kanji"
+				: "kana";
+	const choice = activity.format !== "type";
+	const mode = choice ? "Multiple choice" : "Typing";
+	const names = scripts.map((script) => SCRIPT_NAMES[script]).join(", ");
+	const state = [names, streak].filter(Boolean).join(" · ");
+	return {
+		...base,
+		details: limitBytes(`Practising ${what} · ${mode}`),
+		...(state ? { state: limitBytes(state) } : {}),
+		smallImage: paired ? "mode_pairs" : choice ? "mode_choice" : "mode_typing",
+		smallText: paired ? "Kana pairs" : mode,
+	};
+}

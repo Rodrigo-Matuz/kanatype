@@ -193,6 +193,30 @@ export const showStreak: Preference<boolean> = {
 	serialize: (on) => (on ? "on" : null),
 };
 
+/** Whether the Discord status is shown on the user's Discord profile (desktop only; off by default). */
+export const discordStatus: Preference<boolean> = {
+	key: "kanatype-discord",
+	defaultValue: false,
+	parse: (raw) => raw === "on",
+	serialize: (on) => (on ? "on" : null),
+};
+
+/** Whether the Discord status names the scripts and the answer mode (absent means yes). */
+export const discordMode: Preference<boolean> = {
+	key: "kanatype-discord-mode",
+	defaultValue: true,
+	parse: (raw) => raw !== "off",
+	serialize: (on) => (on ? null : "off"),
+};
+
+/** Whether the Discord status shows the correct-answers-in-a-row count (absent means no). */
+export const discordStreak: Preference<boolean> = {
+	key: "kanatype-discord-streak",
+	defaultValue: false,
+	parse: (raw) => raw === "on",
+	serialize: (on) => (on ? "on" : null),
+};
+
 /** The desktop zoom level, 1 to 5 (level 2 is the normal size). */
 export const zoomLevel: Preference<ZoomLevel> = {
 	key: "kanatype-zoom",
