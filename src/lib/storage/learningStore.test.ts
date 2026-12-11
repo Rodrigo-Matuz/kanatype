@@ -344,3 +344,115 @@ test("a damaged label value does not stop the export", async () => {
 	expect(data.attempts[0].wrongLabels).toEqual([]);
 	expect(data.unreadable).toBeUndefined();
 });
+
+test("results read all day totals, and the characters and sessions of a window", async () => {
+	const { store } = await setup();
+	await store.record({
+		sessions: [
+			session({ id: "s1", startedAt: T0 }),
+			session({ id: "s2", startedAt: T0 + DAY }),
+		],
+		attempts: [
+			attempt({ sessionId: "s1", promptKey: "hiragana:あ" }),
+			attempt({
+				sessionId: "s1",
+				promptKey: "hiragana:あ",
+				outcome: "skipped",
+				firstTry: false,
+				responseMs: null,
+				activeMs: 3000,
+			}),
+			attempt({
+				sessionId: "s2",
+				at: T0 + DAY,
+				promptKey: "hiragana:い",
+				firstTry: false,
+				wrongCount: 1,
+				hinted: true,
+				responseMs: 4000,
+				activeMs: 5000,
+			}),
+		],
+	});
+	await store.saveBaselines([{ promptKey: "hiragana:う", seen: 5, lapses: 1, confusions: {} }]);
+
+	const everything = await store.readResults(null);
+	expect(everything.sessions).toBe(2);
+	expect(everything.baselines).toBe(1);
+	expect(everything.days).toEqual([
+		{
+			day: localDay(T0),
+			shownAs: "hiragana",
+			format: "type",
+			answered: 2,
+			firstTryCorrect: 1,
+			skipped: 1,
+			hinted: 0,
+			activeMs: 5000,
+			responseMsSum: 1500,
+			responseCount: 1,
+		},
+		{
+			day: localDay(T0 + DAY),
+			shownAs: "hiragana",
+			format: "type",
+			answered: 1,
+			firstTryCorrect: 0,
+			skipped: 0,
+			hinted: 1,
+			activeMs: 5000,
+			responseMsSum: 4000,
+			responseCount: 1,
+		},
+	]);
+	expect(everything.characters).toEqual([
+		{
+			promptKey: "hiragana:あ",
+			answered: 2,
+			firstTryCorrect: 1,
+			skipped: 1,
+			hinted: 0,
+			activeMs: 5000,
+			responseMsSum: 1500,
+			responseCount: 1,
+		},
+		{
+			promptKey: "hiragana:い",
+			answered: 1,
+			firstTryCorrect: 0,
+			skipped: 0,
+			hinted: 1,
+			activeMs: 5000,
+			responseMsSum: 4000,
+			responseCount: 1,
+		},
+	]);
+
+	// A window starting after the first day: day totals stay whole, the rest follows the window.
+	const later = await store.readResults(T0 + DAY / 2);
+	expect(later.days).toHaveLength(2);
+	expect(later.sessions).toBe(1);
+	expect(later.characters.map((c) => c.promptKey)).toEqual(["hiragana:い"]);
+});
+
+test("results from an empty history are empty, not an error", async () => {
+	const { store } = await setup();
+	expect(await store.readResults(null)).toEqual({
+		days: [],
+		characters: [],
+		sessions: 0,
+		baselines: 0,
+	});
+});
+
+test("old attempts are purged but the day totals stay, so Results keeps the long view", async () => {
+	const { store } = await setup();
+	await store.record({
+		sessions: [session()],
+		attempts: [attempt({ promptKey: "hiragana:あ" })],
+	});
+	await store.purgeAttemptsBefore(T0 + 1);
+	const data = await store.readResults(null);
+	expect(data.characters).toEqual([]);
+	expect(data.days[0]?.answered).toBe(1);
+});

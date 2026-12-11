@@ -50,6 +50,33 @@ export type Baseline = {
 	confusions: Record<string, number>;
 };
 
+/** What a set of answers adds up to: the same sums the day totals keep. */
+export type UsageTotals = {
+	answered: number;
+	firstTryCorrect: number;
+	skipped: number;
+	hinted: number;
+	activeMs: number;
+	responseMsSum: number;
+	responseCount: number;
+};
+
+/** One day's totals for one way a prompt was shown and one answer mode. */
+export type DailyTotals = UsageTotals & { day: string; shownAs: string; format: string };
+
+/** Totals for one character (prompt key) over a stretch of time, from the raw attempts. */
+export type CharacterTotals = UsageTotals & { promptKey: string };
+
+/** What the Results page reads: all day totals, plus the per-character totals of a window. */
+export type ResultsData = {
+	days: DailyTotals[];
+	characters: CharacterTotals[];
+	/** Practice sessions started inside the window. */
+	sessions: number;
+	/** Characters the model knew about before history started (no dates, so not in the charts). */
+	baselines: number;
+};
+
 export type LearningCounts = {
 	sessions: number;
 	attempts: number;
@@ -98,6 +125,12 @@ export interface LearningStore {
 		attempts: readonly AttemptRecord[];
 	}): Promise<void>;
 	counts(): Promise<LearningCounts>;
+	/**
+	 * Everything Results shows. Day totals are kept for ever; per-character totals come from the
+	 * raw attempts, which are kept for 12 months, so they cover the window or what is still held.
+	 * `sinceAt` is the start of the window in epoch milliseconds, or null for all time.
+	 */
+	readResults(sinceAt: number | null): Promise<ResultsData>;
 	/** The size of the database file, in bytes. */
 	sizeBytes(): Promise<number>;
 	historyStartedAt(): Promise<number | null>;
@@ -158,20 +191,10 @@ async function insertAttempts(tx: SqlTransaction, attempts: readonly AttemptReco
 	}
 }
 
-type Rollup = {
-	answered: number;
-	firstTryCorrect: number;
-	skipped: number;
-	hinted: number;
-	activeMs: number;
-	responseMsSum: number;
-	responseCount: number;
-};
-
 function rollUp(attempts: readonly AttemptRecord[], dayOf: (at: number) => string) {
 	const groups = new Map<
 		string,
-		{ day: string; shownAs: string; format: string; total: Rollup }
+		{ day: string; shownAs: string; format: string; total: UsageTotals }
 	>();
 	for (const a of attempts) {
 		const day = dayOf(a.at);
@@ -393,6 +416,54 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 				days: await count("SELECT COUNT(DISTINCT day) AS n FROM rollups_daily"),
 				baselines: await count("SELECT COUNT(*) AS n FROM baselines"),
 				challenges: await count("SELECT COUNT(*) AS n FROM text_challenges"),
+			};
+		},
+
+		async readResults(sinceAt) {
+			const since = sinceAt ?? 0;
+			const totals = (row: SqlRow): UsageTotals => ({
+				answered: Number(row.answered ?? 0),
+				firstTryCorrect: Number(row.first_try_correct ?? 0),
+				skipped: Number(row.skipped ?? 0),
+				hinted: Number(row.hinted ?? 0),
+				activeMs: Number(row.active_ms ?? 0),
+				responseMsSum: Number(row.response_ms_sum ?? 0),
+				responseCount: Number(row.response_count ?? 0),
+			});
+			const days = (
+				await driver.select(
+					"SELECT day, shown_as, format, answered, first_try_correct, skipped, hinted, active_ms, response_ms_sum, response_count FROM rollups_daily ORDER BY day, shown_as, format",
+				)
+			).map((row) => ({
+				day: String(row.day),
+				shownAs: String(row.shown_as),
+				format: String(row.format),
+				...totals(row),
+			}));
+			const characters = (
+				await driver.select(
+					`SELECT prompt_key, COUNT(*) AS answered,
+						SUM(CASE WHEN first_try = 1 THEN 1 ELSE 0 END) AS first_try_correct,
+						SUM(CASE WHEN outcome = 'skipped' THEN 1 ELSE 0 END) AS skipped,
+						SUM(hinted) AS hinted, SUM(active_ms) AS active_ms,
+						SUM(response_ms) AS response_ms_sum, COUNT(response_ms) AS response_count
+					FROM attempts WHERE at >= ? GROUP BY prompt_key ORDER BY prompt_key`,
+					[since],
+				)
+			).map((row) => ({ promptKey: String(row.prompt_key), ...totals(row) }));
+			const sessions = Number(
+				(
+					await driver.select(
+						"SELECT COUNT(*) AS n FROM sessions WHERE started_at >= ?",
+						[since],
+					)
+				)[0]?.n ?? 0,
+			);
+			return {
+				days,
+				characters,
+				sessions,
+				baselines: await count("SELECT COUNT(*) AS n FROM baselines"),
 			};
 		},
 
