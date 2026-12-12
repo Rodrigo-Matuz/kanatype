@@ -116,7 +116,7 @@ export default function CardForm({
 						onChange={(event) => setDeck(event.target.value)}
 						autoComplete="off"
 						aria-describedby={`${id}-deck-help`}
-						placeholder="Japanese::Food"
+						placeholder={t("cards.form.deckPlaceholder")}
 					/>
 					<datalist id={`${id}-decks`}>
 						{deckNames.map((name) => (
@@ -135,7 +135,7 @@ export default function CardForm({
 						onChange={(event) => setTags(event.target.value)}
 						autoComplete="off"
 						aria-describedby={`${id}-deck-help`}
-						placeholder="n5 food"
+						placeholder={t("cards.form.tagsPlaceholder")}
 					/>
 				</div>
 			</div>

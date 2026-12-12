@@ -637,6 +637,10 @@
 	"cards.all.yes": "Excluir todos",
 	"cards.all.no": "Manter",
 	"cards.all.done": "Todos os cartões excluídos",
-	"cards.review.keys.simple": "Teclas: Y lembro · N não lembro",
-	"cards.review.keys.typed": "Teclas: Enter confere · segure Tab para espiar a dica · Shift+Enter pula"
+	"cards.review.keys.simple": "Teclas: Z lembro · X não lembro",
+	"cards.review.keys.typed": "Teclas: Enter confere · segure Tab para espiar a dica · Shift+Enter pula",
+	"cards.form.deckPlaceholder": "Japonês::Comida",
+	"cards.form.tagsPlaceholder": "n5 comida",
+	"cards.review.verdict.hintedExact": "Correto, com dica.",
+	"cards.review.verdict.hintedClose": "Quase, com dica."
 }

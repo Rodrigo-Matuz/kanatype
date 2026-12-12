@@ -637,6 +637,10 @@
 	"cards.all.yes": "Delete them all",
 	"cards.all.no": "Keep them",
 	"cards.all.done": "All cards deleted",
-	"cards.review.keys.simple": "Keys: Y I remember · N I don't remember",
-	"cards.review.keys.typed": "Keys: Enter checks · hold Tab to peek at a hint · Shift+Enter skips"
+	"cards.review.keys.simple": "Keys: Z I remember · X I don't remember",
+	"cards.review.keys.typed": "Keys: Enter checks · hold Tab to peek at a hint · Shift+Enter skips",
+	"cards.form.deckPlaceholder": "Japanese::Food",
+	"cards.form.tagsPlaceholder": "n5 food",
+	"cards.review.verdict.hintedExact": "Correct, with a hint.",
+	"cards.review.verdict.hintedClose": "Close, with a hint."
 }

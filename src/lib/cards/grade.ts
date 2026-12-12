@@ -18,6 +18,8 @@ export type Graded = {
 	memory: CardMemory;
 	/** The comparison, for a typed answer. */
 	match: Match | null;
+	/** What the same typing would have scored without the hint's cap (typed answers only). */
+	uncapped: Match | null;
 };
 
 /**
@@ -28,17 +30,26 @@ export type Graded = {
 export function gradeCard(card: CardRecord, input: AnswerInput): Graded {
 	if (input.kind === "typed") {
 		const match = matchAnswer(input.typed, card.answers, input.hinted);
-		return { result: match.score, memory: updateMemory(card.memory, match.score), match };
-	}
-	if (input.kind === "remembered") {
-		const result = simpleResult(input.remembered, input.timeMs, card.memory);
+		const uncapped = input.hinted ? matchAnswer(input.typed, card.answers, false) : match;
 		return {
-			result,
-			memory: updateMemory(card.memory, result, input.remembered ? input.timeMs : undefined),
-			match: null,
+			result: match.score,
+			memory: updateMemory(card.memory, match.score),
+			match,
+			uncapped,
 		};
 	}
-	return { result: 0, memory: updateMemory(card.memory, 0), match: null };
+	if (input.kind === "remembered") {
+		// Whole milliseconds: the time is stored and shown to the learner as such.
+		const timeMs = Math.round(input.timeMs);
+		const result = simpleResult(input.remembered, timeMs, card.memory);
+		return {
+			result,
+			memory: updateMemory(card.memory, result, input.remembered ? timeMs : undefined),
+			match: null,
+			uncapped: null,
+		};
+	}
+	return { result: 0, memory: updateMemory(card.memory, 0), match: null, uncapped: null };
 }
 
 /** How much of an answer a hint shows. */

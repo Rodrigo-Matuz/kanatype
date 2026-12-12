@@ -132,6 +132,7 @@ test("a hint is free to ask for but caps the score at 50%", async () => {
 		await type(win, input(host), "dog");
 		await click(button(host, "Check"));
 		expect(host.textContent).toContain("Score 50%");
+		expect(host.textContent).toContain("Correct, with a hint.");
 	});
 });
 
@@ -183,29 +184,29 @@ test("a deck with no cards says so instead of asking nothing", async () => {
 	});
 });
 
-test("front-only cards are answered with Y and N, no mouse needed", async () => {
+test("front-only cards are answered with Z and X, no mouse needed", async () => {
 	const lib = await library("水", []);
 	await withReview(lib, false, async (host, win) => {
-		expect(host.textContent).toContain("Keys: Y I remember");
-		await press(win, host, "y");
+		expect(host.textContent).toContain("Keys: Z I remember");
+		await press(win, host, "z");
 		expect(host.textContent).toContain("Card 2 of 2");
-		await press(win, host, "N");
+		await press(win, host, "X");
 		expect(host.textContent).toContain("Session complete.");
 		expect(host.textContent).toContain("average score 50%");
 	});
 });
 
-test("Y and N do nothing with Ctrl held, or while typing in a field", async () => {
+test("Z and X do nothing with Ctrl held, or while typing in a field", async () => {
 	const lib = await library("犬", ["dog"]);
 	await withReview(lib, false, async (host, win) => {
-		await type(win, input(host), "n");
-		await press(win, input(host), "n");
+		await type(win, input(host), "x");
+		await press(win, input(host), "x");
 		expect(host.textContent).toContain("Card 1 of 2");
-		expect(input(host).value).toBe("n");
+		expect(input(host).value).toBe("x");
 	});
 	const simple = await library("水", []);
 	await withReview(simple, false, async (host, win) => {
-		await press(win, host, "y", { ctrlKey: true });
+		await press(win, host, "z", { ctrlKey: true });
 		expect(host.textContent).toContain("Card 1 of 2");
 	});
 });
@@ -222,6 +223,7 @@ test("holding Tab shows the hint while it is down, hides it on release, and stil
 		await press(win, input(host), "Enter");
 		await click(button(host, "Check"));
 		expect(host.textContent).toContain("Score 50%");
+		expect(host.textContent).toContain("Correct, with a hint.");
 	});
 });
 
@@ -232,5 +234,25 @@ test("Shift+Enter skips, and Enter then moves on to the next card", async () => 
 		expect(host.textContent).toContain("Skipped.");
 		await press(win, host, "Enter");
 		expect(host.textContent).toContain("Card 2 of 2");
+	});
+});
+
+test("Z and X are found by their place on the keyboard too, for kana input and Japanese layouts", async () => {
+	const lib = await library("水", []);
+	await withReview(lib, false, async (host, win) => {
+		await press(win, host, "ず", { code: "KeyZ" });
+		expect(host.textContent).toContain("Card 2 of 2");
+		await press(win, host, "ん", { code: "KeyX" });
+		expect(host.textContent).toContain("Session complete.");
+		expect(host.textContent).toContain("average score 50%");
+	});
+});
+
+test("Y and N no longer answer a front-only card", async () => {
+	const lib = await library("水", []);
+	await withReview(lib, false, async (host, win) => {
+		await press(win, host, "y");
+		await press(win, host, "n");
+		expect(host.textContent).toContain("Card 1 of 2");
 	});
 });

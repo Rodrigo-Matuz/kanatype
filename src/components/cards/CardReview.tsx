@@ -17,6 +17,18 @@ type Props = {
 	onExit: () => void;
 };
 
+/** The headline for an answer; a right answer typed with a hint says so, since its score is capped. */
+function verdictKey(graded: Graded) {
+	const capped = graded.match?.verdict;
+	const plain = graded.uncapped?.verdict;
+	if (capped !== undefined && capped !== plain && (plain === "exact" || plain === "close")) {
+		return plain === "exact"
+			? "cards.review.verdict.hintedExact"
+			: "cards.review.verdict.hintedClose";
+	}
+	return `cards.review.verdict.${capped ?? "skipped"}` as "cards.review.verdict.exact";
+}
+
 /** A run through a deck: front, answer, next. No hard or easy buttons: the answer decides. */
 export default function CardReview({ cards, library, recording, onExit }: Props) {
 	const { t } = useLanguage();
@@ -76,7 +88,7 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 		setFeedback(graded);
 	};
 
-	// Keys, so the mouse is never needed: Y / N for a front-only card; for a typed card hold Tab to
+	// Keys, so the mouse is never needed: Z (remember) and X (don't remember) for a front-only card, both under the left hand; for a typed card hold Tab to
 	// peek at the hint (it counts as a hint) and Shift+Enter to skip; Enter moves on after the
 	// result. Nothing here fires while an input method is composing text.
 	useShortcut(
@@ -84,10 +96,14 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 			if (!current || isComposing(event) || hasModifier(event)) return;
 			if (isSimple(current)) {
 				if (isTypingTarget(event.target) || event.repeat) return;
+				// By the key's place on the keyboard as well as its letter, so Z and X work in a
+				// Japanese layout or with kana input on, where the letter typed is a kana.
 				const key = event.key.toLowerCase();
-				if (key === "y" || key === "n") {
+				const yes = key === "z" || event.code === "KeyZ";
+				const no = key === "x" || event.code === "KeyX";
+				if (yes || no) {
 					event.preventDefault();
-					answerSimple(key === "y");
+					answerSimple(yes);
 					return true;
 				}
 				return;
@@ -208,11 +224,11 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 					<div className="text-actions review-choices">
 						<Button type="button" variant="default" onClick={() => answerSimple(true)}>
 							{t("cards.review.remember")}
-							{keyboardHints && <kbd className="review-key">Y</kbd>}
+							{keyboardHints && <kbd className="review-key">Z</kbd>}
 						</Button>
 						<Button type="button" variant="outline" onClick={() => answerSimple(false)}>
 							{t("cards.review.forgot")}
-							{keyboardHints && <kbd className="review-key">N</kbd>}
+							{keyboardHints && <kbd className="review-key">X</kbd>}
 						</Button>
 					</div>
 					{keyboardHints && (
@@ -276,7 +292,7 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 			) : (
 				<div className="review-feedback">
 					<p className="review-verdict" data-verdict={feedback.match?.verdict ?? "wrong"}>
-						{t(`cards.review.verdict.${feedback.match?.verdict ?? "skipped"}`)}{" "}
+						{t(verdictKey(feedback))}{" "}
 						<span className="review-score">
 							{t("cards.review.score", {
 								percent: Math.round(feedback.result * 100),

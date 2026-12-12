@@ -92,3 +92,13 @@ test("the share of letters shown is near 30% for longer answers", () => {
 		expect(shown).toBe(Math.floor(n * 0.3));
 	}
 });
+
+test("a right answer typed with a hint reports what it would have scored, and times are whole milliseconds", () => {
+	const hinted = gradeCard(card(["dog"]), { kind: "typed", typed: "dog", hinted: true });
+	expect(hinted.match?.verdict).toBe("partial");
+	expect(hinted.uncapped?.verdict).toBe("exact");
+	const plain = gradeCard(card(["dog"]), { kind: "typed", typed: "dog", hinted: false });
+	expect(plain.uncapped?.verdict).toBe("exact");
+	const timed = gradeCard(card([]), { kind: "remembered", remembered: true, timeMs: 1234.567 });
+	expect(timed.memory.times).toEqual([1235]);
+});
