@@ -17,12 +17,13 @@ use rmcp::{
     transport::stdio,
     ErrorData as McpError, ServerHandler, ServiceExt,
 };
-use serde_json::json;
+use serde::Serialize;
+use serde_json::{json, Value};
 
 use client::CallError;
 
-/// Long enough for the user to read and answer a confirmation in the app.
-const WAIT_FOR_APP: Duration = Duration::from_secs(130);
+/// A little longer than the app waits for the learner (60 s), so its own answer arrives first.
+const WAIT_FOR_APP: Duration = Duration::from_secs(65);
 
 /// What the assistant reads when a call did not work. Always one plain sentence it can pass on.
 fn explain(error: CallError) -> String {
@@ -44,12 +45,86 @@ fn failure(message: String) -> CallToolResult {
     CallToolResult::error(vec![ContentBlock::text(message)])
 }
 
+/// Sends one tool call to the app and turns its answer into a tool result.
+async fn forward(method: &str, params: impl Serialize) -> CallToolResult {
+    let params = serde_json::to_value(params).unwrap_or(Value::Null);
+    match client::call(method, params, WAIT_FOR_APP).await {
+        Ok(answer) => text(answer.to_string()),
+        Err(error) => failure(explain(error)),
+    }
+}
+
 #[derive(Debug, serde::Deserialize, schemars::JsonSchema)]
 struct PingParams {
     /// Anything; it is sent back unchanged. Plain strings, not `Option`: a nullable type makes the
     /// tool schema less portable between assistants.
     #[serde(default)]
     message: String,
+}
+
+#[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
+struct ListCardsParams {
+    /// Only cards in this folder and the folders inside it, such as "Japanese::Food". Empty for all.
+    #[serde(default)]
+    folder: String,
+    /// Only cards with this label. Empty for all.
+    #[serde(default)]
+    label: String,
+    /// How many cards to return, at most 500. 0 means the default of 100.
+    #[serde(default)]
+    limit: u32,
+    /// How many matching cards to skip, to read the next page.
+    #[serde(default)]
+    offset: u32,
+}
+
+#[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
+struct NewCard {
+    /// What the learner is asked: usually Japanese text.
+    question: String,
+    /// The answers the learner may type. Leave the list empty for a card with no typed answer
+    /// (the learner just says whether they remembered it).
+    #[serde(default)]
+    answers: Vec<String>,
+    /// The folder for this card, such as "Japanese::Food" (a folder inside a folder is written with
+    /// two colons). Empty to use the folder given for the whole call.
+    #[serde(default)]
+    folder: String,
+    /// Short labels, such as "n5" or "food".
+    #[serde(default)]
+    labels: Vec<String>,
+}
+
+#[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
+struct AddCardsParams {
+    /// The cards to add, at most 200 per call.
+    cards: Vec<NewCard>,
+    /// The folder for cards that do not name their own. Empty for no folder.
+    #[serde(default)]
+    folder: String,
+}
+
+#[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
+struct UpdateCardParams {
+    /// The card's id, from list_cards.
+    id: String,
+    /// The new question.
+    question: String,
+    /// The new answers. This replaces the old ones.
+    #[serde(default)]
+    answers: Vec<String>,
+    /// The new folder. This replaces the old one; empty for no folder.
+    #[serde(default)]
+    folder: String,
+    /// The new labels. This replaces the old ones.
+    #[serde(default)]
+    labels: Vec<String>,
+}
+
+#[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
+struct DeleteCardsParams {
+    /// The ids of the cards to delete, from list_cards. At most 200.
+    ids: Vec<String>,
 }
 
 #[derive(Clone)]
@@ -80,12 +155,59 @@ impl KanaType {
             },
         )
     }
+
+    #[tool(
+        description = "Lists the folders the learner has put their flashcards in, with how many cards each holds, and the total number of cards. Read only."
+    )]
+    async fn list_folders(&self) -> Result<CallToolResult, McpError> {
+        Ok(forward("list_folders", json!({})).await)
+    }
+
+    #[tool(
+        description = "Lists the learner's flashcards: id, question, accepted answers, folder and labels. It never includes how well a card is known or any practice history. Use the ids with update_card and delete_cards. Read only."
+    )]
+    async fn list_cards(
+        &self,
+        Parameters(params): Parameters<ListCardsParams>,
+    ) -> Result<CallToolResult, McpError> {
+        Ok(forward("list_cards", params).await)
+    }
+
+    #[tool(
+        description = "Adds flashcards for the learner. Cards that already exist in the same folder with the same question and answers are skipped. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
+    )]
+    async fn add_cards(
+        &self,
+        Parameters(params): Parameters<AddCardsParams>,
+    ) -> Result<CallToolResult, McpError> {
+        Ok(forward("add_cards", params).await)
+    }
+
+    #[tool(
+        description = "Changes one flashcard. Pass every field: the question, answers, folder and labels all replace the old values, so read the card with list_cards first and send back what should stay. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
+    )]
+    async fn update_card(
+        &self,
+        Parameters(params): Parameters<UpdateCardParams>,
+    ) -> Result<CallToolResult, McpError> {
+        Ok(forward("update_card", params).await)
+    }
+
+    #[tool(
+        description = "Deletes flashcards by id. This cannot be undone. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
+    )]
+    async fn delete_cards(
+        &self,
+        Parameters(params): Parameters<DeleteCardsParams>,
+    ) -> Result<CallToolResult, McpError> {
+        Ok(forward("delete_cards", params).await)
+    }
 }
 
 // What the assistant is told about this server before it calls anything (the macro needs literals).
 #[tool_handler(
     name = "kanatype",
-    instructions = "KanaType is a Japanese kana and kanji practice app. These tools work on the learner's own flashcards while the KanaType app is open."
+    instructions = "KanaType is a Japanese kana and kanji practice app. These tools read and change the learner's own flashcards while the KanaType app is open. Changes ask the learner to confirm in the app."
 )]
 impl ServerHandler for KanaType {}
 

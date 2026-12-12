@@ -136,6 +136,26 @@ export function buildCard(input: {
 	return card ? { card } : { issue: issues[0].code };
 }
 
+/** A card whose parts are already separate (a tool call from an assistant): the same checks, and no `|` splitting. */
+export function buildCardParts(input: {
+	front: string;
+	answers: readonly string[];
+	deck: string;
+	tags: readonly string[];
+}): { card: ParsedCard } | { issue: IssueCode } {
+	const issues: ParseIssue[] = [];
+	const answers = input.answers.map((answer) => answer.trim()).filter(Boolean);
+	const card = makeCard(
+		parseDeckName(input.deck),
+		parseTags(input.tags.join(" ")),
+		input.front,
+		answers,
+		1,
+		issues,
+	);
+	return card ? { card } : { issue: issues[0].code };
+}
+
 export function parseCardText(text: string): ParseResult {
 	const cards: ParsedCard[] = [];
 	const issues: ParseIssue[] = [];

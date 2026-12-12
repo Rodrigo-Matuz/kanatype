@@ -243,6 +243,22 @@ export const discordStreak: Preference<boolean> = {
 	serialize: (on) => (on ? "on" : null),
 };
 
+/** Whether AI assistants may connect to KanaType (desktop app only; off by default). */
+export const mcpEnabled: Preference<boolean> = {
+	key: "kanatype-mcp",
+	defaultValue: false,
+	parse: (raw) => raw === "on",
+	serialize: (on) => (on ? "on" : null),
+};
+
+/** Whether changes an assistant asks for are made without asking first (off by default). */
+export const mcpAlwaysAllow: Preference<boolean> = {
+	key: "kanatype-mcp-always-allow",
+	defaultValue: false,
+	parse: (raw) => raw === "on",
+	serialize: (on) => (on ? "on" : null),
+};
+
 /** The desktop zoom level, 1 to 5 (level 2 is the normal size). */
 export const zoomLevel: Preference<ZoomLevel> = {
 	key: "kanatype-zoom",

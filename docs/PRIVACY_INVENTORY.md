@@ -21,6 +21,8 @@ There are no accounts, no analytics and no tracking.
 | `kanatype-start-page` | The page the app opens on (absent means Practice) | `src/lib/preferences.ts` |
 | `kanatype-reference-copy-all` | Whether tapping a reference card copies the whole card (absent means no) | `src/lib/preferences.ts` |
 | `kanatype-card-size` | How large card text is shown when looking through or revising cards (absent means normal) | `src/lib/preferences.ts` |
+| `kanatype-mcp` | Whether AI assistants may connect to the app (absent means no; desktop app only) | `src/lib/preferences.ts` |
+| `kanatype-mcp-always-allow` | Whether changes an assistant asks for are made without a confirmation (absent means no) | `src/lib/preferences.ts` |
 | `kanatype-discord` | Whether the Discord status is shown (absent means yes; desktop app only) | `src/lib/preferences.ts` |
 | `kanatype-discord-mode` | Whether the Discord status names the scripts and answer mode (absent means yes) | `src/lib/preferences.ts` |
 | `kanatype-discord-streak` | Whether the Discord status shows the answers-in-a-row count (absent means no) | `src/lib/preferences.ts` |

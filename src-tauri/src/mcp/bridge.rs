@@ -1,14 +1,17 @@
 //! The app's side of the connection: a local socket the helper connects to, open only while the
 //! user has switched AI assistants on. No network port is ever opened.
 
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use interprocess::local_socket::{
     tokio::{prelude::*, Stream},
     GenericNamespaced, ListenerOptions,
 };
 use serde_json::{json, Value};
-use tokio::sync::Semaphore;
+use tokio::sync::{oneshot, Semaphore};
 
 use super::paths;
 use super::wire::{self, Handler, Token, WireError};
@@ -16,20 +19,113 @@ use super::wire::{self, Handler, Token, WireError};
 /// At most this many requests are handled at once; more wait for a free place.
 const MAX_CONNECTIONS: usize = 8;
 
-/// What the app does for each request. For now only `ping`; the card tools arrive with the
-/// webview bridge.
-pub struct AppHandler {
-    pub version: &'static str,
+/// The requests the page (the webview) answers: it owns the card library.
+pub const WEBVIEW_METHODS: [&str; 5] = [
+    "list_folders",
+    "list_cards",
+    "add_cards",
+    "update_card",
+    "delete_cards",
+];
+
+/// Long enough for the learner to answer a confirmation. The page gives up first, at 55 s, with a
+/// "timeout" answer the assistant can read; most assistants stop waiting for a tool at 60 s.
+pub const WEBVIEW_WAIT: Duration = Duration::from_secs(60);
+
+type Outcome = Result<Value, WireError>;
+
+/// Requests sent to the page that have not been answered yet.
+#[derive(Default)]
+pub struct Pending {
+    next: AtomicU64,
+    waiting: Mutex<HashMap<u64, oneshot::Sender<Outcome>>>,
 }
 
-impl Handler for AppHandler {
-    async fn handle(&self, method: &str, _params: Value) -> Result<Value, WireError> {
-        match method {
-            "ping" => Ok(json!({ "app": "KanaType", "version": self.version })),
-            _ => Err(WireError::new(
+impl Pending {
+    pub fn register(&self) -> (u64, oneshot::Receiver<Outcome>) {
+        let id = self.next.fetch_add(1, Ordering::SeqCst) + 1;
+        let (sender, receiver) = oneshot::channel();
+        self.waiting
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(id, sender);
+        (id, receiver)
+    }
+    /// False when nobody is waiting for that id any more (it timed out, or was never sent).
+    pub fn resolve(&self, id: u64, outcome: Outcome) -> bool {
+        let sender = self
+            .waiting
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(&id);
+        sender.is_some_and(|sender| sender.send(outcome).is_ok())
+    }
+    pub fn forget(&self, id: u64) {
+        self.waiting
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(&id);
+    }
+    pub fn clear(&self) {
+        self.waiting
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clear();
+    }
+}
+
+/// What the app does for each request: answers `ping` itself and hands the card requests to the
+/// page. `emit` delivers a request to the page (a Tauri event in the app, a stand-in in tests).
+pub struct Dispatcher<E> {
+    pub version: &'static str,
+    pub pending: Arc<Pending>,
+    /// Set by the page once it listens for requests.
+    pub ready: Arc<AtomicBool>,
+    pub emit: E,
+    pub wait: Duration,
+}
+
+impl<E> Handler for Dispatcher<E>
+where
+    E: Fn(Value) -> Result<(), String> + Send + Sync,
+{
+    async fn handle(&self, method: &str, params: Value) -> Result<Value, WireError> {
+        if method == "ping" {
+            return Ok(json!({ "app": "KanaType", "version": self.version }));
+        }
+        if !WEBVIEW_METHODS.contains(&method) {
+            return Err(WireError::new(
                 "unknown_method",
                 "KanaType does not know that request.",
+            ));
+        }
+        if !self.ready.load(Ordering::SeqCst) {
+            return Err(WireError::new(
+                "not_ready",
+                "KanaType is open but not ready yet. Try again in a moment.",
+            ));
+        }
+        let (id, answer) = self.pending.register();
+        if (self.emit)(json!({ "id": id, "method": method, "params": params })).is_err() {
+            self.pending.forget(id);
+            return Err(WireError::new(
+                "failed",
+                "KanaType could not pass on the request.",
+            ));
+        }
+        match tokio::time::timeout(self.wait, answer).await {
+            Ok(Ok(outcome)) => outcome,
+            Ok(Err(_)) => Err(WireError::new(
+                "failed",
+                "KanaType closed before it could answer.",
             )),
+            Err(_) => {
+                self.pending.forget(id);
+                Err(WireError::new(
+                    "timeout",
+                    "KanaType did not answer in time.",
+                ))
+            }
         }
     }
 }
@@ -66,6 +162,8 @@ where
 pub struct McpHandle {
     token: Arc<Token>,
     task: Mutex<Option<tauri::async_runtime::JoinHandle<()>>>,
+    pending: Arc<Pending>,
+    ready: Arc<AtomicBool>,
 }
 
 impl Default for McpHandle {
@@ -73,6 +171,8 @@ impl Default for McpHandle {
         McpHandle {
             token: Arc::new(Token::new(String::new())),
             task: Mutex::new(None),
+            pending: Arc::new(Pending::default()),
+            ready: Arc::new(AtomicBool::new(false)),
         }
     }
 }
@@ -101,12 +201,15 @@ fn write_token_file(token: &str) -> Result<(), String> {
 
 impl McpHandle {
     /// Starts or stops listening. Switching on makes a token if there is none yet.
-    pub fn set_enabled(&self, enabled: bool) -> Result<(), String> {
+    pub fn set_enabled(&self, app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
         let mut task = self.task.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(running) = task.take() {
             running.abort();
         }
+        // Whatever was still waiting for the page gets an answer instead of hanging.
+        self.pending.clear();
         if !enabled {
+            self.ready.store(false, Ordering::SeqCst);
             return Ok(());
         }
         let existing = paths::token_path()
@@ -122,12 +225,17 @@ impl McpHandle {
             }
         };
         self.token.replace(value);
-        let (token, handler) = (
-            self.token.clone(),
-            Arc::new(AppHandler {
-                version: env!("CARGO_PKG_VERSION"),
-            }),
-        );
+        let token = self.token.clone();
+        let handler = Arc::new(Dispatcher {
+            version: env!("CARGO_PKG_VERSION"),
+            pending: self.pending.clone(),
+            ready: self.ready.clone(),
+            emit: move |payload: Value| {
+                use tauri::Emitter;
+                app.emit("mcp-request", payload).map_err(|e| e.to_string())
+            },
+            wait: WEBVIEW_WAIT,
+        });
         *task = Some(tauri::async_runtime::spawn(async move {
             if let Err(error) = run_listener(paths::socket_name(), token, handler).await {
                 eprintln!("AI assistants: cannot listen: {error}");
@@ -146,8 +254,47 @@ impl McpHandle {
 }
 
 #[tauri::command]
-pub fn mcp_set_enabled(state: tauri::State<McpHandle>, enabled: bool) -> Result<(), String> {
-    state.set_enabled(enabled)
+pub fn mcp_set_enabled(
+    app: tauri::AppHandle,
+    state: tauri::State<McpHandle>,
+    enabled: bool,
+) -> Result<(), String> {
+    state.set_enabled(app, enabled)
+}
+
+/// The page tells the app whether it is listening for requests.
+#[tauri::command]
+pub fn mcp_ready(state: tauri::State<McpHandle>, ready: bool) {
+    state.ready.store(ready, Ordering::SeqCst);
+}
+
+/// The page's answer to a request it was sent.
+#[tauri::command]
+pub fn mcp_reply(
+    state: tauri::State<McpHandle>,
+    id: u64,
+    ok: bool,
+    result: Option<Value>,
+    code: Option<String>,
+    message: Option<String>,
+) -> bool {
+    let outcome = if ok {
+        Ok(result.unwrap_or(Value::Null))
+    } else {
+        Err(WireError {
+            code: code.unwrap_or_else(|| "failed".into()),
+            message: message.unwrap_or_default(),
+        })
+    };
+    state.pending.resolve(id, outcome)
+}
+
+/// A confirmation is waiting: bring the window forward so the learner sees it.
+#[tauri::command]
+pub fn mcp_attention(window: tauri::WebviewWindow) {
+    let _ = window.unminimize();
+    let _ = window.show();
+    let _ = window.set_focus();
 }
 
 #[tauri::command]
@@ -164,7 +311,13 @@ mod tests {
     async fn the_helper_reaches_the_app_over_a_real_local_socket() {
         let name = format!("kanatype-mcp-test-{}", std::process::id());
         let token = Arc::new(Token::new("t0ken".into()));
-        let handler = Arc::new(AppHandler { version: "9.9.9" });
+        let handler = Arc::new(Dispatcher {
+            version: "9.9.9",
+            pending: Arc::new(Pending::default()),
+            ready: Arc::new(AtomicBool::new(false)),
+            emit: |_: Value| Ok(()),
+            wait: Duration::from_secs(1),
+        });
         let server = tokio::spawn(run_listener(name.clone(), token.clone(), handler));
         // Wait for the socket to exist.
         let mut tries = 0;
@@ -223,5 +376,144 @@ mod tests {
         )
         .await;
         assert!(matches!(gone, Err(client::CallError::Unavailable)));
+    }
+
+    #[allow(clippy::type_complexity)]
+    /// A dispatcher whose "page" answers each request with `reply`, like the real page would.
+    fn with_page(
+        reply: impl Fn(u64, &Value) -> Option<Outcome> + Send + Sync + 'static,
+        wait: Duration,
+        ready: bool,
+    ) -> (
+        Arc<Pending>,
+        Dispatcher<impl Fn(Value) -> Result<(), String> + Send + Sync>,
+    ) {
+        let pending = Arc::new(Pending::default());
+        let to_page = pending.clone();
+        let reply = Arc::new(reply);
+        let dispatcher = Dispatcher {
+            version: "1.0.0",
+            pending: pending.clone(),
+            ready: Arc::new(AtomicBool::new(ready)),
+            emit: move |payload: Value| {
+                let id = payload["id"].as_u64().unwrap();
+                let (pending, reply) = (to_page.clone(), reply.clone());
+                tokio::spawn(async move {
+                    if let Some(outcome) = reply(id, &payload) {
+                        pending.resolve(id, outcome);
+                    }
+                });
+                Ok(())
+            },
+            wait,
+        };
+        (pending, dispatcher)
+    }
+
+    #[tokio::test]
+    async fn card_requests_go_to_the_page_and_its_answer_comes_back() {
+        let (_, dispatcher) = with_page(
+            |_, payload| {
+                Some(Ok(
+                    json!({ "echo": payload["method"], "params": payload["params"] }),
+                ))
+            },
+            Duration::from_secs(2),
+            true,
+        );
+        let answer = dispatcher
+            .handle("list_cards", json!({"folder": "Food"}))
+            .await
+            .unwrap();
+        assert_eq!(
+            answer,
+            json!({"echo": "list_cards", "params": {"folder": "Food"}})
+        );
+        // `ping` never needs the page.
+        assert_eq!(
+            dispatcher.handle("ping", Value::Null).await.unwrap()["version"],
+            "1.0.0"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_pages_refusals_reach_the_assistant_unchanged() {
+        let (_, dispatcher) = with_page(
+            |_, _| Some(Err(WireError::new("denied", "The user declined."))),
+            Duration::from_secs(2),
+            true,
+        );
+        let error = dispatcher
+            .handle("delete_cards", json!({"ids": ["a"]}))
+            .await
+            .unwrap_err();
+        assert_eq!(
+            (error.code.as_str(), error.message.as_str()),
+            ("denied", "The user declined.")
+        );
+    }
+
+    #[tokio::test]
+    async fn only_known_methods_are_passed_on_and_only_when_the_page_listens() {
+        let (pending, dispatcher) =
+            with_page(|_, _| Some(Ok(Value::Null)), Duration::from_secs(1), false);
+        let error = dispatcher
+            .handle("list_cards", Value::Null)
+            .await
+            .unwrap_err();
+        assert_eq!(error.code, "not_ready");
+        for method in [
+            "eval",
+            "list_memory",
+            "get_results",
+            "exec_script",
+            "add_cards_x",
+        ] {
+            let error = dispatcher.handle(method, Value::Null).await.unwrap_err();
+            assert_eq!(error.code, "unknown_method", "{method}");
+        }
+        // Nothing was queued for the page by any of those.
+        assert!(pending.waiting.lock().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_silent_page_times_out_and_a_late_answer_is_ignored() {
+        let (pending, dispatcher) = with_page(|_, _| None, Duration::from_millis(100), true);
+        let error = dispatcher.handle("add_cards", json!({})).await.unwrap_err();
+        assert_eq!(error.code, "timeout");
+        assert!(pending.waiting.lock().unwrap().is_empty());
+        assert!(
+            !pending.resolve(1, Ok(Value::Null)),
+            "nobody is waiting for it any more"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_failed_delivery_and_a_closed_app_are_reported() {
+        let pending = Arc::new(Pending::default());
+        let broken = Dispatcher {
+            version: "1.0.0",
+            pending: pending.clone(),
+            ready: Arc::new(AtomicBool::new(true)),
+            emit: |_: Value| Err("window gone".to_string()),
+            wait: Duration::from_secs(1),
+        };
+        assert_eq!(
+            broken
+                .handle("list_cards", Value::Null)
+                .await
+                .unwrap_err()
+                .code,
+            "failed"
+        );
+        assert!(pending.waiting.lock().unwrap().is_empty());
+
+        // Switching off while a request waits answers it at once.
+        let (pending, dispatcher) = with_page(|_, _| None, Duration::from_secs(5), true);
+        let waiting =
+            tokio::spawn(async move { dispatcher.handle("list_cards", Value::Null).await });
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        pending.clear();
+        assert_eq!(waiting.await.unwrap().unwrap_err().code, "failed");
     }
 }

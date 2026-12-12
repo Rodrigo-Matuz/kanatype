@@ -1,3 +1,5 @@
+import McpBridge from "@/components/mcp/McpBridge";
+import { capabilities } from "@/lib/platform";
 import "@/App.css";
 
 import { useEffect, useMemo } from "react";
@@ -62,18 +64,21 @@ export default function App() {
 	}, [t]);
 
 	return (
-		<Routes>
-			<Route path="/" element={<PracticePage session={session} />} />
-			<Route path="/results" element={<ResultsPage />} />
-			<Route path="/table" element={<TablePage />} />
-			<Route path="/text" element={<TextPage />} />
-			<Route path="/cards" element={<CardsPage />} />
-			<Route path="/settings" element={<SettingsPage />} />
-			<Route
-				path="/settings/data"
-				element={<PrivacyDataPage onResetProgress={() => tracker.reset()} />}
-			/>
-			<Route path="*" element={<NotFoundPage />} />
-		</Routes>
+		<>
+			{capabilities().mcp && <McpBridge />}
+			<Routes>
+				<Route path="/" element={<PracticePage session={session} />} />
+				<Route path="/results" element={<ResultsPage />} />
+				<Route path="/table" element={<TablePage />} />
+				<Route path="/text" element={<TextPage />} />
+				<Route path="/cards" element={<CardsPage />} />
+				<Route path="/settings" element={<SettingsPage />} />
+				<Route
+					path="/settings/data"
+					element={<PrivacyDataPage onResetProgress={() => tracker.reset()} />}
+				/>
+				<Route path="*" element={<NotFoundPage />} />
+			</Routes>
+		</>
 	);
 }

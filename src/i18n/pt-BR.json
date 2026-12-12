@@ -680,5 +680,20 @@
 	"cards.size.smaller": "Texto menor",
 	"cards.size.larger": "Texto maior",
 	"cards.form.close": "Concluir",
-	"text.add.close": "Concluir"
+	"text.add.close": "Concluir",
+	"mcp.confirm.intro": "Um assistente de IA que você conectou quer alterar seus cartões.",
+	"mcp.confirm.addOne": "Adicionar 1 cartão?",
+	"mcp.confirm.add": "Adicionar {count} cartões?",
+	"mcp.confirm.update": "Alterar este cartão?",
+	"mcp.confirm.deleteOne": "Excluir 1 cartão?",
+	"mcp.confirm.delete": "Excluir {count} cartões?",
+	"mcp.confirm.undone": "Isso não pode ser desfeito.",
+	"mcp.confirm.before": "Agora",
+	"mcp.confirm.after": "Ficará assim",
+	"mcp.confirm.more": "e mais {count}",
+	"mcp.confirm.noAnswer": "Sem resposta digitada",
+	"mcp.confirm.noFolder": "Sem pasta",
+	"mcp.confirm.wait": "Aguardando sua resposta: {seconds} s",
+	"mcp.confirm.allow": "Permitir",
+	"mcp.confirm.deny": "Recusar"
 }

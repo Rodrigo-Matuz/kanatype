@@ -6,7 +6,7 @@ mod discord;
 #[cfg(desktop)]
 mod mcp;
 #[cfg(desktop)]
-use mcp::bridge::{mcp_revoke, mcp_set_enabled};
+use mcp::bridge::{mcp_attention, mcp_ready, mcp_reply, mcp_revoke, mcp_set_enabled};
 #[cfg(desktop)]
 pub use mcp::run_helper as run_mcp_helper;
 /// AI assistants exist on desktop only; these keep the command names valid elsewhere.
@@ -20,6 +20,23 @@ fn mcp_set_enabled(_enabled: bool) -> Result<(), String> {
 fn mcp_revoke() -> Result<(), String> {
     Ok(())
 }
+#[cfg(not(desktop))]
+#[tauri::command]
+fn mcp_ready(_ready: bool) {}
+#[cfg(not(desktop))]
+#[tauri::command]
+fn mcp_reply(
+    _id: u64,
+    _ok: bool,
+    _result: Option<serde_json::Value>,
+    _code: Option<String>,
+    _message: Option<String>,
+) -> bool {
+    false
+}
+#[cfg(not(desktop))]
+#[tauri::command]
+fn mcp_attention() {}
 /// Discord status exists on desktop only; these keep the command names valid elsewhere.
 #[cfg(not(desktop))]
 mod discord {
@@ -74,7 +91,10 @@ pub fn run() {
             discord::discord_set_enabled,
             discord::discord_update,
             mcp_set_enabled,
-            mcp_revoke
+            mcp_revoke,
+            mcp_ready,
+            mcp_reply,
+            mcp_attention
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

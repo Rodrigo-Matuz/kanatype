@@ -1,0 +1,287 @@
+import { type CardLibrary, type CardRecord, deckKey } from "@/lib/cards/library";
+import { buildCardParts, type IssueCode, parseDeckName, parseTags } from "@/lib/cards/parse";
+
+/**
+ * What an AI assistant can ask KanaType to do with the learner's cards. Every method here is
+ * reached through the local bridge (`src-tauri/src/mcp`), which has already checked the token.
+ *
+ * Only card content ever leaves through these tools: the question, the accepted answers, the
+ * folder and the labels. How well a card is known, practice history and results are never read.
+ * Every change is shown to the learner first (`ask`) unless they chose "Always allow".
+ */
+
+export const MCP_METHODS = [
+	"list_folders",
+	"list_cards",
+	"add_cards",
+	"update_card",
+	"delete_cards",
+] as const;
+export type McpMethod = (typeof MCP_METHODS)[number];
+
+export const MAX_BATCH = 200;
+export const DEFAULT_LIST = 100;
+export const MAX_LIST = 500;
+/** How many cards a confirmation spells out; the rest are counted. */
+export const PREVIEW_CARDS = 8;
+
+export type ToolErrorCode =
+	| "bad_params"
+	| "denied"
+	| "timeout"
+	| "not_found"
+	| "conflict"
+	| "failed";
+export type ToolError = { code: ToolErrorCode; message: string };
+export type ToolOutcome = { ok: true; result: unknown } | { ok: false; error: ToolError };
+
+/** A card as the learner sees it in a confirmation, and as the assistant reads it. */
+export type CardView = { question: string; answers: string[]; folder: string; labels: string[] };
+
+export type Change =
+	| { kind: "add"; total: number; folders: string[]; sample: CardView[] }
+	| { kind: "update"; before: CardView; after: CardView }
+	| { kind: "delete"; total: number; sample: CardView[] };
+
+/** The learner's answer to a confirmation. */
+export type Verdict = "allow" | "deny" | "timeout";
+export type Ask = (change: Change) => Promise<Verdict>;
+
+const fail = (code: ToolErrorCode, message: string): ToolOutcome => ({
+	ok: false,
+	error: { code, message },
+});
+const done = (result: unknown): ToolOutcome => ({ ok: true, result });
+
+const REMIND =
+	'Tell the user a confirmation appears in KanaType for each change, and that they can turn on "Always allow" in KanaType\'s Settings > AI assistants if they trust you with changes.';
+
+const ISSUES: Record<IssueCode, string> = {
+	emptyFront: "the question is empty",
+	frontTooLong: "the question is longer than 500 characters",
+	answerTooLong: "an answer is longer than 500 characters",
+	tooManyAnswers: "there are more than 20 answers",
+	tooManyCards: "there are too many cards",
+	fileTooLarge: "the text is too large",
+	badJson: "the text is not valid",
+	notCards: "the text holds no cards",
+};
+
+const view = (card: CardRecord): CardView => ({
+	question: card.front,
+	answers: card.answers,
+	folder: deckKey(card.deck),
+	labels: card.tags,
+});
+
+/** Exactly what an assistant may read of a card, plus the id it uses to edit or delete it. */
+const listed = (card: CardRecord) => ({ id: card.id, ...view(card) });
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+	typeof value === "object" && value !== null && !Array.isArray(value);
+
+class Problem extends Error {}
+
+/** A string, or "" when absent. Anything else is a mistake worth telling the assistant about. */
+function text(source: Record<string, unknown>, name: string, max: number): string {
+	const value = source[name];
+	if (value === undefined || value === null) return "";
+	if (typeof value !== "string") throw new Problem(`"${name}" must be text.`);
+	if (value.length > max) throw new Problem(`"${name}" is too long.`);
+	return value;
+}
+
+function strings(source: Record<string, unknown>, name: string, max: number): string[] {
+	const value = source[name];
+	if (value === undefined || value === null) return [];
+	if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
+		throw new Problem(`"${name}" must be a list of text.`);
+	}
+	if (value.length > max) throw new Problem(`"${name}" has too many entries.`);
+	return value as string[];
+}
+
+function whole(source: Record<string, unknown>, name: string, fallback: number): number {
+	const value = source[name];
+	if (value === undefined || value === null) return fallback;
+	if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+		throw new Problem(`"${name}" must be a whole number, zero or more.`);
+	}
+	return value;
+}
+
+function cardFrom(input: unknown, where: string, defaultFolder: string) {
+	if (!isObject(input)) throw new Problem(`${where} must be an object.`);
+	const answers = strings(input, "answers", 100);
+	if (answers.some((answer) => answer.length > 2000)) {
+		throw new Problem(`${where}: an answer is too long.`);
+	}
+	const built = buildCardParts({
+		front: text(input, "question", 2000),
+		answers,
+		deck: text(input, "folder", 1000) || defaultFolder,
+		tags: strings(input, "labels", 50),
+	});
+	if ("issue" in built) throw new Problem(`${where}: ${ISSUES[built.issue]}.`);
+	return built.card;
+}
+
+/** Null when the change may go ahead, or the outcome to give back when it may not. */
+async function confirmed(
+	ask: Ask,
+	change: Change,
+	alwaysAllow: boolean,
+): Promise<ToolOutcome | null> {
+	if (alwaysAllow) return null;
+	const verdict = await ask(change);
+	if (verdict === "allow") return null;
+	return verdict === "timeout"
+		? fail(
+				"timeout",
+				`The user did not answer the confirmation in KanaType in time, so nothing was changed. ${REMIND}`,
+			)
+		: fail(
+				"denied",
+				"The user declined this change in KanaType, so nothing was changed. Do not retry it without asking the user first.",
+			);
+}
+
+export async function runTool(
+	library: CardLibrary,
+	method: McpMethod,
+	params: unknown,
+	ask: Ask,
+	alwaysAllow: boolean,
+): Promise<ToolOutcome> {
+	try {
+		const input = params === undefined || params === null ? {} : params;
+		if (!isObject(input)) throw new Problem("The parameters must be an object.");
+		switch (method) {
+			case "list_folders": {
+				const folders = await library.decks();
+				const cards = (await library.list()).length;
+				return done({
+					cards,
+					folders: folders.map((folder) => ({
+						folder: deckKey(folder.path),
+						cards: folder.cards,
+						total: folder.total,
+					})),
+				});
+			}
+			case "list_cards": {
+				const folder = parseDeckName(text(input, "folder", 1000));
+				const label = parseTags(text(input, "label", 100))[0];
+				const requested = whole(input, "limit", 0);
+				const limit = Math.min(MAX_LIST, requested === 0 ? DEFAULT_LIST : requested);
+				const offset = whole(input, "offset", 0);
+				const all = await library.list({
+					deck: folder.length > 0 ? folder : undefined,
+					tag: label,
+				});
+				const page = all.slice(offset, offset + limit);
+				return done({
+					total: all.length,
+					offset,
+					returned: page.length,
+					cards: page.map(listed),
+				});
+			}
+			case "add_cards": {
+				const list = input.cards;
+				if (!Array.isArray(list) || list.length === 0) {
+					throw new Problem('"cards" must be a list with at least one card.');
+				}
+				if (list.length > MAX_BATCH) {
+					throw new Problem(`Add at most ${MAX_BATCH} cards in one call.`);
+				}
+				const fallback = text(input, "folder", 1000);
+				const cards = list.map((item, index) =>
+					cardFrom(item, `Card ${index + 1}`, fallback),
+				);
+				const refused = await confirmed(
+					ask,
+					{
+						kind: "add",
+						total: cards.length,
+						folders: [...new Set(cards.map((card) => deckKey(card.deck)))],
+						sample: cards.slice(0, PREVIEW_CARDS).map((card) => ({
+							question: card.front,
+							answers: card.answers,
+							folder: deckKey(card.deck),
+							labels: card.tags,
+						})),
+					},
+					alwaysAllow,
+				);
+				if (refused) return refused;
+				const result = await library.addMany(cards);
+				return done({
+					added: result.added,
+					alreadyThere: result.duplicates,
+					notAddedLibraryFull: result.skipped,
+				});
+			}
+			case "update_card": {
+				const id = text(input, "id", 200);
+				if (!id) throw new Problem('"id" is required (read it with list_cards).');
+				const current = (await library.list()).find((card) => card.id === id);
+				if (!current) return fail("not_found", "There is no card with that id.");
+				const next = cardFrom(input, "The card", "");
+				const after: CardView = {
+					question: next.front,
+					answers: next.answers,
+					folder: deckKey(next.deck),
+					labels: next.tags,
+				};
+				if (JSON.stringify(after) === JSON.stringify(view(current))) {
+					return done({ changed: false });
+				}
+				const refused = await confirmed(
+					ask,
+					{ kind: "update", before: view(current), after },
+					alwaysAllow,
+				);
+				if (refused) return refused;
+				const saved = await library.update(id, {
+					front: next.front,
+					answers: next.answers,
+					deck: next.deck,
+					tags: next.tags,
+				});
+				return saved
+					? done({ changed: true })
+					: fail(
+							"conflict",
+							"Another card in that folder already has the same question and answers.",
+						);
+			}
+			case "delete_cards": {
+				const ids = [...new Set(strings(input, "ids", MAX_BATCH))];
+				if (ids.length === 0) throw new Problem('"ids" must list at least one card id.');
+				const byId = new Map((await library.list()).map((card) => [card.id, card]));
+				const found = ids.filter((id) => byId.has(id));
+				const missing = ids.filter((id) => !byId.has(id));
+				if (found.length === 0) return fail("not_found", "None of those ids is a card.");
+				const refused = await confirmed(
+					ask,
+					{
+						kind: "delete",
+						total: found.length,
+						sample: found
+							.slice(0, PREVIEW_CARDS)
+							.map((id) => view(byId.get(id) as CardRecord)),
+					},
+					alwaysAllow,
+				);
+				if (refused) return refused;
+				let deleted = 0;
+				for (const id of found) if (await library.remove(id)) deleted++;
+				return done({ deleted, notFound: missing });
+			}
+		}
+	} catch (error) {
+		if (error instanceof Problem) return fail("bad_params", error.message);
+		return fail("failed", "KanaType could not do that.");
+	}
+}

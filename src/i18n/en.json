@@ -680,5 +680,20 @@
 	"cards.size.smaller": "Smaller text",
 	"cards.size.larger": "Larger text",
 	"cards.form.close": "Done",
-	"text.add.close": "Done"
+	"text.add.close": "Done",
+	"mcp.confirm.intro": "An AI assistant you connected wants to change your cards.",
+	"mcp.confirm.addOne": "Add 1 card?",
+	"mcp.confirm.add": "Add {count} cards?",
+	"mcp.confirm.update": "Change this card?",
+	"mcp.confirm.deleteOne": "Delete 1 card?",
+	"mcp.confirm.delete": "Delete {count} cards?",
+	"mcp.confirm.undone": "This cannot be undone.",
+	"mcp.confirm.before": "Now",
+	"mcp.confirm.after": "Changed to",
+	"mcp.confirm.more": "and {count} more",
+	"mcp.confirm.noAnswer": "No typed answer",
+	"mcp.confirm.noFolder": "No folder",
+	"mcp.confirm.wait": "Waiting for your answer: {seconds} s",
+	"mcp.confirm.allow": "Allow",
+	"mcp.confirm.deny": "Decline"
 }

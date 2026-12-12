@@ -1,0 +1,61 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import type { McpRequest } from "./session";
+import type { ToolOutcome } from "./tools";
+
+/** Switches the local connection for AI assistants on or off in the desktop app. Never throws. */
+export async function setMcpEnabled(enabled: boolean): Promise<boolean> {
+	if (!isTauri()) return false;
+	try {
+		await invoke("mcp_set_enabled", { enabled });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+/** Tells the app whether this page is listening for assistant requests. */
+export async function setMcpReady(ready: boolean): Promise<void> {
+	if (!isTauri()) return;
+	try {
+		await invoke("mcp_ready", { ready });
+	} catch {
+		/* Without it the app answers "not ready", which is true. */
+	}
+}
+
+export async function replyMcp(id: number, outcome: ToolOutcome): Promise<void> {
+	if (!isTauri()) return;
+	await invoke(
+		"mcp_reply",
+		outcome.ok
+			? { id, ok: true, result: outcome.result }
+			: { id, ok: false, code: outcome.error.code, message: outcome.error.message },
+	);
+}
+
+/** Brings the window forward: a confirmation is waiting. */
+export async function showWindow(): Promise<void> {
+	if (!isTauri()) return;
+	try {
+		await invoke("mcp_attention");
+	} catch {
+		/* The confirmation is on screen either way. */
+	}
+}
+
+/** Calls `onRequest` for each request from an assistant; returns how to stop. */
+export async function listenForRequests(onRequest: (request: McpRequest) => void) {
+	return listen<McpRequest>("mcp-request", (event) => onRequest(event.payload));
+}
+
+/** Rotates the token: connections made with the old one stop working. */
+export async function revokeMcpAccess(): Promise<boolean> {
+	if (!isTauri()) return false;
+	try {
+		await invoke("mcp_revoke");
+		return true;
+	} catch {
+		return false;
+	}
+}
