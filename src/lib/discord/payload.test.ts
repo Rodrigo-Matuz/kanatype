@@ -24,10 +24,10 @@ test("typing kana shows the mode, the script and the start time", () => {
 	expect(buildPresence(practice(), options)).toEqual({
 		details: "Practising kana · Typing",
 		state: "Hiragana",
-		largeImage: "logo",
-		largeText: "KanaType",
-		smallImage: "mode_typing",
-		smallText: "Typing",
+		largeImage: "mode_typing",
+		largeText: "Typing",
+		smallImage: "logo",
+		smallText: "KanaType",
 		startMs: 1_700_000_000_000,
 		button: { label: "View on GitHub", url: REPOSITORY_URL },
 	});
@@ -35,7 +35,7 @@ test("typing kana shows the mode, the script and the start time", () => {
 
 test("choice, pairs, kanji and text each get their own wording and icon", () => {
 	const choice = buildPresence(practice({ format: "choice-9" }), options);
-	expect([choice.details, choice.smallImage]).toEqual([
+	expect([choice.details, choice.largeImage]).toEqual([
 		"Practising kana · Multiple choice",
 		"mode_choice",
 	]);
@@ -43,7 +43,7 @@ test("choice, pairs, kanji and text each get their own wording and icon", () => 
 		practice({ scripts: ["hiragana", "katakana"], kanaMode: "paired" }),
 		options,
 	);
-	expect([pairs.details, pairs.state, pairs.smallImage]).toEqual([
+	expect([pairs.details, pairs.state, pairs.largeImage]).toEqual([
 		"Practising kana pairs · Typing",
 		"Hiragana, Katakana",
 		"mode_pairs",
@@ -59,8 +59,13 @@ test("choice, pairs, kanji and text each get their own wording and icon", () => 
 		"Hiragana, Kanji",
 	);
 	const text = buildPresence({ kind: "text" }, options);
-	expect([text.details, text.smallImage]).toEqual(["Typing a custom text", "mode_text"]);
-	expect(buildPresence({ kind: "idle" }, options).details).toBe("Using KanaType");
+	expect([text.details, text.largeImage]).toEqual(["Typing a custom text", "mode_text"]);
+	const idle = buildPresence({ kind: "idle" }, options);
+	expect([idle.details, idle.largeImage, idle.smallImage]).toEqual([
+		"Using KanaType",
+		"logo",
+		undefined,
+	]);
 });
 
 test("the streak appears only when allowed and at 2 or more", () => {
@@ -79,6 +84,7 @@ test("with the mode hidden only a generic line is shown, and no icon naming the 
 	});
 	expect(hidden.details).toBe("Practising Japanese");
 	expect(hidden.state).toBeUndefined();
+	expect(hidden.largeImage).toBe("logo");
 	expect(hidden.smallImage).toBeUndefined();
 	expect(buildPresence({ kind: "text" }, { ...options, showMode: false }).details).toBe(
 		"Practising Japanese",

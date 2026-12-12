@@ -57,6 +57,16 @@ export function limitBytes(text: string, limit: number = TEXT_LIMIT_BYTES): stri
 	return out;
 }
 
+/** The mode icon as the large image, with the app logo as the small one. */
+function withLogo(modeImage: string, modeText: string) {
+	return {
+		largeImage: modeImage,
+		largeText: modeText,
+		smallImage: "logo",
+		smallText: "KanaType",
+	};
+}
+
 const SCRIPT_NAMES: Record<ScriptType, string> = {
 	hiragana: "Hiragana",
 	katakana: "Katakana",
@@ -68,6 +78,8 @@ export function buildPresence(
 	activity: PresenceActivity,
 	options: PresenceOptions,
 ): DiscordPayload {
+	// With a mode known, the mode icon is the large image and the app logo the small one; otherwise
+	// the logo alone is the large image.
 	const base = {
 		largeImage: "logo",
 		largeText: "KanaType",
@@ -89,8 +101,7 @@ export function buildPresence(
 		return {
 			...base,
 			details: "Typing a custom text",
-			smallImage: "mode_text",
-			smallText: "Custom text",
+			...withLogo("mode_text", "Custom text"),
 		};
 	}
 
@@ -116,7 +127,9 @@ export function buildPresence(
 		...base,
 		details: limitBytes(`Practising ${what} · ${mode}`),
 		...(state ? { state: limitBytes(state) } : {}),
-		smallImage: paired ? "mode_pairs" : choice ? "mode_choice" : "mode_typing",
-		smallText: paired ? "Kana pairs" : mode,
+		...withLogo(
+			paired ? "mode_pairs" : choice ? "mode_choice" : "mode_typing",
+			paired ? "Kana pairs" : mode,
+		),
 	};
 }
