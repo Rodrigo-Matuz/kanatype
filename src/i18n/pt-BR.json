@@ -508,5 +508,12 @@
 	"settings.group.data.description": "O que fica neste dispositivo e como ver ou apagar.",
 	"settings.group.desktop.title": "App de computador",
 	"settings.group.desktop.description": "Janela, tamanho e Discord. Só no app de computador.",
-	"settings.group.about.description": "Versão, atualizações, o projeto e como apoiá-lo."
+	"settings.group.about.description": "Versão, atualizações, o projeto e como apoiá-lo.",
+	"app.header.notFound": "PÁGINA NÃO ENCONTRADA",
+	"notFound.eyebrow": "ERRO · 404",
+	"notFound.title": "Página não encontrada.",
+	"notFound.description": "A página que você procura não existe ou foi movida. Confira o endereço ou volte para onde estava.",
+	"notFound.back": "Voltar",
+	"notFound.ja": "ページが見つかりません",
+	"notFound.jaNote": "迷子になってしまったようです。"
 }

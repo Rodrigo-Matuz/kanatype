@@ -1,5 +1,6 @@
 ## New
 
+- **A proper 404 page.** An address KanaType does not know now shows a page with a large 404 (the zero is the red sun), Japanese text and a Go back button, instead of a blank screen.
 - **Choose the page KanaType opens on.** A new "Start page" setting lets the app open on any page, for example the Reference to use it as a quick lookup for kana and kanji. It is Practice by default.
 - **Copy the whole card.** A new switch on the reference page makes tapping a card copy its level, readings and meanings together with the character, for example "N5 万 まん, マン, ten thousand". Off, as before, it copies just the character.
 - **Discord status.** A switch in Settings (desktop only, on by default, so turn it off there if you prefer) shows on your Discord profile that you are using KanaType and what kind of practice, for example "Practising kana · Typing", with a "View on GitHub" button. It never shares a character, an answer, a text or your accuracy, and you can hide the scripts, the mode and the streak separately.

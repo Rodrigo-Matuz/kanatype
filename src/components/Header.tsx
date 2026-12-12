@@ -36,7 +36,7 @@ type HeaderProps =
 			onToggle: (script: ScriptType) => void;
 			onSelectAll: () => void;
 	  }
-	| { mode: "text" | "results" | "table" | "settings" };
+	| { mode: "text" | "results" | "table" | "settings" | "notfound" };
 
 const pages = [
 	{ page: "practice", path: "/", label: "app.navigation.practice", Icon: Keyboard },
@@ -212,7 +212,9 @@ export default function Header(props: HeaderProps) {
 								? "app.header.text"
 								: props.mode === "results"
 									? "app.header.results"
-									: "app.header.settings",
+									: props.mode === "notfound"
+										? "app.header.notFound"
+										: "app.header.settings",
 					)}
 				</p>
 			)}

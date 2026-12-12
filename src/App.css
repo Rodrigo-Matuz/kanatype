@@ -274,15 +274,15 @@
 .header-section-label { flex: 1; margin: 0; text-align: center; }
 /* Reference page: brand (a "back to practice" button), a centred page title, actions. The 1fr
    side columns keep the title centred on the header whatever the widths of both sides. */
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"]) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"]) .header-leading { justify-self: start; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"]) .header-section-label { justify-self: center; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"]) .header-trailing { justify-self: end; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"]) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"]) .header-leading { justify-self: start; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"]) .header-section-label { justify-self: center; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"]) .header-trailing { justify-self: end; }
 .brand-home { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .app-header .brand-home { height: auto; }
 .brand-home:hover strong { color: var(--red-text); }
 .brand-home:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"]) .header-section-label { color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"]) .header-section-label { color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
 .app-header button { border-radius: 0; height: 32px; }
 .practice-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px 20px; }
 .practice-intro { width: min(100%, 660px); }
@@ -454,10 +454,10 @@
 /* Phones need the room for the script toggles; the theme is in Settings. */
 .app-header[data-compact="true"] .header-theme-toggle { display: none; }
 /* Reference and settings have no script toggles: keep the full brand (icon, name, tagline). */
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"])[data-compact="true"] { display: flex; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"])[data-compact="true"] .header-leading { flex: 1 1 auto; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"])[data-compact="true"] .brand-copy { display: flex; min-width: 0; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"])[data-compact="true"] .brand-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"])[data-compact="true"] { display: flex; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"])[data-compact="true"] .header-leading { flex: 1 1 auto; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"])[data-compact="true"] .brand-copy { display: flex; min-width: 0; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"])[data-compact="true"] .brand-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Still too wide when compact (a narrow desktop window with its window buttons): the brand mark and
    the buttons keep the first row, the script toggles take a row of their own, sharing its width. */
 .app-header[data-measuring] button { transition: none; }
@@ -748,3 +748,16 @@
 @media (pointer: coarse) { .answer-shortcuts { display: none; } }
 .answer-area[data-hints="off"] .answer-shortcuts, .answer-area[data-hints="off"] output[data-idle], .answer-area[data-hints="off"] .choice-key { display: none; }
 .setting-text { min-width: 0; width: 100%; max-width: 260px; height: 40px; padding: 0 10px; border: 1px dashed var(--border); background: var(--background); color: var(--foreground); font: inherit; font-size: 13px; }
+
+/* 404: the page for an address the app does not know. The middle "0" is the red sun of the logo. */
+.notfound-main { display: flex; flex-direction: column; align-items: center; width: min(100%, 720px); margin: 0 auto; padding: clamp(32px, 8vw, 96px) calc(clamp(16px, 4vw, 48px) + var(--safe-right)) calc(48px + var(--safe-bottom)) calc(clamp(16px, 4vw, 48px) + var(--safe-left)); text-align: center; }
+.notfound-main .eyebrow { margin-bottom: clamp(12px, 3vw, 28px); letter-spacing: 0.24em; }
+.notfound-mark { display: flex; align-items: center; justify-content: center; gap: 0.13em; font-size: clamp(110px, 30vw, 240px); font-weight: 800; letter-spacing: -0.06em; line-height: 1; }
+.notfound-mark > span:not(.notfound-sun) { display: block; line-height: 0.8; }
+.notfound-sun { display: block; flex: none; width: 0.56em; height: 0.56em; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 0.05em var(--background), 0 0 0 0.058em color-mix(in oklab, var(--foreground) 30%, transparent); }
+.notfound-main h1 { margin: clamp(20px, 4vw, 36px) 0 0; font-size: clamp(22px, 3.2vw, 30px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.2; }
+.notfound-ja { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--border); font-size: clamp(17px, 2.4vw, 22px); font-weight: 700; letter-spacing: 0.2em; }
+.notfound-ja-note { margin: 6px 0 0; color: var(--muted-foreground); font-size: 13px; letter-spacing: 0.12em; }
+.notfound-text { max-width: 46ch; margin: 22px 0 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.7; }
+.notfound-actions { margin-top: 30px; }
+.notfound-actions button { min-height: 44px; padding-inline: 22px; gap: 10px; }

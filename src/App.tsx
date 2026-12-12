@@ -11,6 +11,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import type { PresenceActivity } from "@/lib/discord/payload";
 import { readPreference, startPage } from "@/lib/preferences";
 import { startRedirect } from "@/lib/startPage";
+import NotFoundPage from "@/pages/NotFound";
 import PracticePage from "@/pages/Practice";
 import PrivacyDataPage from "@/pages/PrivacyData";
 import ResultsPage from "@/pages/Results";
@@ -68,6 +69,7 @@ export default function App() {
 				path="/settings/data"
 				element={<PrivacyDataPage onResetProgress={() => tracker.reset()} />}
 			/>
+			<Route path="*" element={<NotFoundPage />} />
 		</Routes>
 	);
 }
