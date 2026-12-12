@@ -38,7 +38,11 @@ export type ToolOutcome = { ok: true; result: unknown } | { ok: false; error: To
 /** A card as the learner sees it in a confirmation, and as the assistant reads it. */
 export type CardView = { question: string; answers: string[]; folder: string; labels: string[] };
 
+/** A text an assistant wants to add, as the learner sees it before agreeing. */
+export type TextPreview = { title: string; characters: number; preview: string; cut: boolean };
+
 export type Change =
+	| { kind: "add_text"; text: TextPreview }
 	| { kind: "add"; total: number; folders: string[]; sample: CardView[] }
 	| { kind: "update"; before: CardView; after: CardView }
 	| { kind: "delete"; total: number; sample: CardView[] };
@@ -47,11 +51,11 @@ export type Change =
 export type Verdict = "allow" | "deny" | "timeout";
 export type Ask = (change: Change) => Promise<Verdict>;
 
-const fail = (code: ToolErrorCode, message: string): ToolOutcome => ({
+export const fail = (code: ToolErrorCode, message: string): ToolOutcome => ({
 	ok: false,
 	error: { code, message },
 });
-const done = (result: unknown): ToolOutcome => ({ ok: true, result });
+export const done = (result: unknown): ToolOutcome => ({ ok: true, result });
 
 const REMIND =
 	'Tell the user a confirmation appears in KanaType for each change, and that they can turn on "Always allow" in KanaType\'s Settings > AI assistants if they trust you with changes.';
@@ -77,13 +81,13 @@ const view = (card: CardRecord): CardView => ({
 /** Exactly what an assistant may read of a card, plus the id it uses to edit or delete it. */
 const listed = (card: CardRecord) => ({ id: card.id, ...view(card) });
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
+export const isObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
-class Problem extends Error {}
+export class Problem extends Error {}
 
 /** A string, or "" when absent. Anything else is a mistake worth telling the assistant about. */
-function text(source: Record<string, unknown>, name: string, max: number): string {
+export function text(source: Record<string, unknown>, name: string, max: number): string {
 	const value = source[name];
 	if (value === undefined || value === null) return "";
 	if (typeof value !== "string") throw new Problem(`"${name}" must be text.`);
@@ -101,7 +105,7 @@ function strings(source: Record<string, unknown>, name: string, max: number): st
 	return value as string[];
 }
 
-function whole(source: Record<string, unknown>, name: string, fallback: number): number {
+export function whole(source: Record<string, unknown>, name: string, fallback: number): number {
 	const value = source[name];
 	if (value === undefined || value === null) return fallback;
 	if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
@@ -127,7 +131,7 @@ function cardFrom(input: unknown, where: string, defaultFolder: string) {
 }
 
 /** Null when the change may go ahead, or the outcome to give back when it may not. */
-async function confirmed(
+export async function confirmed(
 	ask: Ask,
 	change: Change,
 	alwaysAllow: boolean,

@@ -931,3 +931,4 @@
 .mcp-log-row time { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .mcp-log-result { font-weight: 700; }
 .mcp-log-row[data-result="declined"] .mcp-log-result, .mcp-log-row[data-result="failed"] .mcp-log-result, .mcp-log-row[data-result="timed_out"] .mcp-log-result { color: var(--muted-foreground); }
+.mcp-text-preview { margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--border); background: var(--muted); font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40vh; overflow-y: auto; }

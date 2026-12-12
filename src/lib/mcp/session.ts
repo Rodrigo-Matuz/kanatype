@@ -1,5 +1,7 @@
 import type { CardLibrary } from "@/lib/cards/library";
+import type { TextLibrary } from "@/lib/textTyping/library";
 import { type LogEntry, logEntry } from "./log";
+import { runTextTool, TEXT_METHODS, type TextMethod } from "./textTools";
 import {
 	type Ask,
 	type Change,
@@ -25,9 +27,11 @@ export type Shown = {
 
 const isMethod = (method: string): method is McpMethod =>
 	(MCP_METHODS as readonly string[]).includes(method);
+const isTextMethod = (method: string): method is TextMethod =>
+	(TEXT_METHODS as readonly string[]).includes(method);
 
 /** Methods that change cards: handled one at a time, so two confirmations never overlap. */
-const CHANGES = new Set<string>(["add_cards", "update_card", "delete_cards"]);
+const CHANGES = new Set<string>(["add_cards", "update_card", "delete_cards", "add_text"]);
 
 /**
  * An `Ask` that shows the learner a confirmation, hides it once answered, and answers "timeout"
@@ -56,6 +60,7 @@ export function confirmation(
 
 type Deps = {
 	library: CardLibrary;
+	texts: TextLibrary;
 	/** Read at each request, so switching "Always allow" takes effect at once. */
 	alwaysAllow: () => boolean;
 	ask: Ask;
@@ -73,7 +78,15 @@ export function createRequestHandler(deps: Deps): (request: McpRequest) => void 
 	let changes: Promise<void> = Promise.resolve();
 	const answer = async (request: McpRequest) => {
 		let outcome: ToolOutcome;
-		if (!isMethod(request.method)) {
+		if (isTextMethod(request.method)) {
+			outcome = await runTextTool(
+				deps.texts,
+				request.method,
+				request.params,
+				deps.ask,
+				deps.alwaysAllow(),
+			);
+		} else if (!isMethod(request.method)) {
 			outcome = {
 				ok: false,
 				error: { code: "bad_params", message: "KanaType does not know that request." },

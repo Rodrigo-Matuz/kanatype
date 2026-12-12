@@ -84,3 +84,30 @@ test("a deleted card's text is shown as text, never as markup", () => {
 	expect(html).not.toContain("<script>");
 	expect(html).toContain("&lt;img");
 });
+
+test("a text to add shows its title, its size and where it is cut, as text only", () => {
+	const html = render({
+		kind: "add_text",
+		text: {
+			title: "春 <b>spring</b>",
+			characters: 1234,
+			preview: "桜が咲いた。<script>x</script>",
+			cut: true,
+		},
+	});
+	expect(html).toContain("Add this text?");
+	expect(html).toContain("An AI assistant you connected wants to add a text to your library.");
+	expect(html).not.toContain("wants to change your cards");
+	expect(html).toContain("1,234 characters");
+	expect(html).toContain("桜が咲いた。");
+	expect(html).toContain("…");
+	expect(html).not.toContain("<script>");
+	expect(html).not.toContain("<b>");
+	expect(html).toContain("&lt;b&gt;spring");
+	// A whole short text gets no ellipsis.
+	const whole = render({
+		kind: "add_text",
+		text: { title: "短い", characters: 3, preview: "犬が走る", cut: false },
+	});
+	expect(whole).not.toContain("…");
+});

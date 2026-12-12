@@ -17,7 +17,16 @@ export type LogEntry = {
 
 export const MAX_LOG = 25;
 
-const TOOLS = ["list_folders", "list_cards", "add_cards", "update_card", "delete_cards"];
+const TOOLS = [
+	"list_folders",
+	"list_cards",
+	"add_cards",
+	"update_card",
+	"delete_cards",
+	"list_texts",
+	"get_text",
+	"add_text",
+];
 
 export function logEntry(method: string, outcome: ToolOutcome, at: number): LogEntry {
 	const tool = TOOLS.includes(method) ? method : "unknown";
@@ -45,7 +54,15 @@ export function logEntry(method: string, outcome: ToolOutcome, at: number): LogE
 						? number(result.returned)
 						: tool === "list_folders" && Array.isArray(result.folders)
 							? result.folders.length
-							: null;
+							: tool === "list_texts"
+								? number(result.total)
+								: tool === "get_text"
+									? number(result.returned)
+									: tool === "add_text"
+										? result.added === true
+											? 1
+											: 0
+										: null;
 	return { at, tool, result: "done", count };
 }
 

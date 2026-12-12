@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { createMemoryCardLibrary } from "@/lib/cards/library";
+import { createMemoryLibrary } from "@/lib/textTyping/library";
 import {
 	CONFIRM_MS,
 	confirmation,
@@ -28,6 +29,7 @@ function setup(alwaysAllow = false, ms = 80) {
 	);
 	const handle = createRequestHandler({
 		library,
+		texts: createMemoryLibrary(),
 		alwaysAllow: () => alwaysAllow,
 		ask,
 		reply: (id, outcome) => {
@@ -169,6 +171,7 @@ test("a failing reply cannot stop later requests", async () => {
 	let calls = 0;
 	const handle = createRequestHandler({
 		library,
+		texts: createMemoryLibrary(),
 		alwaysAllow: () => true,
 		ask: async () => "allow",
 		reply: () => {

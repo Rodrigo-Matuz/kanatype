@@ -43,6 +43,21 @@ function Summary({ change }: { change: Change }) {
 			</>
 		);
 	}
+	if (change.kind === "add_text") {
+		const { text } = change;
+		return (
+			<>
+				<p className="mcp-label">{text.title}</p>
+				<p className="text-hint">
+					{t("mcp.confirm.characters", { count: count(text.characters) })}
+				</p>
+				<p className="mcp-text-preview" lang="ja">
+					{text.preview}
+					{text.cut && "…"}
+				</p>
+			</>
+		);
+	}
 	const shown = change.sample.length;
 	return (
 		<>
@@ -68,6 +83,7 @@ function title(
 	count: (n: number) => string,
 ) {
 	if (change.kind === "update") return t("mcp.confirm.update");
+	if (change.kind === "add_text") return t("mcp.confirm.addText");
 	if (change.kind === "add") {
 		return change.total === 1
 			? t("mcp.confirm.addOne")
@@ -93,7 +109,13 @@ export default function McpConfirmDialog({ shown }: { shown: Shown }) {
 	const count = (n: number) => n.toLocaleString(language);
 	return (
 		<Dialog title={title(shown.change, t, count)} onClose={() => shown.decide("deny")}>
-			<p className="text-hint">{t("mcp.confirm.intro")}</p>
+			<p className="text-hint">
+				{t(
+					shown.change.kind === "add_text"
+						? "mcp.confirm.introText"
+						: "mcp.confirm.intro",
+				)}
+			</p>
 			<Summary change={shown.change} />
 			{shown.change.kind === "delete" && (
 				<p className="text-note">{t("mcp.confirm.undone")}</p>

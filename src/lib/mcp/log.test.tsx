@@ -33,6 +33,22 @@ test("an entry says which tool, how it ended and how many cards, and nothing fro
 	expect(Object.keys(entry).sort()).toEqual(["at", "count", "result", "tool"]);
 });
 
+test("text requests are logged by name and size, never by what the text says", () => {
+	expect(logEntry("list_texts", ok({ total: 4, texts: [{ title: "秘密" }] }), 1)).toEqual({
+		at: 1,
+		tool: "list_texts",
+		result: "done",
+		count: 4,
+	});
+	expect(logEntry("get_text", ok({ returned: 120, content: "秘密" }), 1).count).toBe(120);
+	expect(logEntry("add_text", ok({ added: true }), 1).count).toBe(1);
+	expect(logEntry("add_text", ok({ added: false, alreadyThere: true }), 1).count).toBe(0);
+	expect(
+		JSON.stringify(logEntry("get_text", ok({ returned: 1, content: "秘密" }), 1)),
+	).not.toContain("秘密");
+	expect(logEntry("add_text", bad("denied"), 1).result).toBe("declined");
+});
+
 test("refusals, silence and mistakes are told apart", () => {
 	expect(logEntry("add_cards", bad("denied"), 1)).toMatchObject({
 		result: "declined",

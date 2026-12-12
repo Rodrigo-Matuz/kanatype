@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import McpConfirmDialog from "@/components/mcp/McpConfirmDialog";
 import { useCardServices } from "@/hooks/useCardServices";
+import { useTextServices } from "@/hooks/useTextServices";
 import {
 	listenForRequests,
 	replyMcp,
@@ -27,14 +28,16 @@ export default function McpBridge() {
 
 function Active() {
 	const services = useCardServices();
+	const textServices = useTextServices();
 	const [always] = usePreference(mcpAlwaysAllow);
 	const alwaysRef = useRef(always);
 	alwaysRef.current = always;
 	const [shown, setShown] = useState<Shown | null>(null);
 	const library = services.state === "ready" ? services.library : null;
+	const texts = textServices.state === "ready" ? textServices.library : null;
 
 	useEffect(() => {
-		if (!library) return;
+		if (!library || !texts) return;
 		let stop: (() => void) | null = null;
 		let current: Shown | null = null;
 		let cancelled = false;
@@ -51,6 +54,7 @@ function Active() {
 		);
 		const handle = createRequestHandler({
 			library,
+			texts,
 			alwaysAllow: () => alwaysRef.current,
 			ask,
 			reply: replyMcp,
@@ -71,7 +75,7 @@ function Active() {
 			// Switched off with a question open: it counts as declined.
 			current?.decide("deny");
 		};
-	}, [library]);
+	}, [library, texts]);
 
 	return shown ? <McpConfirmDialog shown={shown} /> : null;
 }

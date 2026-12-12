@@ -19,13 +19,16 @@ use super::wire::{self, Handler, Token, WireError};
 /// At most this many requests are handled at once; more wait for a free place.
 const MAX_CONNECTIONS: usize = 8;
 
-/// The requests the page (the webview) answers: it owns the card library.
-pub const WEBVIEW_METHODS: [&str; 5] = [
+/// The requests the page (the webview) answers: it owns the card and text libraries.
+pub const WEBVIEW_METHODS: [&str; 8] = [
     "list_folders",
     "list_cards",
     "add_cards",
     "update_card",
     "delete_cards",
+    "list_texts",
+    "get_text",
+    "add_text",
 ];
 
 /// Long enough for the learner to answer a confirmation. The page gives up first, at 55 s, with a

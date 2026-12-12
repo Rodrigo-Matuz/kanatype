@@ -127,6 +127,29 @@ struct DeleteCardsParams {
     ids: Vec<String>,
 }
 
+#[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
+struct GetTextParams {
+    /// The text's id, from list_texts.
+    id: String,
+    /// How many characters to skip, to read the next part of a long text. Use `nextOffset` from the
+    /// previous answer.
+    #[serde(default)]
+    offset: u32,
+    /// How many characters to return, at most 100000. 0 means the default of 20000.
+    #[serde(default)]
+    limit: u32,
+}
+
+#[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
+struct AddTextParams {
+    /// The text to add, such as a passage, a song or a dialogue the learner wants to type. At most
+    /// 2 MB.
+    content: String,
+    /// A short title. Empty to use the first line.
+    #[serde(default)]
+    title: String,
+}
+
 #[derive(Clone)]
 struct KanaType;
 
@@ -174,6 +197,33 @@ impl KanaType {
     }
 
     #[tool(
+        description = "Lists the texts the learner keeps for typing practice: id, title and length in characters. It never includes when a text was practised or any results. Read only."
+    )]
+    async fn list_texts(&self) -> Result<CallToolResult, McpError> {
+        Ok(forward("list_texts", json!({})).await)
+    }
+
+    #[tool(
+        description = "Reads one of the learner's texts by id (from list_texts). A long text comes in parts: when the answer has a nextOffset, call again with it as offset. Read only."
+    )]
+    async fn get_text(
+        &self,
+        Parameters(params): Parameters<GetTextParams>,
+    ) -> Result<CallToolResult, McpError> {
+        Ok(forward("get_text", params).await)
+    }
+
+    #[tool(
+        description = "Adds a text to the learner's text library for typing practice. A text that is already there is not added twice. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
+    )]
+    async fn add_text(
+        &self,
+        Parameters(params): Parameters<AddTextParams>,
+    ) -> Result<CallToolResult, McpError> {
+        Ok(forward("add_text", params).await)
+    }
+
+    #[tool(
         description = "Adds flashcards for the learner. Cards that already exist in the same folder with the same question and answers are skipped. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
     )]
     async fn add_cards(
@@ -207,7 +257,7 @@ impl KanaType {
 // What the assistant is told about this server before it calls anything (the macro needs literals).
 #[tool_handler(
     name = "kanatype",
-    instructions = "KanaType is a Japanese kana and kanji practice app. These tools read and change the learner's own flashcards while the KanaType app is open. Changes ask the learner to confirm in the app."
+    instructions = "KanaType is a Japanese kana and kanji practice app. These tools read and change the learner's own flashcards, and read and add the texts they type, while the KanaType app is open. Changes ask the learner to confirm in the app."
 )]
 impl ServerHandler for KanaType {}
 
