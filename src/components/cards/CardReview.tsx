@@ -223,7 +223,12 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 				</p>
 				<div className="review-tools">
 					<CardTextSize size={size} onChange={setSize} />
-					<Button type="button" variant="outline" size="sm" onClick={onExit}>
+					<Button
+						type="button"
+						variant="outline"
+						className="review-stop"
+						onClick={onExit}
+					>
 						{t("cards.review.stop")}
 					</Button>
 				</div>

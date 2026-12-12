@@ -1,5 +1,5 @@
 /** How large the card text is shown while looking through or revising cards: five steps, normal in the middle. */
-export const CARD_SIZES = [0.7, 0.85, 1, 1.3, 1.7] as const;
+export const CARD_SIZES = [0.3, 0.55, 1, 1.3, 1.7] as const;
 export const DEFAULT_CARD_SIZE = 2;
 
 export type CardSize = 0 | 1 | 2 | 3 | 4;

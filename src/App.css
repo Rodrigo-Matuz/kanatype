@@ -777,7 +777,7 @@
 .deck-count { color: var(--muted-foreground); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .deck-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .card-list .text-row-copy h3 { font-size: 18px; }
-.text-section .review-front { margin: 8px 0 4px; padding: clamp(20px, 5vw, 44px) 12px; border: 1px solid var(--border); background: var(--muted); font-size: calc(clamp(32px, 8vw, 64px) * var(--card-scale, 1)); font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.text-section .review-front { margin: 8px 0 4px; padding: clamp(20px, 5vw, 44px) 12px; border: 1px solid var(--border); background: var(--muted); font-size: max(22px, calc(clamp(32px, 8vw, 64px) * var(--card-scale, 1))); font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .review-progress { margin: 0; color: var(--muted-foreground); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .review-choices button { min-height: 44px; }
 .review-hint { margin: 0; font-size: 18px; letter-spacing: 0.12em; }
@@ -888,7 +888,8 @@
 .edit-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .edit-actions button { min-height: 48px; padding-inline: 20px; font-size: 16px; }
 .friendly .text-section > .text-actions button { min-height: 48px; }
-.review-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.review-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.review-tools .review-stop { min-height: 44px; padding-inline: 16px; font-size: 14px; }
 .present-scrub { display: flex; align-items: center; gap: 10px; }
 .present-jump-button { min-width: 44px; min-height: 44px; }
 .present-slider { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--red); cursor: pointer; }
@@ -897,14 +898,14 @@
 .present-card:hover { border-color: var(--foreground); }
 .present-card:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 .present-folder { color: var(--muted-foreground); font-size: 14px; }
-.present-front { font-size: calc(clamp(56px, 14vw, 128px) * var(--card-scale, 1)); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
-.present-answer { min-height: 2.2em; font-size: calc(clamp(24px, 5vw, 40px) * var(--card-scale, 1)); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.present-front { font-size: max(28px, calc(clamp(56px, 14vw, 128px) * var(--card-scale, 1))); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.present-answer { min-height: 2.2em; font-size: max(15px, calc(clamp(24px, 5vw, 40px) * var(--card-scale, 1))); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .present-muted { color: var(--muted-foreground); font-size: 16px; font-weight: 500; }
 .present-nav { display: flex; justify-content: space-between; gap: 12px; }
 .present-nav button { min-height: 48px; min-width: 128px; font-size: 16px; }
 .present-keys { margin: 0; text-align: center; }
 /* More specific than `.friendly .text-section h2`, which would otherwise fix the question at 21px. */
-.friendly .text-section .review-front { margin: 8px 0 4px; font-size: calc(clamp(48px, 12vw, 104px) * var(--card-scale, 1)); line-height: 1.2; font-weight: 700; border: 0; background: var(--card); }
+.friendly .text-section .review-front { margin: 8px 0 4px; font-size: max(26px, calc(clamp(48px, 12vw, 104px) * var(--card-scale, 1))); line-height: 1.2; font-weight: 700; border: 0; background: var(--card); }
 
 /* Optional parts of a form, and the "many at once" block: collapsed behind a plain label */
 .form-more > summary, .add-many > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; font-weight: 600; }

@@ -530,7 +530,7 @@ test("card text size: smaller and larger buttons scale the card, and the choice 
 		await click(host.querySelector("[aria-label='Smaller text']"));
 		await click(host.querySelector("[aria-label='Smaller text']"));
 		await click(host.querySelector("[aria-label='Smaller text']"));
-		expect(scale()).toBe("0.7");
+		expect(scale()).toBe("0.3");
 		expect(
 			(host.querySelector("[aria-label='Smaller text']") as HTMLButtonElement).disabled,
 		).toBe(true);
