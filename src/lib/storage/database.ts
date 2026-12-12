@@ -80,6 +80,7 @@ export function openLearningStore(
 			markCreated();
 			// Raw answers are kept for 12 months; the daily totals stay. Best effort.
 			await store.purgeAttemptsBefore(Date.now() - RAW_RETENTION_MS).catch(() => 0);
+			await store.purgeCardReviewsBefore(Date.now() - RAW_RETENTION_MS).catch(() => 0);
 			setStatus({ state: "ready" });
 			return store;
 		} catch (error) {

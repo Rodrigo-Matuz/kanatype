@@ -4,6 +4,7 @@ import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { type CardLibrary, createMemoryCardLibrary } from "@/lib/cards/library";
+import type { CardReviewInput, CardReviewLog } from "@/lib/storage/cardReviewLog";
 import CardReview from "./CardReview";
 
 const browserGlobals = [
@@ -22,6 +23,7 @@ async function withReview(
 	library: CardLibrary,
 	recording: boolean,
 	check: (host: HTMLElement, win: Window) => Promise<void>,
+	reviews: CardReviewLog | null = null,
 ) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = browserGlobals.map((key) => [key, scope[key]] as const);
@@ -50,6 +52,7 @@ async function withReview(
 						<CardReview
 							cards={cards}
 							library={library}
+							reviews={reviews}
 							recording={recording}
 							onExit={() => {}}
 						/>
@@ -255,4 +258,100 @@ test("Y and N no longer answer a front-only card", async () => {
 		await press(win, host, "n");
 		expect(host.textContent).toContain("Card 1 of 2");
 	});
+});
+
+/** A review log that only collects what it is given. */
+function collector() {
+	const rows: CardReviewInput[] = [];
+	const log: CardReviewLog = {
+		async record(input) {
+			rows.push(input);
+			return { ...input, id: String(rows.length) };
+		},
+		list: async () => [],
+		count: async () => rows.length,
+		purgeBefore: async () => 0,
+	};
+	return { rows, log };
+}
+
+test("every answer is one line of history, only when history is recorded", async () => {
+	const lib = createMemoryCardLibrary();
+	await lib.addMany([
+		{ deck: [], tags: [], front: "犬", answers: ["dog"] },
+		{ deck: [], tags: [], front: "水", answers: [] },
+	]);
+	const off = collector();
+	await withReview(
+		lib,
+		false,
+		async (host, win) => {
+			if (input(host)) {
+				await type(win, input(host), "dog");
+				await click(button(host, "Check"));
+				await click(button(host, "Next card"));
+			} else {
+				await click(button(host, "I remember"));
+			}
+		},
+		off.log,
+	);
+	expect(off.rows).toEqual([]);
+
+	const on = collector();
+	await withReview(
+		lib,
+		true,
+		async (host, win) => {
+			for (let n = 0; n < 4; n++) {
+				if (host.textContent?.includes("Session complete.")) break;
+				if (input(host)) {
+					await click(button(host, "Show a hint"));
+					await type(win, input(host), "dog");
+					await click(button(host, "Check"));
+					await click(button(host, "Next card"));
+				} else {
+					await click(button(host, n < 2 ? "I remember" : "I don't remember"));
+				}
+			}
+		},
+		on.log,
+	);
+	expect(on.rows.length).toBe(4);
+	for (const row of on.rows) {
+		expect(Object.keys(row).sort()).toEqual(
+			["at", "cardId", "firstTry", "hinted", "mode", "result", "timeMs"].sort(),
+		);
+	}
+	const typed = on.rows.filter((row) => row.mode === "typed");
+	expect(typed.length).toBeGreaterThan(0);
+	for (const row of typed) {
+		expect(row.hinted).toBe(true);
+		expect(row.result).toBe(0.5);
+		expect(row.timeMs).toBeNull();
+	}
+	// Per card: the first answer is a first try, a repeat of that card in this review is not.
+	const byCard = new Map<string, boolean[]>();
+	for (const row of on.rows)
+		byCard.set(row.cardId ?? "", [...(byCard.get(row.cardId ?? "") ?? []), row.firstTry]);
+	for (const flags of byCard.values()) expect(flags).toEqual(flags.map((_, i) => i === 0));
+	// Only a yes to a front-only card has a time.
+	for (const row of on.rows.filter((r) => r.mode === "remembered")) {
+		expect(row.timeMs !== null).toBe(row.result > 0);
+	}
+});
+
+test("a skipped card is recorded as skipped, scored 0, with no time", async () => {
+	const lib = await library("犬", ["dog"]);
+	const on = collector();
+	await withReview(
+		lib,
+		true,
+		async (host) => {
+			await click(button(host, "I don't know"));
+		},
+		on.log,
+	);
+	expect(on.rows).toHaveLength(1);
+	expect(on.rows[0]).toMatchObject({ mode: "skipped", result: 0, timeMs: null, firstTry: true });
 });

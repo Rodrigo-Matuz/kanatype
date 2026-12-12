@@ -11,6 +11,7 @@ import { answerCurrent, startReview, summarize } from "@/lib/cards/review";
 import { cardScale } from "@/lib/cards/textSize";
 import { cardTextSize, usePreference } from "@/lib/preferences";
 import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/shortcuts";
+import type { CardReviewLog, ReviewMode } from "@/lib/storage/cardReviewLog";
 
 /** A key cap sitting inside a button takes the button's colours. */
 const BUTTON_KEY = "ml-2 border-current/40 bg-transparent text-current";
@@ -19,6 +20,8 @@ type Props = {
 	/** The cards to review: the deck being looked at. */
 	cards: readonly CardRecord[];
 	library: CardLibrary;
+	/** Where each answer is written, with the memory; null when there is nowhere to write. */
+	reviews?: CardReviewLog | null;
 	/** Whether how well each card is known is written down (the "Record history" setting). */
 	recording: boolean;
 	onExit: () => void;
@@ -37,7 +40,7 @@ function verdictKey(graded: Graded) {
 }
 
 /** A run through a deck: front, answer, next. No hard or easy buttons: the answer decides. */
-export default function CardReview({ cards, library, recording, onExit }: Props) {
+export default function CardReview({ cards, library, reviews = null, recording, onExit }: Props) {
 	const { t, tr } = useLanguage();
 	const [state, setState] = useState(() => startReview(cards, Math.random));
 	const [typed, setTyped] = useState("");
@@ -67,8 +70,25 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 		if (feedback) next.current?.focus();
 	}, [feedback]);
 
-	const record = (id: string, graded: Graded) => {
-		if (recording) void library.saveMemory(id, graded.memory).catch(() => undefined);
+	/** What is written for an answer: the card's memory, and one line of review history. */
+	const record = (
+		id: string,
+		graded: Graded,
+		details: { mode: ReviewMode; hinted: boolean; timeMs: number | null },
+	) => {
+		if (!recording) return;
+		void library.saveMemory(id, graded.memory).catch(() => undefined);
+		void reviews
+			?.record({
+				cardId: id,
+				at: Date.now(),
+				mode: details.mode,
+				result: graded.result,
+				firstTry: !state.answers.some((answer) => answer.id === id),
+				hinted: details.hinted,
+				timeMs: details.timeMs,
+			})
+			.catch(() => undefined);
 	};
 	const advance = (graded: Graded) => {
 		setState((s) => answerCurrent(s, cards, graded.result, graded.memory, Math.random));
@@ -81,18 +101,20 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 
 	const answerSimple = (remembered: boolean) => {
 		if (!current) return;
-		const graded = gradeCard(current, {
-			kind: "remembered",
-			remembered,
-			timeMs: performance.now() - shownAt.current,
+		const timeMs = performance.now() - shownAt.current;
+		const graded = gradeCard(current, { kind: "remembered", remembered, timeMs });
+		// Only a yes is timed: a miss, like a skip or a peek, never is.
+		record(current.id, graded, {
+			mode: "remembered",
+			hinted: false,
+			timeMs: remembered ? timeMs : null,
 		});
-		record(current.id, graded);
 		advance(graded);
 	};
 	const skip = () => {
 		if (!current) return;
 		const graded = gradeCard(current, { kind: "skipped" });
-		record(current.id, graded);
+		record(current.id, graded, { mode: "skipped", hinted, timeMs: null });
 		setFeedback(graded);
 	};
 
@@ -261,7 +283,7 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 					onSubmit={(event) => {
 						event.preventDefault();
 						const graded = gradeCard(current, { kind: "typed", typed, hinted });
-						record(current.id, graded);
+						record(current.id, graded, { mode: "typed", hinted, timeMs: null });
 						setFeedback(graded);
 					}}
 				>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { type CardLibrary, createMemoryCardLibrary } from "@/lib/cards/library";
 import { capabilities } from "@/lib/platform";
+import type { CardReviewLog } from "@/lib/storage/cardReviewLog";
 import { type DatabaseProblem, databaseStatus, openLearningStore } from "@/lib/storage/database";
 
 export type CardServices =
@@ -9,6 +10,8 @@ export type CardServices =
 	| {
 			state: "ready";
 			library: CardLibrary;
+			/** Answers to cards, for Results; null in the browser demo. */
+			reviews: CardReviewLog | null;
 			/** False in the browser demo, where cards last only until the page closes. */
 			persistent: boolean;
 	  };
@@ -31,7 +34,7 @@ export function useCardServices(): CardServices {
 	const [services, setServices] = useState<CardServices>(() => {
 		if (persistent) return { state: "loading" };
 		memoryLibrary ??= createMemoryCardLibrary();
-		return { state: "ready", library: memoryLibrary, persistent: false };
+		return { state: "ready", library: memoryLibrary, reviews: null, persistent: false };
 	});
 	useEffect(() => {
 		if (!persistent) return;
@@ -39,7 +42,12 @@ export function useCardServices(): CardServices {
 		void openLearningStore().then((store) => {
 			if (cancelled) return;
 			if (store) {
-				setServices({ state: "ready", library: store.cards, persistent: true });
+				setServices({
+					state: "ready",
+					library: store.cards,
+					reviews: store.cardReviews,
+					persistent: true,
+				});
 				return;
 			}
 			const status = databaseStatus();

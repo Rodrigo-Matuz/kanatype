@@ -38,6 +38,7 @@ export default function CardsPage() {
 	const services = useCardServices();
 	const { toast, show } = useToast();
 	const library = services.state === "ready" ? services.library : null;
+	const reviews = services.state === "ready" ? services.reviews : null;
 	const [mode, setMode] = useState<Mode>("present");
 	const [reviewing, setReviewing] = useState(false);
 	const [cards, setCards] = useState<CardRecord[]>([]);
@@ -185,6 +186,7 @@ export default function CardsPage() {
 							<CardReview
 								cards={visible}
 								library={library}
+								reviews={reviews}
 								recording={recording}
 								onExit={() => {
 									setReviewing(false);

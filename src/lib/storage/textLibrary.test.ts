@@ -285,7 +285,7 @@ test("the export lists the texts with their content and the typing runs", async 
 		completed: false,
 		errorGraphemes: [{ grapheme: "か", count: 1 }],
 	});
-	expect(data.schemaVersion).toBe(3);
+	expect(data.schemaVersion).toBe(4);
 });
 
 test("version 1 databases upgrade to version 2 keeping their history", async () => {
@@ -299,7 +299,7 @@ test("version 1 databases upgrade to version 2 keeping their history", async () 
 	);
 	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(1);
 	await migrate(db, migrations);
-	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(3);
+	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(4);
 	expect((await db.select("SELECT COUNT(*) AS n FROM sessions"))[0].n).toBe(1);
 	expect((await db.select("SELECT COUNT(*) AS n FROM texts"))[0].n).toBe(0);
 });

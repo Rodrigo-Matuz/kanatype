@@ -589,7 +589,7 @@
 	"cards.review.youTyped": "Você digitou: {typed}",
 	"cards.review.answer": "Resposta: {answer}",
 	"cards.review.accepted": "Respostas aceitas: {answer}",
-	"cards.review.historyOn": "O quanto você sabe cada cartão fica guardado neste aparelho e decide com que frequência ele volta.",
+	"cards.review.historyOn": "O quanto você sabe cada cartão fica guardado neste aparelho e decide com que frequência ele volta. Cada resposta também fica guardada: quando, a nota, se você usou uma dica e, em \"Lembro\", quanto tempo levou. O que você digitou não fica.",
 	"cards.review.historyOff": "O histórico está desativado, então o quanto você sabe cada cartão é esquecido quando você sai desta página.",
 	"cards.review.settings": "Mudar isso",
 	"cards.review.empty": "Não há cartões para revisar.",

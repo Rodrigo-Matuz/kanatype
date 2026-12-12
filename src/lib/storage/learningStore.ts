@@ -1,6 +1,7 @@
 import type { CardLibrary, CardRecord } from "@/lib/cards/library";
 import type { TextLibrary, TextRecord } from "@/lib/textTyping/library";
 import { createSqlCardLibrary } from "./cardLibrary";
+import { type CardReviewLog, type CardReviewResult, createCardReviewLog } from "./cardReviewLog";
 import { type ChallengeLog, type ChallengeResult, createChallengeLog } from "./challengeLog";
 import type { SqlDriver, SqlRow, SqlTransaction, SqlValue } from "./sql";
 import { createSqlTextLibrary } from "./textLibrary";
@@ -91,6 +92,8 @@ export type LearningCounts = {
 	baselines: number;
 	/** Typing runs recorded from the text library. */
 	challenges: number;
+	/** Answers to cards, recorded from reviews. */
+	cardReviews: number;
 };
 
 /** Text that should be JSON; a damaged value gives the fallback instead of failing a whole export. */
@@ -114,6 +117,8 @@ export type LearningExport = {
 	baselines: Baseline[];
 	/** Typing runs. */
 	textChallenges: ChallengeResult[];
+	/** Answers to cards in reviews (no card wording). */
+	cardReviews: CardReviewResult[];
 	/** The learner's own texts, with their content. */
 	texts: TextRecord[];
 	/** The learner's flashcards, each with how well it is known. */
@@ -130,6 +135,8 @@ export interface LearningStore {
 	cards: CardLibrary;
 	/** Typing runs; written only while history is on. */
 	challenges: ChallengeLog;
+	/** Answers to cards in a review; written only while history is on. */
+	cardReviews: CardReviewLog;
 	/** Writes sessions (created or updated), attempts and their day totals in one transaction. */
 	record(batch: {
 		sessions: readonly SessionRecord[];
@@ -152,12 +159,14 @@ export interface LearningStore {
 	historyStartedAt(): Promise<number | null>;
 	/** Raw attempts older than `before` are deleted; sessions and day totals are kept. */
 	purgeAttemptsBefore(before: number): Promise<number>;
+	/** Card reviews older than `before` are deleted. */
+	purgeCardReviewsBefore(before: number): Promise<number>;
 	saveBaselines(baselines: readonly Baseline[]): Promise<void>;
 	hasSeededBaselines(): Promise<boolean>;
 	exportAll(): Promise<LearningExport>;
 	/** For a damaged file: whatever can be read, with the unreadable parts listed. Never throws for a section. */
 	exportReadable(): Promise<{ data: LearningExport; unreadable: string[] }>;
-	/** Deletes sessions, attempts, day totals, baselines, typing runs and meta. Not the texts, not settings. */
+	/** Deletes sessions, attempts, day totals, baselines, typing runs, card reviews and meta. Not the texts, not settings. */
 	deleteAll(): Promise<void>;
 }
 
@@ -261,6 +270,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 	const texts = createSqlTextLibrary(driver, { now });
 	const cards = createSqlCardLibrary(driver, { now });
 	const challenges = createChallengeLog(driver, { now });
+	const cardReviews = createCardReviewLog(driver, { now });
 	const dayOf = options.dayOf ?? localDay;
 	const count = async (sql: string) => Number((await driver.select(sql))[0]?.n ?? 0);
 
@@ -345,6 +355,9 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 		const textChallenges = await read<ChallengeResult[]>("textChallenges", [], () =>
 			challenges.list({ limit: 1_000_000 }),
 		);
+		const cardReviewRows = await read<CardReviewResult[]>("cardReviews", [], () =>
+			cardReviews.list({ limit: 1_000_000 }),
+		);
 		const textRecords = await read<TextRecord[]>("texts", [], async () => {
 			const summaries = await texts.list();
 			const out: TextRecord[] = [];
@@ -369,6 +382,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 			dailyTotals,
 			baselines,
 			textChallenges,
+			cardReviews: cardReviewRows,
 			texts: textRecords,
 			cards: cardRecords,
 		};
@@ -380,6 +394,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 		texts,
 		cards,
 		challenges,
+		cardReviews,
 		async record({ sessions, attempts }) {
 			if (sessions.length === 0 && attempts.length === 0) return;
 			const stamp = now();
@@ -446,6 +461,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 				days: await count("SELECT COUNT(DISTINCT day) AS n FROM rollups_daily"),
 				baselines: await count("SELECT COUNT(*) AS n FROM baselines"),
 				challenges: await count("SELECT COUNT(*) AS n FROM text_challenges"),
+				cardReviews: await count("SELECT COUNT(*) AS n FROM card_reviews"),
 			};
 		},
 
@@ -544,6 +560,8 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 				.rowsAffected;
 		},
 
+		purgeCardReviewsBefore: (before) => cardReviews.purgeBefore(before),
+
 		async saveBaselines(baselines) {
 			const stamp = now();
 			await driver.transaction(async (tx) => {
@@ -578,6 +596,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 			await driver.transaction(async (tx) => {
 				for (const table of [
 					"card_memory",
+					"card_reviews",
 					"text_challenges",
 					"attempts",
 					"sessions",

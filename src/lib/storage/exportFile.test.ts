@@ -13,6 +13,7 @@ const data: LearningExport = {
 	dailyTotals: [],
 	baselines: [],
 	textChallenges: [],
+	cardReviews: [],
 	texts: [],
 	cards: [],
 };

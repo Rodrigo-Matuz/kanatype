@@ -589,7 +589,7 @@
 	"cards.review.youTyped": "You typed: {typed}",
 	"cards.review.answer": "Answer: {answer}",
 	"cards.review.accepted": "Accepted answers: {answer}",
-	"cards.review.historyOn": "How well you know each card is kept on this device, and decides how often it comes back.",
+	"cards.review.historyOn": "How well you know each card is kept on this device, and decides how often it comes back. Each answer is kept too: when, the score, whether you used a hint and, for \"I remember\", how long it took. What you typed is not.",
 	"cards.review.historyOff": "History is off, so how well you know each card is forgotten when you leave this page.",
 	"cards.review.settings": "Change this",
 	"cards.review.empty": "There are no cards to revise.",

@@ -43,7 +43,7 @@ test("opening creates the schema once, and the same store is returned afterwards
 	expect(b).toBe(a);
 	expect(opened).toBe(1);
 	expect(databaseStatus()).toEqual({ state: "ready" });
-	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(3);
+	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(4);
 });
 
 test("a file that cannot be opened gives null and an unavailable status, not an exception", async () => {
@@ -151,6 +151,7 @@ test("starting a new history deletes the damaged files and opens a working, empt
 		days: 0,
 		baselines: 0,
 		challenges: 0,
+		cardReviews: 0,
 	});
 	expect(readFileSync(filePath()).subarray(0, 15).toString()).toBe("SQLite format 3");
 });

@@ -151,6 +151,28 @@ export const migrations: readonly Migration[] = [
 			)`,
 		],
 	},
+	{
+		version: 4,
+		statements: [
+			// One answer to a card in a review, written only while practice history is on. The card's
+			// wording, folder and what was typed are not stored here. Deleting a card keeps its
+			// reviews, unnamed. `mode` is typed, remembered or skipped; `time_ms` is only for an
+			// "I remember" answer of yes. Kept for 12 months.
+			`CREATE TABLE card_reviews (
+				id TEXT PRIMARY KEY NOT NULL,
+				card_id TEXT REFERENCES cards(id) ON DELETE SET NULL,
+				at INTEGER NOT NULL,
+				mode TEXT NOT NULL,
+				result REAL NOT NULL,
+				first_try INTEGER NOT NULL,
+				hinted INTEGER NOT NULL,
+				time_ms INTEGER,
+				updated_at INTEGER NOT NULL
+			)`,
+			"CREATE INDEX card_reviews_card ON card_reviews (card_id, at)",
+			"CREATE INDEX card_reviews_at ON card_reviews (at)",
+		],
+	},
 ];
 
 /** Every table the app creates, for the inventory test and for deleting. */
@@ -164,4 +186,5 @@ export const TABLES = [
 	"text_challenges",
 	"cards",
 	"card_memory",
+	"card_reviews",
 ] as const;
