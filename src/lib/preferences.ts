@@ -302,3 +302,14 @@ export const textLinesAsSpaces: Preference<boolean> = {
 	parse: (raw) => raw === "on",
 	serialize: (on) => (on ? "on" : null),
 };
+
+/**
+ * The app version for which the KanaType Plus notice was closed (absent means not closed). The
+ * notice comes back with the next version.
+ */
+export const plusNoticeClosed: Preference<string> = {
+	key: "kanatype-plus-notice",
+	defaultValue: "",
+	parse: (raw) => (raw && raw.length <= 32 ? raw : ""),
+	serialize: (version) => (version === "" ? null : version),
+};

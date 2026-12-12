@@ -42,7 +42,7 @@ export const tips: readonly Tip[] = [
 	tip("oneStep", "motivation"),
 	tip("slowThenSudden", "motivation"),
 	tip("missedIsLearning", "motivation"),
-	tip("support", "support"),
+	tip("support", "support", { needs: ["donations"] }),
 	tip("contribute", "contribute"),
 ];
 

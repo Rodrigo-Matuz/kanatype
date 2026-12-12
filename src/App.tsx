@@ -15,6 +15,7 @@ import { readPreference, startPage } from "@/lib/preferences";
 import { startRedirect } from "@/lib/startPage";
 import CardsPage from "@/pages/Cards";
 import NotFoundPage from "@/pages/NotFound";
+import PlusPage from "@/pages/Plus";
 import PracticePage from "@/pages/Practice";
 import PrivacyDataPage from "@/pages/PrivacyData";
 import ResultsPage from "@/pages/Results";
@@ -77,6 +78,7 @@ export default function App() {
 					path="/settings/data"
 					element={<PrivacyDataPage onResetProgress={() => tracker.reset()} />}
 				/>
+				<Route path="/settings/plus" element={<PlusPage />} />
 				<Route path="*" element={<NotFoundPage />} />
 			</Routes>
 		</>

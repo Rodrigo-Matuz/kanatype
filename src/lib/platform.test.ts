@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { capabilities, systemConfirmsCopy } from "./platform";
+import { capabilities, parseDistribution, systemConfirmsCopy } from "./platform";
 
 const android =
 	"Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36";
@@ -33,6 +33,9 @@ test("desktop app capabilities: window controls, zoom, Discord, MCP, history, up
 		mcp: true,
 		history: true,
 		updates: true,
+		distribution: "direct",
+		donations: true,
+		plusPreview: true,
 	});
 });
 
@@ -45,7 +48,30 @@ test("the Android app has history and updates but no desktop-only features", () 
 
 test("a browser is a demo: no history, updates or native features, even on desktop", () => {
 	for (const userAgent of [windows, android]) {
-		const caps = capabilities({ tauri: false, userAgent });
-		expect(Object.values(caps).some(Boolean)).toBe(false);
+		const { distribution, donations, plusPreview, ...native } = capabilities({
+			tauri: false,
+			userAgent,
+		});
+		expect(Object.values(native).some(Boolean)).toBe(false);
+		// The web page is a direct copy: it may show the Plus preview and a support link.
+		expect(distribution).toBe("direct");
+		expect(donations && plusPreview).toBe(true);
+	}
+});
+
+test("a store build offers no donation links and no Plus preview; an unknown value means direct", () => {
+	for (const distribution of ["play", "appstore"] as const) {
+		const caps = capabilities({ tauri: true, userAgent: android, distribution });
+		expect(caps.distribution).toBe(distribution);
+		expect(caps.donations).toBe(false);
+		expect(caps.plusPreview).toBe(false);
+	}
+	const direct = capabilities({ tauri: true, userAgent: android, distribution: "direct" });
+	expect(direct.donations && direct.plusPreview).toBe(true);
+	expect(capabilities({ tauri: false, userAgent: windows }).donations).toBe(true);
+	expect(parseDistribution("play")).toBe("play");
+	expect(parseDistribution("appstore")).toBe("appstore");
+	for (const raw of [undefined, null, "", "PLAY", "direct", 3]) {
+		expect(parseDistribution(raw)).toBe("direct");
 	}
 });

@@ -34,6 +34,17 @@ export function touchFirst(): boolean {
 	return globalThis.matchMedia?.("(pointer: coarse)").matches ?? false;
 }
 
+/**
+ * Where this copy of the app was obtained. `direct` is the GitHub download and the web page; the
+ * store builds are made with VITE_DISTRIBUTION=play or appstore. A store build offers no donation
+ * links and no other way to pay: the stores' own rules and billing apply there.
+ */
+export type Distribution = "direct" | "play" | "appstore";
+
+export function parseDistribution(raw: unknown): Distribution {
+	return raw === "play" || raw === "appstore" ? raw : "direct";
+}
+
 /** What the current environment can do. Features and tips read these instead of sniffing the platform. */
 export type Capabilities = {
 	/** Running inside Tauri on Windows or Linux. */
@@ -52,17 +63,28 @@ export type Capabilities = {
 	history: boolean;
 	/** In-app update checks (the app contacts GitHub). */
 	updates: boolean;
+	/** Where this copy came from. */
+	distribution: Distribution;
+	/** Links to donate (Ko-fi and the like). Never in a store build. */
+	donations: boolean;
+	/** The KanaType Plus preview: what is planned, the banner and the interest message. */
+	plusPreview: boolean;
 };
 
-export type PlatformEnv = { tauri: boolean; userAgent: string };
+export type PlatformEnv = { tauri: boolean; userAgent: string; distribution?: Distribution };
 
 export function detectEnv(): PlatformEnv {
-	return { tauri: isTauri(), userAgent: globalThis.navigator?.userAgent ?? "" };
+	return {
+		tauri: isTauri(),
+		userAgent: globalThis.navigator?.userAgent ?? "",
+		distribution: parseDistribution(import.meta.env?.VITE_DISTRIBUTION),
+	};
 }
 
 export function capabilities(env: PlatformEnv = detectEnv()): Capabilities {
 	const mobile = /Android|iPhone|iPad|iPod/i.test(env.userAgent);
 	const desktopApp = env.tauri && !mobile;
+	const distribution = env.distribution ?? "direct";
 	return {
 		desktopApp,
 		androidApp: env.tauri && /Android/i.test(env.userAgent),
@@ -72,5 +94,9 @@ export function capabilities(env: PlatformEnv = detectEnv()): Capabilities {
 		mcp: desktopApp,
 		history: env.tauri,
 		updates: env.tauri,
+		distribution,
+		donations: distribution === "direct",
+		// A store build shows no "coming soon" page: the stores want finished features.
+		plusPreview: distribution === "direct",
 	};
 }

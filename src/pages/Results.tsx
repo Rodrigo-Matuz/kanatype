@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
+import PlusBanner from "@/components/plus/PlusBanner";
 import BarList from "@/components/results/BarList";
 import CalendarChart from "@/components/results/CalendarChart";
 import CharactersSection from "@/components/results/CharactersSection";
@@ -170,6 +171,7 @@ export default function ResultsPage() {
 
 	return (
 		<div className="app-shell settings-shell">
+			<PlusBanner />
 			<Header mode="results" />
 			<main className="settings-main results-main">
 				<div className="settings-intro">

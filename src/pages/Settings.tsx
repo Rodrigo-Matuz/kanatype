@@ -5,6 +5,7 @@ import { useId } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import McpSettings from "@/components/mcp/McpSettings";
+import PlusBanner from "@/components/plus/PlusBanner";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { Group, Setting } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
@@ -127,6 +128,7 @@ export default function SettingsPage() {
 
 	return (
 		<div className="app-shell settings-shell">
+			<PlusBanner />
 			<Header mode="settings" />
 			<main className="settings-main">
 				<div className="settings-intro">
@@ -585,23 +587,41 @@ export default function SettingsPage() {
 								</Setting>
 							)}
 
-							{aboutLinks.map(({ name, url }) => {
-								const key = `settings.about.${name}` as const;
-								return (
-									<Setting
-										key={name}
-										title={t(`${key}.title`)}
-										description={<p>{t(`${key}.description`)}</p>}
-										{...ids(`about-${name}`)}
+							{caps.plusPreview && (
+								<Setting
+									title={t("settings.about.plus.title")}
+									description={<p>{t("settings.about.plus.description")}</p>}
+									{...ids("about-plus")}
+								>
+									<Link
+										className="setting-link"
+										to="/settings/plus"
+										aria-describedby={`${id}-about-plus-text`}
 									>
-										<LinkButton
-											url={url}
-											label={t(`${key}.action`)}
-											describedBy={`${id}-about-${name}-text`}
-										/>
-									</Setting>
-								);
-							})}
+										{t("settings.about.plus.action")}
+									</Link>
+								</Setting>
+							)}
+
+							{aboutLinks
+								.filter(({ name }) => name !== "support" || caps.donations)
+								.map(({ name, url }) => {
+									const key = `settings.about.${name}` as const;
+									return (
+										<Setting
+											key={name}
+											title={t(`${key}.title`)}
+											description={<p>{t(`${key}.description`)}</p>}
+											{...ids(`about-${name}`)}
+										>
+											<LinkButton
+												url={url}
+												label={t(`${key}.action`)}
+												describedBy={`${id}-about-${name}-text`}
+											/>
+										</Setting>
+									);
+								})}
 						</Group>
 					</div>
 				</div>
