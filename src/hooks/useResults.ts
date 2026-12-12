@@ -25,6 +25,10 @@ export type ResultsState =
 			data: ResultsData;
 			insight: InsightData;
 			runs: ChallengeResult[];
+			/** Titles of the texts the runs came from; a deleted text has none. */
+			titles: Record<string, string>;
+			/** Any typing run at all, in any window. */
+			hasRuns: boolean;
 			today: string;
 			recording: boolean;
 	  };
@@ -83,7 +87,23 @@ export function useResults(span: Window): ResultsState {
 			const runs = (await store.challenges.list({ limit: 500 })).filter(
 				(run) => run.at >= (sinceAt ?? 0),
 			);
-			if (!cancelled) setState({ state: "ready", data, insight, runs, today, recording });
+			const hasRuns = (await store.challenges.count()) > 0;
+			const titles: Record<string, string> = {};
+			if (runs.length > 0) {
+				for (const text of await store.texts.list()) titles[text.id] = text.title;
+			}
+			if (!cancelled) {
+				setState({
+					state: "ready",
+					data,
+					insight,
+					runs,
+					titles,
+					hasRuns,
+					today,
+					recording,
+				});
+			}
 		})().catch(() => {
 			if (!cancelled) setState(unavailable());
 		});

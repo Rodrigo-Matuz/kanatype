@@ -387,3 +387,68 @@ test("typing runs get a section, with averages only from three runs", async () =
 	expect(host.textContent).toContain("Accuracy90%");
 	await done();
 });
+
+test("someone who only types their own texts sees speed, accuracy, missed characters and each text", async () => {
+	const base = {
+		characters: 40,
+		typed: 40,
+		correct: 38,
+		incorrect: 2,
+		corrected: 0,
+		firstTryCorrect: 38,
+		firstTryWrong: 2,
+		deleted: 0,
+		activeMs: 60_000,
+		idleMs: 0,
+		idleGaps: 0,
+		cpm: 100,
+		wpm5: null,
+		accuracy: 0.95,
+		completed: true,
+		errorGraphemes: [{ grapheme: "け", count: 3 }],
+	};
+	const { host, store, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+	});
+	expect(host.textContent).toContain("Nothing recorded yet");
+	await act(async () => {
+		const added = await store?.texts.add({
+			title: "Aozora",
+			content: "吾輩は猫である。",
+			source: "paste",
+		});
+		const textId = added?.ok ? added.text.id : null;
+		const now = Date.now();
+		await store?.challenges.record({ textId, at: now, metrics: { ...base, cpm: 90 } });
+		await store?.challenges.record({ textId, at: now - DAY, metrics: { ...base, cpm: 110 } });
+		await store?.challenges.record({
+			textId: null,
+			at: now - 2 * DAY,
+			metrics: { ...base, cpm: null, accuracy: null },
+		});
+		notifyLearningDataChanged();
+	});
+	await settle();
+	// No kana practice at all: only the typing section, no empty kana tiles.
+	expect(host.textContent).toContain("Typing your own texts");
+	expect(host.querySelector("#results-insights")).toBeNull();
+	expect(tile(host, "Runs")).toContain("3");
+	expect(tile(host, "Time typing")).toContain("3 min");
+	expect(tile(host, "Best speed")).toContain("110");
+	expect(tile(host, "Characters per minute")).toContain("100");
+	expect(host.textContent).toContain("Typing speed over time");
+	expect(host.textContent).toContain("Typing accuracy over time");
+	// Two days have a speed; the very short run is listed as such in the table.
+	expect(host.querySelectorAll(".results-chart svg circle").length).toBe(4);
+	expect(host.textContent).toContain("Too short");
+	// Missed characters are summed over the runs: 3 runs x 3.
+	expect(host.querySelector(".results-missed")?.textContent).toContain("け9 times in 3 runs");
+	const rows = [...host.querySelectorAll(".results-plain-table tbody tr")].map(
+		(row) => row.textContent,
+	);
+	expect(rows).toHaveLength(2);
+	expect(rows.some((row) => row?.includes("Aozora2"))).toBe(true);
+	expect(rows.some((row) => row?.includes("A text you deleted1"))).toBe(true);
+	await done();
+});

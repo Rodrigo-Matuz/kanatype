@@ -979,3 +979,12 @@
 .mcp-explainer h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 700; }
 .mcp-explainer ul { margin: 0 0 12px; padding-left: 20px; color: var(--muted-foreground); max-width: 80ch; }
 .mcp-explainer li + li { margin-top: 4px; }
+.results-subtitle { margin: 28px 0 4px; font-size: 15px; font-weight: 700; }
+.results-missed { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 24px; margin: 8px 0 0; padding: 0; list-style: none; }
+.results-missed li { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 13px; }
+.results-missed-glyph { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); background: var(--muted); font-size: 22px; font-weight: 700; }
+.results-plain-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.results-plain-table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.results-plain-table th, .results-plain-table td { padding: 8px 10px; border-top: 1px solid var(--border); text-align: left; }
+.results-plain-table thead th { border-top: 0; color: var(--muted-foreground); font-size: 12px; font-weight: 700; }
+.results-plain-table tbody th { font-weight: 700; overflow-wrap: anywhere; }

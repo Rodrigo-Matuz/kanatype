@@ -43,7 +43,7 @@ type Ready = Extract<ResultsState, { state: "ready" }>;
 /** Everything shown for a window, worked out once per read. */
 function Report({ ready, span, streakOn }: { ready: Ready; span: Window; streakOn: boolean }) {
 	const { t } = useLanguage();
-	const { data, insight, runs, today, recording } = ready;
+	const { data, insight, runs, titles, today, recording } = ready;
 	const view = useMemo(() => {
 		const days = perDay(data.days);
 		const inside = data.days.filter((row) => inWindow(row.day, span, today));
@@ -75,6 +75,25 @@ function Report({ ready, span, streakOn }: { ready: Ready; span: Window; streakO
 		};
 	}, [data, insight, span, today]);
 	const empty = view.totals.answered === 0;
+	// Someone who has only typed their own texts has no kana or kanji practice to report.
+	const onlyTyping = data.days.length === 0;
+
+	if (onlyTyping) {
+		return (
+			<>
+				{!recording && <p className="text-note">{t("results.state.paused")}</p>}
+				<section className="results-section" aria-labelledby="results-typing">
+					<h2 id="results-typing">{t("results.typing.title")}</h2>
+					{runs.length === 0 ? (
+						<p className="results-empty">{t("results.state.noneInWindow")}</p>
+					) : (
+						<TypingSummary runs={runs} titles={titles} span={span} today={today} />
+					)}
+				</section>
+				<Definitions />
+			</>
+		);
+	}
 
 	return (
 		<>
@@ -152,7 +171,7 @@ function Report({ ready, span, streakOn }: { ready: Ready; span: Window; streakO
 			{runs.length > 0 && (
 				<section className="results-section" aria-labelledby="results-typing">
 					<h2 id="results-typing">{t("results.typing.title")}</h2>
-					<TypingSummary runs={runs} />
+					<TypingSummary runs={runs} titles={titles} span={span} today={today} />
 				</section>
 			)}
 
@@ -167,7 +186,7 @@ export default function ResultsPage() {
 	const [streakOn] = usePreference(showStreak);
 	const state = useResults(span);
 	const ready = state.state === "ready" ? state : null;
-	const noData = ready !== null && ready.data.days.length === 0;
+	const noData = ready !== null && ready.data.days.length === 0 && !ready.hasRuns;
 
 	return (
 		<div className="app-shell settings-shell">
