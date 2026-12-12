@@ -20,7 +20,12 @@ const browserGlobals = [
 
 afterEach(() => resetMemoryCardLibraryForTests());
 
-async function withCards(check: (host: HTMLElement, win: Window) => Promise<void>) {
+type Entry = string | { pathname: string; state?: unknown };
+
+async function withCards(
+	check: (host: HTMLElement, win: Window) => Promise<void>,
+	entry: Entry = "/cards",
+) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = browserGlobals.map((key) => [key, scope[key]] as const);
 	const window = new Window({ url: "http://localhost/#/cards" });
@@ -43,7 +48,7 @@ async function withCards(check: (host: HTMLElement, win: Window) => Promise<void
 		await act(async () => {
 			root.render(
 				<LanguageProvider initialLanguage="en">
-					<MemoryRouter initialEntries={["/cards"]}>
+					<MemoryRouter initialEntries={[entry]}>
 						<App />
 					</MemoryRouter>
 				</LanguageProvider>,
@@ -61,8 +66,10 @@ async function withCards(check: (host: HTMLElement, win: Window) => Promise<void
 }
 
 /** Types into a React-controlled input the way a user does. */
-async function type(window: Window, input: HTMLInputElement, value: string) {
-	const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
+async function type(window: Window, input: HTMLInputElement | HTMLTextAreaElement, value: string) {
+	const proto =
+		input.tagName === "TEXTAREA" ? window.HTMLTextAreaElement : window.HTMLInputElement;
+	const setter = Object.getOwnPropertyDescriptor(proto.prototype, "value")?.set;
 	await act(async () => {
 		setter?.call(input, value);
 		input.dispatchEvent(new window.Event("input", { bubbles: true }) as unknown as Event);
@@ -78,141 +85,355 @@ const field = (host: HTMLElement, label: string) => {
 	) as HTMLInputElement;
 };
 const button = (host: HTMLElement, text: string) =>
-	[...host.querySelectorAll("button")].find(
-		(b) => b.textContent?.trim() === text,
+	[...host.querySelectorAll("button")].find((b) =>
+		b.textContent?.trim().startsWith(text),
 	) as HTMLButtonElement;
+/** A button whose whole label is exactly this (the mode "Edition" also starts with "Edit"). */
+const exact = (host: HTMLElement, text: string) =>
+	[...host.querySelectorAll("button")].find((b) => b.textContent?.trim() === text);
+const click = (el: Element | undefined | null) => act(async () => (el as HTMLElement).click());
+const mode = (host: HTMLElement, name: string) =>
+	click([...host.querySelectorAll(".cards-modes button")].find((b) => b.textContent === name));
+const press = (win: Window, target: Element, key: string) =>
+	act(async () => {
+		target.dispatchEvent(
+			new win.KeyboardEvent("keydown", {
+				key,
+				bubbles: true,
+				cancelable: true,
+			}) as unknown as Event,
+		);
+	});
+const text = (host: HTMLElement) => host.textContent ?? "";
 
-test("a card typed in appears in its deck, and the deck list counts it", async () => {
+/** The example cards, added from the empty page. */
+const withExamples = async (host: HTMLElement) => click(button(host, "Try the example cards"));
+
+test("two large ways to start come first, above the heading", async () => {
+	await withCards(async (host) => {
+		const main = host.querySelector("main") as HTMLElement;
+		expect(main.firstElementChild?.classList.contains("start-actions")).toBe(true);
+		const starts = [...main.querySelectorAll(".start-action-title")].map(
+			(el) => el.textContent,
+		);
+		expect(starts).toEqual(["Revise your cards", "Type a text"]);
+		// No cards yet: revising has nothing to do, and says so.
+		expect(text(main.querySelector(".start-action") as HTMLElement)).toContain("No cards yet");
+		expect((main.querySelector(".start-action") as HTMLButtonElement).disabled).toBe(true);
+	});
+});
+
+test("with no cards, a friendly page offers the examples first, or a first card of your own", async () => {
+	await withCards(async (host) => {
+		expect(host.querySelector(".cards-empty h2")?.textContent).toBe("No cards yet.");
+		expect(text(host)).toContain("Add your first one, or try the example cards.");
+		await withExamples(host);
+		expect(text(host.querySelector(".start-action") as HTMLElement)).toContain(
+			"65 cards ready",
+		);
+		expect(host.querySelector(".cards-empty")).toBeNull();
+		expect(host.querySelector(".present-front")?.textContent).toBe("ねこ");
+	});
+});
+
+test("or start with a card of your own", async () => {
+	await withCards(async (host) => {
+		await click(button(host, "Add my first card"));
+		expect(host.querySelector("#cards-add")?.textContent).toBe("Add a card");
+	});
+});
+
+test("the three modes are named, and the page opens on Presentation once there are cards", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+		const modes = [...host.querySelectorAll(".cards-modes button")];
+		expect(modes.map((b) => b.textContent)).toEqual(["Revise", "Presentation", "Edition"]);
+		expect(modes.map((b) => b.getAttribute("aria-pressed"))).toEqual([
+			"false",
+			"true",
+			"false",
+		]);
+	});
+});
+
+test("Presentation is read-only: one card, tap to show the answer, arrows and buttons to move", async () => {
 	await withCards(async (host, win) => {
-		expect(host.textContent).toContain("No cards here yet.");
-		await type(win, field(host, "Front"), "犬");
-		await type(win, field(host, "Back"), "dog | hound");
-		await type(win, field(host, "Deck"), "Japanese::Animals");
-		await type(win, field(host, "Tags"), "N5");
-		await act(async () => button(host, "Add card").click());
+		await withExamples(host);
+		// Nothing here changes a card.
+		for (const label of [
+			"Edit",
+			"Delete",
+			"Add card",
+			"Add cards from a file",
+			"Add many at once",
+		]) {
+			expect(exact(host, label), label).toBeUndefined();
+		}
+		expect(host.querySelector("textarea, input[type=file], form")).toBeNull();
+
+		expect(text(host)).toContain("Card 1 of 65");
+		expect(host.querySelector(".present-front")?.textContent).toBe("ねこ");
+		expect(text(host.querySelector(".present-answer") as HTMLElement)).toBe(
+			"Tap the card to show the answer",
+		);
+		await click(host.querySelector(".present-card"));
+		expect(host.querySelector(".present-answer")?.textContent).toBe("cat  ·  neko");
+		await click(host.querySelector(".present-card"));
+		expect(text(host.querySelector(".present-answer") as HTMLElement)).toContain(
+			"Tap the card",
+		);
+
+		await press(win, host, "ArrowRight");
+		expect(text(host)).toContain("Card 2 of 65");
+		expect(host.querySelector(".present-front")?.textContent).toBe("いぬ");
+		await press(win, host, "ArrowLeft");
+		expect(host.querySelector(".present-front")?.textContent).toBe("ねこ");
+		// Moving hides the answer again, and the ends wrap round.
+		await click(host.querySelector(".present-card"));
+		await click(button(host, "Previous"));
+		expect(text(host)).toContain("Card 65 of 65");
+		expect(text(host.querySelector(".present-answer") as HTMLElement)).toContain(
+			"Tap the card",
+		);
+		await click(button(host, "Next"));
+		expect(text(host)).toContain("Card 1 of 65");
+	});
+});
+
+test("a card with no answer says so when tapped, and the folder choice narrows the cards", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+		const select = host.querySelector(".folder-select select") as HTMLSelectElement;
+		const options = [...select.options].map((o) => o.textContent);
+		expect(options[0]).toBe("All my cards (65)");
+		expect(options).toContain("Examples › No answer (5)");
+		const setter = Object.getOwnPropertyDescriptor(
+			(host.ownerDocument.defaultView as unknown as Window).HTMLSelectElement.prototype,
+			"value",
+		)?.set;
+		await act(async () => {
+			setter?.call(select, "Examples::No answer");
+			select.dispatchEvent(new Event("change", { bubbles: true }));
+		});
+		expect(text(host)).toContain("Card 1 of 5");
+		await click(host.querySelector(".present-card"));
+		expect(host.querySelector(".present-answer")?.textContent).toBe("No answer on this card");
+	});
+});
+
+test("Revise: the tab shows how many cards are ready, and Start revising begins a session", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+		await mode(host, "Revise");
+		expect(host.querySelector("#cards-revise")?.textContent).toBe("65 cards ready");
+		expect(button(host, "Start revising")).toBeTruthy();
+		expect(host.querySelector(".review")).toBeNull();
+		await click(button(host, "Start revising"));
+		expect(text(host)).toContain("Card 1 of 20");
+		// A session has no editing controls and no distractions: the start buttons are gone.
+		expect(host.querySelector(".start-actions")).toBeNull();
+		for (const label of ["Edit", "Delete", "Add card"])
+			expect(exact(host, label), label).toBeUndefined();
+		await click(button(host, "Stop"));
+		expect(host.querySelector(".present-front")).toBeTruthy();
+	});
+});
+
+test("Revise your cards starts the session at once, from any mode", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+		await mode(host, "Edition");
+		await click(host.querySelector(".start-action"));
+		expect(text(host)).toContain("Card 1 of 20");
+		expect(host.querySelector("#cards-add")).toBeNull();
+	});
+});
+
+test("Revise your cards, sent from another page, opens straight into a session", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+	});
+	// The memory library outlives the first render (like the page's own lifetime), so the cards are
+	// still there; the router state is what the Text page sends.
+	await withCards(
+		async (host) => {
+			expect(text(host)).toContain("Card 1 of 20");
+			expect(host.querySelector(".start-actions")).toBeNull();
+		},
+		{ pathname: "/cards", state: { start: "revise" } },
+	);
+});
+
+test("Type a text opens the Text page", async () => {
+	await withCards(async (host) => {
+		await click(host.querySelectorAll(".start-action")[1]);
+		expect(host.querySelector(".cards-main")).toBeNull();
+		expect(host.querySelector("h1")?.textContent).not.toBe("Practice with your own cards.");
+	});
+});
+
+test("Edition: the add form comes first, and adding many at once is collapsed", async () => {
+	await withCards(async (host, win) => {
+		await mode(host, "Edition");
+		expect(host.querySelector("#cards-add")?.textContent).toBe("Add a card");
+		const many = host.querySelector("details.add-many") as HTMLDetailsElement;
+		expect(many.open).toBe(false);
+		expect(many.querySelector("summary")?.textContent).toBe("Add many at once");
+		// The form is above the collapsed block.
+		const order = [host.querySelector("#cards-add"), many].map((el) =>
+			[...host.querySelectorAll("*")].indexOf(el as Element),
+		);
+		expect(order[0]).toBeLessThan(order[1]);
+		// Folder and labels are tucked under "More options".
+		const more = host.querySelector("details.form-more") as HTMLDetailsElement;
+		expect(more.open).toBe(false);
+
+		await type(win, field(host, "Question"), "犬");
+		await type(win, field(host, "Answer"), "dog | hound");
+		await type(win, field(host, "Folder"), "Japanese::Animals");
+		await type(win, field(host, "Labels"), "N5");
+		await click(button(host, "Add card"));
 		const rows = [...host.querySelectorAll(".card-list .text-row")];
 		expect(rows).toHaveLength(1);
 		expect(rows[0].textContent).toContain("犬");
 		expect(rows[0].textContent).toContain("dog | hound");
 		expect(rows[0].textContent).toContain("Japanese › Animals");
 		expect(rows[0].textContent).toContain("#n5");
-		const decks = [...host.querySelectorAll(".deck-pick")].map((el) => el.textContent);
-		expect(decks).toEqual(["All cards1", "Japanese1", "Animals1"]);
+		const folders = [...host.querySelectorAll(".deck-pick")].map((el) => el.textContent);
+		expect(folders).toEqual(["All my cards1", "Japanese1", "Animals1"]);
 	});
 });
 
-test("a card with no back is a front-only card, and the same card is not added twice", async () => {
+test("Edition: a card with no answer, and the same card twice", async () => {
 	await withCards(async (host, win) => {
-		await type(win, field(host, "Front"), "猫");
-		await act(async () => button(host, "Add card").click());
-		expect(host.querySelector(".card-list")?.textContent).toContain("Front only");
-		await type(win, field(host, "Front"), "猫");
-		await act(async () => button(host, "Add card").click());
+		await mode(host, "Edition");
+		await type(win, field(host, "Question"), "猫");
+		await click(button(host, "Add card"));
+		expect(host.querySelector(".card-list")?.textContent).toContain("No answer needed");
+		await type(win, field(host, "Question"), "猫");
+		await click(button(host, "Add card"));
 		expect(host.querySelectorAll(".card-list .text-row")).toHaveLength(1);
-		expect(host.textContent).toContain("You already have that card.");
+		expect(text(host)).toContain("You already have that card.");
 	});
 });
 
-test("editing changes the card, and deleting asks first", async () => {
+test("Edition: editing changes the card, and deleting asks first", async () => {
 	await withCards(async (host, win) => {
-		await type(win, field(host, "Front"), "犬");
-		await type(win, field(host, "Back"), "dog");
-		await act(async () => button(host, "Add card").click());
-		await act(async () => button(host, "Edit").click());
-		expect(host.textContent).toContain("Edit the card");
-		await type(win, field(host, "Back"), "dog | puppy");
-		await act(async () => button(host, "Save changes").click());
+		await mode(host, "Edition");
+		await type(win, field(host, "Question"), "犬");
+		await type(win, field(host, "Answer"), "dog");
+		await click(button(host, "Add card"));
+		await click(host.querySelector(".card-list [aria-label^='Edit']"));
+		expect(text(host)).toContain("Edit the card");
+		await type(win, field(host, "Answer"), "dog | puppy");
+		await click(button(host, "Save changes"));
 		expect(host.querySelector(".card-list")?.textContent).toContain("dog | puppy");
-		await act(async () => button(host, "Delete").click());
-		expect(host.textContent).toContain("Delete this card?");
-		await act(async () => button(host, "Keep it").click());
+		await click(host.querySelector(".card-list [aria-label^='Delete']"));
+		expect(text(host)).toContain("Delete this card?");
+		await click(button(host, "Keep it"));
 		expect(host.querySelectorAll(".card-list .text-row")).toHaveLength(1);
-		await act(async () => button(host, "Delete").click());
-		await act(async () => button(host, "Delete it").click());
+		await click(host.querySelector(".card-list [aria-label^='Delete']"));
+		await click(button(host, "Delete it"));
 		expect(host.querySelectorAll(".card-list .text-row")).toHaveLength(0);
 	});
 });
 
-test("row actions name the card they act on, so they stay clear when shown as icons", async () => {
+test("Edition: an empty question cannot be added", async () => {
 	await withCards(async (host, win) => {
-		await type(win, field(host, "Front"), "犬");
-		await act(async () => button(host, "Add card").click());
-		const row = host.querySelector(".card-list .text-row") as HTMLElement;
-		const labels = [...row.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
-		expect(labels).toEqual(["Edit the card 犬", "Delete the card 犬"]);
-		expect(row.querySelectorAll(".icon-action svg")).toHaveLength(2);
-		const deck = host.querySelector(".deck-line .icon-action");
-		expect(deck).toBeNull(); // no deck yet: the card has none
-	});
-});
-
-test("an empty front is refused with a reason", async () => {
-	await withCards(async (host, win) => {
-		await type(win, field(host, "Front"), " ");
+		await mode(host, "Edition");
+		await type(win, field(host, "Question"), " ");
 		expect(button(host, "Add card").disabled).toBe(true);
 	});
 });
 
-test("the example cards are offered first, added once, and open as decks", async () => {
-	await withCards(async (host) => {
-		expect(host.textContent).toContain("Add 65 example cards");
-		await act(async () => button(host, "Add the example cards").click());
-		const decks = [...host.querySelectorAll(".deck-pick")].map((el) => el.textContent);
-		expect(decks).toEqual([
-			"All cards65",
+test("Edition: row actions name the card they act on, so they stay clear as icons", async () => {
+	await withCards(async (host, win) => {
+		await mode(host, "Edition");
+		await type(win, field(host, "Question"), "犬");
+		await click(button(host, "Add card"));
+		const row = host.querySelector(".card-list .text-row") as HTMLElement;
+		const labels = [...row.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+		expect(labels).toEqual(["Edit the card 犬", "Delete the card 犬"]);
+		expect(row.querySelectorAll(".icon-action svg")).toHaveLength(2);
+	});
+});
+
+test("Edition: many at once, from the examples or a pasted list, with the lines that could not be read", async () => {
+	await withCards(async (host, win) => {
+		await mode(host, "Edition");
+		await click(button(host, "Try the example cards"));
+		expect([...host.querySelectorAll(".deck-pick")].map((el) => el.textContent)).toEqual([
+			"All my cards65",
 			"Examples65",
-			"Front only5",
 			"Hiragana words20",
 			"Kanji words20",
 			"Katakana words20",
+			"No answer5",
 		]);
-		await act(async () => button(host, "Add the example cards").click());
-		expect(host.textContent).toContain("You already have the example cards.");
-		expect(host.querySelector(".deck-pick")?.textContent).toBe("All cards65");
-	});
-});
+		await click(button(host, "Try the example cards"));
+		expect(text(host)).toContain("You already have the example cards.");
+		expect(host.querySelector(".deck-pick")?.textContent).toBe("All my cards65");
 
-test("pasted cards are added and the lines that could not be read are listed", async () => {
-	await withCards(async (host, win) => {
-		const area = host.querySelector<HTMLTextAreaElement>("textarea") as HTMLTextAreaElement;
-		const setter = Object.getOwnPropertyDescriptor(
-			win.HTMLTextAreaElement.prototype,
-			"value",
-		)?.set;
-		await act(async () => {
-			setter?.call(area, "#deck: Food\nすし::sushi\n::broken\nごはん::rice|meal");
-			area.dispatchEvent(new win.Event("input", { bubbles: true }) as unknown as Event);
-		});
-		await act(async () => button(host, "Add pasted cards").click());
+		const area = host.querySelector("textarea") as HTMLTextAreaElement;
+		await type(win, area, "#deck: Food\nすし::sushi\n::broken\nごはん::rice|meal");
+		await click(button(host, "Add pasted cards"));
 		expect(host.querySelector(".import-outcome")?.textContent).toBe("2 added, 0 already there");
 		expect(host.querySelector(".import-issues")?.textContent).toBe(
-			"Line 3: The front is empty.",
+			"Line 3: The question is empty.",
 		);
-		expect(host.querySelectorAll(".card-list .text-row")).toHaveLength(2);
-		expect(host.querySelector(".card-list")?.textContent).toContain("rice | meal");
+		expect(host.querySelector(".deck-pick")?.textContent).toBe("All my cards67");
 	});
 });
 
-test("the page explains how to write a card file", async () => {
+test("Edition: the file format is explained, behind a plain label", async () => {
 	await withCards(async (host) => {
-		const help = host.querySelector(".card-format");
-		expect(help?.textContent).toContain("separated by a bar");
-		expect(help?.textContent).toContain("#deck: Japanese::Food");
-		expect(help?.querySelector("pre")?.textContent).toContain("ごはん::rice|meal");
+		await mode(host, "Edition");
+		const help = host.querySelector(".card-format") as HTMLDetailsElement;
+		expect(help.open).toBe(false);
+		expect(help.querySelector("summary")?.textContent).toBe("Show me the file format");
+		expect(help.textContent).toContain("separated by a bar");
+		expect(help.textContent).toContain("#deck: Japanese::Food");
+		expect(help.querySelector("pre")?.textContent).toContain("ごはん::rice|meal");
 	});
 });
 
-test("Delete all cards asks first, then empties the library", async () => {
+test("Edition: Delete all cards asks first, then empties the library", async () => {
 	await withCards(async (host) => {
-		await act(async () => button(host, "Add the example cards").click());
-		await act(async () => button(host, "Delete all cards").click());
-		expect(host.textContent).toContain("Delete all 65 cards?");
-		await act(async () => button(host, "Keep them").click());
-		expect(host.querySelector(".deck-pick")?.textContent).toBe("All cards65");
-		await act(async () => button(host, "Delete all cards").click());
-		await act(async () => button(host, "Delete them all").click());
-		expect(host.querySelector(".deck-pick")?.textContent).toBe("All cards0");
-		expect(host.textContent).toContain("No cards here yet.");
-		expect(host.textContent).toContain("Add 65 example cards");
+		await mode(host, "Edition");
+		await click(button(host, "Try the example cards"));
+		await click(button(host, "Delete all cards"));
+		expect(text(host)).toContain("Delete all 65 cards?");
+		await click(button(host, "Keep them"));
+		expect(host.querySelector(".deck-pick")?.textContent).toBe("All my cards65");
+		await click(button(host, "Delete all cards"));
+		await click(button(host, "Delete them all"));
+		expect(host.querySelector(".deck-pick")?.textContent).toBe("All my cards0");
+		expect(text(host)).toContain("No cards here yet.");
+	});
+});
+
+test("none of the technical words is used as a label on the main screens", async () => {
+	const banned = /\b(front|back|deck|decks|tags|json|import)\b/i;
+	const labels = (host: HTMLElement) =>
+		[
+			...host.querySelectorAll(
+				"main label, main button, main h1, main h2, main h3, main summary, main legend, main option, main .eyebrow, header .header-section-label",
+			),
+		]
+			// The file-format help is allowed to name the file keywords.
+			.filter((el) => !el.closest(".card-format-body"))
+			.map((el) => el.textContent ?? "");
+	await withCards(async (host) => {
+		await withExamples(host);
+		for (const name of ["Presentation", "Revise", "Edition"]) {
+			await mode(host, name);
+			for (const label of labels(host))
+				expect(label, `${name}: ${label}`).not.toMatch(banned);
+		}
+		// Also with the optional parts open.
+		await act(async () => {
+			for (const d of host.querySelectorAll("details")) (d as HTMLDetailsElement).open = true;
+		});
+		for (const label of labels(host)) expect(label, label).not.toMatch(banned);
 	});
 });

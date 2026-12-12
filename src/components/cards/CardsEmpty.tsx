@@ -1,0 +1,46 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { EXAMPLE_CARDS } from "@/lib/cards/examples";
+import { importCardText } from "@/lib/cards/importFile";
+import type { CardLibrary } from "@/lib/cards/library";
+
+type Props = {
+	library: CardLibrary;
+	onAddOwn: () => void;
+	onChanged: () => void;
+	notify: (message: string, tone?: "success" | "error") => void;
+};
+
+/** What the Cards page shows before there is a card: a friendly nudge, with the examples first. */
+export default function CardsEmpty({ library, onAddOwn, onChanged, notify }: Props) {
+	const { t } = useLanguage();
+	const [busy, setBusy] = useState(false);
+	return (
+		<section className="cards-empty" aria-labelledby="cards-empty-title">
+			<h2 id="cards-empty-title">{t("cards.empty.title")}</h2>
+			<p>{t("cards.empty.text")}</p>
+			<div className="text-actions">
+				<Button
+					type="button"
+					variant="default"
+					disabled={busy}
+					onClick={() => {
+						setBusy(true);
+						void importCardText(library, "examples", EXAMPLE_CARDS)
+							.then((item) => {
+								notify(t("cards.import.examplesAdded", { count: item.added }));
+								onChanged();
+							})
+							.finally(() => setBusy(false));
+					}}
+				>
+					{t("cards.empty.examples")}
+				</Button>
+				<Button type="button" variant="outline" onClick={onAddOwn}>
+					{t("cards.empty.add")}
+				</Button>
+			</div>
+		</section>
+	);
+}

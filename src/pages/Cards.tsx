@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import CardForm from "@/components/cards/CardForm";
 import CardImport from "@/components/cards/CardImport";
 import CardList from "@/components/cards/CardList";
+import CardPresenter from "@/components/cards/CardPresenter";
 import CardReview from "@/components/cards/CardReview";
+import CardsEmpty from "@/components/cards/CardsEmpty";
 import DeckList from "@/components/cards/DeckList";
+import FolderSelect from "@/components/cards/FolderSelect";
 import Header from "@/components/Header";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import StartActions from "@/components/StartActions";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
 import { useCardServices } from "@/hooks/useCardServices";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -20,19 +25,30 @@ import {
 } from "@/lib/cards/library";
 import { recordHistory, usePreference } from "@/lib/preferences";
 
-/** Your own cards: decks, adding and editing cards, and (soon) reviewing them. */
+type Mode = "revise" | "present" | "edit";
+
+/**
+ * Your own cards, in three modes: Revise (a session), Presentation (read-only, one card at a
+ * time) and Edition (add, edit, delete, folders, many at once). Opens on Presentation, or
+ * straight into a revision session when the Text page's "Revise your cards" sent us here.
+ */
 export default function CardsPage() {
 	const { language, t } = useLanguage();
+	const navigate = useNavigate();
+	const location = useLocation();
 	const services = useCardServices();
 	const { toast, show } = useToast();
 	const library = services.state === "ready" ? services.library : null;
+	const startsRevising = (location.state as { start?: string } | null)?.start === "revise";
+	const [mode, setMode] = useState<Mode>(startsRevising ? "revise" : "present");
+	const [reviewing, setReviewing] = useState(startsRevising);
 	const [cards, setCards] = useState<CardRecord[]>([]);
 	const [decks, setDecks] = useState<DeckSummary[]>([]);
 	const [usage, setUsage] = useState<CardUsage>({ count: 0, bytes: 0 });
+	const [loaded, setLoaded] = useState(false);
 	const [selected, setSelected] = useState<readonly string[] | null>(null);
 	const [editing, setEditing] = useState<CardRecord | null>(null);
 	const [version, setVersion] = useState(0);
-	const [reviewing, setReviewing] = useState(false);
 	const [deletingAll, setDeletingAll] = useState(false);
 	const [recording] = usePreference(recordHistory);
 	const changed = useCallback(() => setVersion((n) => n + 1), []);
@@ -47,6 +63,7 @@ export default function CardsPage() {
 				setCards(list);
 				setDecks(deckList);
 				setUsage(use);
+				setLoaded(true);
 			},
 		);
 		return () => {
@@ -63,16 +80,42 @@ export default function CardsPage() {
 		});
 	}, [cards, selected]);
 	const deckNames = useMemo(() => decks.map((deck) => deckKey(deck.path)), [decks]);
+	const number = (n: number) => n.toLocaleString(language);
+	const ready = (count: number) =>
+		count === 1
+			? t("cards.revise.readyOne")
+			: t("cards.revise.ready", { count: number(count) });
+
+	const startRevising = () => {
+		setMode("revise");
+		setReviewing(true);
+		setEditing(null);
+	};
+	const switchTo = (next: Mode) => {
+		setMode(next);
+		setReviewing(false);
+		setEditing(null);
+	};
 
 	return (
-		<div className="app-shell settings-shell">
+		<div className="app-shell settings-shell friendly">
 			<Header mode="cards" />
 			<main className="settings-main text-main cards-main">
-				<div className="settings-intro">
-					<p className="eyebrow">{t("cards.eyebrow")}</p>
-					<h1>{t("cards.title")}</h1>
-					<p>{t("cards.intro")}</p>
-				</div>
+				{!reviewing && (
+					<StartActions
+						cardCount={loaded ? cards.length : null}
+						onRevise={startRevising}
+						onType={() => navigate("/text")}
+					/>
+				)}
+
+				{!reviewing && (
+					<div className="settings-intro">
+						<p className="eyebrow">{t("cards.eyebrow")}</p>
+						<h1>{t("cards.title")}</h1>
+						<p>{t("cards.intro")}</p>
+					</div>
+				)}
 
 				{services.state === "loading" && <p className="text-hint">{t("cards.loading")}</p>}
 				{services.state === "unavailable" && (
@@ -82,140 +125,195 @@ export default function CardsPage() {
 					</output>
 				)}
 
-				{library && reviewing && (
-					<CardReview
-						cards={visible}
-						library={library}
-						recording={recording}
-						onExit={() => {
-							setReviewing(false);
-							changed();
-						}}
-					/>
-				)}
-
-				{library && !reviewing && (
+				{library && (
 					<>
+						<SegmentedControl
+							className="cards-modes"
+							legendClassName="sr-only"
+							legend={t("cards.mode.label")}
+							value={mode}
+							onChange={switchTo}
+							options={[
+								{ value: "revise", label: t("cards.mode.revise") },
+								{ value: "present", label: t("cards.mode.present") },
+								{ value: "edit", label: t("cards.mode.edit") },
+							]}
+						/>
+
+						{mode !== "edit" && loaded && cards.length === 0 && (
+							<CardsEmpty
+								library={library}
+								onAddOwn={() => switchTo("edit")}
+								onChanged={changed}
+								notify={show}
+							/>
+						)}
+
+						{mode === "present" && cards.length > 0 && (
+							<>
+								<FolderSelect
+									decks={decks}
+									total={cards.length}
+									selected={selected}
+									onSelect={setSelected}
+								/>
+								<CardPresenter
+									key={selected ? deckKey(selected) : ""}
+									cards={visible}
+								/>
+							</>
+						)}
+
+						{mode === "revise" && cards.length > 0 && !reviewing && (
+							<section className="revise-prep" aria-labelledby="cards-revise">
+								<h2 id="cards-revise">{ready(visible.length)}</h2>
+								<p className="text-hint">{t("cards.revise.intro")}</p>
+								<FolderSelect
+									decks={decks}
+									total={cards.length}
+									selected={selected}
+									onSelect={setSelected}
+								/>
+								<div className="text-actions">
+									<Button
+										type="button"
+										variant="default"
+										className="revise-start"
+										disabled={visible.length === 0}
+										onClick={() => setReviewing(true)}
+									>
+										{t("cards.review.start")}
+									</Button>
+								</div>
+							</section>
+						)}
+
+						{mode === "revise" && reviewing && loaded && cards.length > 0 && (
+							<CardReview
+								cards={visible}
+								library={library}
+								recording={recording}
+								onExit={() => {
+									setReviewing(false);
+									setMode("present");
+									changed();
+								}}
+							/>
+						)}
+
+						{mode === "edit" && (
+							<>
+								<section className="text-section" aria-labelledby="cards-add">
+									<h2 id="cards-add">
+										{t(editing ? "cards.form.editTitle" : "cards.form.title")}
+									</h2>
+									<CardForm
+										// A new form for each card being edited, so its fields start from that card.
+										key={editing?.id ?? "new"}
+										library={library}
+										deckNames={deckNames}
+										defaultDeck={selected ? deckKey(selected) : ""}
+										editing={editing}
+										onDone={() => {
+											setEditing(null);
+											changed();
+										}}
+										notify={show}
+									/>
+								</section>
+
+								<CardImport library={library} onChanged={changed} notify={show} />
+
+								<section className="text-section" aria-labelledby="cards-decks">
+									<h2 id="cards-decks">{t("cards.decks.title")}</h2>
+									{decks.length === 0 ? (
+										<p className="text-hint">{t("cards.decks.empty")}</p>
+									) : null}
+									<DeckList
+										decks={decks}
+										total={cards.length}
+										selected={selected}
+										onSelect={setSelected}
+										onDelete={(path) => {
+											void library.removeDeck(path).then((count) => {
+												show(t("cards.decks.deleted", { count }));
+												if (
+													selected &&
+													deckKey(selected).startsWith(deckKey(path))
+												)
+													setSelected(null);
+												changed();
+											});
+										}}
+									/>
+								</section>
+
+								<section className="text-section" aria-labelledby="cards-list">
+									<h2 id="cards-list">
+										{selected ? selected.join(" › ") : t("cards.decks.all")}
+										<span className="deck-count"> {visible.length}</span>
+									</h2>
+									<CardList
+										cards={visible}
+										library={library}
+										onEdit={(card) => setEditing(card)}
+										onChanged={changed}
+									/>
+									{cards.length > 0 &&
+										(deletingAll ? (
+											<div className="text-actions">
+												<span className="text-ask">
+													{t("cards.all.ask", { count: cards.length })}
+												</span>
+												<Button
+													type="button"
+													size="sm"
+													variant="default"
+													onClick={() => {
+														void library.removeAll().then(() => {
+															setDeletingAll(false);
+															setSelected(null);
+															show(t("cards.all.done"));
+															changed();
+														});
+													}}
+												>
+													{t("cards.all.yes")}
+												</Button>
+												<Button
+													type="button"
+													size="sm"
+													variant="outline"
+													onClick={() => setDeletingAll(false)}
+												>
+													{t("cards.all.no")}
+												</Button>
+											</div>
+										) : (
+											<div className="text-actions">
+												<Button
+													type="button"
+													size="sm"
+													variant="outline"
+													onClick={() => setDeletingAll(true)}
+												>
+													{t("cards.all.delete")}
+												</Button>
+											</div>
+										))}
+									<p className="text-hint">
+										{t("cards.usage", {
+											count: usage.count.toLocaleString(language),
+											maxCount: MAX_LIBRARY_CARDS.toLocaleString(language),
+										})}
+									</p>
+								</section>
+							</>
+						)}
+
 						{services.state === "ready" && !services.persistent && (
 							<p className="text-note">{t("cards.browser")}</p>
 						)}
-
-						<section className="text-section" aria-labelledby="cards-add">
-							<h2 id="cards-add">
-								{t(editing ? "cards.form.editTitle" : "cards.form.title")}
-							</h2>
-							<CardForm
-								// A new form for each card being edited, so its fields start from that card.
-								key={editing?.id ?? "new"}
-								library={library}
-								deckNames={deckNames}
-								defaultDeck={selected ? deckKey(selected) : ""}
-								editing={editing}
-								onDone={() => {
-									setEditing(null);
-									changed();
-								}}
-								notify={show}
-							/>
-						</section>
-
-						<CardImport
-							library={library}
-							empty={cards.length === 0}
-							onChanged={changed}
-							notify={show}
-						/>
-
-						<section className="text-section" aria-labelledby="cards-decks">
-							<h2 id="cards-decks">{t("cards.decks.title")}</h2>
-							{decks.length === 0 ? (
-								<p className="text-hint">{t("cards.decks.empty")}</p>
-							) : null}
-							<DeckList
-								decks={decks}
-								total={cards.length}
-								selected={selected}
-								onSelect={setSelected}
-								onDelete={(path) => {
-									void library.removeDeck(path).then((count) => {
-										show(t("cards.decks.deleted", { count }));
-										if (selected && deckKey(selected).startsWith(deckKey(path)))
-											setSelected(null);
-										changed();
-									});
-								}}
-							/>
-						</section>
-
-						<section className="text-section" aria-labelledby="cards-list">
-							<h2 id="cards-list">
-								{selected ? selected.join(" › ") : t("cards.decks.all")}
-								<span className="deck-count"> {visible.length}</span>
-							</h2>
-							{visible.length > 0 && (
-								<Button
-									type="button"
-									variant="default"
-									onClick={() => setReviewing(true)}
-								>
-									{t("cards.review.start")}
-								</Button>
-							)}
-							<CardList
-								cards={visible}
-								library={library}
-								onEdit={(card) => setEditing(card)}
-								onChanged={changed}
-							/>
-							{cards.length > 0 &&
-								(deletingAll ? (
-									<div className="text-actions">
-										<span className="text-ask">
-											{t("cards.all.ask", { count: cards.length })}
-										</span>
-										<Button
-											type="button"
-											size="sm"
-											variant="default"
-											onClick={() => {
-												void library.removeAll().then(() => {
-													setDeletingAll(false);
-													setSelected(null);
-													show(t("cards.all.done"));
-													changed();
-												});
-											}}
-										>
-											{t("cards.all.yes")}
-										</Button>
-										<Button
-											type="button"
-											size="sm"
-											variant="outline"
-											onClick={() => setDeletingAll(false)}
-										>
-											{t("cards.all.no")}
-										</Button>
-									</div>
-								) : (
-									<div className="text-actions">
-										<Button
-											type="button"
-											size="sm"
-											variant="outline"
-											onClick={() => setDeletingAll(true)}
-										>
-											{t("cards.all.delete")}
-										</Button>
-									</div>
-								))}
-							<p className="text-hint">
-								{t("cards.usage", {
-									count: usage.count.toLocaleString(language),
-									maxCount: MAX_LIBRARY_CARDS.toLocaleString(language),
-								})}
-							</p>
-						</section>
 					</>
 				)}
 			</main>

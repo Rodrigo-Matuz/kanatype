@@ -103,45 +103,57 @@ export default function CardForm({
 			<p className="text-hint" id={`${id}-answers-help`}>
 				{t("cards.form.answersHelp")}
 			</p>
-			<div className="card-form-row">
-				<div>
-					<label className="text-label" htmlFor={`${id}-deck`}>
-						{t("cards.form.deck")}
-					</label>
-					<input
-						id={`${id}-deck`}
-						className="text-input"
-						value={deck}
-						list={`${id}-decks`}
-						onChange={(event) => setDeck(event.target.value)}
-						autoComplete="off"
-						aria-describedby={`${id}-deck-help`}
-						placeholder={t("cards.form.deckPlaceholder")}
-					/>
-					<datalist id={`${id}-decks`}>
-						{deckNames.map((name) => (
-							<option key={name} value={name} />
-						))}
-					</datalist>
+			<details
+				className="form-more"
+				open={
+					editing !== null && (editing.deck.length > 0 || editing.tags.length > 0)
+						? true
+						: undefined
+				}
+			>
+				<summary>{t("cards.form.more")}</summary>
+				<div className="form-more-body">
+					<div className="card-form-row">
+						<div>
+							<label className="text-label" htmlFor={`${id}-deck`}>
+								{t("cards.form.deck")}
+							</label>
+							<input
+								id={`${id}-deck`}
+								className="text-input"
+								value={deck}
+								list={`${id}-decks`}
+								onChange={(event) => setDeck(event.target.value)}
+								autoComplete="off"
+								aria-describedby={`${id}-deck-help`}
+								placeholder={t("cards.form.deckPlaceholder")}
+							/>
+							<datalist id={`${id}-decks`}>
+								{deckNames.map((name) => (
+									<option key={name} value={name} />
+								))}
+							</datalist>
+						</div>
+						<div>
+							<label className="text-label" htmlFor={`${id}-tags`}>
+								{t("cards.form.tags")}
+							</label>
+							<input
+								id={`${id}-tags`}
+								className="text-input"
+								value={tags}
+								onChange={(event) => setTags(event.target.value)}
+								autoComplete="off"
+								aria-describedby={`${id}-deck-help`}
+								placeholder={t("cards.form.tagsPlaceholder")}
+							/>
+						</div>
+					</div>
+					<p className="text-hint" id={`${id}-deck-help`}>
+						{t("cards.form.deckHelp")}
+					</p>
 				</div>
-				<div>
-					<label className="text-label" htmlFor={`${id}-tags`}>
-						{t("cards.form.tags")}
-					</label>
-					<input
-						id={`${id}-tags`}
-						className="text-input"
-						value={tags}
-						onChange={(event) => setTags(event.target.value)}
-						autoComplete="off"
-						aria-describedby={`${id}-deck-help`}
-						placeholder={t("cards.form.tagsPlaceholder")}
-					/>
-				</div>
-			</div>
-			<p className="text-hint" id={`${id}-deck-help`}>
-				{t("cards.form.deckHelp")}
-			</p>
+			</details>
 			<div className="text-actions">
 				<Button type="submit" variant="default" disabled={busy || front.trim() === ""}>
 					{t(editing ? "cards.form.save" : "cards.form.add")}

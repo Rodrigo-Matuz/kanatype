@@ -108,7 +108,7 @@ test("a typed answer is checked, shown with the back, and the session ends with 
 		await click(button(host, "Check"));
 		expect(host.textContent).toContain("Correct.");
 		expect(host.textContent).toContain("Score 100%");
-		expect(host.textContent).toContain("The back: dog");
+		expect(host.textContent).toContain("Answer: dog");
 		await click(button(host, "Next card"));
 		expect(host.textContent).toContain("Card 2 of 2");
 		await type(win, input(host), "banana");
@@ -180,7 +180,7 @@ test("how well a card is known is saved only when history is recorded", async ()
 test("a deck with no cards says so instead of asking nothing", async () => {
 	const lib = createMemoryCardLibrary();
 	await withReview(lib, false, async (host) => {
-		expect(host.textContent).toContain("There are no cards to review.");
+		expect(host.textContent).toContain("There are no cards to revise.");
 	});
 });
 

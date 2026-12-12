@@ -142,7 +142,7 @@ export default function TextPage() {
 	};
 
 	return (
-		<div className="app-shell settings-shell">
+		<div className="app-shell settings-shell friendly">
 			<Header mode="text" />
 			<main className="settings-main text-main">
 				<div className="settings-intro">
