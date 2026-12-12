@@ -7,6 +7,7 @@ import { Toast, useToast } from "@/components/ui/toast";
 import { getDataByTypes } from "@/data";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { curriculumKanji } from "@/data/practice-pool";
+import { useElementWidth } from "@/hooks/useElementWidth";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Language } from "@/i18n/translation";
 import { copyText } from "@/lib/clipboard";
@@ -16,6 +17,9 @@ import { referenceCopyAll, usePreference } from "@/lib/preferences";
 import { promptText } from "@/lib/prompt";
 import { copyTextFor } from "@/lib/reference/copyText";
 import type { JapaneseItem, KanaItem } from "@/types";
+
+/** The page width from which two kana rows fit side by side (two rows of five 72px tiles and the gaps). */
+const TWO_COLUMN_MIN_WIDTH = 900;
 
 const allItems: JapaneseItem[] = [...getDataByTypes(["hiragana", "katakana"]), ...curriculumKanji];
 
@@ -51,6 +55,9 @@ export default function TablePage() {
 	const [visibleKanji, setVisibleKanji] = useState(120);
 	const searchInputRef = useRef<HTMLInputElement>(null);
 	const { toast, show } = useToast();
+	const [sectionsRef, sectionsWidth] = useElementWidth<HTMLDivElement>();
+	// Two consonant rows per line once they fit side by side; one per line otherwise.
+	const kanaColumns = sectionsWidth >= TWO_COLUMN_MIN_WIDTH ? 2 : 1;
 	const [copyAll, setCopyAll] = usePreference(referenceCopyAll);
 
 	async function copyCharacter(character: string, item: JapaneseItem) {
@@ -146,17 +153,19 @@ export default function TablePage() {
 						</p>
 					</div>
 				</div>
-				<div className="reference-sections">
+				<div className="reference-sections" ref={sectionsRef}>
 					<CharacterSection
 						title={t("reference.section.hiragana")}
 						items={hiraganaItems}
 						table={search.trim() ? undefined : "hiragana"}
+						columns={kanaColumns}
 						onCopy={copyCharacter}
 					/>
 					<CharacterSection
 						title={t("reference.section.katakana")}
 						items={katakanaItems}
 						table={search.trim() ? undefined : "katakana"}
+						columns={kanaColumns}
 						onCopy={copyCharacter}
 					/>
 					<CharacterSection

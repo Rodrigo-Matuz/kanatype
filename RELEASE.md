@@ -17,6 +17,7 @@
 
 ## Changed
 
+- **The reference page uses wide screens.** It is wider, and when there is room the kana table shows two consonant rows side by side (a i u e o beside ka ki ku ke ko, ya yu yo beside the small ゃ ゅ ょ っ). On narrow screens it stays one row per line. The page is about a third shorter on a large monitor.
 - **A redesigned Settings page.** Settings are now grouped (General, Practice, Your data, Desktop app, About) under numbered headings, with a section list beside them on wide screens and related options kept together.
 - **Roomier kanji on the reference page.** Kanji now show 8 per row on a computer and 4 on a phone, every row grows to fit its tallest card, and each card shows all its readings and meanings.
 - **The kana table is laid out by consonant.** Each consonant stays on one line (ta chi tsu te to), with empty spaces where a line has fewer characters, so ya yu yo, the small ゃ ゅ ょ っ and wa wo n always sit in the same place. Searching still shows a plain list.

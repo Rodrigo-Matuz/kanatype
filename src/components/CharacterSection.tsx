@@ -1,7 +1,7 @@
 import { CharacterCard } from "@/components/CharacterCard";
 import { SectionHeader } from "@/components/SectionHeader";
 import { promptText } from "@/lib/prompt";
-import { kanaRows } from "@/lib/reference/kanaLayout";
+import { type KanaCell, kanaLines } from "@/lib/reference/kanaLayout";
 import type { JapaneseItem, KanaItem } from "@/types";
 
 type Props = {
@@ -13,6 +13,8 @@ type Props = {
 	onCopy?: (character: string, item: JapaneseItem) => void;
 	/** Lay a full kana set out as the table (one consonant per line, with empty cells). */
 	table?: "hiragana" | "katakana";
+	/** With a table: how many consonant rows sit side by side on a line (2 when there is room). */
+	columns?: 1 | 2;
 };
 
 /**
@@ -25,33 +27,45 @@ type Props = {
  * - Compact tiles: as many columns as fit (5 on a phone, more on wider screens)
  * - Generates stable React keys for each card
  */
-export function CharacterSection({ title, items, onCopy, table }: Props) {
+/** A row's identity: its first character (rows never share one). */
+function rowKey(row: KanaCell[]): string {
+	const first = row.find(Boolean);
+	return first ? promptText(first) : "empty";
+}
+
+export function CharacterSection({ title, items, onCopy, table, columns = 1 }: Props) {
 	if (items.length === 0) return null;
 
 	if (table) {
-		const rows = kanaRows(items as KanaItem[], table);
+		const lines = kanaLines(items as KanaItem[], table, columns);
 		return (
 			<section>
 				<SectionHeader title={title} />
-				<div className="character-grid kana-grid">
-					{rows.flatMap((row, rowIndex) =>
-						row.map((cell, column) =>
-							cell ? (
-								<CharacterCard
-									key={`${table}-${promptText(cell)}`}
-									item={cell}
-									onCopy={onCopy}
-								/>
-							) : (
-								<span
-									// biome-ignore lint/suspicious/noArrayIndexKey: empty cells have no identity
-									key={`gap-${rowIndex}-${column}`}
-									className="character-gap"
-									aria-hidden="true"
-								/>
-							),
-						),
-					)}
+				<div className="kana-grid" data-columns={columns}>
+					{lines.map((line) => (
+						<div className="kana-line" key={`${table}-${line.map(rowKey).join("|")}`}>
+							{line.map((row) => (
+								<div className="kana-row" key={rowKey(row)}>
+									{row.map((cell, column) =>
+										cell ? (
+											<CharacterCard
+												key={`${table}-${promptText(cell)}`}
+												item={cell}
+												onCopy={onCopy}
+											/>
+										) : (
+											<span
+												// biome-ignore lint/suspicious/noArrayIndexKey: empty cells have no identity
+												key={`gap-${column}`}
+												className="character-gap"
+												aria-hidden="true"
+											/>
+										),
+									)}
+								</div>
+							))}
+						</div>
+					))}
 				</div>
 			</section>
 		);
