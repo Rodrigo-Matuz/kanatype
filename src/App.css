@@ -402,6 +402,13 @@
   .character-card-glyph[data-long] { font-size: 26px; }
   .character-card-reading, .character-card-meaning { font-size: 11px; }
 }
+/* Kanji: 4 per row on phones, 8 on wider screens. Every tile in a row grows to the tallest one,
+   and readings and meanings are written out in full (no clamping). */
+.kanji-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.character-card[data-type="kanji"] :is(.character-card-reading, .character-card-meaning) { display: block; overflow: visible; }
+@media (min-width: 761px) {
+  .kanji-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
 /* The kana table: five columns, so one consonant stays on one line; empty cells keep the gaps. */
 .kana-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .character-gap { min-height: 72px; }

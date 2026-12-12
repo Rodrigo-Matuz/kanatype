@@ -15,6 +15,7 @@
 
 ## Changed
 
+- **Roomier kanji on the reference page.** Kanji now show 8 per row on a computer and 4 on a phone, every row grows to fit its tallest card, and each card shows all its readings and meanings.
 - **The kana table is laid out by consonant.** Each consonant stays on one line (ta chi tsu te to), with empty spaces where a line has fewer characters, so ya yu yo, the small ゃ ゅ ょ っ and wa wo n always sit in the same place. Searching still shows a plain list.
 - **New app icon.** KanaType has its official logo: the rising sun with a black か, on Windows, Linux, Android and the website.
 - **The app is now called KanaType.** The name had an extra "ta" (KanataType) that was never intended. The app, its window, the Android icon label and the download file names (`KanaType_<version>_arm64.apk`) all use the new name; your progress, history and settings are kept.

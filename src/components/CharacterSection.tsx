@@ -61,7 +61,11 @@ export function CharacterSection({ title, items, onCopy, table }: Props) {
 		<section>
 			<SectionHeader title={title} />
 
-			<div className="character-grid">
+			<div
+				className={
+					items[0].type === "kanji" ? "character-grid kanji-grid" : "character-grid"
+				}
+			>
 				{items.map((item) => {
 					// Generate stable unique keys to help React reconciliation
 					const uniqueKey = `${item.type}-${promptText(item)}`;
