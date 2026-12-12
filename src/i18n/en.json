@@ -494,5 +494,7 @@
 	"settings.discordMode.title": "Show scripts and mode",
 	"settings.discordMode.description": "Adds which scripts and answer mode you are practising. When off, Discord only says \"Practising Japanese\".",
 	"settings.discordStreak.title": "Show streak",
-	"settings.discordStreak.description": "Adds how many answers in a row you got right, once it reaches 2."
+	"settings.discordStreak.description": "Adds how many answers in a row you got right, once it reaches 2.",
+	"reference.copyAll.title": "Copy the whole card",
+	"reference.copyAll.description": "Copies the level, readings and meanings with the character, for example \"N5 万 まん, マン, ten thousand\". Off copies just the character."
 }

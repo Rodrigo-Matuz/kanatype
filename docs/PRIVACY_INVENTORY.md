@@ -18,6 +18,7 @@ There are no accounts, no analytics and no tracking.
 | `kanatype-record-history` | Whether practice is recorded in the history database (absent means no; see the database section below) | `src/lib/preferences.ts` |
 | `kanatype-history-created` | Whether the history database has been created on this device (absent means no) | `src/lib/preferences.ts` |
 | `kanatype-results-streak` | Whether Results shows the daily streak (absent means no) | `src/lib/preferences.ts` |
+| `kanatype-reference-copy-all` | Whether tapping a reference card copies the whole card (absent means no) | `src/lib/preferences.ts` |
 | `kanatype-discord` | Whether the Discord status is shown (absent means yes; desktop app only) | `src/lib/preferences.ts` |
 | `kanatype-discord-mode` | Whether the Discord status names the scripts and answer mode (absent means yes) | `src/lib/preferences.ts` |
 | `kanatype-discord-streak` | Whether the Discord status shows the answers-in-a-row count (absent means no) | `src/lib/preferences.ts` |

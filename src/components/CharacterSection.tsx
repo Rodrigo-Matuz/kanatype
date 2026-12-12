@@ -10,7 +10,7 @@ type Props = {
 	/** Array of items to display in this section */
 	items: JapaneseItem[];
 	/** Called with the glyph when a card is clicked or tapped */
-	onCopy?: (character: string) => void;
+	onCopy?: (character: string, item: JapaneseItem) => void;
 	/** Lay a full kana set out as the table (one consonant per line, with empty cells). */
 	table?: "hiragana" | "katakana";
 };

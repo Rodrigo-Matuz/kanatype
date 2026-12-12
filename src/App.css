@@ -376,6 +376,9 @@
 .search-control { display: flex; align-items: center; gap: 12px; margin: 24px 0 36px; padding: 4px 14px; border: 1px solid var(--border); background: var(--card); }
 .search-control:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
 .search-control input { width: 100%; padding: 13px 0; background: transparent; outline: none; font-size: 14px; }
+.reference-option { display: flex; align-items: flex-start; gap: 14px; margin: -16px 0 32px; }
+.reference-option-title { font-size: 13px; font-weight: 700; }
+.reference-option-text { margin-top: 2px; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
 .reference-sections { display: grid; gap: 40px; }
 .character-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
 /* Tiles in a row share the tallest tile's height (grid rows stretch). Kanji tiles wrap their

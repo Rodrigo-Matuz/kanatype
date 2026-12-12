@@ -193,6 +193,14 @@ export const showStreak: Preference<boolean> = {
 	serialize: (on) => (on ? "on" : null),
 };
 
+/** Whether tapping a reference card copies the whole card (level, readings, meanings), not only the character (off by default). */
+export const referenceCopyAll: Preference<boolean> = {
+	key: "kanatype-reference-copy-all",
+	defaultValue: false,
+	parse: (raw) => raw === "on",
+	serialize: (on) => (on ? "on" : null),
+};
+
 /** Whether the Discord status is shown on the user's Discord profile (desktop only; on by default, absent means yes). */
 export const discordStatus: Preference<boolean> = {
 	key: "kanatype-discord",

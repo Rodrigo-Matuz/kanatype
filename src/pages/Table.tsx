@@ -12,7 +12,9 @@ import type { Language } from "@/i18n/translation";
 import { copyText } from "@/lib/clipboard";
 import { systemConfirmsCopy, touchFirst } from "@/lib/platform";
 import { normalizeMeaningAnswer } from "@/lib/practice";
+import { referenceCopyAll, usePreference } from "@/lib/preferences";
 import { promptText } from "@/lib/prompt";
+import { copyTextFor } from "@/lib/reference/copyText";
 import type { JapaneseItem, KanaItem } from "@/types";
 
 const allItems: JapaneseItem[] = [...getDataByTypes(["hiragana", "katakana"]), ...curriculumKanji];
@@ -49,9 +51,12 @@ export default function TablePage() {
 	const [visibleKanji, setVisibleKanji] = useState(120);
 	const searchInputRef = useRef<HTMLInputElement>(null);
 	const { toast, show } = useToast();
+	const [copyAll, setCopyAll] = usePreference(referenceCopyAll);
 
-	async function copyCharacter(character: string) {
-		const copied = await copyText(character);
+	async function copyCharacter(character: string, item: JapaneseItem) {
+		const copied = await copyText(
+			copyTextFor(item, character, getLocalizedMeanings(item, language), copyAll),
+		);
 		if (copied && systemConfirmsCopy()) return;
 		show(
 			t(copied ? "reference.copied" : "reference.copyFailed", { character }),
@@ -114,6 +119,32 @@ export default function TablePage() {
 						placeholder={t("reference.search.placeholder")}
 						spellCheck={false}
 					/>
+				</div>
+				<div className="reference-option">
+					<button
+						type="button"
+						role="switch"
+						className="setting-switch"
+						aria-checked={copyAll}
+						aria-labelledby="copy-all-title"
+						aria-describedby="copy-all-text"
+						onClick={() => setCopyAll(!copyAll)}
+					>
+						<span className="setting-switch-track" aria-hidden="true">
+							<span className="setting-switch-thumb" />
+						</span>
+						<span aria-hidden="true">
+							{t(copyAll ? "settings.on" : "settings.off")}
+						</span>
+					</button>
+					<div>
+						<p id="copy-all-title" className="reference-option-title">
+							{t("reference.copyAll.title")}
+						</p>
+						<p id="copy-all-text" className="reference-option-text">
+							{t("reference.copyAll.description")}
+						</p>
+					</div>
 				</div>
 				<div className="reference-sections">
 					<CharacterSection

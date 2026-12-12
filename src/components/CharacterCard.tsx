@@ -4,7 +4,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { promptText } from "@/lib/prompt";
 import type { JapaneseItem } from "@/types";
 
-type Props = { item: JapaneseItem; onCopy?: (character: string) => void };
+type Props = { item: JapaneseItem; onCopy?: (character: string, item: JapaneseItem) => void };
 
 /** How long a tapped card flashes red. */
 const FLASH_MS = 450;
@@ -42,7 +42,7 @@ export function CharacterCard({ item, onCopy }: Props) {
 			aria-label={`${character}, ${details}. ${t("reference.copyHint")}`}
 			onClick={() => {
 				setFlash((count) => count + 1);
-				onCopy?.(character);
+				onCopy?.(character, item);
 			}}
 		>
 			{level && (
