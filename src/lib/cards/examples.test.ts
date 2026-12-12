@@ -96,3 +96,24 @@ test("a file that cannot be read says so and the rest still import", async () =>
 	expect(items[0].failed).toBe("unreadable");
 	expect(items[1].added).toBe(1);
 });
+
+test("every normal example accepts its romaji as well as the English meaning", () => {
+	for (const name of ["Hiragana words", "Katakana words", "Kanji words"]) {
+		for (const card of deck(name)) {
+			const last = card.answers[card.answers.length - 1];
+			expect(last, card.front).toMatch(/^[a-z]+$/);
+			// The meaning and the romaji; a word spelt the same in both (piano, pen) lists it once.
+			if (card.answers.length === 1)
+				expect(card.answers[0], card.front).toBe(last.toLowerCase());
+		}
+	}
+});
+
+test("typing the romaji of an example earns full marks, and so does the meaning", async () => {
+	const { matchAnswer } = await import("./match");
+	const neko = parsed.cards.find((card) => card.front === "ねこ");
+	expect(matchAnswer("neko", neko?.answers ?? []).verdict).toBe("exact");
+	expect(matchAnswer("Cat", neko?.answers ?? []).verdict).toBe("exact");
+	const coffee = parsed.cards.find((card) => card.front === "コーヒー");
+	expect(matchAnswer("koohii", coffee?.answers ?? []).score).toBe(1);
+});
