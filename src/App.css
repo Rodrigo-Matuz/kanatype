@@ -954,8 +954,8 @@
 .plus-back { margin: 0 0 14px; font-size: 13px; }
 .plus-back a { color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; }
 .plus-back a:hover { color: var(--foreground); }
-.plus-hero { max-width: 62ch; margin-bottom: clamp(32px, 5vw, 48px); padding-left: 18px; border-left: 4px solid var(--red); }
-.plus-hero > p:last-child { font-size: 15px; line-height: 1.6; }
+.plus-hero { margin-bottom: clamp(32px, 5vw, 48px); padding-left: 18px; border-left: 4px solid var(--red); }
+.plus-hero > p:last-child { max-width: 110ch; font-size: 15px; line-height: 1.6; }
 .plus-rows { margin: 0; padding: 0; list-style: none; }
 .plus-row { display: flex; align-items: flex-start; gap: 16px; padding: 18px 0; }
 .plus-row + .plus-row { border-top: 1px solid var(--border); }
