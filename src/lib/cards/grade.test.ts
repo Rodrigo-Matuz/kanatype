@@ -60,9 +60,35 @@ test("skipping counts as not known and keeps no time", () => {
 	expect(graded.match).toBeNull();
 });
 
-test("a hint shows the first letter of each word and hides the rest", () => {
-	expect(hintFor("ten thousand")).toBe("t·· t·······");
-	expect(hintFor("犬")).toBe("犬");
-	expect(hintFor("  a  b ")).toBe("a b");
+test("a hint shows about 30% of the letters, spread through the answer", () => {
+	// 10 letters: 3 shown, none of them forced to be the first.
+	const hint = hintFor("strawberry");
+	expect(hint.replace(/·/g, "")).toHaveLength(3);
+	expect(hint).toHaveLength(10);
+	expect(hintFor("0123456789")).toBe("·1···5··8·");
+	expect(hintFor("abc")).toBe("·b·");
+	expect(hintFor("ten thousand").replace(/[·\s]/g, "")).toHaveLength(3);
+});
+
+test("a hint keeps the spaces, never shows a whole answer, and copes with tiny ones", () => {
+	expect(hintFor("ice cream")).toMatch(/^[a-z·]{3} [a-z·]{5}$/);
+	expect(hintFor("ab").replace(/·/g, "")).toHaveLength(1);
+	expect(hintFor("a")).toBe("·");
+	expect(hintFor("犬")).toBe("·");
+	expect(hintFor("  ")).toBe("");
 	expect(hintFor("")).toBe("");
+	for (const word of ["a", "ab", "abc", "abcd", "abcde", "hello world", "いぬ", "ごはん"]) {
+		expect(hintFor(word)).not.toBe(word);
+		expect(hintFor(word)).toHaveLength(word.length);
+	}
+});
+
+test("the share of letters shown is near 30% for longer answers", () => {
+	for (const n of [10, 20, 30, 50]) {
+		const word = Array.from({ length: n }, (_, i) => String.fromCharCode(97 + (i % 26))).join(
+			"",
+		);
+		const shown = hintFor(word).replace(/·/g, "").length;
+		expect(shown).toBe(Math.floor(n * 0.3));
+	}
 });

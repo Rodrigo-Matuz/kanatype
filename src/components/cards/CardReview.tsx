@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useKeyboardHints } from "@/hooks/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Graded, gradeCard, hintFor, isSimple } from "@/lib/cards/grade";
 import type { CardLibrary, CardRecord } from "@/lib/cards/library";
 import { answerCurrent, startReview, summarize } from "@/lib/cards/review";
+import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/shortcuts";
 
 type Props = {
 	/** The cards to review: the deck being looked at. */
@@ -20,7 +22,12 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 	const { t } = useLanguage();
 	const [state, setState] = useState(() => startReview(cards, Math.random));
 	const [typed, setTyped] = useState("");
+	/** A hint was looked at for this card, by any means: the score is capped. */
 	const [hinted, setHinted] = useState(false);
+	/** The hint stays on screen (the button), instead of only while Tab is held. */
+	const [pinned, setPinned] = useState(false);
+	const [peeking, setPeeking] = useState(false);
+	const keyboardHints = useKeyboardHints();
 	const [feedback, setFeedback] = useState<Graded | null>(null);
 	const shownAt = useRef(0);
 	const input = useRef<HTMLInputElement>(null);
@@ -47,8 +54,84 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 		setState((s) => answerCurrent(s, cards, graded.result, graded.memory, Math.random));
 		setTyped("");
 		setHinted(false);
+		setPinned(false);
+		setPeeking(false);
 		setFeedback(null);
 	};
+
+	const answerSimple = (remembered: boolean) => {
+		if (!current) return;
+		const graded = gradeCard(current, {
+			kind: "remembered",
+			remembered,
+			timeMs: performance.now() - shownAt.current,
+		});
+		record(current.id, graded);
+		advance(graded);
+	};
+	const skip = () => {
+		if (!current) return;
+		const graded = gradeCard(current, { kind: "skipped" });
+		record(current.id, graded);
+		setFeedback(graded);
+	};
+
+	// Keys, so the mouse is never needed: Y / N for a front-only card; for a typed card hold Tab to
+	// peek at the hint (it counts as a hint) and Shift+Enter to skip; Enter moves on after the
+	// result. Nothing here fires while an input method is composing text.
+	useShortcut(
+		(event) => {
+			if (!current || isComposing(event) || hasModifier(event)) return;
+			if (isSimple(current)) {
+				if (isTypingTarget(event.target) || event.repeat) return;
+				const key = event.key.toLowerCase();
+				if (key === "y" || key === "n") {
+					event.preventDefault();
+					answerSimple(key === "y");
+					return true;
+				}
+				return;
+			}
+			if (feedback) {
+				if (event.key === "Enter" && !event.repeat && event.target !== next.current) {
+					event.preventDefault();
+					advance(feedback);
+					return true;
+				}
+				return;
+			}
+			if (event.key === "Tab" && !event.shiftKey && event.target === input.current) {
+				event.preventDefault();
+				setHinted(true);
+				setPeeking(true);
+				return true;
+			}
+			if (event.key === "Enter" && event.shiftKey && event.target === input.current) {
+				event.preventDefault();
+				skip();
+				return true;
+			}
+		},
+		{ layer: "page" },
+	);
+	useShortcut(
+		(event) => {
+			if (event.key === "Tab") setPeeking(false);
+		},
+		{ layer: "page", phase: "keyup", whileModal: true },
+	);
+	// Losing focus or the window while Tab is down must not leave the hint showing.
+	useEffect(() => {
+		if (!peeking) return;
+		const stop = () => setPeeking(false);
+		const field = input.current;
+		field?.addEventListener("blur", stop);
+		document.addEventListener("visibilitychange", stop);
+		return () => {
+			field?.removeEventListener("blur", stop);
+			document.removeEventListener("visibilitychange", stop);
+		};
+	}, [peeking]);
 
 	if (current === null) {
 		const summary = summarize(state);
@@ -123,37 +206,18 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 				<>
 					<p className="text-hint">{t("cards.review.timed")}</p>
 					<div className="text-actions review-choices">
-						<Button
-							type="button"
-							variant="default"
-							onClick={() => {
-								const graded = gradeCard(current, {
-									kind: "remembered",
-									remembered: true,
-									timeMs: performance.now() - shownAt.current,
-								});
-								record(current.id, graded);
-								advance(graded);
-							}}
-						>
+						<Button type="button" variant="default" onClick={() => answerSimple(true)}>
 							{t("cards.review.remember")}
+							{keyboardHints && <kbd className="review-key">Y</kbd>}
 						</Button>
-						<Button
-							type="button"
-							variant="outline"
-							onClick={() => {
-								const graded = gradeCard(current, {
-									kind: "remembered",
-									remembered: false,
-									timeMs: performance.now() - shownAt.current,
-								});
-								record(current.id, graded);
-								advance(graded);
-							}}
-						>
+						<Button type="button" variant="outline" onClick={() => answerSimple(false)}>
 							{t("cards.review.forgot")}
+							{keyboardHints && <kbd className="review-key">N</kbd>}
 						</Button>
 					</div>
+					{keyboardHints && (
+						<p className="text-hint review-keys">{t("cards.review.keys.simple")}</p>
+					)}
 				</>
 			) : feedback === null ? (
 				<form
@@ -178,7 +242,7 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 						autoCapitalize="off"
 						spellCheck={false}
 					/>
-					{hinted && (
+					{hinted && (pinned || peeking) && (
 						<p className="review-hint" lang="ja">
 							{t("cards.review.hintShown", { hint: hintFor(current.answers[0]) })}
 						</p>
@@ -187,24 +251,27 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 						<Button type="submit" variant="default" disabled={typed.trim() === ""}>
 							{t("cards.review.check")}
 						</Button>
-						{!hinted && (
-							<Button type="button" variant="outline" onClick={() => setHinted(true)}>
+						{!pinned && (
+							<Button
+								type="button"
+								variant="outline"
+								onClick={() => {
+									setHinted(true);
+									setPinned(true);
+									input.current?.focus();
+								}}
+							>
 								{t("cards.review.hint")}
 							</Button>
 						)}
-						<Button
-							type="button"
-							variant="outline"
-							onClick={() => {
-								const graded = gradeCard(current, { kind: "skipped" });
-								record(current.id, graded);
-								setFeedback(graded);
-							}}
-						>
+						<Button type="button" variant="outline" onClick={skip}>
 							{t("cards.review.skip")}
 						</Button>
 					</div>
 					{hinted && <p className="text-hint">{t("cards.review.hintCap")}</p>}
+					{keyboardHints && (
+						<p className="text-hint review-keys">{t("cards.review.keys.typed")}</p>
+					)}
 				</form>
 			) : (
 				<div className="review-feedback">

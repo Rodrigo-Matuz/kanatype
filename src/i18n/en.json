@@ -577,7 +577,7 @@
 	"cards.review.check": "Check",
 	"cards.review.hint": "Show a hint",
 	"cards.review.hintShown": "Hint: {hint}",
-	"cards.review.hintCap": "With a hint, the most this card can score is 50%.",
+	"cards.review.hintCap": "A hint shows about 30% of the answer. With a hint, the most this card can score is 50%.",
 	"cards.review.skip": "I don't know",
 	"cards.review.next": "Next card",
 	"cards.review.verdict.exact": "Correct.",
@@ -636,5 +636,7 @@
 	"cards.all.ask": "Delete all {count} cards?",
 	"cards.all.yes": "Delete them all",
 	"cards.all.no": "Keep them",
-	"cards.all.done": "All cards deleted"
+	"cards.all.done": "All cards deleted",
+	"cards.review.keys.simple": "Keys: Y I remember · N I don't remember",
+	"cards.review.keys.typed": "Keys: Enter checks · hold Tab to peek at a hint · Shift+Enter skips"
 }

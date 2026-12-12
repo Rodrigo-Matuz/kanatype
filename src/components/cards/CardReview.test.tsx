@@ -75,12 +75,24 @@ async function type(window: Window, input: HTMLInputElement, value: string) {
 		input.dispatchEvent(new window.Event("input", { bubbles: true }) as unknown as Event);
 	});
 }
+// A button may carry a key hint after its label ("Next cardEnter"), so match the start.
 const button = (host: HTMLElement, text: string) =>
-	[...host.querySelectorAll("button")].find(
-		(b) => b.textContent?.trim() === text,
+	[...host.querySelectorAll("button")].find((b) =>
+		b.textContent?.trim().startsWith(text),
 	) as HTMLButtonElement;
 const input = (host: HTMLElement) => host.querySelector("#review-typed") as HTMLInputElement;
 const click = (el: HTMLElement) => act(async () => el.click());
+const press = (win: Window, target: Element, key: string, init: object = {}, phase = "keydown") =>
+	act(async () => {
+		target.dispatchEvent(
+			new win.KeyboardEvent(phase, {
+				key,
+				bubbles: true,
+				cancelable: true,
+				...init,
+			}) as unknown as Event,
+		);
+	});
 
 const library = async (front: string, answers: string[]) => {
 	const lib = createMemoryCardLibrary();
@@ -114,7 +126,8 @@ test("a hint is free to ask for but caps the score at 50%", async () => {
 	const lib = await library("犬", ["dog"]);
 	await withReview(lib, false, async (host, win) => {
 		await click(button(host, "Show a hint"));
-		expect(host.textContent).toContain("Hint: d··");
+		expect(host.textContent).toContain("Hint: ·o·");
+		expect(host.textContent).toContain("shows about 30% of the answer");
 		expect(host.textContent).toContain("most this card can score is 50%");
 		await type(win, input(host), "dog");
 		await click(button(host, "Check"));
@@ -167,5 +180,57 @@ test("a deck with no cards says so instead of asking nothing", async () => {
 	const lib = createMemoryCardLibrary();
 	await withReview(lib, false, async (host) => {
 		expect(host.textContent).toContain("There are no cards to review.");
+	});
+});
+
+test("front-only cards are answered with Y and N, no mouse needed", async () => {
+	const lib = await library("水", []);
+	await withReview(lib, false, async (host, win) => {
+		expect(host.textContent).toContain("Keys: Y I remember");
+		await press(win, host, "y");
+		expect(host.textContent).toContain("Card 2 of 2");
+		await press(win, host, "N");
+		expect(host.textContent).toContain("Session complete.");
+		expect(host.textContent).toContain("average score 50%");
+	});
+});
+
+test("Y and N do nothing with Ctrl held, or while typing in a field", async () => {
+	const lib = await library("犬", ["dog"]);
+	await withReview(lib, false, async (host, win) => {
+		await type(win, input(host), "n");
+		await press(win, input(host), "n");
+		expect(host.textContent).toContain("Card 1 of 2");
+		expect(input(host).value).toBe("n");
+	});
+	const simple = await library("水", []);
+	await withReview(simple, false, async (host, win) => {
+		await press(win, host, "y", { ctrlKey: true });
+		expect(host.textContent).toContain("Card 1 of 2");
+	});
+});
+
+test("holding Tab shows the hint while it is down, hides it on release, and still counts as a hint", async () => {
+	const lib = await library("犬", ["strawberry"]);
+	await withReview(lib, false, async (host, win) => {
+		expect(host.textContent).not.toContain("Hint:");
+		await press(win, input(host), "Tab");
+		expect(host.textContent).toContain("Hint: ·t···b··r·");
+		await press(win, input(host), "Tab", {}, "keyup");
+		expect(host.textContent).not.toContain("Hint: ·t");
+		await type(win, input(host), "strawberry");
+		await press(win, input(host), "Enter");
+		await click(button(host, "Check"));
+		expect(host.textContent).toContain("Score 50%");
+	});
+});
+
+test("Shift+Enter skips, and Enter then moves on to the next card", async () => {
+	const lib = await library("犬", ["dog"]);
+	await withReview(lib, false, async (host, win) => {
+		await press(win, input(host), "Enter", { shiftKey: true });
+		expect(host.textContent).toContain("Skipped.");
+		await press(win, host, "Enter");
+		expect(host.textContent).toContain("Card 2 of 2");
 	});
 });

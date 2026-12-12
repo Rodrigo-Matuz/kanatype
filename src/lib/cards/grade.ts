@@ -41,14 +41,26 @@ export function gradeCard(card: CardRecord, input: AnswerInput): Graded {
 	return { result: 0, memory: updateMemory(card.memory, 0), match: null };
 }
 
-/** The first letter of every word, the rest hidden: enough to jog memory, not to answer. */
+/** How much of an answer a hint shows. */
+export const HINT_SHARE = 0.3;
+
+/**
+ * A hint: about 30% of the answer's letters, spread evenly through it and not just at the start,
+ * with the rest hidden as dots. A one-letter answer shows nothing; no answer is ever shown whole.
+ */
 export function hintFor(answer: string): string {
-	return answer
-		.trim()
-		.split(/\s+/)
-		.map((word) => {
-			const [first = "", ...rest] = [...word];
-			return rest.length === 0 ? first : `${first}${"·".repeat(rest.length)}`;
+	const text = answer.trim().replace(/\s+/g, " ");
+	const letters = [...text].filter((char) => char !== " ").length;
+	if (letters === 0) return "";
+	const shown =
+		letters === 1 ? 0 : Math.min(letters - 1, Math.max(1, Math.floor(letters * HINT_SHARE)));
+	const reveal = new Set<number>();
+	for (let i = 0; i < shown; i++) reveal.add(Math.floor(((i + 0.5) * letters) / shown));
+	let index = 0;
+	return [...text]
+		.map((char) => {
+			if (char === " ") return char;
+			return reveal.has(index++) ? char : "·";
 		})
-		.join(" ");
+		.join("");
 }

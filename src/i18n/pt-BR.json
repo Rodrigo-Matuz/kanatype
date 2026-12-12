@@ -577,7 +577,7 @@
 	"cards.review.check": "Conferir",
 	"cards.review.hint": "Mostrar uma dica",
 	"cards.review.hintShown": "Dica: {hint}",
-	"cards.review.hintCap": "Com uma dica, este cartão vale no máximo 50%.",
+	"cards.review.hintCap": "Uma dica mostra cerca de 30% da resposta. Com uma dica, este cartão vale no máximo 50%.",
 	"cards.review.skip": "Não sei",
 	"cards.review.next": "Próximo cartão",
 	"cards.review.verdict.exact": "Correto.",
@@ -636,5 +636,7 @@
 	"cards.all.ask": "Excluir todos os {count} cartões?",
 	"cards.all.yes": "Excluir todos",
 	"cards.all.no": "Manter",
-	"cards.all.done": "Todos os cartões excluídos"
+	"cards.all.done": "Todos os cartões excluídos",
+	"cards.review.keys.simple": "Teclas: Y lembro · N não lembro",
+	"cards.review.keys.typed": "Teclas: Enter confere · segure Tab para espiar a dica · Shift+Enter pula"
 }
