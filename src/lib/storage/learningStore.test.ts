@@ -445,7 +445,54 @@ test("results from an empty history are empty, not an error", async () => {
 		characters: [],
 		sessions: 0,
 		baselines: 0,
+		sessionStats: { count: 0, activeMs: 0, longestMs: 0, answered: 0, bestStreak: 0 },
 	});
+});
+
+test("session figures cover sessions with answers that started inside the window", async () => {
+	const { store } = await setup();
+	await store.record({
+		sessions: [
+			session({
+				id: "old",
+				startedAt: T0 - 10 * DAY,
+				activeMs: 900_000,
+				answered: 50,
+				bestStreak: 30,
+			}),
+			session({ id: "a", startedAt: T0, activeMs: 60_000, answered: 10, bestStreak: 4 }),
+			session({
+				id: "b",
+				startedAt: T0 + 1000,
+				activeMs: 180_000,
+				answered: 20,
+				bestStreak: 9,
+			}),
+			session({
+				id: "empty",
+				startedAt: T0 + 2000,
+				activeMs: 5000,
+				answered: 0,
+				bestStreak: 0,
+			}),
+		],
+		attempts: [],
+	});
+	expect((await store.readResults(T0 - 1)).sessionStats).toEqual({
+		count: 2,
+		activeMs: 240_000,
+		longestMs: 180_000,
+		answered: 30,
+		bestStreak: 9,
+	});
+	// The window decides: all time includes the old long session.
+	expect((await store.readResults(null)).sessionStats).toMatchObject({
+		count: 3,
+		longestMs: 900_000,
+		bestStreak: 30,
+	});
+	// The plain session count still counts the empty one.
+	expect((await store.readResults(T0 - 1)).sessions).toBe(3);
 });
 
 test("old attempts are purged but the day totals stay, so Results keeps the long view", async () => {

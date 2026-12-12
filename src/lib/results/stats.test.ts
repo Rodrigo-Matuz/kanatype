@@ -3,6 +3,7 @@ import type { CharacterTotals, DailyTotals, UsageTotals } from "@/lib/storage/le
 import {
 	accuracyOf,
 	addDays,
+	byWeekday,
 	calendar,
 	calendarLevel,
 	emptyTotals,
@@ -14,6 +15,7 @@ import {
 	perDay,
 	rankCharacters,
 	speedOf,
+	speedTrend,
 	streaks,
 	sumTotals,
 	trend,
@@ -283,4 +285,43 @@ test("a prompt key gives the glyphs to draw", () => {
 	expect(glyphsOf("katakana:ア")).toEqual(["ア"]);
 	expect(glyphsOf("kanji-meaning:日")).toEqual(["日"]);
 	expect(glyphsOf("pair:あ")).toEqual(["あ", "ア"]);
+});
+
+test("answer speed per day needs enough timed answers, and untimed days are left out", () => {
+	const days = perDay([
+		day("2026-06-10", totals({ answered: 20, responseMsSum: 40_000, responseCount: 20 })),
+		day("2026-06-11", totals({ answered: 20, responseMsSum: 9000, responseCount: 3 })),
+		day("2026-06-12", totals({ answered: 20, responseMsSum: 0, responseCount: 0 })),
+		day("2026-05-01", totals({ answered: 20, responseMsSum: 20_000, responseCount: 10 })),
+	]);
+	const { start, end, points } = speedTrend(days, 7, "2026-06-13");
+	expect(start).toBe("2026-06-07");
+	expect(end).toBe("2026-06-13");
+	expect(points).toEqual([
+		{ day: "2026-06-10", timed: 20, ms: 2000 },
+		{ day: "2026-06-11", timed: 3, ms: null },
+	]);
+	expect(speedTrend(days, "all", "2026-06-13").points).toHaveLength(3);
+	expect(speedTrend(new Map(), 30, "2026-06-13").points).toEqual([]);
+});
+
+test("weekdays add up answers and count the different days, Monday first", () => {
+	// 2026-06-08 is a Monday.
+	const rows = [
+		day("2026-06-08", { shownAs: "hiragana", ...totals({ answered: 10 }) }),
+		day("2026-06-08", { shownAs: "katakana", ...totals({ answered: 5 }) }),
+		day("2026-06-15", totals({ answered: 20 })),
+		day("2026-06-14", totals({ answered: 7 })),
+		day("2026-06-09", totals({ answered: 0 })),
+		day("2026-01-05", totals({ answered: 99 })),
+	];
+	const week = byWeekday(rows, 30, "2026-06-20");
+	expect(week.map((row) => row.weekday)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+	expect(week[0]).toEqual({ weekday: 0, answered: 35, days: 2 });
+	expect(week[1]).toEqual({ weekday: 1, answered: 0, days: 0 });
+	expect(week[6]).toEqual({ weekday: 6, answered: 7, days: 1 });
+	expect(byWeekday(rows, "all", "2026-06-20")[0].answered).toBe(134);
+	expect(
+		byWeekday([], 7, "2026-06-20").every((row) => row.answered === 0 && row.days === 0),
+	).toBe(true);
 });

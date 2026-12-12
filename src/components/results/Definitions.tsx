@@ -7,6 +7,7 @@ const TERMS = [
 	"time",
 	"speed",
 	"session",
+	"sessionFacts",
 	"streak",
 	"ranking",
 	"insights",

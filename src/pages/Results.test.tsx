@@ -240,9 +240,10 @@ test("a figure from too few answers is not shown as a percentage", async () => {
 	);
 	expect(host.querySelector(".results-ranking")).toBeNull();
 	expect(host.querySelector(".results-char")?.getAttribute("data-ranked")).toBe("false");
-	expect(host.querySelector(".results-bar-value")?.textContent).toBe(
-		"Not enough practice yet: 4 of 10 answers",
-	);
+	expect(
+		host.querySelector("#results-script")?.parentElement?.querySelector(".results-bar-value")
+			?.textContent,
+	).toBe("Not enough practice yet: 4 of 10 answers");
 	await done();
 });
 
@@ -253,21 +254,24 @@ test("every chart has the numbers behind it as a table", async () => {
 		seed: history,
 	});
 	const tables = [...host.querySelectorAll("details.results-table table")];
-	// Accuracy over time, the calendar, and the two bar charts.
+	// Accuracy and speed over time, the calendar, the weekdays, and the two bar charts.
 	expect(tables.map((t) => t.querySelector("caption")?.textContent)).toEqual([
 		"Accuracy over time",
+		"Answer speed over time",
 		"Practice calendar",
+		"Practice by weekday",
 		"By script",
 		"By answer mode",
 	]);
 	// Two practice days inside 30 days, in the trend; three in the 26-week calendar.
 	expect(tables[0].querySelectorAll("tbody tr")).toHaveLength(2);
-	expect(tables[1].querySelectorAll("tbody tr")).toHaveLength(3);
+	expect(tables[1].querySelectorAll("tbody tr")).toHaveLength(2);
+	expect(tables[2].querySelectorAll("tbody tr")).toHaveLength(3);
 	// Each chart is an image with a name.
 	const labels = [...host.querySelectorAll("svg[role='img'] > title")].map(
 		(el) => el.textContent,
 	);
-	expect(labels).toHaveLength(2);
+	expect(labels).toHaveLength(3);
 	expect(labels.every((label) => (label?.length ?? 0) > 20)).toBe(true);
 	await done();
 });
@@ -443,12 +447,54 @@ test("someone who only types their own texts sees speed, accuracy, missed charac
 	expect(host.querySelectorAll(".results-chart svg circle").length).toBe(4);
 	expect(host.textContent).toContain("Too short");
 	// Missed characters are summed over the runs: 3 runs x 3.
-	expect(host.querySelector(".results-missed")?.textContent).toContain("け9 times in 3 runs");
+	expect(host.querySelector(".results-missed")?.textContent).toContain("けMissed: 9 · Runs: 3");
 	const rows = [...host.querySelectorAll(".results-plain-table tbody tr")].map(
 		(row) => row.textContent,
 	);
 	expect(rows).toHaveLength(2);
 	expect(rows.some((row) => row?.includes("Aozora2"))).toBe(true);
 	expect(rows.some((row) => row?.includes("A text you deleted1"))).toBe(true);
+	await done();
+});
+
+test("the speed chart, session figures, weekdays and the extra table columns come from what was recorded", async () => {
+	const seed = (now: number) => {
+		const sessions = [0, 1, 2].map((i) => ({
+			...session(`x${i}`, now - i * DAY),
+			answered: 10,
+			firstTryCorrect: 7,
+			activeMs: 60_000 * (i + 1),
+			bestStreak: 4 + i,
+		}));
+		return {
+			sessions,
+			attempts: sessions.flatMap((s, i) =>
+				answers(s.id, now - i * DAY, `hiragana:あ${i}`, 10, 7, {
+					responseMs: 1000 * (i + 1),
+					hinted: i === 0,
+				}),
+			),
+		};
+	};
+	const { host, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+		seed,
+	});
+	expect(host.textContent).toContain("Answer speed over time");
+	// Three days each with 10 timed answers: three points on the line.
+	const speedChart = host.querySelector("#results-speed")?.parentElement?.querySelector("svg");
+	expect(speedChart?.querySelectorAll("circle").length).toBe(3);
+	expect(tile(host, "Typical session")).toBe("Typical session|2 min|Sessions averaged: 3");
+	expect(tile(host, "Answers per session")).toContain("10");
+	expect(tile(host, "Longest session")).toContain("3 min");
+	expect(tile(host, "Longest run of right answers")).toContain("6");
+	// Weekdays: seven rows, and three of them have practice (10 answers each).
+	const weekdays = host.querySelector("#results-weekday")?.parentElement;
+	expect(weekdays?.querySelectorAll(".results-bars li")).toHaveLength(7);
+	expect(weekdays?.textContent?.match(/Answers: 10 · Days: 1/g)).toHaveLength(3);
+	expect(weekdays?.textContent?.match(/No practice/g)).toHaveLength(4);
+	// The mode table now has time, hints and skips per group.
+	expect(host.textContent).toContain("Average time");
 	await done();
 });

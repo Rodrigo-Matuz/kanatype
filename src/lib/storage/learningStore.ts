@@ -83,6 +83,18 @@ export type ResultsData = {
 	sessions: number;
 	/** Characters the model knew about before history started (no dates, so not in the charts). */
 	baselines: number;
+	/** What the sessions that started inside the window and had answers add up to. */
+	sessionStats: SessionStats;
+};
+
+export type SessionStats = {
+	/** Sessions with at least one answer. */
+	count: number;
+	activeMs: number;
+	longestMs: number;
+	answered: number;
+	/** The most answers right at the first try in a row, in any one session. */
+	bestStreak: number;
 };
 
 export type LearningCounts = {
@@ -505,11 +517,27 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 					)
 				)[0]?.n ?? 0,
 			);
+			const practised = (
+				await driver.select(
+					`SELECT COUNT(*) AS n, COALESCE(SUM(active_ms), 0) AS active_ms,
+						COALESCE(MAX(active_ms), 0) AS longest, COALESCE(SUM(answered), 0) AS answered,
+						COALESCE(MAX(best_streak), 0) AS best
+					FROM sessions WHERE started_at >= ? AND answered > 0`,
+					[since],
+				)
+			)[0];
 			return {
 				days,
 				characters,
 				sessions,
 				baselines: await count("SELECT COUNT(*) AS n FROM baselines"),
+				sessionStats: {
+					count: Number(practised?.n ?? 0),
+					activeMs: Number(practised?.active_ms ?? 0),
+					longestMs: Number(practised?.longest ?? 0),
+					answered: Number(practised?.answered ?? 0),
+					bestStreak: Number(practised?.best ?? 0),
+				},
 			};
 		},
 

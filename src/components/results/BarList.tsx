@@ -1,5 +1,5 @@
 import { useLanguage } from "@/i18n/LanguageProvider";
-import type { Group } from "@/lib/results/stats";
+import { type Group, speedOf } from "@/lib/results/stats";
 import ChartTable from "./ChartTable";
 import { useFormat } from "./format";
 
@@ -65,15 +65,22 @@ export default function BarList({
 					t("results.table.firstTry"),
 					t("results.table.accuracy"),
 					t("results.table.range"),
+					t("results.table.speed"),
+					t("results.table.hints"),
+					t("results.table.skipped"),
 				]}
 				rows={groups.map((group) => {
 					const a = group.accuracy;
+					const speed = speedOf(group.totals);
 					return [
 						labelOf(group.key),
 						f.number(group.totals.answered),
 						f.number(group.totals.firstTryCorrect),
 						a.state === "ok" ? `${f.percent(a.value)}%` : "–",
 						a.state === "ok" ? `${f.percent(a.low)}–${f.percent(a.high)}%` : "–",
+						speed.state === "ok" ? `${f.decimal(speed.ms / 1000)} s` : "–",
+						f.number(group.totals.hinted),
+						f.number(group.totals.skipped),
 					];
 				})}
 			/>

@@ -208,6 +208,69 @@ export function trend(
 	return { start, end: today, points };
 }
 
+export type SpeedPoint = {
+	day: string;
+	/** Answers that were timed on this day. */
+	timed: number;
+	/** Average time to the first answer in milliseconds, or null below `MIN_DAY_POINT` timed answers. */
+	ms: number | null;
+};
+
+/** Average answer time per day with timed answers inside the window, oldest first. */
+export function speedTrend(
+	days: ReadonlyMap<string, UsageTotals>,
+	window: Window,
+	today: string,
+): { start: string; end: string; points: SpeedPoint[] } {
+	const points: SpeedPoint[] = [];
+	for (const [day, totals] of days) {
+		if (!inWindow(day, window, today) || totals.responseCount === 0) continue;
+		points.push({
+			day,
+			timed: totals.responseCount,
+			ms:
+				totals.responseCount >= MIN_DAY_POINT
+					? totals.responseMsSum / totals.responseCount
+					: null,
+		});
+	}
+	const start = windowStart(window, today) ?? points[0]?.day ?? today;
+	return { start, end: today, points };
+}
+
+export type WeekdayRow = {
+	/** 0 = Monday ... 6 = Sunday. */
+	weekday: number;
+	answered: number;
+	/** Different days of this weekday with at least one answer. */
+	days: number;
+};
+
+/** Answers added up by weekday inside the window, Monday first; always seven rows. */
+export function byWeekday(
+	rows: readonly DailyTotals[],
+	window: Window,
+	today: string,
+): WeekdayRow[] {
+	const result: WeekdayRow[] = Array.from({ length: 7 }, (_, weekday) => ({
+		weekday,
+		answered: 0,
+		days: 0,
+	}));
+	const perDay = new Map<string, number>();
+	for (const row of rows) {
+		if (!inWindow(row.day, window, today)) continue;
+		perDay.set(row.day, (perDay.get(row.day) ?? 0) + row.answered);
+	}
+	for (const [day, answered] of perDay) {
+		if (answered === 0) continue;
+		const entry = result[weekdayIndex(day)];
+		entry.answered += answered;
+		entry.days += 1;
+	}
+	return result;
+}
+
 export type Group = { key: string; totals: UsageTotals; accuracy: Accuracy };
 
 /** Totals per script or per answer mode, most answers first; groups with no answers are left out. */
