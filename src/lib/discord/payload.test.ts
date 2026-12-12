@@ -60,6 +60,12 @@ test("choice, pairs, kanji and text each get their own wording and icon", () => 
 	);
 	const text = buildPresence({ kind: "text" }, options);
 	expect([text.details, text.largeImage]).toEqual(["Typing a custom text", "mode_text"]);
+	const cards = buildPresence({ kind: "cards" }, options);
+	expect([cards.details, cards.largeImage, cards.smallImage]).toEqual([
+		"Studying custom cards",
+		"mode_cards",
+		"logo",
+	]);
 	const idle = buildPresence({ kind: "idle" }, options);
 	expect([idle.details, idle.largeImage, idle.smallImage]).toEqual([
 		"Using KanaType",
@@ -87,6 +93,9 @@ test("with the mode hidden only a generic line is shown, and no icon naming the 
 	expect(hidden.largeImage).toBe("logo");
 	expect(hidden.smallImage).toBeUndefined();
 	expect(buildPresence({ kind: "text" }, { ...options, showMode: false }).details).toBe(
+		"Practising Japanese",
+	);
+	expect(buildPresence({ kind: "cards" }, { ...options, showMode: false }).details).toBe(
 		"Practising Japanese",
 	);
 	// The streak alone can still be allowed.
@@ -119,6 +128,18 @@ test("nothing outside the allow-list can reach the payload", () => {
 		),
 	);
 	expect(text).not.toContain("SECRET");
+	const cards = JSON.stringify(
+		buildPresence(
+			{
+				kind: "cards",
+				front: "SECRET-FRONT",
+				answer: "SECRET-BACK",
+				deck: "SECRET-DECK",
+			} as unknown as PresenceActivity,
+			options,
+		),
+	);
+	expect(cards).not.toContain("SECRET");
 });
 
 test("limits: every field fits Discord's, and cutting never splits a character", () => {

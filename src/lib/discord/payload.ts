@@ -17,6 +17,7 @@ export type PresenceActivity =
 			streak: number;
 	  }
 	| { kind: "text" }
+	| { kind: "cards" }
 	| { kind: "idle" };
 
 export type PresenceOptions = {
@@ -102,6 +103,14 @@ export function buildPresence(
 			...base,
 			details: "Typing a custom text",
 			...withLogo("mode_text", "Custom text"),
+		};
+	}
+
+	if (activity.kind === "cards") {
+		return {
+			...base,
+			details: "Studying custom cards",
+			...withLogo("mode_cards", "Custom cards"),
 		};
 	}
 

@@ -48,7 +48,9 @@ export default function App() {
 					}
 				: location.pathname === "/text"
 					? { kind: "text" }
-					: { kind: "idle" },
+					: location.pathname === "/cards"
+						? { kind: "cards" }
+						: { kind: "idle" },
 		[location.pathname, session.scripts, session.kanaMode, session.format, session.streak],
 	);
 	useDiscordPresence(activity);
