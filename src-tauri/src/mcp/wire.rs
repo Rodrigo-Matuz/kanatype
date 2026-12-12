@@ -387,4 +387,53 @@ mod tests {
         assert_eq!(reply.unwrap().error.unwrap().code, "timeout");
         assert_eq!(handler.0.load(Ordering::SeqCst), 0);
     }
+
+    /// Random and half-valid bytes never panic, never reach the handler and never pass as a request.
+    /// (A fixed seed keeps a failure reproducible.)
+    #[tokio::test]
+    async fn random_input_is_always_refused_safely() {
+        let mut state: u64 = 0x2545_F491_4F6C_DD1D;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let pieces: [&[u8]; 12] = [
+            b"{",
+            b"}",
+            b"\"",
+            b":",
+            b",",
+            b"\"token\"",
+            b"\"v\":1",
+            b"\"method\":\"ping\"",
+            b"[",
+            b"\\u00",
+            b"null",
+            b"\xff\xfe",
+        ];
+        let token = Token::new("secret".into());
+        let handler = Counting::default();
+        for round in 0..300 {
+            let mut bytes = Vec::new();
+            for _ in 0..(next() % 40) {
+                if next() % 3 == 0 {
+                    bytes.push((next() % 256) as u8);
+                } else {
+                    bytes.extend_from_slice(pieces[(next() % 12) as usize]);
+                }
+            }
+            bytes.retain(|byte| *byte != b'\n');
+            // Whatever was sent, parsing must not panic, and nothing without the real token may pass.
+            if let Ok(request) = parse_request(&bytes) {
+                assert!(!token.accepts(&request.token), "round {round}: {request:?}");
+            }
+            bytes.push(b'\n');
+            if let Some(reply) = exchange(bytes, &token, &handler).await {
+                assert!(!reply.ok, "round {round}");
+            }
+        }
+        assert_eq!(handler.0.load(Ordering::SeqCst), 0);
+    }
 }
