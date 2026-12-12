@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { useKeyboardHints } from "@/hooks/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Graded, gradeCard, hintFor, isSimple } from "@/lib/cards/grade";
 import type { CardLibrary, CardRecord } from "@/lib/cards/library";
 import { answerCurrent, startReview, summarize } from "@/lib/cards/review";
 import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/shortcuts";
+
+/** A key cap sitting inside a button takes the button's colours. */
+const BUTTON_KEY = "ml-2 border-current/40 bg-transparent text-current";
 
 type Props = {
 	/** The cards to review: the deck being looked at. */
@@ -31,7 +35,7 @@ function verdictKey(graded: Graded) {
 
 /** A run through a deck: front, answer, next. No hard or easy buttons: the answer decides. */
 export default function CardReview({ cards, library, recording, onExit }: Props) {
-	const { t } = useLanguage();
+	const { t, tr } = useLanguage();
 	const [state, setState] = useState(() => startReview(cards, Math.random));
 	const [typed, setTyped] = useState("");
 	/** A hint was looked at for this card, by any means: the score is capped. */
@@ -224,15 +228,15 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 					<div className="text-actions review-choices">
 						<Button type="button" variant="default" onClick={() => answerSimple(true)}>
 							{t("cards.review.remember")}
-							{keyboardHints && <kbd className="review-key">Z</kbd>}
+							{keyboardHints && <Kbd className={BUTTON_KEY}>Z</Kbd>}
 						</Button>
 						<Button type="button" variant="outline" onClick={() => answerSimple(false)}>
 							{t("cards.review.forgot")}
-							{keyboardHints && <kbd className="review-key">X</kbd>}
+							{keyboardHints && <Kbd className={BUTTON_KEY}>X</Kbd>}
 						</Button>
 					</div>
 					{keyboardHints && (
-						<p className="text-hint review-keys">{t("cards.review.keys.simple")}</p>
+						<p className="text-hint review-keys">{tr("cards.review.keys.simple")}</p>
 					)}
 				</>
 			) : feedback === null ? (
@@ -286,7 +290,7 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 					</div>
 					{hinted && <p className="text-hint">{t("cards.review.hintCap")}</p>}
 					{keyboardHints && (
-						<p className="text-hint review-keys">{t("cards.review.keys.typed")}</p>
+						<p className="text-hint review-keys">{tr("cards.review.keys.typed")}</p>
 					)}
 				</form>
 			) : (
@@ -322,6 +326,7 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 							onClick={() => advance(feedback)}
 						>
 							{t("cards.review.next")}
+							{keyboardHints && <Kbd className={BUTTON_KEY}>Enter</Kbd>}
 						</Button>
 					</div>
 				</div>

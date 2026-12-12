@@ -29,7 +29,7 @@ export default function ChoiceAnswer({
 	onSkip,
 	onWrong,
 }: Props) {
-	const { language, t } = useLanguage();
+	const { language, t, tr } = useLanguage();
 	const hints = useKeyboardHints();
 	const meaningQuestion = currentItem.type === "kanji" && currentItem.question === "meaning";
 	// Options are fixed per mount; the parent keys this component by question and grid size.
@@ -71,7 +71,7 @@ export default function ChoiceAnswer({
 		: wrong.size > 0
 			? t("answer.feedback.wrong")
 			: hints
-				? t("choice.feedback.idle", { count: choices.length })
+				? tr("choice.feedback.idle", { count: choices.length })
 				: t("choice.feedback.idleTap");
 
 	return (

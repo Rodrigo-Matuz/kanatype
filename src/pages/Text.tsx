@@ -36,7 +36,7 @@ type Outcome = { metrics: TypingMetrics; saved: SaveState; earlier: ChallengeRes
 
 /** Your own texts: a library to add to, a typing run through one passage, and its result. */
 export default function TextPage() {
-	const { t } = useLanguage();
+	const { t, tr } = useLanguage();
 	const services = useTextServices();
 	const navigate = useNavigate();
 	const cardCount = useCardCount();
@@ -229,7 +229,7 @@ export default function TextPage() {
 								/>
 								<span>
 									{t("text.challenge.lineBreaks")}
-									<small>{t("text.challenge.lineBreaksHelp")}</small>
+									<small>{tr("text.challenge.lineBreaksHelp")}</small>
 								</span>
 							</label>
 						</div>

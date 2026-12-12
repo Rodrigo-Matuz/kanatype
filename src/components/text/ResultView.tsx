@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -32,27 +33,28 @@ export default function ResultView({
 	onNext,
 	onBack,
 }: Props) {
-	const { language, t } = useLanguage();
+	const { language, t, tr } = useLanguage();
 	const number = (value: number | null, digits = 1) =>
 		value === null
 			? t("text.result.none")
 			: new Intl.NumberFormat(language, { maximumFractionDigits: digits }).format(value);
 	const accuracy = percent(metrics.accuracy);
 
-	const cells: { label: string; value: string }[] = [
-		{ label: t("text.result.cpm"), value: number(metrics.cpm) },
+	const cells: { id: string; label: ReactNode; value: string }[] = [
+		{ id: "cpm", label: t("text.result.cpm"), value: number(metrics.cpm) },
 		...(metrics.wpm5 !== null
-			? [{ label: t("text.result.wpm"), value: number(metrics.wpm5) }]
+			? [{ id: "wpm", label: t("text.result.wpm"), value: number(metrics.wpm5) }]
 			: []),
 		{
+			id: "accuracy",
 			label: t("text.result.accuracy"),
 			value: accuracy === null ? t("text.result.none") : `${number(accuracy)}%`,
 		},
-		{ label: t("text.result.time"), value: formatDuration(metrics.activeMs) },
-		{ label: t("text.result.correct"), value: number(metrics.correct, 0) },
-		{ label: t("text.result.incorrect"), value: number(metrics.incorrect, 0) },
-		{ label: t("text.result.corrected"), value: number(metrics.corrected, 0) },
-		{ label: t("text.result.deleted"), value: number(metrics.deleted, 0) },
+		{ id: "time", label: t("text.result.time"), value: formatDuration(metrics.activeMs) },
+		{ id: "correct", label: t("text.result.correct"), value: number(metrics.correct, 0) },
+		{ id: "incorrect", label: t("text.result.incorrect"), value: number(metrics.incorrect, 0) },
+		{ id: "corrected", label: t("text.result.corrected"), value: number(metrics.corrected, 0) },
+		{ id: "deleted", label: tr("text.result.deleted"), value: number(metrics.deleted, 0) },
 	];
 
 	return (
@@ -62,7 +64,7 @@ export default function ResultView({
 			</h2>
 			<dl className="text-stats">
 				{cells.map((cell) => (
-					<div key={cell.label}>
+					<div key={cell.id}>
 						<dt>{cell.label}</dt>
 						<dd>{cell.value}</dd>
 					</div>

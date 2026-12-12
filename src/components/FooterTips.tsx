@@ -4,7 +4,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 
 /** The practice page footer: one short tip, rotating now and then (paused while pointed at). */
 export default function FooterTips() {
-	const { t } = useLanguage();
+	const { t, tr } = useLanguage();
 	const footer = useRef<HTMLElement>(null);
 	const [paused, setPaused] = useState(false);
 	const tip = useTip(paused);
@@ -25,7 +25,7 @@ export default function FooterTips() {
 			{tip && (
 				<p className="footer-tip" data-kind={tip.kind}>
 					<span className="footer-tip-label">{t("tips.label")}</span>
-					<span>{t(tip.key)}</span>
+					<span>{tr(tip.key)}</span>
 				</p>
 			)}
 		</footer>

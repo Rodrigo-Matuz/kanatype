@@ -34,7 +34,7 @@ type Props = {
  * stays at the end: the field is for typing forward and Backspace.
  */
 export default function TypingRun({ passage, onFinish, onRestart }: Props) {
-	const { t } = useLanguage();
+	const { t, tr } = useLanguage();
 	const keyboardHints = useKeyboardHints();
 	const [state, setState] = useState(() => createTyping(passage));
 	const current = useRef(state);
@@ -169,8 +169,8 @@ export default function TypingRun({ passage, onFinish, onRestart }: Props) {
 				}}
 			/>
 			<p id="text-run-hint" className="text-hint">
-				{t("text.challenge.hint")}
-				{keyboardHints && <span className="text-keys"> {t("text.challenge.keys")}</span>}
+				{tr("text.challenge.hint")}
+				{keyboardHints && <span className="text-keys"> {tr("text.challenge.keys")}</span>}
 			</p>
 			<div className="text-run-bar">
 				<p className="text-run-stats">

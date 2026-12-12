@@ -139,7 +139,7 @@ function LinkButton({
 }
 
 export default function SettingsPage() {
-	const { language, setLanguage, t } = useLanguage();
+	const { language, setLanguage, t, tr } = useLanguage();
 	const { theme, setTheme } = useTheme();
 	const { updater, state } = useUpdate();
 	const [autoCheck, setAutoCheck] = usePreference(autoUpdateCheck);
@@ -281,7 +281,7 @@ export default function SettingsPage() {
 									<Setting
 										title={t("settings.keyboardHints.title")}
 										description={
-											<p>{t("settings.keyboardHints.description")}</p>
+											<p>{tr("settings.keyboardHints.description")}</p>
 										}
 										{...ids("hints")}
 									>
@@ -408,7 +408,7 @@ export default function SettingsPage() {
 										title={t("settings.zoom.title")}
 										description={
 											<>
-												<p>{t("settings.zoom.description")}</p>
+												<p>{tr("settings.zoom.description")}</p>
 												{import.meta.env.DEV && (
 													<p>{t("settings.zoom.dev")}</p>
 												)}
@@ -453,7 +453,7 @@ export default function SettingsPage() {
 								{capabilities().windowControls && (
 									<Setting
 										title={t("settings.window.title")}
-										description={<p>{t("settings.window.description")}</p>}
+										description={<p>{tr("settings.window.description")}</p>}
 										{...ids("window")}
 									>
 										<button

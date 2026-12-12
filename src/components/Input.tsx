@@ -33,7 +33,7 @@ export default function Input({
 	onWrong,
 	onHint,
 }: Props) {
-	const { language, t } = useLanguage();
+	const { language, t, tr } = useLanguage();
 	const hints = useKeyboardHints();
 	const meaningQuestion = currentItem.type === "kanji" && currentItem.question === "meaning";
 	const meanings = getLocalizedMeanings(currentItem, language);
@@ -177,7 +177,7 @@ export default function Input({
 					</Button>
 				</div>
 			</form>
-			{hints && <p className="answer-shortcuts">{t("answer.shortcuts")}</p>}
+			{hints && <p className="answer-shortcuts">{tr("answer.shortcuts")}</p>}
 			<div className="answer-meta">
 				<output
 					id="answer-feedback"
@@ -192,7 +192,7 @@ export default function Input({
 								? t("answer.feedback.wrong")
 								: showHint
 									? hint
-									: t("answer.feedback.idle")}
+									: tr("answer.feedback.idle")}
 				</output>
 				<div className="answer-actions">
 					<Button

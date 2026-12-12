@@ -19,6 +19,7 @@
 
 ## Changed
 
+- **Keys look like keys.** Wherever KanaType tells you to press a key (hold Tab for a hint, Shift+Enter to skip, Ctrl and + to zoom, the 1 to 9 choice keys and the shortcuts on the Cards page) the key now appears as a key cap instead of plain text.
 - **Friendlier Text and Cards pages.** Plain wording instead of technical terms (question and answer, folders and labels), a readable typeface, and fewer boxes. Each page starts with one large way into the other: the Cards page offers "Type a text" and the Text page offers "Revise cards". Adding many texts at once (files) now sits behind "Add many at once".
 - **The reference page uses wide screens.** It is wider, and when there is room the kana table shows two consonant rows side by side (a i u e o beside ka ki ku ke ko, ya yu yo beside the small ゃ ゅ ょ っ). On narrow screens it stays one row per line. The page is about a third shorter on a large monitor.
 - **A redesigned Settings page.** Settings are now grouped (General, Practice, Your data, Desktop app, About) under numbered headings, with a section list beside them on wide screens and related options kept together.

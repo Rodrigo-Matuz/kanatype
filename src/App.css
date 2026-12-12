@@ -799,9 +799,8 @@
 .import-issues { margin: 4px 0 0; padding-left: 18px; color: var(--muted-foreground); font-size: 12px; width: 100%; }
 .import-results .import-issues li { padding: 0; border: 0; display: list-item; }
 .cards-main .text-section > button { align-self: flex-start; }
-.review-key { margin-left: 10px; padding: 1px 7px; border: 1px solid currentColor; border-radius: 3px; font: inherit; font-size: 11px; font-weight: 700; opacity: 0.75; }
 .review-keys { margin: 0; font-size: 12px; }
-@media (pointer: coarse) { .review-key, .review-keys { display: none; } }
+@media (pointer: coarse) { .review-keys { display: none; } }
 
 /* Row actions stay on the row: on narrow windows they shrink to icons (the words stay for screen readers and as a tooltip). */
 .card-list .text-row, .deck-line { flex-wrap: nowrap; }
@@ -897,3 +896,5 @@
 .friendly .card-examples { padding: 0; border: 0; background: none; }
 .friendly .card-format-body ul { list-style: disc; }
 .friendly .card-format > summary { font-size: 15px; }
+.kbd-plus { color: var(--muted-foreground); font-size: 0.85em; }
+[data-slot="kbd-group"] { vertical-align: baseline; }

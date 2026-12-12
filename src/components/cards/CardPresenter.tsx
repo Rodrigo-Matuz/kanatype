@@ -14,7 +14,7 @@ type Props = { cards: readonly CardRecord[] };
  * here changes a card or how well it is known.
  */
 export default function CardPresenter({ cards }: Props) {
-	const { language, t } = useLanguage();
+	const { language, t, tr } = useLanguage();
 	const hints = useKeyboardHints();
 	const id = useId();
 	const [index, setIndex] = useState(0);
@@ -94,7 +94,7 @@ export default function CardPresenter({ cards }: Props) {
 				</div>
 			)}
 			{hints && total > 1 && (
-				<p className="text-hint present-keys">{t("cards.present.keys")}</p>
+				<p className="text-hint present-keys">{tr("cards.present.keys")}</p>
 			)}
 		</section>
 	);
