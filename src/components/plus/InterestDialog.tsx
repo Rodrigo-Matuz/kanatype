@@ -1,3 +1,4 @@
+import { ClipboardCopy, Copy, Mail } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import Dialog from "@/components/Dialog";
 import { Button } from "@/components/ui/button";
@@ -52,7 +53,7 @@ export default function InterestDialog({ onClose }: { onClose: () => void }) {
 	};
 
 	return (
-		<Dialog title={t("plus.interest.dialogTitle")} onClose={onClose}>
+		<Dialog title={t("plus.interest.dialogTitle")} onClose={onClose} className="plus-dialog">
 			<fieldset className="plus-pick">
 				<legend>{t("plus.interest.pick")}</legend>
 				{PLUS_FEATURES.map((feature) => (
@@ -84,9 +85,11 @@ export default function InterestDialog({ onClose }: { onClose: () => void }) {
 
 			<div className="dialog-actions plus-actions">
 				<Button type="button" variant="outline" onClick={() => void copy(address)}>
+					<Copy aria-hidden="true" size={16} />
 					{t("plus.interest.copyAddress")}
 				</Button>
 				<Button type="button" variant="outline" onClick={() => void copy(message.body)}>
+					<ClipboardCopy aria-hidden="true" size={16} />
 					{t("plus.interest.copyMessage")}
 				</Button>
 				<Button
@@ -96,6 +99,7 @@ export default function InterestDialog({ onClose }: { onClose: () => void }) {
 						void openMail(mailtoLink(address, message.subject, message.body))
 					}
 				>
+					<Mail aria-hidden="true" size={16} />
 					{t("plus.interest.write")}
 				</Button>
 			</div>

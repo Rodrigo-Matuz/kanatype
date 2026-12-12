@@ -141,7 +141,7 @@ test("in a store build there is no notice, no Plus page content, no Plus row and
 		});
 		await at("/settings/plus", async (host) => {
 			expect(host.textContent).not.toContain("What Plus may offer");
-			expect(host.querySelector(".plus-features")).toBeNull();
+			expect(host.querySelector(".plus-rows")).toBeNull();
 		});
 	}
 	delete process.env.VITE_DISTRIBUTION;
@@ -157,6 +157,8 @@ test("the Settings About section links to the Plus page", async () => {
 			a.getAttribute("href")?.includes("/settings/plus"),
 		);
 		expect(link?.textContent).toBe("See what's planned");
+		expect(link?.classList.contains("plus-shiny")).toBe(true);
+		expect(link?.querySelector("svg")).not.toBeNull();
 		expect(link?.getAttribute("aria-describedby")).toBeTruthy();
 		const described = host.querySelector(`[id="${link?.getAttribute("aria-describedby")}"]`);
 		expect(described?.textContent).toContain("Nothing is for sale yet");

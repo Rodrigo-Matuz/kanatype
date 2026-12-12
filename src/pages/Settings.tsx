@@ -1,5 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { ExternalLink, ShieldCheck } from "lucide-react";
+import { ExternalLink, ShieldCheck, Sparkles } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useId } from "react";
 import { Link } from "react-router-dom";
@@ -594,10 +594,11 @@ export default function SettingsPage() {
 									{...ids("about-plus")}
 								>
 									<Link
-										className="setting-link"
+										className="setting-link plus-shiny"
 										to="/settings/plus"
 										aria-describedby={`${id}-about-plus-text`}
 									>
+										<Sparkles aria-hidden="true" size={16} />
 										{t("settings.about.plus.action")}
 									</Link>
 								</Setting>

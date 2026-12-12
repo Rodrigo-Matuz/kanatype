@@ -5,6 +5,8 @@ type Props = {
 	title: string;
 	onClose: () => void;
 	children: ReactNode;
+	/** Extra class for the window itself, for a page that needs another width. */
+	className?: string;
 };
 
 const FOCUSABLE =
@@ -15,7 +17,7 @@ const FOCUSABLE =
  * click outside closes it; Tab stays inside until it closes, and focus then goes back to the
  * button that opened it.
  */
-export default function Dialog({ title, onClose, children }: Props) {
+export default function Dialog({ title, onClose, children, className }: Props) {
 	useModalShield();
 	const titleId = useId();
 	const dialog = useRef<HTMLDivElement>(null);
@@ -40,7 +42,9 @@ export default function Dialog({ title, onClose, children }: Props) {
 		>
 			<div
 				ref={dialog}
-				className="dialog-card dialog-wide"
+				className={
+					className ? `dialog-card dialog-wide ${className}` : "dialog-card dialog-wide"
+				}
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby={titleId}
