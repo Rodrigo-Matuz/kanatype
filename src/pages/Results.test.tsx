@@ -718,3 +718,54 @@ test("with no card reviews the Cards tab says how they get here", async () => {
 	expect(host.querySelector(".results-hard")).toBeNull();
 	await done();
 });
+
+test("the Text and Cards tabs have remarks of their own, only when the data is clear", async () => {
+	const { host, store, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+	});
+	await act(async () => {
+		const now = Date.now();
+		// Four runs, a character missed in three of them.
+		for (let i = 0; i < 4; i++) {
+			await store?.challenges.record({
+				textId: null,
+				at: now - i * 1000,
+				metrics: {
+					...typingMetrics,
+					errorGraphemes: i < 3 ? [{ grapheme: "け", count: 2 }] : [],
+				},
+			});
+		}
+		await store?.cards.addMany([{ deck: [], tags: [], front: "犬", answers: ["dog"] }]);
+		const [dog] = (await store?.cards.list()) ?? [];
+		const review = (result: number, at: number) =>
+			store?.cardReviews.record({
+				cardId: dog.id,
+				at,
+				mode: "typed",
+				result,
+				firstTry: true,
+				hinted: false,
+				timeMs: null,
+			});
+		for (let i = 0; i < 3; i++) await review(0.2, now - 40 * DAY - i);
+		for (let i = 0; i < 3; i++) await review(0.9, now - i);
+		notifyLearningDataChanged();
+	});
+	await settle();
+	await openTab(host, "Text");
+	expect(host.querySelector("#results-text-insights")?.parentElement?.textContent).toContain(
+		"You often get け wrong the first time: in 3 of your 4 runs.",
+	);
+	await openTab(host, "Cards");
+	expect(host.querySelector("#results-cards-insights")?.parentElement?.textContent).toContain(
+		"You know the card “犬” better now: 20% before, 90% now.",
+	);
+	// A wider window has no earlier period to compare with: the card remark goes, the miss stays.
+	await click(host, "All time");
+	expect(host.querySelector("#results-cards-insights")?.parentElement?.textContent).toContain(
+		"No clear patterns yet",
+	);
+	await done();
+});

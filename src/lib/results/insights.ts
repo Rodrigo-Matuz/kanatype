@@ -1,3 +1,5 @@
+import type { CardReviewResult } from "@/lib/storage/cardReviewLog";
+import type { ChallengeResult } from "@/lib/storage/challengeLog";
 import type { CharacterTotals, UsageTotals } from "@/lib/storage/learningStore";
 import { accuracyOf, MIN_SAMPLE, sumTotals, wilson } from "./stats";
 
@@ -19,7 +21,13 @@ export type Insight =
 	| { kind: "row"; row: string; rowAccuracy: number; restAccuracy: number }
 	| { kind: "improved"; promptKey: string; before: number; after: number }
 	| { kind: "accuracy"; direction: "up" | "down"; before: number; after: number }
-	| { kind: "speed"; direction: "faster" | "slower"; beforeMs: number; afterMs: number };
+	| { kind: "speed"; direction: "faster" | "slower"; beforeMs: number; afterMs: number }
+	| { kind: "typingSpeed"; direction: "faster" | "slower"; before: number; after: number }
+	| { kind: "typingAccuracy"; direction: "up" | "down"; before: number; after: number }
+	| { kind: "typingMiss"; grapheme: string; runs: number; of: number }
+	| { kind: "cardScore"; direction: "up" | "down"; before: number; after: number }
+	| { kind: "cardImproved"; front: string; before: number; after: number }
+	| { kind: "cardSlipping"; front: string; before: number; after: number };
 
 const bykey = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -165,4 +173,152 @@ export function comparison(now: UsageTotals, before: UsageTotals): Insight[] {
 			});
 	}
 	return out;
+}
+
+// --- Typing runs and cards ---------------------------------------------------------------------
+
+/** Typing runs needed on each side of a comparison, and in a window before a missed character counts. */
+export const MIN_RUNS_COMPARE = 5;
+export const MIN_RUNS_MISS = 4;
+/** Card reviews needed on each side before the average score is compared. */
+export const MIN_REVIEWS_COMPARE = 30;
+/** Reviews of one card needed in a period before that card is compared with itself. */
+export const MIN_CARD_REVIEWS = 3;
+/** A card "was weak" below this score, and "is known" from the second one. */
+export const CARD_WEAK = 0.5;
+export const CARD_STRONG = 0.8;
+
+const mean = (values: readonly number[]) => values.reduce((a, b) => a + b, 0) / values.length;
+
+/**
+ * The averages of two lists when they differ by clearly more than chance would: both have at
+ * least `minN` values, and the gap is more than twice the standard error of the difference and at
+ * least `minGap`. Otherwise null.
+ */
+export function clearShift(
+	before: readonly number[],
+	after: readonly number[],
+	minN: number,
+	minGap: (beforeMean: number) => number,
+): { before: number; after: number } | null {
+	if (before.length < minN || after.length < minN) return null;
+	const spread = (values: readonly number[], m: number) =>
+		values.reduce((sum, v) => sum + (v - m) ** 2, 0) / (values.length - 1) / values.length;
+	const a = mean(before);
+	const b = mean(after);
+	const error = Math.sqrt(spread(before, a) + spread(after, b));
+	const gap = Math.abs(b - a);
+	return gap > 2 * error && gap >= minGap(a) ? { before: a, after: b } : null;
+}
+
+const cpmOf = (runs: readonly ChallengeResult[]) =>
+	runs.flatMap((run) => (run.cpm === null ? [] : [run.cpm]));
+const accuracyOfRuns = (runs: readonly ChallengeResult[]) =>
+	runs.flatMap((run) => (run.accuracy === null ? [] : [run.accuracy]));
+
+/** Typing speed and accuracy against the previous period of the same length. */
+export function typingComparison(
+	now: readonly ChallengeResult[],
+	before: readonly ChallengeResult[],
+): Insight[] {
+	const out: Insight[] = [];
+	const speed = clearShift(cpmOf(before), cpmOf(now), MIN_RUNS_COMPARE, (m) => m * SPEED_CHANGE);
+	if (speed)
+		out.push({
+			kind: "typingSpeed",
+			direction: speed.after > speed.before ? "faster" : "slower",
+			...speed,
+		});
+	const accuracy = clearShift(
+		accuracyOfRuns(before),
+		accuracyOfRuns(now),
+		MIN_RUNS_COMPARE,
+		() => 0.03,
+	);
+	if (accuracy)
+		out.push({
+			kind: "typingAccuracy",
+			direction: accuracy.after > accuracy.before ? "up" : "down",
+			...accuracy,
+		});
+	return out;
+}
+
+/** Characters missed on the first try in at least three runs and in half of the runs. */
+export function typingMisses(runs: readonly ChallengeResult[]): Insight[] {
+	if (runs.length < MIN_RUNS_MISS) return [];
+	const seen = new Map<string, number>();
+	for (const run of runs) {
+		for (const grapheme of new Set(run.errorGraphemes.map((e) => e.grapheme))) {
+			seen.set(grapheme, (seen.get(grapheme) ?? 0) + 1);
+		}
+	}
+	return [...seen.entries()]
+		.filter(([, count]) => count >= 3 && count * 2 >= runs.length)
+		.sort((a, b) => b[1] - a[1] || bykey(a[0], b[0]))
+		.slice(0, MAX_PER_KIND)
+		.map(([grapheme, count]) => ({
+			kind: "typingMiss" as const,
+			grapheme,
+			runs: count,
+			of: runs.length,
+		}));
+}
+
+/** The average card score against the previous period of the same length. */
+export function cardComparison(
+	now: readonly CardReviewResult[],
+	before: readonly CardReviewResult[],
+): Insight[] {
+	const shift = clearShift(
+		before.map((r) => r.result),
+		now.map((r) => r.result),
+		MIN_REVIEWS_COMPARE,
+		() => 0.05,
+	);
+	return shift
+		? [{ kind: "cardScore", direction: shift.after > shift.before ? "up" : "down", ...shift }]
+		: [];
+}
+
+/**
+ * Cards reviewed at least three times in both periods that went from weak (below 50%) to known
+ * (80% or more), or the other way round. Cards that no longer exist are not named.
+ */
+export function cardChanges(
+	now: readonly CardReviewResult[],
+	before: readonly CardReviewResult[],
+	fronts: Readonly<Record<string, string>>,
+): Insight[] {
+	const scores = (reviews: readonly CardReviewResult[]) => {
+		const byCard = new Map<string, number[]>();
+		for (const review of reviews) {
+			if (review.cardId === null || fronts[review.cardId] === undefined) continue;
+			byCard.set(review.cardId, [...(byCard.get(review.cardId) ?? []), review.result]);
+		}
+		return byCard;
+	};
+	const was = scores(before);
+	const is = scores(now);
+	const better: { front: string; before: number; after: number }[] = [];
+	const worse: { front: string; before: number; after: number }[] = [];
+	for (const [id, list] of is) {
+		const old = was.get(id);
+		if (!old || list.length < MIN_CARD_REVIEWS || old.length < MIN_CARD_REVIEWS) continue;
+		const row = { front: fronts[id], before: mean(old), after: mean(list) };
+		if (row.before < CARD_WEAK && row.after >= CARD_STRONG) better.push(row);
+		else if (row.before >= CARD_STRONG && row.after < CARD_WEAK) worse.push(row);
+	}
+	const rank = (a: { front: string; before: number; after: number }, b: typeof a) =>
+		Math.abs(b.after - b.before) - Math.abs(a.after - a.before) || bykey(a.front, b.front);
+	return [
+		...better
+			.sort(rank)
+			.slice(0, MAX_PER_KIND)
+			.map((row) => ({ kind: "cardImproved" as const, ...row })),
+		...worse
+			.sort(rank)
+			.slice(0, MAX_PER_KIND)
+			.map((row) => ({ kind: "cardSlipping" as const, ...row })),
+	];
 }

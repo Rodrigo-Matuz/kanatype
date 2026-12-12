@@ -26,6 +26,9 @@ export type ResultsState =
 			data: ResultsData;
 			insight: InsightData;
 			runs: ChallengeResult[];
+			/** The typing runs and card reviews of the period before the window, for comparisons. */
+			previousRuns: ChallengeResult[];
+			previousReviews: CardReviewResult[];
 			/** Titles of the texts the runs came from; a deleted text has none. */
 			titles: Record<string, string>;
 			/** Any typing run at all, in any window. */
@@ -93,20 +96,22 @@ export function useResults(span: Window): ResultsState {
 				sinceAt ?? 0,
 				before ? startOfDay(before.from) : null,
 			);
-			const runs = (await store.challenges.list({ limit: 500 })).filter(
-				(run) => run.at >= (sinceAt ?? 0),
-			);
+			const windowFrom = sinceAt ?? 0;
+			const previousStart = before ? startOfDay(before.from) : null;
+			const inPrevious = (at: number) =>
+				previousStart !== null && at >= previousStart && at < windowFrom;
+			const allRuns = await store.challenges.list({ limit: 5000 });
+			const runs = allRuns.filter((run) => run.at >= windowFrom);
+			const previousRuns = allRuns.filter((run) => inPrevious(run.at));
 			const runTimes = await store.challenges.times();
 			const reviewTimes = await store.cardReviews.times();
 			const hasRuns = runTimes.length > 0;
-			const reviews =
-				reviewTimes.length === 0
-					? []
-					: (await store.cardReviews.list({ limit: 200_000 })).filter(
-							(review) => review.at >= (sinceAt ?? 0),
-						);
+			const allReviews =
+				reviewTimes.length === 0 ? [] : await store.cardReviews.list({ limit: 200_000 });
+			const reviews = allReviews.filter((review) => review.at >= windowFrom);
+			const previousReviews = allReviews.filter((review) => inPrevious(review.at));
 			const cardFronts: Record<string, string> = {};
-			if (reviews.length > 0) {
+			if (reviews.length > 0 || previousReviews.length > 0) {
 				for (const card of await store.cards.list()) cardFronts[card.id] = card.front;
 			}
 			const titles: Record<string, string> = {};
@@ -119,6 +124,8 @@ export function useResults(span: Window): ResultsState {
 					data,
 					insight,
 					runs,
+					previousRuns,
+					previousReviews,
 					titles,
 					hasRuns,
 					reviews,

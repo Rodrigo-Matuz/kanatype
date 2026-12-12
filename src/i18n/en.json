@@ -488,7 +488,7 @@
 	"results.typing.sub": "Average of {n} runs",
 	"results.typing.thin": "Averages need at least {needed} runs: {n} so far.",
 	"results.defs.insights.term": "What stands out",
-	"results.defs.insights.text": "Remarks appear only when the data is clear, and none is a prediction. A repeated wrong answer needs 3 occurrences. A kana row needs 30 answers and a likely range clearly below the other kana. A comparison with the period before needs 50 answers on each side and ranges that do not overlap; for speed, 50 timed answers on each side and a change of at least 20%.",
+	"results.defs.insights.text": "Remarks appear only when the data is clear, and none is a prediction. A repeated wrong answer needs 3 occurrences. A kana row needs 30 answers and a likely range clearly below the other kana. A comparison with the period before needs 50 answers on each side and ranges that do not overlap; for speed, 50 timed answers on each side and a change of at least 20%. Typing speed and accuracy need 5 runs on each side, and card scores 30 reviews on each side: the difference must be more than twice what day-to-day variation explains, and at least 20% for speed, 3 points for typing accuracy and 5 points for card scores. A character is called out when you missed it in at least 3 runs and in half of the runs. A card is called out when you reviewed it at least 3 times in both periods and its average moved from below 50% to 80% or more, or the other way round.",
 	"settings.discord.title": "Discord status",
 	"settings.discord.description": "Shows on your Discord profile that you are using KanaType and what kind of practice, for example \"Practising kana · Typing\". It never shares a character, an answer, a text or your accuracy. Discord shows it to your Discord contacts. On by default; turn it off here any time. It needs the Discord app open on this computer.",
 	"settings.discordMode.title": "Show scripts and mode",
@@ -899,5 +899,14 @@
 	"results.cards.hardNone": "No card has {min} reviews in this window yet.",
 	"results.cards.hardDetail": "Average score: {score}% · Reviews: {n}",
 	"results.defs.cards.term": "Card reviews",
-	"results.defs.cards.text": "Each answer in a card revision counts once. The score is 0% to 100% for how well the card was known that time: a typed answer by how close it was (capped at 50% with a hint), an “I remember” by yes or no and how quickly, a skip as 0%. Time to remember is for “I remember” answers of yes only, and needs at least {min} of them. Cards to work on shows cards that still exist."
+	"results.defs.cards.text": "Each answer in a card revision counts once. The score is 0% to 100% for how well the card was known that time: a typed answer by how close it was (capped at 50% with a hint), an “I remember” by yes or no and how quickly, a skip as 0%. Time to remember is for “I remember” answers of yes only, and needs at least {min} of them. Cards to work on shows cards that still exist.",
+	"results.insight.typingFaster": "You are typing faster: {before} characters per minute on average before, {after} now.",
+	"results.insight.typingSlower": "You are typing slower: {before} characters per minute on average before, {after} now.",
+	"results.insight.typingAccuracyUp": "Compared with the period before, your typing accuracy rose from {before}% to {after}%.",
+	"results.insight.typingAccuracyDown": "Compared with the period before, your typing accuracy fell from {before}% to {after}%.",
+	"results.insight.typingMiss": "You often get {grapheme} wrong the first time: in {runs} of your {of} runs.",
+	"results.insight.cardUp": "Your card scores rose: {before}% on average before, {after}% now.",
+	"results.insight.cardDown": "Your card scores fell: {before}% on average before, {after}% now.",
+	"results.insight.cardImproved": "You know the card “{front}” better now: {before}% before, {after}% now.",
+	"results.insight.cardSlipping": "The card “{front}” is slipping: {before}% before, {after}% now."
 }

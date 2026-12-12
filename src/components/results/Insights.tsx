@@ -38,6 +38,43 @@ export default function Insights({ items }: { items: readonly Insight[] }) {
 						after: f.percent(item.after),
 					},
 				);
+			case "typingSpeed":
+				return t(
+					item.direction === "faster"
+						? "results.insight.typingFaster"
+						: "results.insight.typingSlower",
+					{ before: f.decimal(item.before), after: f.decimal(item.after) },
+				);
+			case "typingAccuracy":
+				return t(
+					item.direction === "up"
+						? "results.insight.typingAccuracyUp"
+						: "results.insight.typingAccuracyDown",
+					{ before: f.percent(item.before), after: f.percent(item.after) },
+				);
+			case "typingMiss":
+				return t("results.insight.typingMiss", {
+					grapheme: item.grapheme,
+					runs: f.number(item.runs),
+					of: f.number(item.of),
+				});
+			case "cardScore":
+				return t(
+					item.direction === "up" ? "results.insight.cardUp" : "results.insight.cardDown",
+					{ before: f.percent(item.before), after: f.percent(item.after) },
+				);
+			case "cardImproved":
+				return t("results.insight.cardImproved", {
+					front: item.front,
+					before: f.percent(item.before),
+					after: f.percent(item.after),
+				});
+			case "cardSlipping":
+				return t("results.insight.cardSlipping", {
+					front: item.front,
+					before: f.percent(item.before),
+					after: f.percent(item.after),
+				});
 			case "speed":
 				return t(
 					item.direction === "faster"

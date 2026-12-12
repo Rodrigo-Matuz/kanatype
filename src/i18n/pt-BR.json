@@ -488,7 +488,7 @@
 	"results.typing.sub": "Média de {n} tentativas",
 	"results.typing.thin": "As médias precisam de pelo menos {needed} tentativas: {n} até agora.",
 	"results.defs.insights.term": "O que se destaca",
-	"results.defs.insights.text": "Os destaques só aparecem quando os dados são claros, e nenhum é uma previsão. Uma resposta errada repetida precisa de 3 ocorrências. Uma linha de kana precisa de 30 respostas e de uma faixa provável claramente abaixo dos outros kana. Comparar com o período anterior precisa de 50 respostas de cada lado e de faixas que não se sobrepõem; para a velocidade, 50 respostas cronometradas de cada lado e uma mudança de pelo menos 20%.",
+	"results.defs.insights.text": "Observações só aparecem quando os dados são claros, e nenhuma é uma previsão. Uma resposta errada repetida precisa de 3 ocorrências. Uma linha de kana precisa de 30 respostas e de uma faixa provável claramente abaixo dos outros kana. Uma comparação com o período anterior precisa de 50 respostas de cada lado e faixas que não se sobrepõem; para velocidade, 50 respostas cronometradas de cada lado e uma mudança de pelo menos 20%. Velocidade e precisão de digitação precisam de 5 tentativas de cada lado, e as notas dos cartões de 30 revisões de cada lado: a diferença deve ser maior que o dobro do que a variação do dia a dia explica, e de pelo menos 20% na velocidade, 3 pontos na precisão de digitação e 5 pontos nas notas dos cartões. Um caractere é destacado quando você o errou em pelo menos 3 tentativas e na metade delas. Um cartão é destacado quando você o revisou pelo menos 3 vezes nos dois períodos e a média dele passou de abaixo de 50% para 80% ou mais, ou o contrário.",
 	"settings.discord.title": "Status no Discord",
 	"settings.discord.description": "Mostra no seu perfil do Discord que você está usando o KanaType e que tipo de prática, por exemplo \"Practising kana · Typing\" (o texto aparece em inglês). Nunca compartilha um caractere, uma resposta, um texto ou sua precisão. O Discord mostra aos seus contatos do Discord. Ligado por padrão; você pode desligar aqui a qualquer momento. Precisa do app do Discord aberto neste computador.",
 	"settings.discordMode.title": "Mostrar escritas e modo",
@@ -899,5 +899,14 @@
 	"results.cards.hardNone": "Nenhum cartão tem {min} revisões nesta janela ainda.",
 	"results.cards.hardDetail": "Nota média: {score}% · Revisões: {n}",
 	"results.defs.cards.term": "Revisões de cartões",
-	"results.defs.cards.text": "Cada resposta em uma revisão de cartões conta uma vez. A nota vai de 0% a 100% conforme o quanto o cartão foi lembrado daquela vez: uma resposta digitada pela proximidade (limitada a 50% com dica), um “Lembro” por sim ou não e pela rapidez, e uma pulada como 0%. O tempo para lembrar vale só para respostas “Lembro” com sim e precisa de pelo menos {min} delas. Cartões para trabalhar mostra só cartões que ainda existem."
+	"results.defs.cards.text": "Cada resposta em uma revisão de cartões conta uma vez. A nota vai de 0% a 100% conforme o quanto o cartão foi lembrado daquela vez: uma resposta digitada pela proximidade (limitada a 50% com dica), um “Lembro” por sim ou não e pela rapidez, e uma pulada como 0%. O tempo para lembrar vale só para respostas “Lembro” com sim e precisa de pelo menos {min} delas. Cartões para trabalhar mostra só cartões que ainda existem.",
+	"results.insight.typingFaster": "Você está digitando mais rápido: {before} caracteres por minuto em média antes, {after} agora.",
+	"results.insight.typingSlower": "Você está digitando mais devagar: {before} caracteres por minuto em média antes, {after} agora.",
+	"results.insight.typingAccuracyUp": "Em comparação com o período anterior, sua precisão de digitação subiu de {before}% para {after}%.",
+	"results.insight.typingAccuracyDown": "Em comparação com o período anterior, sua precisão de digitação caiu de {before}% para {after}%.",
+	"results.insight.typingMiss": "Você costuma errar {grapheme} na primeira vez: em {runs} das suas {of} tentativas.",
+	"results.insight.cardUp": "As notas dos seus cartões subiram: {before}% em média antes, {after}% agora.",
+	"results.insight.cardDown": "As notas dos seus cartões caíram: {before}% em média antes, {after}% agora.",
+	"results.insight.cardImproved": "Você sabe melhor o cartão “{front}” agora: {before}% antes, {after}% agora.",
+	"results.insight.cardSlipping": "O cartão “{front}” está escorregando: {before}% antes, {after}% agora."
 }

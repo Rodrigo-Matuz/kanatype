@@ -2,15 +2,24 @@ import { useMemo } from "react";
 import type { ReadyResults } from "@/hooks/useResults";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { CARD_MIN_REVIEWS, cardsByDay, cardTotals, hardestCards } from "@/lib/results/cards";
+import { cardChanges, cardComparison } from "@/lib/results/insights";
 import { MIN_DAY_POINT, MIN_SAMPLE, type Window, windowStart } from "@/lib/results/stats";
 import { useFormat } from "./format";
+import Insights from "./Insights";
 import SeriesChart from "./SeriesChart";
 
 /** Card revisions in the window: what was answered, how well, and which cards need work. */
 export default function CardsTab({ ready, span }: { ready: ReadyResults; span: Window }) {
 	const { t } = useLanguage();
 	const f = useFormat();
-	const { reviews, cardFronts, today } = ready;
+	const { reviews, previousReviews, cardFronts, today } = ready;
+	const insights = useMemo(
+		() => [
+			...cardComparison(reviews, previousReviews),
+			...cardChanges(reviews, previousReviews, cardFronts),
+		],
+		[reviews, previousReviews, cardFronts],
+	);
 	const view = useMemo(() => {
 		const days = cardsByDay(reviews);
 		return {
@@ -28,6 +37,11 @@ export default function CardsTab({ ready, span }: { ready: ReadyResults; span: W
 	const thin = (n: number) => t("results.thin", { n, needed: MIN_SAMPLE });
 	return (
 		<>
+			<section className="results-section" aria-labelledby="results-cards-insights">
+				<h2 id="results-cards-insights">{t("results.insights.title")}</h2>
+				<Insights items={insights} />
+			</section>
+
 			<dl className="results-tiles">
 				<div className="results-tile">
 					<dt>{t("results.cards.reviews")}</dt>
