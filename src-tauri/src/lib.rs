@@ -6,7 +6,7 @@ mod discord;
 #[cfg(desktop)]
 mod mcp;
 #[cfg(desktop)]
-use mcp::bridge::{mcp_attention, mcp_ready, mcp_reply, mcp_revoke, mcp_set_enabled};
+use mcp::bridge::{mcp_attention, mcp_info, mcp_ready, mcp_reply, mcp_set_enabled};
 #[cfg(desktop)]
 pub use mcp::run_helper as run_mcp_helper;
 /// AI assistants exist on desktop only; these keep the command names valid elsewhere.
@@ -17,8 +17,8 @@ fn mcp_set_enabled(_enabled: bool) -> Result<(), String> {
 }
 #[cfg(not(desktop))]
 #[tauri::command]
-fn mcp_revoke() -> Result<(), String> {
-    Ok(())
+fn mcp_info() -> Option<String> {
+    None
 }
 #[cfg(not(desktop))]
 #[tauri::command]
@@ -91,7 +91,7 @@ pub fn run() {
             discord::discord_set_enabled,
             discord::discord_update,
             mcp_set_enabled,
-            mcp_revoke,
+            mcp_info,
             mcp_ready,
             mcp_reply,
             mcp_attention

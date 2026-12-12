@@ -8,6 +8,7 @@ import {
 	setMcpReady,
 	showWindow,
 } from "@/lib/mcp/client";
+import { recordCall } from "@/lib/mcp/log";
 import { confirmation, createRequestHandler, type Shown } from "@/lib/mcp/session";
 import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/preferences";
 
@@ -53,6 +54,7 @@ function Active() {
 			alwaysAllow: () => alwaysRef.current,
 			ask,
 			reply: replyMcp,
+			record: recordCall,
 		});
 		void listenForRequests(handle).then((unlisten) => {
 			if (cancelled) {

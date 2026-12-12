@@ -200,7 +200,7 @@ fn write_token_file(token: &str) -> Result<(), String> {
 }
 
 impl McpHandle {
-    /// Starts or stops listening. Switching on makes a token if there is none yet.
+    /// Starts or stops listening. Switching on makes a new token.
     pub fn set_enabled(&self, app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
         let mut task = self.task.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(running) = task.take() {
@@ -212,18 +212,10 @@ impl McpHandle {
             self.ready.store(false, Ordering::SeqCst);
             return Ok(());
         }
-        let existing = paths::token_path()
-            .and_then(|path| std::fs::read_to_string(path).ok())
-            .map(|text| text.trim().to_string())
-            .filter(|text| text.len() == 64);
-        let value = match existing {
-            Some(value) => value,
-            None => {
-                let fresh = wire::new_token();
-                write_token_file(&fresh)?;
-                fresh
-            }
-        };
+        // A new token each time the integration is switched on (and each time the app starts with
+        // it on), so a copy of an old token stops working.
+        let value = wire::new_token();
+        write_token_file(&value)?;
         self.token.replace(value);
         let token = self.token.clone();
         let handler = Arc::new(Dispatcher {
@@ -241,14 +233,6 @@ impl McpHandle {
                 eprintln!("AI assistants: cannot listen: {error}");
             }
         }));
-        Ok(())
-    }
-
-    /// A new token: every assistant connection made with the old one stops working at once.
-    pub fn revoke(&self) -> Result<(), String> {
-        let fresh = wire::new_token();
-        write_token_file(&fresh)?;
-        self.token.replace(fresh);
         Ok(())
     }
 }
@@ -297,9 +281,28 @@ pub fn mcp_attention(window: tauri::WebviewWindow) {
     let _ = window.set_focus();
 }
 
+/// The program an assistant starts as the helper: the AppImage file itself when running from one
+/// (its mount folder changes with every run), otherwise this executable. Windows' `\\?\` prefix is
+/// dropped, because assistants' configuration files do not expect it.
+fn program_path(
+    appimage: Option<std::ffi::OsString>,
+    exe: Option<std::path::PathBuf>,
+) -> Option<String> {
+    let path = appimage
+        .filter(|value| !value.is_empty())
+        .map(std::path::PathBuf::from)
+        .or(exe)?;
+    let text = path.to_string_lossy().into_owned();
+    Some(
+        text.strip_prefix(r"\\?\")
+            .map(str::to_string)
+            .unwrap_or(text),
+    )
+}
+
 #[tauri::command]
-pub fn mcp_revoke(state: tauri::State<McpHandle>) -> Result<(), String> {
-    state.revoke()
+pub fn mcp_info() -> Option<String> {
+    program_path(std::env::var_os("APPIMAGE"), std::env::current_exe().ok())
 }
 
 #[cfg(test)]
@@ -515,5 +518,32 @@ mod tests {
         tokio::time::sleep(Duration::from_millis(50)).await;
         pending.clear();
         assert_eq!(waiting.await.unwrap().unwrap_err().code, "failed");
+    }
+
+    #[test]
+    fn the_helper_program_is_the_appimage_when_there_is_one() {
+        use std::path::PathBuf;
+        let exe = Some(PathBuf::from("/tmp/.mount_x/usr/bin/kanatype"));
+        assert_eq!(
+            program_path(Some("/home/me/KanaType.AppImage".into()), exe.clone()).as_deref(),
+            Some("/home/me/KanaType.AppImage")
+        );
+        assert_eq!(
+            program_path(Some("".into()), exe.clone()).as_deref(),
+            Some("/tmp/.mount_x/usr/bin/kanatype")
+        );
+        assert_eq!(
+            program_path(None, exe).as_deref(),
+            Some("/tmp/.mount_x/usr/bin/kanatype")
+        );
+        assert_eq!(program_path(None, None), None);
+        assert_eq!(
+            program_path(
+                None,
+                Some(PathBuf::from(r"\\?\C:\Apps\KanaType\kanatype.exe"))
+            )
+            .as_deref(),
+            Some(r"C:\Apps\KanaType\kanatype.exe")
+        );
     }
 }

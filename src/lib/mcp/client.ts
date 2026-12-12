@@ -49,13 +49,12 @@ export async function listenForRequests(onRequest: (request: McpRequest) => void
 	return listen<McpRequest>("mcp-request", (event) => onRequest(event.payload));
 }
 
-/** Rotates the token: connections made with the old one stop working. */
-export async function revokeMcpAccess(): Promise<boolean> {
-	if (!isTauri()) return false;
+/** The program an assistant starts to reach KanaType, or null outside the desktop app. */
+export async function mcpProgramPath(): Promise<string | null> {
+	if (!isTauri()) return null;
 	try {
-		await invoke("mcp_revoke");
-		return true;
+		return (await invoke<string | null>("mcp_info")) ?? null;
 	} catch {
-		return false;
+		return null;
 	}
 }

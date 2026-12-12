@@ -4,7 +4,9 @@ import { useTheme } from "next-themes";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
+import McpSettings from "@/components/mcp/McpSettings";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { Group, Setting } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -32,63 +34,6 @@ import { parseStartPage, START_PAGES } from "@/lib/startPage";
 import { useDatabaseStatus } from "@/lib/storage/database";
 import { parseFactors, percentLabel, ZOOM_LEVELS } from "@/lib/zoom";
 import packageJson from "../../package.json";
-
-/** One setting: a title and a short description, with its control beside or below them. */
-function Setting({
-	title,
-	description,
-	children,
-	titleId,
-	descriptionId,
-	nested,
-}: {
-	title: string;
-	description: React.ReactNode;
-	children: React.ReactNode;
-	titleId: string;
-	descriptionId: string;
-	/** A setting that only matters while the one above it is on. */
-	nested?: boolean;
-}) {
-	return (
-		<section
-			className="setting"
-			data-nested={nested ? "" : undefined}
-			aria-labelledby={titleId}
-		>
-			<div className="setting-copy">
-				<h3 id={titleId}>{title}</h3>
-				<div id={descriptionId} className="setting-description">
-					{description}
-				</div>
-			</div>
-			<div className="setting-control">{children}</div>
-		</section>
-	);
-}
-
-/** A titled group of settings. Its heading numbers itself (see `.settings-group-block`). */
-function Group({
-	id,
-	title,
-	description,
-	children,
-}: {
-	id: string;
-	title: string;
-	description: string;
-	children: React.ReactNode;
-}) {
-	return (
-		<section id={id} className="settings-group-block" aria-labelledby={`${id}-heading`}>
-			<header className="settings-group-head">
-				<h2 id={`${id}-heading`}>{title}</h2>
-				<p>{description}</p>
-			</header>
-			<div className="settings-list">{children}</div>
-		</section>
-	);
-}
 
 function section(id: string, title: TranslationKey) {
 	return { id, title };
@@ -168,6 +113,7 @@ export default function SettingsPage() {
 		section("settings-general", "settings.group.general.title"),
 		...(showPractice ? [section("settings-practice", "settings.group.practice.title")] : []),
 		section("settings-data", "settings.group.data.title"),
+		...(caps.mcp ? [section("settings-ai", "settings.group.ai.title")] : []),
 		...(showDesktop ? [section("settings-desktop", "settings.group.desktop.title")] : []),
 		section("settings-about", "settings.about.title"),
 	];
@@ -396,6 +342,8 @@ export default function SettingsPage() {
 								</Link>
 							</Setting>
 						</Group>
+
+						{caps.mcp && <McpSettings notify={show} />}
 
 						{showDesktop && (
 							<Group

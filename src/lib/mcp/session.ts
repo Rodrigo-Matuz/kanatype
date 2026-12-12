@@ -1,4 +1,5 @@
 import type { CardLibrary } from "@/lib/cards/library";
+import { type LogEntry, logEntry } from "./log";
 import {
 	type Ask,
 	type Change,
@@ -59,6 +60,9 @@ type Deps = {
 	alwaysAllow: () => boolean;
 	ask: Ask;
 	reply: (id: number, outcome: ToolOutcome) => void | Promise<void>;
+	/** Told how each request ended, for the log in Settings. */
+	record?: (entry: LogEntry) => void;
+	now?: () => number;
 };
 
 /**
@@ -83,6 +87,7 @@ export function createRequestHandler(deps: Deps): (request: McpRequest) => void 
 				deps.alwaysAllow(),
 			);
 		}
+		deps.record?.(logEntry(request.method, outcome, (deps.now ?? Date.now)()));
 		try {
 			await deps.reply(request.id, outcome);
 		} catch {

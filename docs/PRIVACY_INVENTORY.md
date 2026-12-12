@@ -35,6 +35,14 @@ There are no accounts, no analytics and no tracking.
 | `kanatype-update-seen` | The last version whose update notice was shown | `src/lib/update/updater.ts` |
 | `kanatype-update-preview` | Development only: fakes an update to preview the update screens (not in production builds) | `src/components/update/UpdateProvider.tsx` |
 
+## Stored on the device (other files)
+
+| File | What it holds | When it is written |
+|---|---|---|
+| `mcp-token` (in the app's data folder) | A random key that lets an AI assistant's helper talk to the running app. No personal data | Each time "Let AI assistants connect" is switched on, and at start-up while it is on; the old key stops working |
+
+The list of recent assistant requests in Settings is kept in memory only and is gone when the app closes.
+
 ## Stored on the device (SQLite database `kanatype.db`)
 
 Only the desktop and Android apps have this database, and it records nothing unless **Record practice history** is on in Settings (off by default). It lives in the app's own data folder: `%APPDATA%\me.matuz.kanatype\` on Windows, the app's private storage on Android (removed with the app). The code is in `src/lib/storage/`; each table and every column is listed here, and `src/lib/storage/inventory.test.ts` fails when one is missing.
@@ -61,6 +69,7 @@ Not recorded: what you typed beyond the wrong-answer summary, keystroke timings,
 | Update check (Android) | The same | GitHub Releases (`mobile.json`) | The same | `src/lib/update/android.ts` |
 | Update download | Only after the user taps Update | GitHub Releases | The same | `src/lib/update/*` |
 | Discord status (desktop) | Whenever the desktop app is open and "Discord status" is on in Settings (it is on by default), and only to the Discord app running on the same computer (a local connection, not the internet from here; Discord then shows it on your profile to your Discord contacts) | The Discord desktop app | A short text such as "Practising kana · Typing" or "Studying custom cards" (the page only, never a card, deck or answer), the scripts and mode if allowed, the streak if allowed, the time the session started and a "View on GitHub" button. Never a character you were asked, an answer, a text, its title, your accuracy or your language | `src/lib/discord/payload.ts`, `src-tauri/src/discord.rs` |
+| AI assistants (desktop) | Only while "Let AI assistants connect" is on in Settings (it is off by default), and only when an assistant you set up asks | The assistant's own program on the same computer, through a local connection (a named pipe or Unix socket, never a network port); the assistant then passes what it read to the AI service you use with it | The question, accepted answers, folder and labels of the cards it lists, and the changes it asks for (which you confirm unless "Always allow changes" is on). Never how well a card is known, practice history or results | `src-tauri/src/mcp/`, `src/lib/mcp/`, `src/components/mcp/` |
 | Links | Only when the user opens one | The default browser | Nothing from the app | `src/lib/openExternal.ts` |
 
-No learning data (answers, progress, settings) is part of any request. Nothing else is sent.
+No learning data (answers, progress, settings) is part of any request, except that an AI assistant you connected may read the content of your cards, as described above. Nothing else is sent.

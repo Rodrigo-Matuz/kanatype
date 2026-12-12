@@ -1,0 +1,195 @@
+import { Clipboard, Trash2 } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { Group, Setting, SettingSwitch } from "@/components/settings/parts";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import type { TranslationKey } from "@/i18n/translation";
+import { copyText } from "@/lib/clipboard";
+import { mcpProgramPath } from "@/lib/mcp/client";
+import { claudeCodeCommand, configSnippet } from "@/lib/mcp/connect";
+import { clearLog, type LogEntry, useMcpLog } from "@/lib/mcp/log";
+import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/preferences";
+
+type Props = {
+	notify: (message: string, tone?: "success" | "error") => void;
+	/** Where the program to start is found; replaceable for tests. */
+	loadProgram?: () => Promise<string | null>;
+};
+
+function Snippet({
+	label,
+	text,
+	copyLabel,
+	notify,
+}: {
+	label: string;
+	text: string;
+	copyLabel: string;
+	notify: Props["notify"];
+}) {
+	const { t } = useLanguage();
+	return (
+		<div className="mcp-snippet">
+			<p className="mcp-label">{label}</p>
+			<pre className="mcp-code">{text}</pre>
+			<Button
+				type="button"
+				variant="outline"
+				onClick={() =>
+					void copyText(text).then((ok) =>
+						notify(
+							t(ok ? "settings.mcpConnect.copied" : "settings.mcpConnect.copyFailed"),
+							ok ? "success" : "error",
+						),
+					)
+				}
+			>
+				<Clipboard aria-hidden="true" size={16} />
+				{copyLabel}
+			</Button>
+		</div>
+	);
+}
+
+function LogRow({ entry }: { entry: LogEntry }) {
+	const { language, t } = useLanguage();
+	const tool = t(`mcp.log.tool.${entry.tool}` as TranslationKey);
+	return (
+		<li className="mcp-log-row" data-result={entry.result}>
+			<time dateTime={new Date(entry.at).toISOString()}>
+				{new Date(entry.at).toLocaleTimeString(language)}
+			</time>
+			<span>
+				{tool}
+				{entry.count !== null && ` (${entry.count.toLocaleString(language)})`}
+			</span>
+			<span className="mcp-log-result">{t(`mcp.log.${entry.result}` as TranslationKey)}</span>
+		</li>
+	);
+}
+
+/** Settings > AI assistants: the switch, "Always allow", how to connect, and what was asked lately. */
+export default function McpSettings({ notify, loadProgram = mcpProgramPath }: Props) {
+	const { t } = useLanguage();
+	const [enabled, setEnabled] = usePreference(mcpEnabled);
+	const [always, setAlways] = usePreference(mcpAlwaysAllow);
+	const log = useMcpLog();
+	const [program, setProgram] = useState<string | null | undefined>(undefined);
+	const id = useId();
+	const ids = (name: string) => ({
+		titleId: `${id}-${name}`,
+		descriptionId: `${id}-${name}-text`,
+	});
+
+	useEffect(() => {
+		if (!enabled) return;
+		let current = true;
+		void loadProgram().then((path) => {
+			if (current) setProgram(path);
+		});
+		return () => {
+			current = false;
+		};
+	}, [enabled, loadProgram]);
+
+	return (
+		<Group
+			id="settings-ai"
+			title={t("settings.group.ai.title")}
+			description={t("settings.group.ai.description")}
+		>
+			<Setting
+				title={t("settings.mcp.title")}
+				description={<p>{t("settings.mcp.description")}</p>}
+				{...ids("mcp")}
+			>
+				<SettingSwitch
+					checked={enabled}
+					onChange={(on) => {
+						setEnabled(on);
+						// Switching off also withdraws the permission to change cards unasked, so it
+						// is never on again by surprise.
+						if (!on) setAlways(false);
+					}}
+					{...ids("mcp")}
+				/>
+			</Setting>
+
+			{enabled && (
+				<Setting
+					nested
+					title={t("settings.mcpAlways.title")}
+					description={<p>{t("settings.mcpAlways.description")}</p>}
+					{...ids("always")}
+				>
+					<SettingSwitch checked={always} onChange={setAlways} {...ids("always")} />
+				</Setting>
+			)}
+
+			{enabled && (
+				<Setting
+					nested
+					title={t("settings.mcpConnect.title")}
+					description={
+						<>
+							<p>{t("settings.mcpConnect.description")}</p>
+							{program === undefined ? null : program === null ? (
+								<p>{t("settings.mcpConnect.unknown")}</p>
+							) : (
+								<>
+									<Snippet
+										label={t("settings.mcpConnect.config")}
+										text={configSnippet(program)}
+										copyLabel={t("settings.mcpConnect.copyConfig")}
+										notify={notify}
+									/>
+									<Snippet
+										label={t("settings.mcpConnect.command")}
+										text={claudeCodeCommand(program)}
+										copyLabel={t("settings.mcpConnect.copyCommand")}
+										notify={notify}
+									/>
+								</>
+							)}
+						</>
+					}
+					{...ids("connect")}
+				>
+					<span />
+				</Setting>
+			)}
+
+			{enabled && (
+				<Setting
+					nested
+					title={t("settings.mcpLog.title")}
+					description={
+						<>
+							<p>{t("settings.mcpLog.description")}</p>
+							{log.length === 0 ? (
+								<p>{t("settings.mcpLog.empty")}</p>
+							) : (
+								<ul className="mcp-log">
+									{log.map((entry) => (
+										<LogRow key={entry.id} entry={entry} />
+									))}
+								</ul>
+							)}
+						</>
+					}
+					{...ids("log")}
+				>
+					<Button
+						type="button"
+						variant="outline"
+						disabled={log.length === 0}
+						onClick={clearLog}
+					>
+						<Trash2 aria-hidden="true" size={16} />
+						{t("settings.mcpLog.clear")}
+					</Button>
+				</Setting>
+			)}
+		</Group>
+	);
+}

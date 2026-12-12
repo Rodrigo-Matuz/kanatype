@@ -1,0 +1,199 @@
+import { afterEach, expect, test } from "bun:test";
+import { Window } from "happy-dom";
+import { act } from "react";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { clearLog, recordCall } from "@/lib/mcp/log";
+import McpSettings from "./McpSettings";
+
+const keys = [
+	"window",
+	"document",
+	"navigator",
+	"localStorage",
+	"HTMLElement",
+	"Node",
+	"Event",
+	"IS_REACT_ACT_ENVIRONMENT",
+	"matchMedia",
+] as const;
+
+afterEach(clearLog);
+
+async function withSettings(
+	program: string | null,
+	check: (host: HTMLElement, window: Window, notes: string[], copied: string[]) => Promise<void>,
+) {
+	const scope = globalThis as unknown as Record<string, unknown>;
+	const saved = keys.map((key) => [key, scope[key]] as const);
+	const window = new Window({ url: "http://localhost/#/settings" });
+	const copied: string[] = [];
+	Object.defineProperty(window.navigator, "clipboard", {
+		value: { writeText: async (text: string) => void copied.push(text) },
+		configurable: true,
+	});
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+		matchMedia: () => ({ matches: false }),
+	});
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	const notes: string[] = [];
+	const load = async () => program;
+	try {
+		await act(async () => {
+			root.render(
+				<LanguageProvider>
+					<McpSettings
+						notify={(message) => void notes.push(message)}
+						loadProgram={load}
+					/>
+				</LanguageProvider>,
+			);
+		});
+		await check(host, window, notes, copied);
+	} finally {
+		await act(async () => root.unmount());
+		window.happyDOM.cancelAsync();
+		for (const [key, value] of saved) {
+			if (value === undefined) delete scope[key];
+			else scope[key] = value;
+		}
+	}
+}
+
+const click = (el: Element | null | undefined) => act(async () => (el as HTMLElement).click());
+const row = (host: HTMLElement, title: string) =>
+	[...host.querySelectorAll(".setting")].find(
+		(r) => r.querySelector("h3")?.textContent === title,
+	) as HTMLElement;
+const sw = (host: HTMLElement, title: string) =>
+	row(host, title)?.querySelector("[role=switch]") as HTMLElement;
+const titles = (host: HTMLElement) =>
+	[...host.querySelectorAll(".setting h3")].map((h) => h.textContent);
+
+test("it starts off: one switch, nothing else, and nothing stored", async () => {
+	await withSettings("C:\\KanaType\\kanatype.exe", async (host, window) => {
+		expect(host.querySelector("h2")?.textContent).toBe("AI assistants");
+		expect(titles(host)).toEqual(["Let AI assistants connect"]);
+		expect(sw(host, "Let AI assistants connect").getAttribute("aria-checked")).toBe("false");
+		expect(window.localStorage.getItem("kanatype-mcp")).toBeNull();
+		expect(host.querySelector(".mcp-code")).toBeNull();
+	});
+});
+
+test("switching on shows Always allow (off), how to connect and the log, and stores the choice", async () => {
+	await withSettings("C:\\KanaType\\kanatype.exe", async (host, window) => {
+		await click(sw(host, "Let AI assistants connect"));
+		expect(window.localStorage.getItem("kanatype-mcp")).toBe("on");
+		expect(titles(host)).toEqual([
+			"Let AI assistants connect",
+			"Always allow changes",
+			"Connect an assistant",
+			"Recent requests",
+		]);
+		expect(sw(host, "Always allow changes").getAttribute("aria-checked")).toBe("false");
+		const code = [...host.querySelectorAll(".mcp-code")].map((el) => el.textContent ?? "");
+		expect(JSON.parse(code[0]).mcpServers.kanatype).toEqual({
+			command: "C:\\KanaType\\kanatype.exe",
+			args: ["--mcp"],
+		});
+		expect(code[1]).toBe('claude mcp add kanatype -- "C:\\KanaType\\kanatype.exe" --mcp');
+		expect(host.textContent).toContain("No requests yet.");
+		// Every row keeps a title and a description wired by aria, like the rest of Settings.
+		for (const r of host.querySelectorAll(".setting")) {
+			const title = r.getAttribute("aria-labelledby");
+			expect(title && host.querySelector(`[id="${title}"]`)).toBeTruthy();
+		}
+		for (const s of host.querySelectorAll("[role=switch]")) {
+			expect(
+				s.getAttribute("aria-describedby") &&
+					host.querySelector(`[id="${s.getAttribute("aria-describedby")}"]`),
+			).toBeTruthy();
+		}
+	});
+});
+
+test("Always allow is its own choice, and switching the whole thing off withdraws it", async () => {
+	await withSettings("/usr/bin/kanatype", async (host, window) => {
+		await click(sw(host, "Let AI assistants connect"));
+		await click(sw(host, "Always allow changes"));
+		expect(window.localStorage.getItem("kanatype-mcp-always-allow")).toBe("on");
+		expect(row(host, "Always allow changes").textContent).toContain(
+			"deleted cards cannot be brought back",
+		);
+		await click(sw(host, "Let AI assistants connect"));
+		expect(titles(host)).toEqual(["Let AI assistants connect"]);
+		expect(window.localStorage.getItem("kanatype-mcp")).toBeNull();
+		expect(window.localStorage.getItem("kanatype-mcp-always-allow")).toBeNull();
+		// Switched on again later, it asks first, as it did the first time.
+		await click(sw(host, "Let AI assistants connect"));
+		expect(sw(host, "Always allow changes").getAttribute("aria-checked")).toBe("false");
+	});
+});
+
+test("the buttons copy exactly what is shown", async () => {
+	await withSettings("/usr/bin/kanatype", async (host, _window, notes, copied) => {
+		await click(sw(host, "Let AI assistants connect"));
+		const buttons = [...host.querySelectorAll(".mcp-snippet button")];
+		expect(buttons.map((b) => b.textContent ?? "")).toEqual([
+			"Copy configuration",
+			"Copy command",
+		]);
+		await click(buttons[0]);
+		await click(buttons[1]);
+		expect(copied).toEqual(
+			[...host.querySelectorAll(".mcp-code")].map((el) => el.textContent ?? ""),
+		);
+		expect(notes).toEqual(["Copied", "Copied"]);
+	});
+});
+
+test("if the program path cannot be found, it says so instead of showing a wrong one", async () => {
+	await withSettings(null, async (host) => {
+		await click(sw(host, "Let AI assistants connect"));
+		expect(host.textContent).toContain("could not find its own program path");
+		expect(host.querySelector(".mcp-code")).toBeNull();
+	});
+});
+
+test("recent requests are listed newest first, without card content, and can be cleared", async () => {
+	await withSettings("/usr/bin/kanatype", async (host) => {
+		await click(sw(host, "Let AI assistants connect"));
+		await act(async () => {
+			recordCall({
+				at: Date.UTC(2026, 11, 12, 15, 0, 0),
+				tool: "add_cards",
+				result: "done",
+				count: 3,
+			});
+			recordCall({
+				at: Date.UTC(2026, 11, 12, 15, 5, 0),
+				tool: "delete_cards",
+				result: "declined",
+				count: null,
+			});
+		});
+		const rows = [...host.querySelectorAll(".mcp-log-row")].map((r) => r.textContent ?? "");
+		expect(rows).toHaveLength(2);
+		expect(rows[0]).toContain("Deleted cards");
+		expect(rows[0]).toContain("Declined");
+		expect(rows[1]).toContain("Added cards (3)");
+		expect(rows[1]).toContain("Done");
+		const clear = [...host.querySelectorAll("button")].find(
+			(b) => b.textContent === "Clear",
+		) as HTMLButtonElement;
+		expect(clear.disabled).toBe(false);
+		await click(clear);
+		expect(host.querySelectorAll(".mcp-log-row")).toHaveLength(0);
+		expect(host.textContent).toContain("No requests yet.");
+	});
+});
