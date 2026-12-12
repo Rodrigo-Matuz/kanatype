@@ -2,6 +2,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import type { PracticeSelection } from "@/data/practice-pool";
 import { type AnswerSettings, parseAnswerSettings } from "@/lib/choices";
 import { type KanaMode, kanaModes } from "@/lib/practice/modes";
+import { parseStartPage, type StartPage } from "@/lib/startPage";
 import { clampLevel, DEFAULT_ZOOM_LEVEL, parseFactors, type ZoomLevel } from "@/lib/zoom";
 
 /**
@@ -191,6 +192,14 @@ export const showStreak: Preference<boolean> = {
 	defaultValue: false,
 	parse: (raw) => raw === "on",
 	serialize: (on) => (on ? "on" : null),
+};
+
+/** The page the app opens on (default Practice; any page of the app). */
+export const startPage: Preference<StartPage> = {
+	key: "kanatype-start-page",
+	defaultValue: "/",
+	parse: parseStartPage,
+	serialize: (path) => (path === "/" ? null : path),
 };
 
 /** Whether tapping a reference card copies the whole card (level, readings, meanings), not only the character (off by default). */

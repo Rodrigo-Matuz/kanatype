@@ -1,7 +1,7 @@
 import "@/App.css";
 
 import { useEffect, useMemo } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useCloseFlush } from "@/hooks/useCloseFlush";
 import { useDiscordPresence } from "@/hooks/useDiscordPresence";
 import { useLearningRecorder } from "@/hooks/useLearningRecorder";
@@ -9,6 +9,8 @@ import { usePracticeSession } from "@/hooks/usePracticeSession";
 import { useProgress } from "@/hooks/useProgress";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { PresenceActivity } from "@/lib/discord/payload";
+import { readPreference, startPage } from "@/lib/preferences";
+import { startRedirect } from "@/lib/startPage";
 import PracticePage from "@/pages/Practice";
 import PrivacyDataPage from "@/pages/PrivacyData";
 import ResultsPage from "@/pages/Results";
@@ -19,6 +21,13 @@ import TextPage from "@/pages/Text";
 export default function App() {
 	const { t } = useLanguage();
 	const location = useLocation();
+	const navigate = useNavigate();
+	// Open on the page chosen in Settings, once, when the app starts on its plain address.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only the first location matters
+	useEffect(() => {
+		const target = startRedirect(location.pathname, readPreference(startPage));
+		if (target) navigate(target, { replace: true });
+	}, []);
 	useCloseFlush();
 	const history = useLearningRecorder();
 	const tracker = useProgress(undefined, undefined, history.record);

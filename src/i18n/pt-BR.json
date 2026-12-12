@@ -496,5 +496,7 @@
 	"settings.discordStreak.title": "Mostrar sequência",
 	"settings.discordStreak.description": "Acrescenta quantas respostas seguidas você acertou, a partir de 2.",
 	"reference.copyAll.title": "Copiar o cartão inteiro",
-	"reference.copyAll.description": "Copia o nível, as leituras e os significados junto com o caractere, por exemplo \"N5 万 まん, マン, dez mil\". Desligado copia só o caractere."
+	"reference.copyAll.description": "Copia o nível, as leituras e os significados junto com o caractere, por exemplo \"N5 万 まん, マン, dez mil\". Desligado copia só o caractere.",
+	"settings.startPage.title": "Página inicial",
+	"settings.startPage.description": "A página em que o KanaType abre. Escolha Referência para usar o app como consulta rápida de kana e kanji."
 }

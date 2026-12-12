@@ -496,5 +496,7 @@
 	"settings.discordStreak.title": "Show streak",
 	"settings.discordStreak.description": "Adds how many answers in a row you got right, once it reaches 2.",
 	"reference.copyAll.title": "Copy the whole card",
-	"reference.copyAll.description": "Copies the level, readings and meanings with the character, for example \"N5 万 まん, マン, ten thousand\". Off copies just the character."
+	"reference.copyAll.description": "Copies the level, readings and meanings with the character, for example \"N5 万 まん, マン, ten thousand\". Off copies just the character.",
+	"settings.startPage.title": "Start page",
+	"settings.startPage.description": "The page KanaType opens on. Choose Reference to use the app as a quick lookup for kana and kanji."
 }

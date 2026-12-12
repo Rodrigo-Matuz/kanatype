@@ -23,10 +23,12 @@ import {
 	keyboardHints,
 	recordHistory,
 	showStreak,
+	startPage,
 	usePreference,
 	windowButtons as windowButtonsPreference,
 	zoomFactorsDev,
 } from "@/lib/preferences";
+import { parseStartPage, START_PAGES } from "@/lib/startPage";
 import { useDatabaseStatus } from "@/lib/storage/database";
 import { parseFactors, percentLabel, ZOOM_LEVELS } from "@/lib/zoom";
 import packageJson from "../../package.json";
@@ -102,6 +104,7 @@ export default function SettingsPage() {
 	const [hintsWanted, setHintsWanted] = usePreference(keyboardHints);
 	const [recording, setRecording] = usePreference(recordHistory);
 	const [streak, setStreak] = usePreference(showStreak);
+	const [start, setStart] = usePreference(startPage);
 	const [discord, setDiscord] = usePreference(discordStatus);
 	const [discordShowMode, setDiscordShowMode] = usePreference(discordMode);
 	const [discordShowStreak, setDiscordShowStreak] = usePreference(discordStreak);
@@ -149,6 +152,26 @@ export default function SettingsPage() {
 							{languages.map((code) => (
 								<option key={code} value={code} lang={code}>
 									{languageName(code)}
+								</option>
+							))}
+						</select>
+					</Setting>
+
+					<Setting
+						title={t("settings.startPage.title")}
+						description={<p>{t("settings.startPage.description")}</p>}
+						{...ids("start")}
+					>
+						<select
+							className="setting-select"
+							value={start}
+							aria-labelledby={`${id}-start`}
+							aria-describedby={`${id}-start-text`}
+							onChange={(event) => setStart(parseStartPage(event.target.value))}
+						>
+							{START_PAGES.map((page) => (
+								<option key={page.path} value={page.path}>
+									{t(page.label)}
 								</option>
 							))}
 						</select>
