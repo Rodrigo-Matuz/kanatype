@@ -21,6 +21,7 @@
 
 ## Changed
 
+- **Counts read correctly in both languages.** "1 card" and "2 cards", "1 run" and "12 runs", and the Portuguese forms ("1 cartão", "3 cartões"), instead of "1 cards" or "1 runs".
 - **Adding cards happens in a window.** "Add a card" and "Add many at once" are buttons that open a window, on the Cards page and on the Text page, instead of forms and folded sections on the page.
 - **Clearer key hints.** More room between the revision buttons and the key hints, and the number keys on a choice grid read "from 1 to 9" instead of "1–9". The text size buttons show a plus and a minus.
 - **Easier to get around your cards.** Looking through cards now has a slider, a "Card __ of N" box you can type a number into, buttons to jump 10 cards, and keys that work on any keyboard: Up and Down jump 10, < and > go to the first and last card. Answers are shown by default, and Space (or a tap) hides or shows them for every card.
