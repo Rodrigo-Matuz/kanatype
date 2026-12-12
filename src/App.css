@@ -789,3 +789,13 @@
 .review-stat { margin: 0; font-size: 18px; font-weight: 700; }
 .review-weak { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .review-weak li { padding: 6px 12px; border: 1px solid var(--border); font-size: 20px; font-weight: 700; }
+.card-examples { padding: 14px 16px; border: 1px solid var(--border); background: var(--muted); display: flex; flex-direction: column; gap: 10px; }
+.card-examples.is-first { box-shadow: inset 2px 0 0 var(--red); }
+.card-format summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 13px; font-weight: 700; }
+.card-format summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.card-format-body { display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.6; }
+.card-format-body ul { margin: 0; padding-left: 20px; }
+.card-format-code { margin: 0; padding: 12px 14px; border: 1px solid var(--border); background: var(--muted); font-size: 13px; line-height: 1.6; overflow-x: auto; }
+.import-issues { margin: 4px 0 0; padding-left: 18px; color: var(--muted-foreground); font-size: 12px; width: 100%; }
+.import-results .import-issues li { padding: 0; border: 0; display: list-item; }
+.cards-main .text-section > button { align-self: flex-start; }

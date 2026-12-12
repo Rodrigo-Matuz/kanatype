@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import CardForm from "@/components/cards/CardForm";
+import CardImport from "@/components/cards/CardImport";
 import CardList from "@/components/cards/CardList";
 import CardReview from "@/components/cards/CardReview";
 import DeckList from "@/components/cards/DeckList";
@@ -117,6 +118,13 @@ export default function CardsPage() {
 							/>
 						</section>
 
+						<CardImport
+							library={library}
+							empty={cards.length === 0}
+							onChanged={changed}
+							notify={show}
+						/>
+
 						<section className="text-section" aria-labelledby="cards-decks">
 							<h2 id="cards-decks">{t("cards.decks.title")}</h2>
 							{decks.length === 0 ? (
@@ -149,7 +157,7 @@ export default function CardsPage() {
 									variant="default"
 									onClick={() => setReviewing(true)}
 								>
-									{t("cards.review.start", { count: visible.length })}
+									{t("cards.review.start")}
 								</Button>
 							)}
 							<CardList

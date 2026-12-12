@@ -139,3 +139,52 @@ test("an empty front is refused with a reason", async () => {
 		expect(button(host, "Add card").disabled).toBe(true);
 	});
 });
+
+test("the example cards are offered first, added once, and open as decks", async () => {
+	await withCards(async (host) => {
+		expect(host.textContent).toContain("Add 65 example cards");
+		await act(async () => button(host, "Add the example cards").click());
+		const decks = [...host.querySelectorAll(".deck-pick")].map((el) => el.textContent);
+		expect(decks).toEqual([
+			"All cards65",
+			"Examples65",
+			"Front only5",
+			"Hiragana words20",
+			"Kanji words20",
+			"Katakana words20",
+		]);
+		await act(async () => button(host, "Add the example cards").click());
+		expect(host.textContent).toContain("You already have the example cards.");
+		expect(host.querySelector(".deck-pick")?.textContent).toBe("All cards65");
+	});
+});
+
+test("pasted cards are added and the lines that could not be read are listed", async () => {
+	await withCards(async (host, win) => {
+		const area = host.querySelector<HTMLTextAreaElement>("textarea") as HTMLTextAreaElement;
+		const setter = Object.getOwnPropertyDescriptor(
+			win.HTMLTextAreaElement.prototype,
+			"value",
+		)?.set;
+		await act(async () => {
+			setter?.call(area, "#deck: Food\nすし::sushi\n::broken\nごはん::rice|meal");
+			area.dispatchEvent(new win.Event("input", { bubbles: true }) as unknown as Event);
+		});
+		await act(async () => button(host, "Add pasted cards").click());
+		expect(host.querySelector(".import-outcome")?.textContent).toBe("2 added, 0 already there");
+		expect(host.querySelector(".import-issues")?.textContent).toBe(
+			"Line 3: The front is empty.",
+		);
+		expect(host.querySelectorAll(".card-list .text-row")).toHaveLength(2);
+		expect(host.querySelector(".card-list")?.textContent).toContain("rice | meal");
+	});
+});
+
+test("the page explains how to write a card file", async () => {
+	await withCards(async (host) => {
+		const help = host.querySelector(".card-format");
+		expect(help?.textContent).toContain("separated by a bar");
+		expect(help?.textContent).toContain("#deck: Japanese::Food");
+		expect(help?.querySelector("pre")?.textContent).toContain("ごはん::rice|meal");
+	});
+});
