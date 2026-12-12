@@ -509,12 +509,33 @@
 }
 
 /* Settings page: one card-like list, each row a title, a short description and its control. */
-.settings-main { width: min(760px, 100%); margin: 0 auto; padding: 40px calc(clamp(16px, 4vw, 48px) + var(--safe-right)) calc(48px + var(--safe-bottom)) calc(clamp(16px, 4vw, 48px) + var(--safe-left)); }
+/* The rail on the left lists the groups; the groups themselves read as one column. */
+.settings-main { width: min(1040px, 100%); margin: 0 auto; padding: 40px calc(clamp(16px, 4vw, 48px) + var(--safe-right)) calc(48px + var(--safe-bottom)) calc(clamp(16px, 4vw, 48px) + var(--safe-left)); }
 .settings-intro { margin-bottom: 24px; }
 .settings-intro h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .settings-intro > p:last-child { margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.5; }
-.settings-list { border: 1px solid var(--border); background: var(--card); }
-.setting { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 18px 20px; }
+.settings-layout { display: block; }
+.settings-nav { display: none; }
+.settings-content { display: grid; gap: clamp(40px, 6vw, 64px); min-width: 0; }
+/* A group: a numbered heading, then rows between hairlines. No boxes; the top rule is the only strong line. */
+.settings-content { counter-reset: settings-group; }
+.settings-group-block { counter-increment: settings-group; scroll-margin-top: 24px; }
+.settings-group-head { margin-bottom: 4px; }
+.settings-group-head h2 { display: flex; align-items: baseline; gap: 14px; margin: 0; font-size: clamp(20px, 2.4vw, 24px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+.settings-group-head h2::before { content: counter(settings-group, decimal-leading-zero); color: var(--red-text); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; }
+.settings-group-head p { margin: 6px 0 0 calc(2ch + 14px + 2px); color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
+.settings-list { margin-top: 16px; border-top: 1px solid var(--foreground); border-bottom: 1px solid var(--border); }
+@media (min-width: 1000px) {
+  .settings-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 64px; align-items: start; }
+  .settings-nav { display: block; position: sticky; top: 32px; }
+  .settings-nav ul { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--border); }
+  .settings-nav button { display: block; width: 100%; padding: 8px 0 8px 16px; margin-left: -1px; border: 0; border-left: 2px solid transparent; background: none; color: var(--muted-foreground); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; transition: color .15s, border-color .15s; }
+  .settings-nav button:hover { color: var(--foreground); border-left-color: var(--red); }
+  .settings-nav button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; color: var(--foreground); }
+}
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 20px 0; }
+/* Sub-settings keep the full-width hairlines and show their link to the setting above with a red bar. */
+.setting[data-nested] { padding-left: 22px; box-shadow: inset 2px 0 0 var(--red); }
 .setting + .setting { border-top: 1px solid var(--border); }
 /* Your texts */
 .text-main { width: min(960px, 100%); display: flex; flex-direction: column; gap: 20px; }
@@ -677,7 +698,7 @@
 .data-counts dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .setting-copy { flex: 1 1 280px; min-width: 0; }
-.setting-copy h2 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.setting-copy :is(h2, h3) { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
 .setting-description p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 .setting-description p + p { margin-top: 4px; }
 .setting-control { flex: 0 0 auto; display: flex; justify-content: flex-end; }
@@ -704,7 +725,6 @@
   .setting-switch { min-height: 44px; }
 }
 
-.settings-group { margin: 32px 0 12px; color: var(--muted-foreground); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .setting-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); font-size: 13px; font-weight: 700; text-decoration: none; }
 .setting-link:hover { border-color: var(--red); }
 .setting-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

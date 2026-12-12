@@ -12,7 +12,7 @@ import UpdateBanner from "@/components/update/UpdateBanner";
 import { useUpdate } from "@/components/update/UpdateProvider";
 import { useZoomRequest } from "@/hooks/useZoom";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { type Language, languageName, languages } from "@/i18n/translation";
+import { type Language, languageName, languages, type TranslationKey } from "@/i18n/translation";
 import { openExternal } from "@/lib/openExternal";
 import { capabilities, touchFirst } from "@/lib/platform";
 import {
@@ -40,17 +40,24 @@ function Setting({
 	children,
 	titleId,
 	descriptionId,
+	nested,
 }: {
 	title: string;
 	description: React.ReactNode;
 	children: React.ReactNode;
 	titleId: string;
 	descriptionId: string;
+	/** A setting that only matters while the one above it is on. */
+	nested?: boolean;
 }) {
 	return (
-		<section className="setting" aria-labelledby={titleId}>
+		<section
+			className="setting"
+			data-nested={nested ? "" : undefined}
+			aria-labelledby={titleId}
+		>
 			<div className="setting-copy">
-				<h2 id={titleId}>{title}</h2>
+				<h3 id={titleId}>{title}</h3>
 				<div id={descriptionId} className="setting-description">
 					{description}
 				</div>
@@ -58,6 +65,41 @@ function Setting({
 			<div className="setting-control">{children}</div>
 		</section>
 	);
+}
+
+/** A titled group of settings. Its heading numbers itself (see `.settings-group-block`). */
+function Group({
+	id,
+	title,
+	description,
+	children,
+}: {
+	id: string;
+	title: string;
+	description: string;
+	children: React.ReactNode;
+}) {
+	return (
+		<section id={id} className="settings-group-block" aria-labelledby={`${id}-heading`}>
+			<header className="settings-group-head">
+				<h2 id={`${id}-heading`}>{title}</h2>
+				<p>{description}</p>
+			</header>
+			<div className="settings-list">{children}</div>
+		</section>
+	);
+}
+
+function section(id: string, title: TranslationKey) {
+	return { id, title };
+}
+
+/** Scrolls to a group. A link with a hash would change the route (the app uses hash routing). */
+function jumpTo(id: string) {
+	const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+	document
+		.getElementById(id)
+		?.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
 
 const REPO = "https://github.com/Rodrigo-Matuz/kanatype";
@@ -119,6 +161,17 @@ export default function SettingsPage() {
 		descriptionId: `${id}-${name}-text`,
 	});
 
+	const caps = capabilities();
+	const showPractice = !touchFirst();
+	const showDesktop = caps.zoom || caps.windowControls || caps.discord;
+	const sections = [
+		section("settings-general", "settings.group.general.title"),
+		...(showPractice ? [section("settings-practice", "settings.group.practice.title")] : []),
+		section("settings-data", "settings.group.data.title"),
+		...(showDesktop ? [section("settings-desktop", "settings.group.desktop.title")] : []),
+		section("settings-about", "settings.about.title"),
+	];
+
 	const updateStatus =
 		state.status === "checking"
 			? t("settings.version.checking")
@@ -136,386 +189,473 @@ export default function SettingsPage() {
 					<p>{t("settings.intro")}</p>
 				</div>
 
-				<div className="settings-list">
-					<Setting
-						title={t("settings.language.title")}
-						description={<p>{t("settings.language.description")}</p>}
-						{...ids("language")}
-					>
-						<select
-							className="setting-select"
-							value={language}
-							aria-labelledby={`${id}-language`}
-							aria-describedby={`${id}-language-text`}
-							onChange={(event) => setLanguage(event.target.value as Language)}
-						>
-							{languages.map((code) => (
-								<option key={code} value={code} lang={code}>
-									{languageName(code)}
-								</option>
+				<div className="settings-layout">
+					<nav className="settings-nav" aria-label={t("settings.nav.label")}>
+						<ul>
+							{sections.map((section) => (
+								<li key={section.id}>
+									<button type="button" onClick={() => jumpTo(section.id)}>
+										{t(section.title)}
+									</button>
+								</li>
 							))}
-						</select>
-					</Setting>
-
-					<Setting
-						title={t("settings.startPage.title")}
-						description={<p>{t("settings.startPage.description")}</p>}
-						{...ids("start")}
-					>
-						<select
-							className="setting-select"
-							value={start}
-							aria-labelledby={`${id}-start`}
-							aria-describedby={`${id}-start-text`}
-							onChange={(event) => setStart(parseStartPage(event.target.value))}
+						</ul>
+					</nav>
+					<div className="settings-content">
+						<Group
+							id="settings-general"
+							title={t("settings.group.general.title")}
+							description={t("settings.group.general.description")}
 						>
-							{START_PAGES.map((page) => (
-								<option key={page.path} value={page.path}>
-									{t(page.label)}
-								</option>
-							))}
-						</select>
-					</Setting>
+							<Setting
+								title={t("settings.language.title")}
+								description={<p>{t("settings.language.description")}</p>}
+								{...ids("language")}
+							>
+								<select
+									className="setting-select"
+									value={language}
+									aria-labelledby={`${id}-language`}
+									aria-describedby={`${id}-language-text`}
+									onChange={(event) =>
+										setLanguage(event.target.value as Language)
+									}
+								>
+									{languages.map((code) => (
+										<option key={code} value={code} lang={code}>
+											{languageName(code)}
+										</option>
+									))}
+								</select>
+							</Setting>
 
-					<Setting
-						title={t("settings.theme.title")}
-						description={<p>{t("settings.theme.description")}</p>}
-						{...ids("theme")}
-					>
-						<SegmentedControl
-							className="setting-segmented"
-							legend={t("settings.theme.title")}
-							legendClassName="sr-only"
-							value={(theme ?? "system") as "light" | "dark" | "system"}
-							onChange={setTheme}
-							options={[
-								{ value: "light", label: t("settings.theme.light") },
-								{ value: "dark", label: t("settings.theme.dark") },
-								{ value: "system", label: t("settings.theme.system") },
-							]}
-						/>
-					</Setting>
+							<Setting
+								title={t("settings.startPage.title")}
+								description={<p>{t("settings.startPage.description")}</p>}
+								{...ids("start")}
+							>
+								<select
+									className="setting-select"
+									value={start}
+									aria-labelledby={`${id}-start`}
+									aria-describedby={`${id}-start-text`}
+									onChange={(event) =>
+										setStart(parseStartPage(event.target.value))
+									}
+								>
+									{START_PAGES.map((page) => (
+										<option key={page.path} value={page.path}>
+											{t(page.label)}
+										</option>
+									))}
+								</select>
+							</Setting>
 
-					{capabilities().zoom && (
-						<Setting
-							title={t("settings.zoom.title")}
-							description={
-								<>
-									<p>{t("settings.zoom.description")}</p>
-									{import.meta.env.DEV && <p>{t("settings.zoom.dev")}</p>}
-								</>
-							}
-							{...ids("zoom")}
-						>
-							<div className="setting-actions">
+							<Setting
+								title={t("settings.theme.title")}
+								description={<p>{t("settings.theme.description")}</p>}
+								{...ids("theme")}
+							>
 								<SegmentedControl
 									className="setting-segmented"
-									legend={t("settings.zoom.title")}
+									legend={t("settings.theme.title")}
 									legendClassName="sr-only"
-									value={zoom.level}
-									onChange={zoom.request}
-									options={ZOOM_LEVELS.map((level) => ({
-										value: level,
-										label: percentLabel(level, zoom.factors),
-									}))}
-								/>
-								{import.meta.env.DEV && (
-									<input
-										className="setting-text"
-										aria-label={t("settings.zoom.dev")}
-										defaultValue={(devFactors ?? zoom.factors).join(", ")}
-										onBlur={(event) => {
-											const parsed = parseFactors(
-												event.target.value
-													.split(/[ ,]+/)
-													.filter(Boolean)
-													.map(Number),
-											);
-											setDevFactors(parsed);
-										}}
-									/>
-								)}
-							</div>
-						</Setting>
-					)}
-
-					{capabilities().windowControls && (
-						<Setting
-							title={t("settings.window.title")}
-							description={<p>{t("settings.window.description")}</p>}
-							{...ids("window")}
-						>
-							<button
-								type="button"
-								role="switch"
-								className="setting-switch"
-								aria-checked={windowButtons}
-								aria-labelledby={`${id}-window`}
-								aria-describedby={`${id}-window-text`}
-								onClick={() => setWindowButtons(!windowButtons)}
-							>
-								<span className="setting-switch-track" aria-hidden="true">
-									<span className="setting-switch-thumb" />
-								</span>
-								<span aria-hidden="true">
-									{t(windowButtons ? "settings.on" : "settings.off")}
-								</span>
-							</button>
-						</Setting>
-					)}
-
-					{!touchFirst() && (
-						<Setting
-							title={t("settings.keyboardHints.title")}
-							description={<p>{t("settings.keyboardHints.description")}</p>}
-							{...ids("hints")}
-						>
-							<button
-								type="button"
-								role="switch"
-								className="setting-switch"
-								aria-checked={hintsWanted}
-								aria-labelledby={`${id}-hints`}
-								aria-describedby={`${id}-hints-text`}
-								onClick={() => setHintsWanted(!hintsWanted)}
-							>
-								<span className="setting-switch-track" aria-hidden="true">
-									<span className="setting-switch-thumb" />
-								</span>
-								<span aria-hidden="true">
-									{t(hintsWanted ? "settings.on" : "settings.off")}
-								</span>
-							</button>
-						</Setting>
-					)}
-
-					<Setting
-						title={t("settings.history.title")}
-						description={
-							<>
-								<p>{t("settings.history.description")}</p>
-								{!capabilities().history && <p>{t("settings.history.browser")}</p>}
-								{capabilities().history &&
-									recording &&
-									database.state === "unavailable" && (
-										<output>
-											{t("settings.history.unavailable")}{" "}
-											<Link to="/settings/data">
-												{t("settings.history.details")}
-											</Link>
-										</output>
-									)}
-							</>
-						}
-						{...ids("history")}
-					>
-						{capabilities().history && (
-							<button
-								type="button"
-								role="switch"
-								className="setting-switch"
-								aria-checked={recording}
-								aria-labelledby={`${id}-history`}
-								aria-describedby={`${id}-history-text`}
-								onClick={() => setRecording(!recording)}
-							>
-								<span className="setting-switch-track" aria-hidden="true">
-									<span className="setting-switch-thumb" />
-								</span>
-								<span aria-hidden="true">
-									{t(recording ? "settings.on" : "settings.off")}
-								</span>
-							</button>
-						)}
-					</Setting>
-
-					{capabilities().history && (
-						<Setting
-							title={t("settings.streak.title")}
-							description={<p>{t("settings.streak.description")}</p>}
-							{...ids("streak")}
-						>
-							<button
-								type="button"
-								role="switch"
-								className="setting-switch"
-								aria-checked={streak}
-								aria-labelledby={`${id}-streak`}
-								aria-describedby={`${id}-streak-text`}
-								onClick={() => setStreak(!streak)}
-							>
-								<span className="setting-switch-track" aria-hidden="true">
-									<span className="setting-switch-thumb" />
-								</span>
-								<span aria-hidden="true">
-									{t(streak ? "settings.on" : "settings.off")}
-								</span>
-							</button>
-						</Setting>
-					)}
-
-					{capabilities().discord && (
-						<Setting
-							title={t("settings.discord.title")}
-							description={<p>{t("settings.discord.description")}</p>}
-							{...ids("discord")}
-						>
-							<button
-								type="button"
-								role="switch"
-								className="setting-switch"
-								aria-checked={discord}
-								aria-labelledby={`${id}-discord`}
-								aria-describedby={`${id}-discord-text`}
-								onClick={() => setDiscord(!discord)}
-							>
-								<span className="setting-switch-track" aria-hidden="true">
-									<span className="setting-switch-thumb" />
-								</span>
-								<span aria-hidden="true">
-									{t(discord ? "settings.on" : "settings.off")}
-								</span>
-							</button>
-						</Setting>
-					)}
-
-					{capabilities().discord && discord && (
-						<Setting
-							title={t("settings.discordMode.title")}
-							description={<p>{t("settings.discordMode.description")}</p>}
-							{...ids("discordmode")}
-						>
-							<button
-								type="button"
-								role="switch"
-								className="setting-switch"
-								aria-checked={discordShowMode}
-								aria-labelledby={`${id}-discordmode`}
-								aria-describedby={`${id}-discordmode-text`}
-								onClick={() => setDiscordShowMode(!discordShowMode)}
-							>
-								<span className="setting-switch-track" aria-hidden="true">
-									<span className="setting-switch-thumb" />
-								</span>
-								<span aria-hidden="true">
-									{t(discordShowMode ? "settings.on" : "settings.off")}
-								</span>
-							</button>
-						</Setting>
-					)}
-
-					{capabilities().discord && discord && (
-						<Setting
-							title={t("settings.discordStreak.title")}
-							description={<p>{t("settings.discordStreak.description")}</p>}
-							{...ids("discordstreak")}
-						>
-							<button
-								type="button"
-								role="switch"
-								className="setting-switch"
-								aria-checked={discordShowStreak}
-								aria-labelledby={`${id}-discordstreak`}
-								aria-describedby={`${id}-discordstreak-text`}
-								onClick={() => setDiscordShowStreak(!discordShowStreak)}
-							>
-								<span className="setting-switch-track" aria-hidden="true">
-									<span className="setting-switch-thumb" />
-								</span>
-								<span aria-hidden="true">
-									{t(discordShowStreak ? "settings.on" : "settings.off")}
-								</span>
-							</button>
-						</Setting>
-					)}
-
-					<Setting
-						title={t("settings.data.title")}
-						description={<p>{t("settings.data.description")}</p>}
-						{...ids("data")}
-					>
-						<Link
-							className="setting-link"
-							to="/settings/data"
-							aria-describedby={`${id}-data-text`}
-						>
-							{t("settings.data.action")}
-							<ShieldCheck aria-hidden="true" size={16} />
-						</Link>
-					</Setting>
-
-					{updater && (
-						<Setting
-							title={t("settings.updates.title")}
-							description={<p>{t("settings.updates.description")}</p>}
-							{...ids("updates")}
-						>
-							<div className="setting-actions">
-								<button
-									type="button"
-									role="switch"
-									className="setting-switch"
-									aria-checked={autoCheck}
-									aria-labelledby={`${id}-updates`}
-									aria-describedby={`${id}-updates-text`}
-									onClick={() => setAutoCheck(!autoCheck)}
-								>
-									<span className="setting-switch-track" aria-hidden="true">
-										<span className="setting-switch-thumb" />
-									</span>
-									<span aria-hidden="true">
-										{t(autoCheck ? "settings.on" : "settings.off")}
-									</span>
-								</button>
-								<Button
-									type="button"
-									variant="outline"
-									disabled={state.status === "checking"}
-									onClick={() => void updater.check()}
-								>
-									{t("settings.updates.check")}
-								</Button>
-							</div>
-						</Setting>
-					)}
-
-					<Setting
-						title={t("settings.version.title")}
-						description={
-							<>
-								<p>
-									{t("settings.version.description", {
-										version: packageJson.version,
-									})}
-								</p>
-								{updateStatus && <p>{updateStatus}</p>}
-								{!isTauri() && <p>{t("settings.version.web")}</p>}
-							</>
-						}
-						{...ids("version")}
-					>
-						<UpdateBanner notify={show} />
-					</Setting>
-				</div>
-				<h2 className="settings-group">{t("settings.about.title")}</h2>
-				<div className="settings-list">
-					{aboutLinks.map(({ name, url }) => {
-						const key = `settings.about.${name}` as const;
-						return (
-							<Setting
-								key={name}
-								title={t(`${key}.title`)}
-								description={<p>{t(`${key}.description`)}</p>}
-								{...ids(`about-${name}`)}
-							>
-								<LinkButton
-									url={url}
-									label={t(`${key}.action`)}
-									describedBy={`${id}-about-${name}-text`}
+									value={(theme ?? "system") as "light" | "dark" | "system"}
+									onChange={setTheme}
+									options={[
+										{ value: "light", label: t("settings.theme.light") },
+										{ value: "dark", label: t("settings.theme.dark") },
+										{ value: "system", label: t("settings.theme.system") },
+									]}
 								/>
 							</Setting>
-						);
-					})}
+						</Group>
+
+						{showPractice && (
+							<Group
+								id="settings-practice"
+								title={t("settings.group.practice.title")}
+								description={t("settings.group.practice.description")}
+							>
+								{!touchFirst() && (
+									<Setting
+										title={t("settings.keyboardHints.title")}
+										description={
+											<p>{t("settings.keyboardHints.description")}</p>
+										}
+										{...ids("hints")}
+									>
+										<button
+											type="button"
+											role="switch"
+											className="setting-switch"
+											aria-checked={hintsWanted}
+											aria-labelledby={`${id}-hints`}
+											aria-describedby={`${id}-hints-text`}
+											onClick={() => setHintsWanted(!hintsWanted)}
+										>
+											<span
+												className="setting-switch-track"
+												aria-hidden="true"
+											>
+												<span className="setting-switch-thumb" />
+											</span>
+											<span aria-hidden="true">
+												{t(hintsWanted ? "settings.on" : "settings.off")}
+											</span>
+										</button>
+									</Setting>
+								)}
+							</Group>
+						)}
+
+						<Group
+							id="settings-data"
+							title={t("settings.group.data.title")}
+							description={t("settings.group.data.description")}
+						>
+							<Setting
+								title={t("settings.history.title")}
+								description={
+									<>
+										<p>{t("settings.history.description")}</p>
+										{!capabilities().history && (
+											<p>{t("settings.history.browser")}</p>
+										)}
+										{capabilities().history &&
+											recording &&
+											database.state === "unavailable" && (
+												<output>
+													{t("settings.history.unavailable")}{" "}
+													<Link to="/settings/data">
+														{t("settings.history.details")}
+													</Link>
+												</output>
+											)}
+									</>
+								}
+								{...ids("history")}
+							>
+								{capabilities().history && (
+									<button
+										type="button"
+										role="switch"
+										className="setting-switch"
+										aria-checked={recording}
+										aria-labelledby={`${id}-history`}
+										aria-describedby={`${id}-history-text`}
+										onClick={() => setRecording(!recording)}
+									>
+										<span className="setting-switch-track" aria-hidden="true">
+											<span className="setting-switch-thumb" />
+										</span>
+										<span aria-hidden="true">
+											{t(recording ? "settings.on" : "settings.off")}
+										</span>
+									</button>
+								)}
+							</Setting>
+
+							{capabilities().history && (
+								<Setting
+									title={t("settings.streak.title")}
+									description={<p>{t("settings.streak.description")}</p>}
+									{...ids("streak")}
+								>
+									<button
+										type="button"
+										role="switch"
+										className="setting-switch"
+										aria-checked={streak}
+										aria-labelledby={`${id}-streak`}
+										aria-describedby={`${id}-streak-text`}
+										onClick={() => setStreak(!streak)}
+									>
+										<span className="setting-switch-track" aria-hidden="true">
+											<span className="setting-switch-thumb" />
+										</span>
+										<span aria-hidden="true">
+											{t(streak ? "settings.on" : "settings.off")}
+										</span>
+									</button>
+								</Setting>
+							)}
+
+							<Setting
+								title={t("settings.data.title")}
+								description={<p>{t("settings.data.description")}</p>}
+								{...ids("data")}
+							>
+								<Link
+									className="setting-link"
+									to="/settings/data"
+									aria-describedby={`${id}-data-text`}
+								>
+									{t("settings.data.action")}
+									<ShieldCheck aria-hidden="true" size={16} />
+								</Link>
+							</Setting>
+						</Group>
+
+						{showDesktop && (
+							<Group
+								id="settings-desktop"
+								title={t("settings.group.desktop.title")}
+								description={t("settings.group.desktop.description")}
+							>
+								{capabilities().zoom && (
+									<Setting
+										title={t("settings.zoom.title")}
+										description={
+											<>
+												<p>{t("settings.zoom.description")}</p>
+												{import.meta.env.DEV && (
+													<p>{t("settings.zoom.dev")}</p>
+												)}
+											</>
+										}
+										{...ids("zoom")}
+									>
+										<div className="setting-actions">
+											<SegmentedControl
+												className="setting-segmented"
+												legend={t("settings.zoom.title")}
+												legendClassName="sr-only"
+												value={zoom.level}
+												onChange={zoom.request}
+												options={ZOOM_LEVELS.map((level) => ({
+													value: level,
+													label: percentLabel(level, zoom.factors),
+												}))}
+											/>
+											{import.meta.env.DEV && (
+												<input
+													className="setting-text"
+													aria-label={t("settings.zoom.dev")}
+													defaultValue={(devFactors ?? zoom.factors).join(
+														", ",
+													)}
+													onBlur={(event) => {
+														const parsed = parseFactors(
+															event.target.value
+																.split(/[ ,]+/)
+																.filter(Boolean)
+																.map(Number),
+														);
+														setDevFactors(parsed);
+													}}
+												/>
+											)}
+										</div>
+									</Setting>
+								)}
+
+								{capabilities().windowControls && (
+									<Setting
+										title={t("settings.window.title")}
+										description={<p>{t("settings.window.description")}</p>}
+										{...ids("window")}
+									>
+										<button
+											type="button"
+											role="switch"
+											className="setting-switch"
+											aria-checked={windowButtons}
+											aria-labelledby={`${id}-window`}
+											aria-describedby={`${id}-window-text`}
+											onClick={() => setWindowButtons(!windowButtons)}
+										>
+											<span
+												className="setting-switch-track"
+												aria-hidden="true"
+											>
+												<span className="setting-switch-thumb" />
+											</span>
+											<span aria-hidden="true">
+												{t(windowButtons ? "settings.on" : "settings.off")}
+											</span>
+										</button>
+									</Setting>
+								)}
+
+								{capabilities().discord && (
+									<Setting
+										title={t("settings.discord.title")}
+										description={<p>{t("settings.discord.description")}</p>}
+										{...ids("discord")}
+									>
+										<button
+											type="button"
+											role="switch"
+											className="setting-switch"
+											aria-checked={discord}
+											aria-labelledby={`${id}-discord`}
+											aria-describedby={`${id}-discord-text`}
+											onClick={() => setDiscord(!discord)}
+										>
+											<span
+												className="setting-switch-track"
+												aria-hidden="true"
+											>
+												<span className="setting-switch-thumb" />
+											</span>
+											<span aria-hidden="true">
+												{t(discord ? "settings.on" : "settings.off")}
+											</span>
+										</button>
+									</Setting>
+								)}
+
+								{capabilities().discord && discord && (
+									<Setting
+										nested
+										title={t("settings.discordMode.title")}
+										description={<p>{t("settings.discordMode.description")}</p>}
+										{...ids("discordmode")}
+									>
+										<button
+											type="button"
+											role="switch"
+											className="setting-switch"
+											aria-checked={discordShowMode}
+											aria-labelledby={`${id}-discordmode`}
+											aria-describedby={`${id}-discordmode-text`}
+											onClick={() => setDiscordShowMode(!discordShowMode)}
+										>
+											<span
+												className="setting-switch-track"
+												aria-hidden="true"
+											>
+												<span className="setting-switch-thumb" />
+											</span>
+											<span aria-hidden="true">
+												{t(
+													discordShowMode
+														? "settings.on"
+														: "settings.off",
+												)}
+											</span>
+										</button>
+									</Setting>
+								)}
+
+								{capabilities().discord && discord && (
+									<Setting
+										nested
+										title={t("settings.discordStreak.title")}
+										description={
+											<p>{t("settings.discordStreak.description")}</p>
+										}
+										{...ids("discordstreak")}
+									>
+										<button
+											type="button"
+											role="switch"
+											className="setting-switch"
+											aria-checked={discordShowStreak}
+											aria-labelledby={`${id}-discordstreak`}
+											aria-describedby={`${id}-discordstreak-text`}
+											onClick={() => setDiscordShowStreak(!discordShowStreak)}
+										>
+											<span
+												className="setting-switch-track"
+												aria-hidden="true"
+											>
+												<span className="setting-switch-thumb" />
+											</span>
+											<span aria-hidden="true">
+												{t(
+													discordShowStreak
+														? "settings.on"
+														: "settings.off",
+												)}
+											</span>
+										</button>
+									</Setting>
+								)}
+							</Group>
+						)}
+
+						<Group
+							id="settings-about"
+							title={t("settings.about.title")}
+							description={t("settings.group.about.description")}
+						>
+							<Setting
+								title={t("settings.version.title")}
+								description={
+									<>
+										<p>
+											{t("settings.version.description", {
+												version: packageJson.version,
+											})}
+										</p>
+										{updateStatus && <p>{updateStatus}</p>}
+										{!isTauri() && <p>{t("settings.version.web")}</p>}
+									</>
+								}
+								{...ids("version")}
+							>
+								<UpdateBanner notify={show} />
+							</Setting>
+
+							{updater && (
+								<Setting
+									title={t("settings.updates.title")}
+									description={<p>{t("settings.updates.description")}</p>}
+									{...ids("updates")}
+								>
+									<div className="setting-actions">
+										<button
+											type="button"
+											role="switch"
+											className="setting-switch"
+											aria-checked={autoCheck}
+											aria-labelledby={`${id}-updates`}
+											aria-describedby={`${id}-updates-text`}
+											onClick={() => setAutoCheck(!autoCheck)}
+										>
+											<span
+												className="setting-switch-track"
+												aria-hidden="true"
+											>
+												<span className="setting-switch-thumb" />
+											</span>
+											<span aria-hidden="true">
+												{t(autoCheck ? "settings.on" : "settings.off")}
+											</span>
+										</button>
+										<Button
+											type="button"
+											variant="outline"
+											disabled={state.status === "checking"}
+											onClick={() => void updater.check()}
+										>
+											{t("settings.updates.check")}
+										</Button>
+									</div>
+								</Setting>
+							)}
+
+							{aboutLinks.map(({ name, url }) => {
+								const key = `settings.about.${name}` as const;
+								return (
+									<Setting
+										key={name}
+										title={t(`${key}.title`)}
+										description={<p>{t(`${key}.description`)}</p>}
+										{...ids(`about-${name}`)}
+									>
+										<LinkButton
+											url={url}
+											label={t(`${key}.action`)}
+											describedBy={`${id}-about-${name}-text`}
+										/>
+									</Setting>
+								);
+							})}
+						</Group>
+					</div>
 				</div>
 			</main>
 			<Toast toast={toast} />

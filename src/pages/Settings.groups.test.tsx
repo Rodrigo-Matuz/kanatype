@@ -1,0 +1,88 @@
+import { expect, test } from "bun:test";
+import { Window } from "happy-dom";
+import { act } from "react";
+import { MemoryRouter } from "react-router-dom";
+import App from "@/App";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
+
+const keys = [
+	"window",
+	"document",
+	"navigator",
+	"localStorage",
+	"HTMLElement",
+	"Node",
+	"Event",
+	"IS_REACT_ACT_ENVIRONMENT",
+	"matchMedia",
+] as const;
+
+async function withSettings(
+	touch: boolean,
+	check: (host: HTMLElement, window: Window) => Promise<void>,
+) {
+	const scope = globalThis as unknown as Record<string, unknown>;
+	const saved = keys.map((key) => [key, scope[key]] as const);
+	const window = new Window({ url: "http://localhost/#/" });
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+		matchMedia: () => ({ matches: touch }),
+	});
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	try {
+		await act(async () => {
+			root.render(
+				<LanguageProvider>
+					<MemoryRouter initialEntries={["/settings"]}>
+						<App />
+					</MemoryRouter>
+				</LanguageProvider>,
+			);
+		});
+		await check(host, window);
+	} finally {
+		await act(async () => root.unmount());
+		window.happyDOM.cancelAsync();
+		for (const [key, value] of saved) {
+			if (value === undefined) delete scope[key];
+			else scope[key] = value;
+		}
+	}
+}
+
+const groupTitles = (host: HTMLElement) =>
+	[...host.querySelectorAll(".settings-group-block > header h2")].map((h) => h.textContent);
+
+test("settings are grouped, and the section list matches the groups", async () => {
+	await withSettings(false, async (host) => {
+		expect(groupTitles(host)).toEqual(["General", "Practice", "Your data", "About"]);
+		const nav = [...host.querySelectorAll(".settings-nav button")].map((b) => b.textContent);
+		expect(nav).toEqual(groupTitles(host));
+		// Language, start page and theme are together under General.
+		const general = host.querySelector("#settings-general");
+		expect(
+			[...(general?.querySelectorAll(".setting h3") ?? [])].map((h) => h.textContent),
+		).toEqual(["Language", "Start page", "Theme"]);
+		// Every setting row keeps a title and a description wired by aria.
+		for (const row of host.querySelectorAll(".setting")) {
+			const title = row.getAttribute("aria-labelledby");
+			expect(title && host.querySelector(`[id="${title}"]`)).toBeTruthy();
+		}
+	});
+});
+
+test("on a touch screen there is no Practice group (it only holds keyboard hints)", async () => {
+	await withSettings(true, async (host) => {
+		expect(groupTitles(host)).toEqual(["General", "Your data", "About"]);
+	});
+});

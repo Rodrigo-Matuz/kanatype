@@ -498,5 +498,15 @@
 	"reference.copyAll.title": "Copiar o cartão inteiro",
 	"reference.copyAll.description": "Copia o nível, as leituras e os significados junto com o caractere, por exemplo \"N5 万 まん, マン, dez mil\". Desligado copia só o caractere.",
 	"settings.startPage.title": "Página inicial",
-	"settings.startPage.description": "A página em que o KanaType abre. Escolha Referência para usar o app como consulta rápida de kana e kanji."
+	"settings.startPage.description": "A página em que o KanaType abre. Escolha Referência para usar o app como consulta rápida de kana e kanji.",
+	"settings.nav.label": "Seções das configurações",
+	"settings.group.general.title": "Geral",
+	"settings.group.general.description": "Idioma, a página inicial e as cores.",
+	"settings.group.practice.title": "Prática",
+	"settings.group.practice.description": "Como a prática se comporta enquanto você digita.",
+	"settings.group.data.title": "Seus dados",
+	"settings.group.data.description": "O que fica neste dispositivo e como ver ou apagar.",
+	"settings.group.desktop.title": "App de computador",
+	"settings.group.desktop.description": "Janela, tamanho e Discord. Só no app de computador.",
+	"settings.group.about.description": "Versão, atualizações, o projeto e como apoiá-lo."
 }

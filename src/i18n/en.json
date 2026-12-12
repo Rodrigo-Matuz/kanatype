@@ -498,5 +498,15 @@
 	"reference.copyAll.title": "Copy the whole card",
 	"reference.copyAll.description": "Copies the level, readings and meanings with the character, for example \"N5 万 まん, マン, ten thousand\". Off copies just the character.",
 	"settings.startPage.title": "Start page",
-	"settings.startPage.description": "The page KanaType opens on. Choose Reference to use the app as a quick lookup for kana and kanji."
+	"settings.startPage.description": "The page KanaType opens on. Choose Reference to use the app as a quick lookup for kana and kanji.",
+	"settings.nav.label": "Settings sections",
+	"settings.group.general.title": "General",
+	"settings.group.general.description": "Language, the page the app opens on, and colours.",
+	"settings.group.practice.title": "Practice",
+	"settings.group.practice.description": "How practice feels while you type.",
+	"settings.group.data.title": "Your data",
+	"settings.group.data.description": "What is kept on this device, and how to see or erase it.",
+	"settings.group.desktop.title": "Desktop app",
+	"settings.group.desktop.description": "Window, size and Discord. Only in the desktop app.",
+	"settings.group.about.description": "Version, updates, the project and how to support it."
 }
