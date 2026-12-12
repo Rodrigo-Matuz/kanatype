@@ -30,6 +30,7 @@
 
 ## Fixes
 
+- **Phones use their own scrollbar.** The red scrollbar is now only drawn for a mouse; on Android and iOS the page scrolls by touch with the system's thin scrollbar.
 - **Narrow desktop windows.** In a very narrow window the script toggles (Hiragana, Katakana, Kanji) no longer sit under the menu and window buttons; they move to a row of their own.
 - **Answers given just before closing the window are kept.** With history on, the last few seconds of answers were lost if you closed the app right away; closing now waits for them to be saved.
 - **Skip right after a correct answer.** Pressing Skip while a correct answer was still showing no longer skips the next question too, and keeps your streak.
