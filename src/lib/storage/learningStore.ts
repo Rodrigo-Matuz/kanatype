@@ -1,4 +1,6 @@
+import type { CardLibrary, CardRecord } from "@/lib/cards/library";
 import type { TextLibrary, TextRecord } from "@/lib/textTyping/library";
+import { createSqlCardLibrary } from "./cardLibrary";
 import { type ChallengeLog, type ChallengeResult, createChallengeLog } from "./challengeLog";
 import type { SqlDriver, SqlRow, SqlTransaction, SqlValue } from "./sql";
 import { createSqlTextLibrary } from "./textLibrary";
@@ -114,6 +116,8 @@ export type LearningExport = {
 	textChallenges: ChallengeResult[];
 	/** The learner's own texts, with their content. */
 	texts: TextRecord[];
+	/** The learner's flashcards, each with how well it is known. */
+	cards: CardRecord[];
 	/** Only in a recovery export: the parts of a damaged file that could not be read. */
 	unreadable?: string[];
 };
@@ -122,6 +126,8 @@ export type LearningExport = {
 export interface LearningStore {
 	/** The learner's texts: kept whether or not history is recorded. */
 	texts: TextLibrary;
+	/** The learner's flashcards: kept whether or not history is recorded. */
+	cards: CardLibrary;
 	/** Typing runs; written only while history is on. */
 	challenges: ChallengeLog;
 	/** Writes sessions (created or updated), attempts and their day totals in one transaction. */
@@ -253,6 +259,7 @@ function rollUp(attempts: readonly AttemptRecord[], dayOf: (at: number) => strin
 export function createLearningStore(driver: SqlDriver, options: StoreOptions = {}): LearningStore {
 	const now = options.now ?? Date.now;
 	const texts = createSqlTextLibrary(driver, { now });
+	const cards = createSqlCardLibrary(driver, { now });
 	const challenges = createChallengeLog(driver, { now });
 	const dayOf = options.dayOf ?? localDay;
 	const count = async (sql: string) => Number((await driver.select(sql))[0]?.n ?? 0);
@@ -347,6 +354,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 			}
 			return out;
 		});
+		const cardRecords = await read<CardRecord[]>("cards", [], () => cards.list());
 		const schemaVersion = await read("schemaVersion", 0, async () =>
 			Number((await driver.select("PRAGMA user_version"))[0]?.user_version ?? 0),
 		);
@@ -362,6 +370,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 			baselines,
 			textChallenges,
 			texts: textRecords,
+			cards: cardRecords,
 		};
 		if (unreadable.length > 0) data.unreadable = unreadable;
 		return { data, unreadable };
@@ -369,6 +378,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 
 	return {
 		texts,
+		cards,
 		challenges,
 		async record({ sessions, attempts }) {
 			if (sessions.length === 0 && attempts.length === 0) return;

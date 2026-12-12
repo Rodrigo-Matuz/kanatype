@@ -14,6 +14,7 @@ const data: LearningExport = {
 	baselines: [],
 	textChallenges: [],
 	texts: [],
+	cards: [],
 };
 
 test("the file name uses the local date", () => {

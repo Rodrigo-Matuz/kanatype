@@ -290,6 +290,7 @@ test("export lists every store, versioned, and delete all empties them", async (
 	expect(data.dailyTotals).toHaveLength(1);
 	expect(data.baselines).toHaveLength(1);
 	expect(Object.keys(data.meta).sort()).toEqual(["history_started_at", "seeded_from_progress"]);
+	expect(data.cards).toEqual([]);
 	await store.deleteAll();
 	for (const table of TABLES)
 		expect(Number((await db.select(`SELECT COUNT(*) AS n FROM ${table}`))[0].n)).toBe(0);
@@ -487,4 +488,20 @@ test("insight data holds the period before the window and the wrong answers insi
 	// Only attempts inside the window, and only those with wrong answers.
 	expect(data.mistakes).toEqual([{ promptKey: "hiragana:あ", labels: ["nu", "ma"] }]);
 	expect((await store.readInsightData(T0 - DAY, null)).previous).toEqual([]);
+});
+
+test("the export carries the learner's cards with how well each is known", async () => {
+	const { store } = await setup();
+	await store.cards.addMany([{ deck: ["D"], tags: ["t"], front: "犬", answers: ["dog"] }]);
+	const [card] = await store.cards.list();
+	await store.cards.saveMemory(card.id, { strength: 0.6, seen: 2, times: [1500] });
+	const data = await store.exportAll();
+	expect(data.cards).toHaveLength(1);
+	expect(data.cards[0]).toMatchObject({
+		front: "犬",
+		answers: ["dog"],
+		deck: ["D"],
+		tags: ["t"],
+		memory: { strength: 0.6, seen: 2, times: [1500] },
+	});
 });
