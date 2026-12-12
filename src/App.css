@@ -800,7 +800,7 @@
 .import-issues { margin: 4px 0 0; padding-left: 18px; color: var(--muted-foreground); font-size: 12px; width: 100%; }
 .import-results .import-issues li { padding: 0; border: 0; display: list-item; }
 .cards-main .text-section > button { align-self: flex-start; }
-.review-keys { margin: 0; font-size: 12px; }
+.review-keys { margin: 14px 0 0; font-size: 12px; line-height: 2.2; }
 @media (pointer: coarse) { .review-keys { display: none; } }
 
 /* Row actions stay on the row: on narrow windows they shrink to icons (the words stay for screen readers and as a tooltip). */
@@ -882,8 +882,12 @@
 .present-jump:disabled { opacity: .6; }
 .card-size { display: inline-flex; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .card-size-button { min-width: 44px; min-height: 44px; padding: 0; font-weight: 700; }
+.card-size-glyph { display: inline-flex; align-items: center; gap: 1px; font-weight: 700; line-height: 1; }
 .card-size-small { font-size: 14px; }
 .card-size-large { font-size: 22px; }
+.edit-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.edit-actions button { min-height: 48px; padding-inline: 20px; font-size: 16px; }
+.friendly .text-section > .text-actions button { min-height: 48px; }
 .review-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .present-scrub { display: flex; align-items: center; gap: 10px; }
 .present-jump-button { min-width: 44px; min-height: 44px; }
@@ -899,7 +903,8 @@
 .present-nav { display: flex; justify-content: space-between; gap: 12px; }
 .present-nav button { min-height: 48px; min-width: 128px; font-size: 16px; }
 .present-keys { margin: 0; text-align: center; }
-.friendly .review-front { font-size: calc(clamp(48px, 12vw, 104px) * var(--card-scale, 1)); border: 0; background: var(--card); }
+/* More specific than `.friendly .text-section h2`, which would otherwise fix the question at 21px. */
+.friendly .text-section .review-front { margin: 8px 0 4px; font-size: calc(clamp(48px, 12vw, 104px) * var(--card-scale, 1)); line-height: 1.2; font-weight: 700; border: 0; background: var(--card); }
 
 /* Optional parts of a form, and the "many at once" block: collapsed behind a plain label */
 .form-more > summary, .add-many > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; font-weight: 600; }

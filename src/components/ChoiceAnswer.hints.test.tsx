@@ -68,7 +68,10 @@ async function status(setup: { hints?: "off"; touch?: boolean }) {
 }
 
 test("the grid explains the number keys only when keyboard hints are shown", async () => {
-	expect(await status({})).toEqual({ text: "Tap an option, or press 1–4.", hints: "on" });
+	expect(await status({})).toEqual({
+		text: "Tap an option, or press a key from 1 to 4.",
+		hints: "on",
+	});
 	expect(await status({ touch: true })).toEqual({ text: "Tap an option.", hints: "off" });
 	expect(await status({ hints: "off" })).toEqual({ text: "Tap an option.", hints: "off" });
 });

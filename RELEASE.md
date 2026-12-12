@@ -19,7 +19,9 @@
 
 ## Changed
 
-- **Easier to get around your cards.** Looking through cards now has a slider, a "Card __ of N" box you can type a number into, buttons to jump 10 cards, and Page Up, Page Down, Home and End keys, so reaching card 100 no longer takes 100 presses.
+- **Adding cards happens in a window.** "Add a card" and "Add many at once" are buttons that open a window, on the Cards page and on the Text page, instead of forms and folded sections on the page.
+- **Clearer key hints.** More room between the revision buttons and the key hints, and the number keys on a choice grid read "from 1 to 9" instead of "1–9". The text size buttons show a plus and a minus.
+- **Easier to get around your cards.** Looking through cards now has a slider, a "Card __ of N" box you can type a number into, buttons to jump 10 cards, and keys that work on any keyboard: Up and Down jump 10, < and > go to the first and last card. Answers are shown by default, and Space (or a tap) hides or shows them for every card.
 - **Card text size.** Smaller and larger buttons change how big the card is while you look through or revise cards, and KanaType remembers your choice.
 - **Editing a card opens a window** in front of the page instead of changing a form further up.
 - **Keys look like keys.** Wherever KanaType tells you to press a key (hold Tab for a hint, Shift+Enter to skip, Ctrl and + to zoom, the 1 to 9 choice keys and the shortcuts on the Cards page) the key now appears as a key cap instead of plain text.
@@ -37,6 +39,8 @@
 
 ## Fixes
 
+- Changing the card text size while revising now works; the question was stuck at a small size before, and it is now large and follows the size you choose.
+- After picking a folder with the mouse, the arrow keys and Space work on the cards straight away.
 - The left and right arrow keys move between cards again right after you pick a folder; before, they changed the folder until you clicked elsewhere.
 - **Phones use their own scrollbar.** The red scrollbar is now only drawn for a mouse; on Android and iOS the page scrolls by touch with the system's thin scrollbar.
 - **Narrow desktop windows.** In a very narrow window the script toggles (Hiragana, Katakana, Kanji) no longer sit under the menu and window buttons; they move to a row of their own.

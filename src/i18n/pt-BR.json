@@ -63,7 +63,7 @@
 	"answer.hint": "Dica",
 	"answer.skip": "Pular",
 	"choice.label": "Escolha a resposta",
-	"choice.feedback.idle": "Toque em uma opção ou pressione [[1]]–[[{count}]].",
+	"choice.feedback.idle": "Toque em uma opção ou pressione uma tecla de [[1]] a [[{count}]].",
 	"reference.eyebrow": "A BIBLIOTECA / 02 · TODOS OS NÍVEIS",
 	"reference.title": "Referência de caracteres.",
 	"reference.intro": "Esta referência reúne todos os níveis, independentemente dos filtros de prática. Busque por caractere, leitura japonesa de dicionário, significado ou nível N. Estes conjuntos de estudo não são requisitos oficiais do JLPT.",
@@ -668,7 +668,7 @@
 	"cards.present.noAnswer": "Este cartão não tem resposta",
 	"cards.present.previous": "Anterior",
 	"cards.present.next": "Próximo",
-	"cards.present.keys": "[[←]] [[→]] passam de um cartão a outro · [[PageUp]] [[PageDown]] pulam 10 · [[Home]] [[End]] primeiro e último · [[Espaço]] mostra a resposta",
+	"cards.present.keys": "[[↑]] [[↓]] pulam 10 · [[<]] [[>]] primeiro e último · [[←]] [[→]] um cartão · [[Espaço]] mostra ou esconde todas as respostas",
 	"cards.form.more": "Mais opções",
 	"text.add.many": "Adicionar vários de uma vez",
 	"cards.present.card": "Cartão",
@@ -678,5 +678,7 @@
 	"cards.present.forward": "Avançar {count} cartões",
 	"cards.size.label": "Tamanho do texto do cartão",
 	"cards.size.smaller": "Texto menor",
-	"cards.size.larger": "Texto maior"
+	"cards.size.larger": "Texto maior",
+	"cards.form.close": "Concluir",
+	"text.add.close": "Concluir"
 }

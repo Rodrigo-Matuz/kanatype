@@ -28,7 +28,8 @@ export default function CardPresenter({ cards }: Props) {
 	const id = useId();
 	const [size, setSize] = usePreference(cardTextSize);
 	const [index, setIndex] = useState(0);
-	const [revealed, setRevealed] = useState(false);
+	// Answers are shown unless hidden, for every card at once; Space or a tap flips it.
+	const [answersShown, setAnswersShown] = useState(true);
 	const [draft, setDraft] = useState<string | null>(null);
 	const total = cards.length;
 	const at = Math.min(index, Math.max(0, total - 1));
@@ -37,7 +38,6 @@ export default function CardPresenter({ cards }: Props) {
 	const goTo = (position: number) => {
 		if (total === 0 || position === at) return;
 		setIndex(position);
-		setRevealed(false);
 	};
 	const go = (by: number) => goTo(moveBy(at, total, by));
 
@@ -46,15 +46,17 @@ export default function CardPresenter({ cards }: Props) {
 			if (isComposing(event) || hasModifier(event)) return;
 			const sideways = event.key === "ArrowLeft" || event.key === "ArrowRight";
 			if (isTypingTarget(event.target) && !(sideways && inSelect(event.target))) return;
-			const by: Record<string, () => number> = {
+			const to: Record<string, () => number> = {
 				ArrowRight: () => moveBy(at, total, 1),
 				ArrowLeft: () => moveBy(at, total, -1),
-				PageDown: () => moveBy(at, total, JUMP),
-				PageUp: () => moveBy(at, total, -JUMP),
-				Home: () => 0,
-				End: () => total - 1,
+				ArrowDown: () => moveBy(at, total, JUMP),
+				ArrowUp: () => moveBy(at, total, -JUMP),
+				"<": () => 0,
+				">": () => total - 1,
 			};
-			const target = by[event.key];
+			// The keys marked < and > are the comma and period keys; Shift is not needed to reach them.
+			const key = event.code === "Comma" ? "<" : event.code === "Period" ? ">" : event.key;
+			const target = to[key];
 			if (!target) return;
 			event.preventDefault();
 			goTo(target());
@@ -62,6 +64,27 @@ export default function CardPresenter({ cards }: Props) {
 		},
 		{ layer: "page" },
 		total > 1,
+	);
+
+	// Space flips every answer at once. It is taken on both key down and key up, so a focused button
+	// (a click on Next leaves it focused) does not also press itself.
+	useShortcut(
+		(event) => {
+			if (event.key !== " " || isComposing(event) || hasModifier(event)) return;
+			if (isTypingTarget(event.target)) return;
+			event.preventDefault();
+			if (!event.repeat) setAnswersShown((shown) => !shown);
+			return true;
+		},
+		{ layer: "page" },
+	);
+	useShortcut(
+		(event) => {
+			if (event.key !== " " || isTypingTarget(event.target)) return;
+			event.preventDefault();
+			return true;
+		},
+		{ layer: "page", phase: "keyup" },
 	);
 
 	if (!card) return null;
@@ -105,9 +128,9 @@ export default function CardPresenter({ cards }: Props) {
 			<button
 				type="button"
 				className="present-card"
-				aria-expanded={revealed}
+				aria-expanded={answersShown}
 				aria-controls={`${id}-answer`}
-				onClick={() => setRevealed((shown) => !shown)}
+				onClick={() => setAnswersShown((shown) => !shown)}
 			>
 				{card.deck.length > 0 && (
 					<span className="present-folder">
@@ -118,7 +141,7 @@ export default function CardPresenter({ cards }: Props) {
 					{card.front}
 				</span>
 				<span id={`${id}-answer`} className="present-answer" aria-live="polite">
-					{revealed ? (
+					{answersShown ? (
 						card.answers.length > 0 ? (
 							<span lang="ja">{card.answers.join("  ·  ")}</span>
 						) : (

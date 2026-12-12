@@ -98,14 +98,24 @@ const exact = (host: HTMLElement, text: string) =>
 /** The presenter's position, as it reads: the number in the box and the "of N" after it. */
 const placed = (host: HTMLElement) =>
 	`Card ${host.querySelector<HTMLInputElement>(".present-jump")?.value} ${host.querySelector(".present-progress span")?.textContent}`;
+/** Opens the Add a card window, adds one card, and closes the window with Done. */
+async function addCard(host: HTMLElement, win: Window, front: string, answer?: string) {
+	await click(button(host, "Add a card"));
+	const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+	await type(win, field(dialog, "Question"), front);
+	if (answer) await type(win, field(dialog, "Answer"), answer);
+	await click(button(dialog, "Add card"));
+	await click(button(dialog, "Done"));
+}
 const click = (el: Element | undefined | null) => act(async () => (el as HTMLElement).click());
 const mode = (host: HTMLElement, name: string) =>
 	click([...host.querySelectorAll(".cards-modes button")].find((b) => b.textContent === name));
-const press = (win: Window, target: Element, key: string) =>
+const press = (win: Window, target: Element, key: string, code = "") =>
 	act(async () => {
 		target.dispatchEvent(
 			new win.KeyboardEvent("keydown", {
 				key,
+				code,
 				bubbles: true,
 				cancelable: true,
 			}) as unknown as Event,
@@ -141,7 +151,9 @@ test("with no cards, a friendly page offers the examples first, or a first card 
 test("or start with a card of your own", async () => {
 	await withCards(async (host) => {
 		await click(button(host, "Add my first card"));
-		expect(host.querySelector("#cards-add")?.textContent).toBe("Add a card");
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		expect(dialog.querySelector("h2")?.textContent).toBe("Add a card");
+		expect(host.querySelector(".edit-actions")).toBeTruthy();
 	});
 });
 
@@ -158,13 +170,14 @@ test("the three modes are named, and the page opens on Presentation once there a
 	});
 });
 
-test("Presentation is read-only: one card, tap to show the answer, arrows and buttons to move", async () => {
+test("Presentation is read-only: one card, answers shown, Space or a tap hides them, arrows and buttons move", async () => {
 	await withCards(async (host, win) => {
 		await withExamples(host);
 		// Nothing here changes a card.
 		for (const label of [
 			"Edit",
 			"Delete",
+			"Add a card",
 			"Add card",
 			"Add cards from a file",
 			"Add many at once",
@@ -175,30 +188,33 @@ test("Presentation is read-only: one card, tap to show the answer, arrows and bu
 
 		expect(placed(host)).toBe("Card 1 of 65");
 		expect(host.querySelector(".present-front")?.textContent).toBe("ねこ");
+		// Answers are shown by default.
+		expect(host.querySelector(".present-answer")?.textContent).toBe("cat  ·  neko");
+		// A tap hides every answer; the choice stays while moving between cards.
+		await click(host.querySelector(".present-card"));
 		expect(text(host.querySelector(".present-answer") as HTMLElement)).toBe(
 			"Tap the card to show the answer",
 		);
-		await click(host.querySelector(".present-card"));
-		expect(host.querySelector(".present-answer")?.textContent).toBe("cat  ·  neko");
-		await click(host.querySelector(".present-card"));
-		expect(text(host.querySelector(".present-answer") as HTMLElement)).toContain(
-			"Tap the card",
-		);
-
 		await press(win, host, "ArrowRight");
 		expect(placed(host)).toBe("Card 2 of 65");
 		expect(host.querySelector(".present-front")?.textContent).toBe("いぬ");
-		await press(win, host, "ArrowLeft");
-		expect(host.querySelector(".present-front")?.textContent).toBe("ねこ");
-		// Moving hides the answer again, and the ends wrap round.
-		await click(host.querySelector(".present-card"));
-		await click(button(host, "Previous"));
-		expect(placed(host)).toBe("Card 65 of 65");
 		expect(text(host.querySelector(".present-answer") as HTMLElement)).toContain(
 			"Tap the card",
 		);
+		await press(win, host, " ");
+		expect(host.querySelector(".present-answer")?.textContent).toBe("dog  ·  inu");
+		await press(win, host, "ArrowLeft");
+		expect(host.querySelector(".present-answer")?.textContent).toBe("cat  ·  neko");
+		await click(button(host, "Previous"));
+		expect(placed(host)).toBe("Card 65 of 65");
+		expect(host.querySelector(".present-answer")?.textContent).toBeTruthy();
 		await click(button(host, "Next"));
 		expect(placed(host)).toBe("Card 1 of 65");
+		// Space hides them all again, on every card.
+		await press(win, host, " ");
+		expect(text(host.querySelector(".present-answer") as HTMLElement)).toContain(
+			"Tap the card",
+		);
 	});
 });
 
@@ -218,7 +234,6 @@ test("a card with no answer says so when tapped, and the folder choice narrows t
 			select.dispatchEvent(new Event("change", { bubbles: true }));
 		});
 		expect(placed(host)).toBe("Card 1 of 5");
-		await click(host.querySelector(".present-card"));
 		expect(host.querySelector(".present-answer")?.textContent).toBe("No answer on this card");
 	});
 });
@@ -249,7 +264,7 @@ test("Revise: switching to the tab, then Start revising, runs a session; leaving
 		expect(text(host)).toContain("Card 1 of 20");
 		await mode(host, "Edition");
 		expect(host.querySelector(".review")).toBeNull();
-		expect(host.querySelector("#cards-add")).toBeTruthy();
+		expect(host.querySelector(".edit-actions")).toBeTruthy();
 	});
 });
 
@@ -262,27 +277,36 @@ test("Type a text opens the Text page", async () => {
 	});
 });
 
-test("Edition: the add form comes first, and adding many at once is collapsed", async () => {
+test("Edition: adding a card and adding many are two plain buttons that open a window", async () => {
 	await withCards(async (host, win) => {
 		await mode(host, "Edition");
-		expect(host.querySelector("#cards-add")?.textContent).toBe("Add a card");
-		const many = host.querySelector("details.add-many") as HTMLDetailsElement;
-		expect(many.open).toBe(false);
-		expect(many.querySelector("summary")?.textContent).toBe("Add many at once");
-		// The form is above the collapsed block.
-		const order = [host.querySelector("#cards-add"), many].map((el) =>
-			[...host.querySelectorAll("*")].indexOf(el as Element),
+		const actions = [...host.querySelectorAll(".edit-actions button")].map(
+			(b) => b.textContent,
 		);
-		expect(order[0]).toBeLessThan(order[1]);
+		expect(actions).toEqual(["Add a card", "Add many at once"]);
+		expect(host.querySelector("form, details.add-many, textarea")).toBeNull();
+		expect(host.querySelector("[role=dialog]")).toBeNull();
+
+		await click(button(host, "Add a card"));
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		expect(dialog.querySelector("h2")?.textContent).toBe("Add a card");
+		expect(host.ownerDocument.activeElement).toBe(field(dialog, "Question"));
 		// Folder and labels are tucked under "More options".
-		const more = host.querySelector("details.form-more") as HTMLDetailsElement;
+		const more = dialog.querySelector("details.form-more") as HTMLDetailsElement;
 		expect(more.open).toBe(false);
 
-		await type(win, field(host, "Question"), "犬");
-		await type(win, field(host, "Answer"), "dog | hound");
-		await type(win, field(host, "Folder"), "Japanese::Animals");
-		await type(win, field(host, "Labels"), "N5");
-		await click(button(host, "Add card"));
+		await type(win, field(dialog, "Question"), "犬");
+		await type(win, field(dialog, "Answer"), "dog | hound");
+		await type(win, field(dialog, "Folder"), "Japanese::Animals");
+		await type(win, field(dialog, "Labels"), "N5");
+		await click(button(dialog, "Add card"));
+		// The window stays open for the next card: the fields are empty again.
+		expect(host.querySelector("[role=dialog]")).toBeTruthy();
+		expect(field(dialog, "Question").value).toBe("");
+		expect(host.ownerDocument.activeElement).toBe(field(dialog, "Question"));
+		await click(button(dialog, "Done"));
+		expect(host.querySelector("[role=dialog]")).toBeNull();
+
 		const rows = [...host.querySelectorAll(".card-list .text-row")];
 		expect(rows).toHaveLength(1);
 		expect(rows[0].textContent).toContain("犬");
@@ -297,11 +321,12 @@ test("Edition: the add form comes first, and adding many at once is collapsed", 
 test("Edition: a card with no answer, and the same card twice", async () => {
 	await withCards(async (host, win) => {
 		await mode(host, "Edition");
-		await type(win, field(host, "Question"), "猫");
-		await click(button(host, "Add card"));
+		await addCard(host, win, "猫");
 		expect(host.querySelector(".card-list")?.textContent).toContain("No answer needed");
-		await type(win, field(host, "Question"), "猫");
-		await click(button(host, "Add card"));
+		await click(button(host, "Add a card"));
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		await type(win, field(dialog, "Question"), "猫");
+		await click(button(dialog, "Add card"));
 		expect(host.querySelectorAll(".card-list .text-row")).toHaveLength(1);
 		expect(text(host)).toContain("You already have that card.");
 	});
@@ -310,9 +335,7 @@ test("Edition: a card with no answer, and the same card twice", async () => {
 test("Edition: Edit opens a window with the card; saving changes the card, and deleting asks first", async () => {
 	await withCards(async (host, win) => {
 		await mode(host, "Edition");
-		await type(win, field(host, "Question"), "犬");
-		await type(win, field(host, "Answer"), "dog");
-		await click(button(host, "Add card"));
+		await addCard(host, win, "犬", "dog");
 		expect(host.querySelector("[role=dialog]")).toBeNull();
 		await click(host.querySelector(".card-list [aria-label^='Edit']"));
 		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
@@ -337,9 +360,7 @@ test("Edition: Edit opens a window with the card; saving changes the card, and d
 test("the edit window closes on Cancel, Escape or a click outside, and changes nothing", async () => {
 	await withCards(async (host, win) => {
 		await mode(host, "Edition");
-		await type(win, field(host, "Question"), "犬");
-		await type(win, field(host, "Answer"), "dog");
-		await click(button(host, "Add card"));
+		await addCard(host, win, "犬", "dog");
 		const open = async () => {
 			await click(host.querySelector(".card-list [aria-label^='Edit']"));
 			return host.querySelector("[role=dialog]") as HTMLElement;
@@ -367,8 +388,7 @@ test("the edit window closes on Cancel, Escape or a click outside, and changes n
 test("the edit window opens on the question, keeps Tab inside, and hands focus back when it closes", async () => {
 	await withCards(async (host, win) => {
 		await mode(host, "Edition");
-		await type(win, field(host, "Question"), "犬");
-		await click(button(host, "Add card"));
+		await addCard(host, win, "犬");
 		const opener = host.querySelector(".card-list [aria-label^='Edit']") as HTMLElement;
 		opener.focus();
 		await click(opener);
@@ -435,21 +455,21 @@ test("Presentation: the arrow keys move cards even right after choosing a folder
 test("Presentation: jump ten at a time, to either end, to a typed number or along the slider", async () => {
 	await withCards(async (host, win) => {
 		await withExamples(host);
-		await press(win, host, "PageDown");
+		await press(win, host, "ArrowDown");
 		expect(placed(host)).toBe("Card 11 of 65");
-		await press(win, host, "PageDown");
-		await press(win, host, "PageDown");
+		await press(win, host, "ArrowDown");
+		await press(win, host, "ArrowDown");
 		expect(placed(host)).toBe("Card 31 of 65");
-		await press(win, host, "PageUp");
+		await press(win, host, "ArrowUp");
 		expect(placed(host)).toBe("Card 21 of 65");
-		await press(win, host, "End");
+		await press(win, host, ">");
 		expect(placed(host)).toBe("Card 65 of 65");
 		// A long jump stops at the end; it does not wrap.
-		await press(win, host, "PageDown");
+		await press(win, host, "ArrowDown");
 		expect(placed(host)).toBe("Card 65 of 65");
-		await press(win, host, "Home");
+		await press(win, host, "<");
 		expect(placed(host)).toBe("Card 1 of 65");
-		await press(win, host, "PageUp");
+		await press(win, host, "ArrowUp");
 		expect(placed(host)).toBe("Card 1 of 65");
 
 		await click(host.querySelector("[aria-label='Forward 10 cards']"));
@@ -485,8 +505,7 @@ test("Presentation: jump ten at a time, to either end, to a typed number or alon
 test("Presentation: a single card has nothing to jump to", async () => {
 	await withCards(async (host, win) => {
 		await mode(host, "Edition");
-		await type(win, field(host, "Question"), "犬");
-		await click(button(host, "Add card"));
+		await addCard(host, win, "犬");
 		await mode(host, "Presentation");
 		expect(host.querySelector(".present-scrub")).toBeNull();
 		expect((host.querySelector(".present-jump") as HTMLInputElement).disabled).toBe(true);
@@ -539,16 +558,17 @@ test("Revise shows the same text size buttons, and a larger size applies to the 
 test("Edition: an empty question cannot be added", async () => {
 	await withCards(async (host, win) => {
 		await mode(host, "Edition");
-		await type(win, field(host, "Question"), " ");
-		expect(button(host, "Add card").disabled).toBe(true);
+		await click(button(host, "Add a card"));
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		await type(win, field(dialog, "Question"), " ");
+		expect(button(dialog, "Add card").disabled).toBe(true);
 	});
 });
 
 test("Edition: row actions name the card they act on, so they stay clear as icons", async () => {
 	await withCards(async (host, win) => {
 		await mode(host, "Edition");
-		await type(win, field(host, "Question"), "犬");
-		await click(button(host, "Add card"));
+		await addCard(host, win, "犬");
 		const row = host.querySelector(".card-list .text-row") as HTMLElement;
 		const labels = [...row.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
 		expect(labels).toEqual(["Edit the card 犬", "Delete the card 犬"]);
@@ -559,6 +579,10 @@ test("Edition: row actions name the card they act on, so they stay clear as icon
 test("Edition: many at once, from the examples or a pasted list, with the lines that could not be read", async () => {
 	await withCards(async (host, win) => {
 		await mode(host, "Edition");
+		await click(button(host, "Add many at once"));
+		expect(text(host.querySelector("[role=dialog] h2") as HTMLElement)).toBe(
+			"Add many at once",
+		);
 		await click(button(host, "Try the example cards"));
 		expect([...host.querySelectorAll(".deck-pick")].map((el) => el.textContent)).toEqual([
 			"All my cards65",
@@ -586,6 +610,7 @@ test("Edition: many at once, from the examples or a pasted list, with the lines 
 test("Edition: the file format is explained, behind a plain label", async () => {
 	await withCards(async (host) => {
 		await mode(host, "Edition");
+		await click(button(host, "Add many at once"));
 		const help = host.querySelector(".card-format") as HTMLDetailsElement;
 		expect(help.open).toBe(false);
 		expect(help.querySelector("summary")?.textContent).toBe("Show me the file format");
@@ -598,7 +623,9 @@ test("Edition: the file format is explained, behind a plain label", async () => 
 test("Edition: Delete all cards asks first, then empties the library", async () => {
 	await withCards(async (host) => {
 		await mode(host, "Edition");
+		await click(button(host, "Add many at once"));
 		await click(button(host, "Try the example cards"));
+		await click(button(host, "Done"));
 		await click(button(host, "Delete all cards"));
 		expect(text(host)).toContain("Delete all 65 cards?");
 		await click(button(host, "Keep them"));
@@ -685,15 +712,21 @@ test("the Text page lists your texts first, adds many at once behind a plain lab
 	await withCards(async (host, win) => {
 		expect(host.querySelector("h1")?.textContent).toBe("Practice with your own texts.");
 		expect(host.querySelector("header .header-section-label")?.textContent).toBe("My texts");
-		const order = ["section[aria-labelledby$='-library']", "details.add-many"].map((sel) =>
+		const many = button(host, "Add many at once");
+		expect(many).toBeTruthy();
+		expect(host.querySelector("details.add-many")).toBeNull();
+		expect(host.querySelector("[role=dialog]")).toBeNull();
+		const order = ["section[aria-labelledby$='-library']"].map((sel) =>
 			[...host.querySelectorAll("*")].indexOf(host.querySelector(sel) as Element),
 		);
 		expect(order[0]).toBeGreaterThan(-1);
-		expect(order[0]).toBeLessThan(order[1]);
-		const many = host.querySelector("details.add-many") as HTMLDetailsElement;
-		expect(many.open).toBe(false);
-		expect(many.querySelector("summary")?.textContent).toBe("Add many at once");
-		expect(text(many)).toContain("Add text files");
+		expect(order[0]).toBeLessThan([...host.querySelectorAll("*")].indexOf(many));
+		await click(many);
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		expect(dialog.querySelector("h2")?.textContent).toBe("Add many at once");
+		expect(text(dialog)).toContain("Add text files");
+		await click(button(dialog, "Done"));
+		expect(host.querySelector("[role=dialog]")).toBeNull();
 		await type(win, host.querySelector("textarea") as HTMLTextAreaElement, "犬が好きです。");
 		await click(button(host, "Add text"));
 		const banned = /\b(front|back|deck|decks|tags|json|import)\b/i;
@@ -704,4 +737,97 @@ test("the Text page lists your texts first, adds many at once behind a plain lab
 		].map((el) => el.textContent ?? "");
 		for (const label of labels) expect(label, label).not.toMatch(banned);
 	}, "/text");
+});
+
+test("Presentation: Space flips the answers even when a button has focus, and does not press that button", async () => {
+	await withCards(async (host, win) => {
+		await withExamples(host);
+		const next = button(host, "Next");
+		next.focus();
+		const fire = async (type: string) => {
+			const event = new win.KeyboardEvent(type, {
+				key: " ",
+				bubbles: true,
+				cancelable: true,
+			}) as unknown as KeyboardEvent;
+			await act(async () => {
+				next.dispatchEvent(event);
+			});
+			return event;
+		};
+		const down = await fire("keydown");
+		const up = await fire("keyup");
+		// Both halves are taken, so the browser never turns them into a click on Next.
+		expect(down.defaultPrevented).toBe(true);
+		expect(up.defaultPrevented).toBe(true);
+		expect(placed(host)).toBe("Card 1 of 65");
+		expect(text(host.querySelector(".present-answer") as HTMLElement)).toContain(
+			"Tap the card",
+		);
+		await fire("keydown");
+		expect(host.querySelector(".present-answer")?.textContent).toBe("cat  ·  neko");
+	});
+});
+
+test("Presentation: the < and > keys go to the first and last card, with or without Shift", async () => {
+	await withCards(async (host, win) => {
+		await withExamples(host);
+		await press(win, host, ">");
+		expect(placed(host)).toBe("Card 65 of 65");
+		await press(win, host, "<");
+		expect(placed(host)).toBe("Card 1 of 65");
+		// The same two keys on a layout where Shift is not held: the key itself is the comma or period.
+		await press(win, host, ".", "Period");
+		expect(placed(host)).toBe("Card 65 of 65");
+		await press(win, host, ",", "Comma");
+		expect(placed(host)).toBe("Card 1 of 65");
+		// Up and Down jump ten; PageUp, PageDown, Home and End do nothing any more.
+		await press(win, host, "ArrowDown");
+		expect(placed(host)).toBe("Card 11 of 65");
+		for (const key of ["PageDown", "PageUp", "Home", "End"]) {
+			await press(win, host, key);
+			expect(placed(host), key).toBe("Card 11 of 65");
+		}
+	});
+});
+
+test("choosing a folder with the pointer hands the keys back to the page", async () => {
+	await withCards(async (host, win) => {
+		await withExamples(host);
+		const select = host.querySelector(".folder-select select") as HTMLSelectElement;
+		const setter = Object.getOwnPropertyDescriptor(
+			(host.ownerDocument.defaultView as unknown as Window).HTMLSelectElement.prototype,
+			"value",
+		)?.set;
+		select.focus();
+		await act(async () => {
+			select.dispatchEvent(
+				new win.Event("pointerdown", { bubbles: true }) as unknown as Event,
+			);
+			setter?.call(select, "Examples::No answer");
+			select.dispatchEvent(new win.Event("change", { bubbles: true }) as unknown as Event);
+		});
+		expect(host.ownerDocument.activeElement).not.toBe(select);
+		// With the keyboard the list keeps focus, so its arrows keep working.
+		select.focus();
+		await act(async () => {
+			select.dispatchEvent(
+				new win.KeyboardEvent("keydown", {
+					key: "ArrowDown",
+					bubbles: true,
+				}) as unknown as Event,
+			);
+			setter?.call(select, "");
+			select.dispatchEvent(new win.Event("change", { bubbles: true }) as unknown as Event);
+		});
+		expect(host.ownerDocument.activeElement).toBe(select);
+	});
+});
+
+test("the text size buttons show a minus and a plus beside the letter", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+		expect(host.querySelector("[aria-label='Smaller text'] svg")).toBeTruthy();
+		expect(host.querySelector("[aria-label='Larger text'] svg")).toBeTruthy();
+	});
 });

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { CardLibrary } from "@/lib/cards/library";
@@ -13,7 +13,10 @@ type Props = {
 	defaultDeck: string;
 	/** A card being edited, or null for a new card. */
 	editing: CardRecord | null;
+	/** After a card was saved or added. */
 	onDone: () => void;
+	/** Shows a button that leaves without saving (Cancel when changing a card, Done when adding). */
+	onCancel?: () => void;
 	notify: (message: string, tone?: "success" | "error") => void;
 };
 
@@ -26,6 +29,7 @@ export default function CardForm({
 	defaultDeck,
 	editing,
 	onDone,
+	onCancel,
 	notify,
 }: Props) {
 	const { t } = useLanguage();
@@ -35,6 +39,7 @@ export default function CardForm({
 	const [deck, setDeck] = useState(editing ? deckKey(editing.deck) : defaultDeck);
 	const [tags, setTags] = useState(editing?.tags.join(" ") ?? "");
 	const [busy, setBusy] = useState(false);
+	const frontInput = useRef<HTMLInputElement>(null);
 
 	const submit = async () => {
 		if (busy) return;
@@ -59,6 +64,8 @@ export default function CardForm({
 				notify(t("cards.form.added"));
 				setFront("");
 				setAnswers("");
+				// Ready for the next card.
+				frontInput.current?.focus();
 				onDone();
 			} else {
 				notify(t(result.skipped > 0 ? "cards.form.full" : "cards.form.duplicate"), "error");
@@ -81,6 +88,7 @@ export default function CardForm({
 			</label>
 			<input
 				id={`${id}-front`}
+				ref={frontInput}
 				className="text-input"
 				value={front}
 				maxLength={500}
@@ -158,9 +166,9 @@ export default function CardForm({
 				<Button type="submit" variant="default" disabled={busy || front.trim() === ""}>
 					{t(editing ? "cards.form.save" : "cards.form.add")}
 				</Button>
-				{editing && (
-					<Button type="button" variant="outline" onClick={onDone}>
-						{t("cards.form.cancel")}
+				{onCancel && (
+					<Button type="button" variant="outline" onClick={onCancel}>
+						{t(editing ? "cards.form.cancel" : "cards.form.close")}
 					</Button>
 				)}
 			</div>

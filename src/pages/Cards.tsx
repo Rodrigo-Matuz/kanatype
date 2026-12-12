@@ -1,7 +1,7 @@
+import { ListPlus, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import CardEditDialog from "@/components/cards/CardEditDialog";
-import CardForm from "@/components/cards/CardForm";
 import CardImport from "@/components/cards/CardImport";
 import CardList from "@/components/cards/CardList";
 import CardPresenter from "@/components/cards/CardPresenter";
@@ -46,6 +46,8 @@ export default function CardsPage() {
 	const [loaded, setLoaded] = useState(false);
 	const [selected, setSelected] = useState<readonly string[] | null>(null);
 	const [editing, setEditing] = useState<CardRecord | null>(null);
+	/** The window open in front of the Edition tab: one card at a time, or many at once. */
+	const [panel, setPanel] = useState<"add" | "many" | null>(null);
 	const [version, setVersion] = useState(0);
 	const [deletingAll, setDeletingAll] = useState(false);
 	const [recording] = usePreference(recordHistory);
@@ -88,6 +90,7 @@ export default function CardsPage() {
 		setMode(next);
 		setReviewing(false);
 		setEditing(null);
+		setPanel(null);
 	};
 
 	return (
@@ -130,7 +133,10 @@ export default function CardsPage() {
 						{mode !== "edit" && loaded && cards.length === 0 && (
 							<CardsEmpty
 								library={library}
-								onAddOwn={() => switchTo("edit")}
+								onAddOwn={() => {
+									switchTo("edit");
+									setPanel("add");
+								}}
 								onChanged={changed}
 								notify={show}
 							/>
@@ -190,19 +196,24 @@ export default function CardsPage() {
 
 						{mode === "edit" && (
 							<>
-								<section className="text-section" aria-labelledby="cards-add">
-									<h2 id="cards-add">{t("cards.form.title")}</h2>
-									<CardForm
-										library={library}
-										deckNames={deckNames}
-										defaultDeck={selected ? deckKey(selected) : ""}
-										editing={null}
-										onDone={changed}
-										notify={show}
-									/>
-								</section>
-
-								<CardImport library={library} onChanged={changed} notify={show} />
+								<div className="edit-actions">
+									<Button
+										type="button"
+										variant="default"
+										onClick={() => setPanel("add")}
+									>
+										<Plus aria-hidden="true" size={18} />
+										{t("cards.form.title")}
+									</Button>
+									<Button
+										type="button"
+										variant="outline"
+										onClick={() => setPanel("many")}
+									>
+										<ListPlus aria-hidden="true" size={18} />
+										{t("cards.import.title")}
+									</Button>
+								</div>
 
 								<section className="text-section" aria-labelledby="cards-decks">
 									<h2 id="cards-decks">{t("cards.decks.title")}</h2>
@@ -295,10 +306,30 @@ export default function CardsPage() {
 										library={library}
 										deckNames={deckNames}
 										notify={show}
+										onCancel={() => setEditing(null)}
 										onDone={() => {
 											setEditing(null);
 											changed();
 										}}
+									/>
+								)}
+								{panel === "add" && (
+									<CardEditDialog
+										card={null}
+										library={library}
+										deckNames={deckNames}
+										defaultDeck={selected ? deckKey(selected) : ""}
+										notify={show}
+										onCancel={() => setPanel(null)}
+										onDone={changed}
+									/>
+								)}
+								{panel === "many" && (
+									<CardImport
+										library={library}
+										onChanged={changed}
+										onClose={() => setPanel(null)}
+										notify={show}
 									/>
 								)}
 							</>

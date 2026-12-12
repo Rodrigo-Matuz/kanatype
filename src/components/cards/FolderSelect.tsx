@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type DeckSummary, deckKey } from "@/lib/cards/library";
 
@@ -13,6 +13,8 @@ type Props = {
 export default function FolderSelect({ decks, total, selected, onSelect }: Props) {
 	const { language, t } = useLanguage();
 	const id = useId();
+	// Picked with a pointer: the list is done, so the page's keys (arrows, Space) work again.
+	const pointer = useRef(false);
 	if (decks.length === 0) return null;
 	const number = (n: number) => n.toLocaleString(language);
 	const current = selected === null ? "" : deckKey(selected);
@@ -25,7 +27,17 @@ export default function FolderSelect({ decks, total, selected, onSelect }: Props
 				id={id}
 				className="text-input"
 				value={current}
+				onPointerDown={() => {
+					pointer.current = true;
+				}}
+				onKeyDown={() => {
+					pointer.current = false;
+				}}
 				onChange={(event) => {
+					if (pointer.current) {
+						pointer.current = false;
+						event.currentTarget.blur();
+					}
 					const key = event.target.value;
 					onSelect(
 						key === ""

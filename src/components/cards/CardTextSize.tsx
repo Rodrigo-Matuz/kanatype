@@ -1,3 +1,4 @@
+import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type CardSize, stepCardSize } from "@/lib/cards/textSize";
@@ -20,8 +21,8 @@ export default function CardTextSize({ size, onChange }: Props) {
 				disabled={size === 0}
 				onClick={() => onChange(stepCardSize(size, -1))}
 			>
-				<span aria-hidden="true" className="card-size-small">
-					A
+				<span aria-hidden="true" className="card-size-glyph card-size-small">
+					A<Minus size={11} strokeWidth={3} />
 				</span>
 			</Button>
 			<Button
@@ -34,8 +35,8 @@ export default function CardTextSize({ size, onChange }: Props) {
 				disabled={size === 4}
 				onClick={() => onChange(stepCardSize(size, 1))}
 			>
-				<span aria-hidden="true" className="card-size-large">
-					A
+				<span aria-hidden="true" className="card-size-glyph card-size-large">
+					A<Plus size={13} strokeWidth={3} />
 				</span>
 			</Button>
 		</fieldset>

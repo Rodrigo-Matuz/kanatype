@@ -1,4 +1,6 @@
+import { ListPlus } from "lucide-react";
 import { useId, useRef, useState } from "react";
+import Dialog from "@/components/Dialog";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { ENCODINGS, type Encoding } from "@/lib/textTyping/decode";
@@ -28,6 +30,7 @@ export default function AddText({ library, onChanged, notify }: Props) {
 	const [items, setItems] = useState<ImportItem[]>([]);
 	const [skipped, setSkipped] = useState(0);
 	const fileInput = useRef<HTMLInputElement>(null);
+	const [many, setMany] = useState(false);
 
 	const add = async () => {
 		if (busy) return;
@@ -123,80 +126,99 @@ export default function AddText({ library, onChanged, notify }: Props) {
 				</div>
 			</div>
 
-			<details className="add-many">
-				<summary>{t("text.add.many")}</summary>
-				<div className="add-many-body">
-					<div className="text-actions">
-						<Button
-							type="button"
-							variant="outline"
-							disabled={busy}
-							onClick={() => fileInput.current?.click()}
-						>
-							{t("text.add.import")}
-						</Button>
-						<input
-							ref={fileInput}
-							className="sr-only"
-							type="file"
-							multiple
-							accept=".txt,text/plain"
-							tabIndex={-1}
-							aria-label={t("text.add.import")}
-							onChange={(event) => void chosen(event.target.files)}
-						/>
-					</div>
-					<p className="text-hint">{t("text.add.importHint")}</p>
-					{(items.length > 0 || skipped > 0) && (
-						<div className="import-results">
-							<div className="import-heading">
-								<h3>{t("text.import.title")}</h3>
-								<button
-									type="button"
-									className="text-link"
-									onClick={() => {
-										setItems([]);
-										setSkipped(0);
-									}}
-								>
-									{t("text.import.dismiss")}
-								</button>
-							</div>
-							<ul>
-								{items.map((item) => (
-									<li
-										key={item.key}
-										className={
-											item.outcome.kind === "failed" ? "is-failed" : undefined
-										}
-									>
-										<span className="import-name">{item.name}</span>
-										<span className="import-outcome">
-											{item.outcome.kind === "added" &&
-												t("text.import.added", {
-													title: item.outcome.title,
-												})}
-											{item.outcome.kind === "duplicate" &&
-												t("text.import.duplicate", {
-													title: item.outcome.title,
-												})}
-											{item.outcome.kind === "failed" &&
-												t(failureKey(item.outcome.reason))}
-										</span>
-										{item.bytes && (
-											<EncodingPicker
-												item={item}
-												onApply={(encoding) => void retry(item, encoding)}
-											/>
-										)}
-									</li>
-								))}
-							</ul>
-							{skipped > 0 && <p className="text-hint">{t("text.import.tooMany")}</p>}
+			<div className="text-actions">
+				<Button type="button" variant="outline" onClick={() => setMany(true)}>
+					<ListPlus aria-hidden="true" size={18} />
+					{t("text.add.many")}
+				</Button>
+			</div>
+
+			{many && (
+				<Dialog title={t("text.add.many")} onClose={() => setMany(false)}>
+					<div className="add-many-body">
+						<div className="text-actions">
+							<Button
+								type="button"
+								variant="outline"
+								disabled={busy}
+								onClick={() => fileInput.current?.click()}
+							>
+								{t("text.add.import")}
+							</Button>
+							<input
+								ref={fileInput}
+								className="sr-only"
+								type="file"
+								multiple
+								accept=".txt,text/plain"
+								tabIndex={-1}
+								aria-label={t("text.add.import")}
+								onChange={(event) => void chosen(event.target.files)}
+							/>
 						</div>
-					)}
-				</div>
-			</details>
+						<p className="text-hint">{t("text.add.importHint")}</p>
+						{(items.length > 0 || skipped > 0) && (
+							<div className="import-results">
+								<div className="import-heading">
+									<h3>{t("text.import.title")}</h3>
+									<button
+										type="button"
+										className="text-link"
+										onClick={() => {
+											setItems([]);
+											setSkipped(0);
+										}}
+									>
+										{t("text.import.dismiss")}
+									</button>
+								</div>
+								<ul>
+									{items.map((item) => (
+										<li
+											key={item.key}
+											className={
+												item.outcome.kind === "failed"
+													? "is-failed"
+													: undefined
+											}
+										>
+											<span className="import-name">{item.name}</span>
+											<span className="import-outcome">
+												{item.outcome.kind === "added" &&
+													t("text.import.added", {
+														title: item.outcome.title,
+													})}
+												{item.outcome.kind === "duplicate" &&
+													t("text.import.duplicate", {
+														title: item.outcome.title,
+													})}
+												{item.outcome.kind === "failed" &&
+													t(failureKey(item.outcome.reason))}
+											</span>
+											{item.bytes && (
+												<EncodingPicker
+													item={item}
+													onApply={(encoding) =>
+														void retry(item, encoding)
+													}
+												/>
+											)}
+										</li>
+									))}
+								</ul>
+								{skipped > 0 && (
+									<p className="text-hint">{t("text.import.tooMany")}</p>
+								)}
+							</div>
+						)}
+						<div className="dialog-actions">
+							<Button type="button" variant="outline" onClick={() => setMany(false)}>
+								{t("text.add.close")}
+							</Button>
+						</div>
+					</div>
+				</Dialog>
+			)}
 		</section>
 	);
 }

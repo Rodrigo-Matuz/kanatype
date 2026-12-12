@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import Dialog from "@/components/Dialog";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { EXAMPLE_CARDS, EXAMPLE_COUNT } from "@/lib/cards/examples";
@@ -30,11 +31,12 @@ const SHOWN_ISSUES = 5;
 type Props = {
 	library: CardLibrary;
 	onChanged: () => void;
+	onClose: () => void;
 	notify: (message: string, tone?: "success" | "error") => void;
 };
 
 /** Adding cards from files, pasted text or the built-in examples, with how to write them. */
-export default function CardImport({ library, onChanged, notify }: Props) {
+export default function CardImport({ library, onChanged, onClose, notify }: Props) {
 	const { t } = useLanguage();
 	const id = useId();
 	const fileInput = useRef<HTMLInputElement>(null);
@@ -65,8 +67,7 @@ export default function CardImport({ library, onChanged, notify }: Props) {
 		});
 
 	return (
-		<details className="add-many">
-			<summary>{t("cards.import.title")}</summary>
+		<Dialog title={t("cards.import.title")} onClose={onClose}>
 			<div className="add-many-body">
 				<div className="card-examples">
 					<p className="text-hint">
@@ -240,7 +241,12 @@ export default function CardImport({ library, onChanged, notify }: Props) {
 						{unread > 0 && <p className="text-hint">{t("cards.import.tooMany")}</p>}
 					</div>
 				)}
+				<div className="dialog-actions">
+					<Button type="button" variant="outline" onClick={onClose}>
+						{t("cards.form.close")}
+					</Button>
+				</div>
 			</div>
-		</details>
+		</Dialog>
 	);
 }
