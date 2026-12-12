@@ -977,7 +977,7 @@
 .mcp-explainer[open] summary { margin-bottom: 4px; }
 .mcp-explainer p { margin: 0 0 12px; color: var(--muted-foreground); max-width: 80ch; }
 .mcp-explainer h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 700; }
-.mcp-explainer ul { margin: 0 0 12px; padding-left: 20px; color: var(--muted-foreground); max-width: 80ch; }
+.mcp-explainer ul { margin: 0 0 12px; padding-left: 20px; list-style: disc; color: var(--muted-foreground); max-width: 80ch; }
 .mcp-explainer li + li { margin-top: 4px; }
 .results-subtitle { margin: 28px 0 4px; font-size: 15px; font-weight: 700; }
 .results-missed { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 24px; margin: 8px 0 0; padding: 0; list-style: none; }
