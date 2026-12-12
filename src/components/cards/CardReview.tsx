@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import CardTextSize from "@/components/cards/CardTextSize";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { useKeyboardHints } from "@/hooks/useKeyboardHints";
@@ -7,6 +8,8 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Graded, gradeCard, hintFor, isSimple } from "@/lib/cards/grade";
 import type { CardLibrary, CardRecord } from "@/lib/cards/library";
 import { answerCurrent, startReview, summarize } from "@/lib/cards/review";
+import { cardScale } from "@/lib/cards/textSize";
+import { cardTextSize, usePreference } from "@/lib/preferences";
 import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/shortcuts";
 
 /** A key cap sitting inside a button takes the button's colours. */
@@ -44,6 +47,7 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 	const [pinned, setPinned] = useState(false);
 	const [peeking, setPeeking] = useState(false);
 	const keyboardHints = useKeyboardHints();
+	const [size, setSize] = usePreference(cardTextSize);
 	const [feedback, setFeedback] = useState<Graded | null>(null);
 	const shownAt = useRef(0);
 	const input = useRef<HTMLInputElement>(null);
@@ -208,14 +212,21 @@ export default function CardReview({ cards, library, recording, onExit }: Props)
 	const step = state.answers.length + 1;
 
 	return (
-		<section className="text-section review" aria-labelledby="review-front">
+		<section
+			className="text-section review"
+			aria-labelledby="review-front"
+			style={{ "--card-scale": cardScale(size) } as React.CSSProperties}
+		>
 			<div className="text-section-head">
 				<p className="review-progress" aria-live="polite">
 					{t("cards.review.progress", { n: step, total: state.length })}
 				</p>
-				<Button type="button" variant="outline" size="sm" onClick={onExit}>
-					{t("cards.review.stop")}
-				</Button>
+				<div className="review-tools">
+					<CardTextSize size={size} onChange={setSize} />
+					<Button type="button" variant="outline" size="sm" onClick={onExit}>
+						{t("cards.review.stop")}
+					</Button>
+				</div>
 			</div>
 
 			<h2 id="review-front" className="review-front" lang="ja">

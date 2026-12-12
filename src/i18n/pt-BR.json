@@ -668,7 +668,15 @@
 	"cards.present.noAnswer": "Este cartão não tem resposta",
 	"cards.present.previous": "Anterior",
 	"cards.present.next": "Próximo",
-	"cards.present.keys": "[[←]] [[→]] passam de um cartão a outro · [[Espaço]] mostra a resposta",
+	"cards.present.keys": "[[←]] [[→]] passam de um cartão a outro · [[PageUp]] [[PageDown]] pulam 10 · [[Home]] [[End]] primeiro e último · [[Espaço]] mostra a resposta",
 	"cards.form.more": "Mais opções",
-	"text.add.many": "Adicionar vários de uma vez"
+	"text.add.many": "Adicionar vários de uma vez",
+	"cards.present.card": "Cartão",
+	"cards.present.ofTotal": "de {total}",
+	"cards.present.slider": "Posição entre os cartões",
+	"cards.present.back": "Voltar {count} cartões",
+	"cards.present.forward": "Avançar {count} cartões",
+	"cards.size.label": "Tamanho do texto do cartão",
+	"cards.size.smaller": "Texto menor",
+	"cards.size.larger": "Texto maior"
 }

@@ -19,6 +19,9 @@
 
 ## Changed
 
+- **Easier to get around your cards.** Looking through cards now has a slider, a "Card __ of N" box you can type a number into, buttons to jump 10 cards, and Page Up, Page Down, Home and End keys, so reaching card 100 no longer takes 100 presses.
+- **Card text size.** Smaller and larger buttons change how big the card is while you look through or revise cards, and KanaType remembers your choice.
+- **Editing a card opens a window** in front of the page instead of changing a form further up.
 - **Keys look like keys.** Wherever KanaType tells you to press a key (hold Tab for a hint, Shift+Enter to skip, Ctrl and + to zoom, the 1 to 9 choice keys and the shortcuts on the Cards page) the key now appears as a key cap instead of plain text.
 - **Friendlier Text and Cards pages.** Plain wording instead of technical terms (question and answer, folders and labels), a readable typeface, and fewer boxes. Each page starts with one large way into the other: the Cards page offers "Type a text" and the Text page offers "Revise cards". Adding many texts at once (files) now sits behind "Add many at once".
 - **The reference page uses wide screens.** It is wider, and when there is room the kana table shows two consonant rows side by side (a i u e o beside ka ki ku ke ko, ya yu yo beside the small ゃ ゅ ょ っ). On narrow screens it stays one row per line. The page is about a third shorter on a large monitor.
@@ -34,6 +37,7 @@
 
 ## Fixes
 
+- The left and right arrow keys move between cards again right after you pick a folder; before, they changed the folder until you clicked elsewhere.
 - **Phones use their own scrollbar.** The red scrollbar is now only drawn for a mouse; on Android and iOS the page scrolls by touch with the system's thin scrollbar.
 - **Narrow desktop windows.** In a very narrow window the script toggles (Hiragana, Katakana, Kanji) no longer sit under the menu and window buttons; they move to a row of their own.
 - **Answers given just before closing the window are kept.** With history on, the last few seconds of answers were lost if you closed the app right away; closing now waits for them to be saved.

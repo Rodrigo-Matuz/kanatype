@@ -668,7 +668,15 @@
 	"cards.present.noAnswer": "No answer on this card",
 	"cards.present.previous": "Previous",
 	"cards.present.next": "Next",
-	"cards.present.keys": "[[←]] [[→]] move between cards · [[Space]] shows the answer",
+	"cards.present.keys": "[[←]] [[→]] move between cards · [[PageUp]] [[PageDown]] jump 10 · [[Home]] [[End]] first and last · [[Space]] shows the answer",
 	"cards.form.more": "More options",
-	"text.add.many": "Add many at once"
+	"text.add.many": "Add many at once",
+	"cards.present.card": "Card",
+	"cards.present.ofTotal": "of {total}",
+	"cards.present.slider": "Position among the cards",
+	"cards.present.back": "Back {count} cards",
+	"cards.present.forward": "Forward {count} cards",
+	"cards.size.label": "Card text size",
+	"cards.size.smaller": "Smaller text",
+	"cards.size.larger": "Larger text"
 }

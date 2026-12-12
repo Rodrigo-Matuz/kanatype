@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { PracticeSelection } from "@/data/practice-pool";
+import { type CardSize, DEFAULT_CARD_SIZE, parseCardSize } from "@/lib/cards/textSize";
 import { type AnswerSettings, parseAnswerSettings } from "@/lib/choices";
 import { type KanaMode, kanaModes } from "@/lib/practice/modes";
 import { parseStartPage, type StartPage } from "@/lib/startPage";
@@ -208,6 +209,14 @@ export const referenceCopyAll: Preference<boolean> = {
 	defaultValue: false,
 	parse: (raw) => raw === "on",
 	serialize: (on) => (on ? "on" : null),
+};
+
+/** How large card text is shown when looking through or revising cards, 0 to 4 (2 is normal; absent means normal). */
+export const cardTextSize: Preference<CardSize> = {
+	key: "kanatype-card-size",
+	defaultValue: DEFAULT_CARD_SIZE,
+	parse: parseCardSize,
+	serialize: (size) => (size === DEFAULT_CARD_SIZE ? null : String(size)),
 };
 
 /** Whether the Discord status is shown on the user's Discord profile (desktop only; on by default, absent means yes). */

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import CardEditDialog from "@/components/cards/CardEditDialog";
 import CardForm from "@/components/cards/CardForm";
 import CardImport from "@/components/cards/CardImport";
 import CardList from "@/components/cards/CardList";
@@ -190,20 +191,13 @@ export default function CardsPage() {
 						{mode === "edit" && (
 							<>
 								<section className="text-section" aria-labelledby="cards-add">
-									<h2 id="cards-add">
-										{t(editing ? "cards.form.editTitle" : "cards.form.title")}
-									</h2>
+									<h2 id="cards-add">{t("cards.form.title")}</h2>
 									<CardForm
-										// A new form for each card being edited, so its fields start from that card.
-										key={editing?.id ?? "new"}
 										library={library}
 										deckNames={deckNames}
 										defaultDeck={selected ? deckKey(selected) : ""}
-										editing={editing}
-										onDone={() => {
-											setEditing(null);
-											changed();
-										}}
+										editing={null}
+										onDone={changed}
 										notify={show}
 									/>
 								</section>
@@ -294,6 +288,19 @@ export default function CardsPage() {
 										})}
 									</p>
 								</section>
+
+								{editing && (
+									<CardEditDialog
+										card={editing}
+										library={library}
+										deckNames={deckNames}
+										notify={show}
+										onDone={() => {
+											setEditing(null);
+											changed();
+										}}
+									/>
+								)}
 							</>
 						)}
 

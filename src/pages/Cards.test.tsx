@@ -95,6 +95,9 @@ const button = (host: HTMLElement, text: string) =>
 /** A button whose whole label is exactly this (the mode "Edition" also starts with "Edit"). */
 const exact = (host: HTMLElement, text: string) =>
 	[...host.querySelectorAll("button")].find((b) => b.textContent?.trim() === text);
+/** The presenter's position, as it reads: the number in the box and the "of N" after it. */
+const placed = (host: HTMLElement) =>
+	`Card ${host.querySelector<HTMLInputElement>(".present-jump")?.value} ${host.querySelector(".present-progress span")?.textContent}`;
 const click = (el: Element | undefined | null) => act(async () => (el as HTMLElement).click());
 const mode = (host: HTMLElement, name: string) =>
 	click([...host.querySelectorAll(".cards-modes button")].find((b) => b.textContent === name));
@@ -170,7 +173,7 @@ test("Presentation is read-only: one card, tap to show the answer, arrows and bu
 		}
 		expect(host.querySelector("textarea, input[type=file], form")).toBeNull();
 
-		expect(text(host)).toContain("Card 1 of 65");
+		expect(placed(host)).toBe("Card 1 of 65");
 		expect(host.querySelector(".present-front")?.textContent).toBe("ねこ");
 		expect(text(host.querySelector(".present-answer") as HTMLElement)).toBe(
 			"Tap the card to show the answer",
@@ -183,19 +186,19 @@ test("Presentation is read-only: one card, tap to show the answer, arrows and bu
 		);
 
 		await press(win, host, "ArrowRight");
-		expect(text(host)).toContain("Card 2 of 65");
+		expect(placed(host)).toBe("Card 2 of 65");
 		expect(host.querySelector(".present-front")?.textContent).toBe("いぬ");
 		await press(win, host, "ArrowLeft");
 		expect(host.querySelector(".present-front")?.textContent).toBe("ねこ");
 		// Moving hides the answer again, and the ends wrap round.
 		await click(host.querySelector(".present-card"));
 		await click(button(host, "Previous"));
-		expect(text(host)).toContain("Card 65 of 65");
+		expect(placed(host)).toBe("Card 65 of 65");
 		expect(text(host.querySelector(".present-answer") as HTMLElement)).toContain(
 			"Tap the card",
 		);
 		await click(button(host, "Next"));
-		expect(text(host)).toContain("Card 1 of 65");
+		expect(placed(host)).toBe("Card 1 of 65");
 	});
 });
 
@@ -214,7 +217,7 @@ test("a card with no answer says so when tapped, and the folder choice narrows t
 			setter?.call(select, "Examples::No answer");
 			select.dispatchEvent(new Event("change", { bubbles: true }));
 		});
-		expect(text(host)).toContain("Card 1 of 5");
+		expect(placed(host)).toBe("Card 1 of 5");
 		await click(host.querySelector(".present-card"));
 		expect(host.querySelector(".present-answer")?.textContent).toBe("No answer on this card");
 	});
@@ -304,16 +307,22 @@ test("Edition: a card with no answer, and the same card twice", async () => {
 	});
 });
 
-test("Edition: editing changes the card, and deleting asks first", async () => {
+test("Edition: Edit opens a window with the card; saving changes the card, and deleting asks first", async () => {
 	await withCards(async (host, win) => {
 		await mode(host, "Edition");
 		await type(win, field(host, "Question"), "犬");
 		await type(win, field(host, "Answer"), "dog");
 		await click(button(host, "Add card"));
+		expect(host.querySelector("[role=dialog]")).toBeNull();
 		await click(host.querySelector(".card-list [aria-label^='Edit']"));
-		expect(text(host)).toContain("Edit the card");
-		await type(win, field(host, "Answer"), "dog | puppy");
-		await click(button(host, "Save changes"));
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		expect(dialog).toBeTruthy();
+		expect(dialog.getAttribute("aria-modal")).toBe("true");
+		expect(text(dialog.querySelector("h2") as HTMLElement)).toBe("Edit the card");
+		expect(field(dialog, "Question").value).toBe("犬");
+		await type(win, field(dialog, "Answer"), "dog | puppy");
+		await click(button(dialog, "Save changes"));
+		expect(host.querySelector("[role=dialog]")).toBeNull();
 		expect(host.querySelector(".card-list")?.textContent).toContain("dog | puppy");
 		await click(host.querySelector(".card-list [aria-label^='Delete']"));
 		expect(text(host)).toContain("Delete this card?");
@@ -322,6 +331,208 @@ test("Edition: editing changes the card, and deleting asks first", async () => {
 		await click(host.querySelector(".card-list [aria-label^='Delete']"));
 		await click(button(host, "Delete it"));
 		expect(host.querySelectorAll(".card-list .text-row")).toHaveLength(0);
+	});
+});
+
+test("the edit window closes on Cancel, Escape or a click outside, and changes nothing", async () => {
+	await withCards(async (host, win) => {
+		await mode(host, "Edition");
+		await type(win, field(host, "Question"), "犬");
+		await type(win, field(host, "Answer"), "dog");
+		await click(button(host, "Add card"));
+		const open = async () => {
+			await click(host.querySelector(".card-list [aria-label^='Edit']"));
+			return host.querySelector("[role=dialog]") as HTMLElement;
+		};
+		let dialog = await open();
+		await type(win, field(dialog, "Answer"), "cat");
+		await click(button(dialog, "Cancel"));
+		expect(host.querySelector("[role=dialog]")).toBeNull();
+		dialog = await open();
+		await press(win, dialog, "Escape");
+		expect(host.querySelector("[role=dialog]")).toBeNull();
+		dialog = await open();
+		await act(async () => {
+			const backdrop = host.querySelector(".dialog-backdrop") as HTMLElement;
+			backdrop.dispatchEvent(
+				new win.Event("pointerdown", { bubbles: true }) as unknown as Event,
+			);
+		});
+		expect(host.querySelector("[role=dialog]")).toBeNull();
+		expect(host.querySelector(".card-list")?.textContent).toContain("dog");
+		expect(host.querySelector(".card-list")?.textContent).not.toContain("cat");
+	});
+});
+
+test("the edit window opens on the question, keeps Tab inside, and hands focus back when it closes", async () => {
+	await withCards(async (host, win) => {
+		await mode(host, "Edition");
+		await type(win, field(host, "Question"), "犬");
+		await click(button(host, "Add card"));
+		const opener = host.querySelector(".card-list [aria-label^='Edit']") as HTMLElement;
+		opener.focus();
+		await click(opener);
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		expect(host.ownerDocument.activeElement).toBe(field(dialog, "Question"));
+		const buttons = [...dialog.querySelectorAll<HTMLElement>("button")];
+		const last = buttons[buttons.length - 1];
+		last.focus();
+		const tab = new win.KeyboardEvent("keydown", {
+			key: "Tab",
+			bubbles: true,
+			cancelable: true,
+		}) as unknown as KeyboardEvent;
+		await act(async () => {
+			last.dispatchEvent(tab);
+		});
+		expect(tab.defaultPrevented).toBe(true);
+		expect(dialog.contains(host.ownerDocument.activeElement)).toBe(true);
+		await press(win, dialog, "Escape");
+		expect(host.querySelector("[role=dialog]")).toBeNull();
+		expect(host.ownerDocument.activeElement?.getAttribute("aria-label")).toBe(
+			opener.getAttribute("aria-label"),
+		);
+	});
+});
+
+test("Presentation: the arrow keys move cards even right after choosing a folder", async () => {
+	await withCards(async (host, win) => {
+		await withExamples(host);
+		const select = host.querySelector(".folder-select select") as HTMLSelectElement;
+		select.focus();
+		const first = host.querySelector(".present-front")?.textContent;
+		const events: KeyboardEvent[] = [];
+		for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft"]) {
+			const event = new win.KeyboardEvent("keydown", {
+				key,
+				bubbles: true,
+				cancelable: true,
+			}) as unknown as KeyboardEvent;
+			events.push(event);
+			await act(async () => {
+				select.dispatchEvent(event);
+			});
+		}
+		expect(placed(host)).toBe("Card 2 of 65");
+		expect(host.querySelector(".present-front")?.textContent).not.toBe(first);
+		// The folder list did not also change, because the arrow was taken by the cards.
+		expect(events.every((event) => event.defaultPrevented)).toBe(true);
+		expect(select.value).toBe("");
+		// Up and Down still belong to the list.
+		const down = new win.KeyboardEvent("keydown", {
+			key: "ArrowDown",
+			bubbles: true,
+			cancelable: true,
+		}) as unknown as KeyboardEvent;
+		await act(async () => {
+			select.dispatchEvent(down);
+		});
+		expect(down.defaultPrevented).toBe(false);
+		expect(placed(host)).toBe("Card 2 of 65");
+	});
+});
+
+test("Presentation: jump ten at a time, to either end, to a typed number or along the slider", async () => {
+	await withCards(async (host, win) => {
+		await withExamples(host);
+		await press(win, host, "PageDown");
+		expect(placed(host)).toBe("Card 11 of 65");
+		await press(win, host, "PageDown");
+		await press(win, host, "PageDown");
+		expect(placed(host)).toBe("Card 31 of 65");
+		await press(win, host, "PageUp");
+		expect(placed(host)).toBe("Card 21 of 65");
+		await press(win, host, "End");
+		expect(placed(host)).toBe("Card 65 of 65");
+		// A long jump stops at the end; it does not wrap.
+		await press(win, host, "PageDown");
+		expect(placed(host)).toBe("Card 65 of 65");
+		await press(win, host, "Home");
+		expect(placed(host)).toBe("Card 1 of 65");
+		await press(win, host, "PageUp");
+		expect(placed(host)).toBe("Card 1 of 65");
+
+		await click(host.querySelector("[aria-label='Forward 10 cards']"));
+		expect(placed(host)).toBe("Card 11 of 65");
+		await click(host.querySelector("[aria-label='Back 10 cards']"));
+		expect(placed(host)).toBe("Card 1 of 65");
+		expect(
+			(host.querySelector("[aria-label='Back 10 cards']") as HTMLButtonElement).disabled,
+		).toBe(true);
+
+		const box = host.querySelector(".present-jump") as HTMLInputElement;
+		await type(win, box, "42");
+		expect(placed(host)).toBe("Card 42 of 65");
+		// Not a card: the card stays where it was, and leaving the box shows where it is.
+		await type(win, box, "900");
+		expect(host.querySelector<HTMLInputElement>(".present-jump")?.value).toBe("900");
+		await act(async () =>
+			box.dispatchEvent(new win.Event("focusout", { bubbles: true }) as unknown as Event),
+		);
+		expect(host.querySelector<HTMLInputElement>(".present-jump")?.value).toBe("42");
+
+		const slider = host.querySelector(".present-slider") as HTMLInputElement;
+		expect(slider.max).toBe("65");
+		await type(win, slider, "7");
+		expect(placed(host)).toBe("Card 7 of 65");
+		// Typing a number never fights the arrow keys: they stay with the box while it has focus.
+		box.focus();
+		await press(win, box, "ArrowRight");
+		expect(placed(host)).toBe("Card 7 of 65");
+	});
+});
+
+test("Presentation: a single card has nothing to jump to", async () => {
+	await withCards(async (host, win) => {
+		await mode(host, "Edition");
+		await type(win, field(host, "Question"), "犬");
+		await click(button(host, "Add card"));
+		await mode(host, "Presentation");
+		expect(host.querySelector(".present-scrub")).toBeNull();
+		expect((host.querySelector(".present-jump") as HTMLInputElement).disabled).toBe(true);
+	});
+});
+
+test("card text size: smaller and larger buttons scale the card, and the choice is remembered", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+		const scale = () =>
+			(host.querySelector(".present") as HTMLElement).style.getPropertyValue("--card-scale");
+		expect(scale()).toBe("1");
+		await click(host.querySelector("[aria-label='Larger text']"));
+		expect(scale()).toBe("1.3");
+		await click(host.querySelector("[aria-label='Larger text']"));
+		expect(scale()).toBe("1.7");
+		expect(
+			(host.querySelector("[aria-label='Larger text']") as HTMLButtonElement).disabled,
+		).toBe(true);
+		expect(window.localStorage.getItem("kanatype-card-size")).toBe("4");
+		await click(host.querySelector("[aria-label='Smaller text']"));
+		await click(host.querySelector("[aria-label='Smaller text']"));
+		await click(host.querySelector("[aria-label='Smaller text']"));
+		await click(host.querySelector("[aria-label='Smaller text']"));
+		expect(scale()).toBe("0.7");
+		expect(
+			(host.querySelector("[aria-label='Smaller text']") as HTMLButtonElement).disabled,
+		).toBe(true);
+		// Back to normal leaves nothing stored.
+		await click(host.querySelector("[aria-label='Larger text']"));
+		await click(host.querySelector("[aria-label='Larger text']"));
+		expect(window.localStorage.getItem("kanatype-card-size")).toBeNull();
+	});
+});
+
+test("Revise shows the same text size buttons, and a larger size applies to the question", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+		await mode(host, "Revise");
+		await click(button(host, "Start revising"));
+		const review = host.querySelector(".review") as HTMLElement;
+		expect(review.style.getPropertyValue("--card-scale")).toBe("1");
+		await click(review.querySelector("[aria-label='Larger text']"));
+		expect(review.style.getPropertyValue("--card-scale")).toBe("1.3");
+		expect(host.querySelector(".review-front")?.textContent).toBeTruthy();
+		window.localStorage.removeItem("kanatype-card-size");
 	});
 });
 
