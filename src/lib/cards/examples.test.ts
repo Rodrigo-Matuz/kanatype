@@ -28,9 +28,9 @@ test("normal decks have backs, the front-only deck has none", () => {
 	for (const name of ["Hiragana words", "Katakana words", "Kanji words"]) {
 		expect(deck(name).every((card) => card.answers.length > 0)).toBe(true);
 	}
-	expect(deck("Front only").length).toBeGreaterThanOrEqual(5);
-	expect(deck("Front only").every((card) => card.answers.length === 0)).toBe(true);
-	expect(deck("Front only").every((card) => card.tags.includes("recall"))).toBe(true);
+	expect(deck("No answer").length).toBeGreaterThanOrEqual(5);
+	expect(deck("No answer").every((card) => card.answers.length === 0)).toBe(true);
+	expect(deck("No answer").every((card) => card.tags.includes("recall"))).toBe(true);
 });
 
 test("no front is repeated inside a deck, and no answer is empty or has stray spaces", () => {

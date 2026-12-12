@@ -71,7 +71,7 @@ export const EXAMPLE_CARDS = `#deck: Examples::Hiragana words
 今日::today|kyou|kyo
 天気::weather|tenki
 
-#deck: Examples::Front only
+#deck: Examples::No answer
 #tags: recall
 桜
 鉄道
@@ -87,5 +87,5 @@ export const EXAMPLE_DECK_NAMES = [
 	"Hiragana words",
 	"Katakana words",
 	"Kanji words",
-	"Front only",
+	"No answer",
 ] as const;
