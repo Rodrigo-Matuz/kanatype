@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import PlusBanner from "@/components/plus/PlusBanner";
+import CardsTab from "@/components/results/CardsTab";
 import Definitions from "@/components/results/Definitions";
 import KanaTab from "@/components/results/KanaTab";
 import OverviewTab from "@/components/results/OverviewTab";
@@ -21,7 +22,7 @@ const windowLabels = {
 	all: "results.window.all",
 } as const;
 
-type TabId = "overview" | "kana" | "text";
+type TabId = "overview" | "kana" | "text" | "cards";
 
 export default function ResultsPage() {
 	const { t } = useLanguage();
@@ -94,6 +95,7 @@ export default function ResultsPage() {
 								{ id: "overview", label: t("results.tab.overview") },
 								{ id: "kana", label: t("results.tab.kana") },
 								{ id: "text", label: t("results.tab.text") },
+								{ id: "cards", label: t("results.tab.cards") },
 							]}
 						>
 							{tab === "overview" && (
@@ -101,6 +103,7 @@ export default function ResultsPage() {
 							)}
 							{tab === "kana" && <KanaTab ready={ready} span={span} />}
 							{tab === "text" && <TextTab ready={ready} span={span} />}
+							{tab === "cards" && <CardsTab ready={ready} span={span} />}
 						</ResultsTabs>
 						<Definitions />
 					</>

@@ -10,6 +10,7 @@ const TERMS = [
 	"sessionFacts",
 	"streak",
 	"ranking",
+	"cards",
 	"insights",
 	"history",
 ] as const;

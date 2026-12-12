@@ -3,6 +3,7 @@ import { flushPendingWrites } from "@/lib/closeFlush";
 import { capabilities } from "@/lib/platform";
 import { historyCreated, recordHistory, usePreference } from "@/lib/preferences";
 import { previousRange, startOfDay, type Window, windowStart } from "@/lib/results/stats";
+import type { CardReviewResult } from "@/lib/storage/cardReviewLog";
 import type { ChallengeResult } from "@/lib/storage/challengeLog";
 import { onLearningDataChanged } from "@/lib/storage/changes";
 import {
@@ -30,6 +31,9 @@ export type ResultsState =
 			/** Any typing run at all, in any window. */
 			hasRuns: boolean;
 			/** When every typing run and card review was made, for the calendar and streak. */
+			/** The card reviews inside the window, newest first, and the front of each card by id. */
+			reviews: CardReviewResult[];
+			cardFronts: Record<string, string>;
 			runTimes: number[];
 			reviewTimes: number[];
 			today: string;
@@ -95,6 +99,16 @@ export function useResults(span: Window): ResultsState {
 			const runTimes = await store.challenges.times();
 			const reviewTimes = await store.cardReviews.times();
 			const hasRuns = runTimes.length > 0;
+			const reviews =
+				reviewTimes.length === 0
+					? []
+					: (await store.cardReviews.list({ limit: 200_000 })).filter(
+							(review) => review.at >= (sinceAt ?? 0),
+						);
+			const cardFronts: Record<string, string> = {};
+			if (reviews.length > 0) {
+				for (const card of await store.cards.list()) cardFronts[card.id] = card.front;
+			}
 			const titles: Record<string, string> = {};
 			if (runs.length > 0) {
 				for (const text of await store.texts.list()) titles[text.id] = text.title;
@@ -107,6 +121,8 @@ export function useResults(span: Window): ResultsState {
 					runs,
 					titles,
 					hasRuns,
+					reviews,
+					cardFronts,
 					runTimes,
 					reviewTimes,
 					today,

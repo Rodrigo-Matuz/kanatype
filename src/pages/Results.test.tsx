@@ -81,7 +81,7 @@ async function render(options: {
 	prefs?: Record<string, string>;
 	seed?: (now: number) => { sessions: SessionRecord[]; attempts: AttemptRecord[] };
 	/** The tab to open: most tests are about kana and kanji, so that is the default. */
-	tab?: "Overview" | "Kana and kanji" | "Text";
+	tab?: "Overview" | "Kana and kanji" | "Text" | "Cards";
 }) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = names.map((key) => [key, scope[key]] as const);
@@ -597,13 +597,19 @@ test("the tabs follow the ARIA pattern: one tab stop, arrow keys move and select
 	expect(host.querySelector('[role="tablist"]')?.getAttribute("aria-label")).toBe(
 		"Parts of your results",
 	);
-	expect(tabs().map((tab) => tab.textContent)).toEqual(["Overview", "Kana and kanji", "Text"]);
+	expect(tabs().map((tab) => tab.textContent)).toEqual([
+		"Overview",
+		"Kana and kanji",
+		"Text",
+		"Cards",
+	]);
 	expect(tabs().map((tab) => tab.getAttribute("aria-selected"))).toEqual([
 		"true",
 		"false",
 		"false",
+		"false",
 	]);
-	expect(tabs().map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+	expect(tabs().map((tab) => tab.tabIndex)).toEqual([0, -1, -1, -1]);
 	const panel = host.querySelector('[role="tabpanel"]');
 	expect(panel?.getAttribute("aria-labelledby")).toBe(tabs()[0].id);
 	expect(tabs()[0].getAttribute("aria-controls")).toBe(panel?.id ?? null);
@@ -626,15 +632,89 @@ test("the tabs follow the ARIA pattern: one tab stop, arrow keys move and select
 		"false",
 		"true",
 		"false",
+		"false",
 	]);
 	expect(host.querySelector("#results-insights, #results-trend")).not.toBeNull();
 	await key("End");
-	expect(tabs()[2].getAttribute("aria-selected")).toBe("true");
+	expect(tabs()[3].getAttribute("aria-selected")).toBe("true");
 	await key("ArrowRight");
 	expect(tabs()[0].getAttribute("aria-selected")).toBe("true");
 	await key("ArrowLeft");
-	expect(tabs()[2].getAttribute("aria-selected")).toBe("true");
+	expect(tabs()[3].getAttribute("aria-selected")).toBe("true");
 	await key("Home");
 	expect(tabs()[0].getAttribute("aria-selected")).toBe("true");
+	await done();
+});
+
+test("the Cards tab shows the reviews, the score over time and the cards that need work", async () => {
+	const { host, store, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+	});
+	await act(async () => {
+		await store?.cards.addMany([
+			{ deck: [], tags: [], front: "犬", answers: ["dog"] },
+			{ deck: [], tags: [], front: "水", answers: [] },
+		]);
+		const [dog, water] = (await store?.cards.list()) ?? [];
+		const now = Date.now();
+		const add = (cardId: string, result: number, mode: "typed" | "remembered", at: number) =>
+			store?.cardReviews.record({
+				cardId,
+				at,
+				mode,
+				result,
+				firstTry: true,
+				hinted: false,
+				timeMs: mode === "remembered" && result > 0 ? 1500 : null,
+			});
+		// Today: six reviews, enough for a point. Dog is missed three times, water known.
+		for (let i = 0; i < 3; i++) await add(dog.id, 0, "typed", now - i);
+		for (let i = 0; i < 3; i++) await add(water.id, 1, "remembered", now - 10 - i);
+		// Yesterday: four reviews, too few for a point.
+		for (let i = 0; i < 4; i++) await add(water.id, 1, "remembered", now - DAY - i);
+		notifyLearningDataChanged();
+	});
+	await settle();
+	await openTab(host, "Cards");
+	expect(tile(host, "Reviews")).toBe("Reviews|10|Typed: 3 · I remember: 7 · Skipped: 0");
+	expect(tile(host, "Average score")).toBe("Average score|70%|0% to 100% for each answer");
+	// Seven timed answers are too few for an average.
+	expect(tile(host, "Time to remember")).toBe(
+		"Time to remember|Not enough practice yet: 7 of 10 answers",
+	);
+	expect(tile(host, "Days reviewed")).toContain("2");
+	expect(tile(host, "Hints used")).toContain("0");
+	// One day has enough reviews for a point; both days are in the table.
+	const chart = host.querySelector("#results-cards-trend")?.parentElement;
+	expect(chart?.querySelectorAll("svg circle")).toHaveLength(1);
+	expect(chart?.querySelectorAll("details.results-table tbody tr")).toHaveLength(2);
+	// Dog, missed every time, is the card to work on; water was never missed and is listed last.
+	const hard = [...host.querySelectorAll(".results-hard li")].map((li) => li.textContent);
+	expect(hard[0]).toBe("犬Average score: 0% · Reviews: 3");
+	expect(hard[1]).toBe("水Average score: 100% · Reviews: 7");
+	// Deleting a card keeps its reviews but drops it from the list.
+	await act(async () => {
+		const [dog] = (await store?.cards.list()) ?? [];
+		await store?.cards.remove(dog.id);
+		notifyLearningDataChanged();
+	});
+	await settle();
+	expect(tile(host, "Reviews")).toContain("10");
+	expect([...host.querySelectorAll(".results-hard li")].map((li) => li.textContent)).toEqual([
+		"水Average score: 100% · Reviews: 7",
+	]);
+	await done();
+});
+
+test("with no card reviews the Cards tab says how they get here", async () => {
+	const { host, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+		seed: history,
+		tab: "Cards",
+	});
+	expect(host.textContent).toContain("No card revision in this window.");
+	expect(host.querySelector(".results-hard")).toBeNull();
 	await done();
 });
