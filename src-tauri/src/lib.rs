@@ -3,6 +3,10 @@ mod mobile_update;
 
 #[cfg(desktop)]
 mod discord;
+#[cfg(desktop)]
+mod mcp;
+#[cfg(desktop)]
+pub use mcp::run_helper as run_mcp_helper;
 /// Discord status exists on desktop only; these keep the command names valid elsewhere.
 #[cfg(not(desktop))]
 mod discord {

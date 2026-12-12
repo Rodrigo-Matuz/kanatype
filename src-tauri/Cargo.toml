@@ -33,6 +33,10 @@ tauri-plugin-updater = "2"
 tauri-plugin-window-state = "2"
 # Discord Rich Presence over the local Discord app (src/discord.rs). Desktop only.
 discord-rich-presence = "=1.1.0"
+# AI assistants (MCP) talk to the running app through `kanatype --mcp` (src/mcp.rs). Desktop only.
+# rmcp is pinned, and built without its default `chrono` feature (RUSTSEC-2026-0543).
+rmcp = { version = "=3.13.0", default-features = false, features = ["server", "macros", "transport-io", "schemars"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "io-util"] }
 
 # Verifying the Android update APK's updater (Minisign) signature.
 [dependencies.minisign-verify]
