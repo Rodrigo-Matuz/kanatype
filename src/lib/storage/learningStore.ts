@@ -567,6 +567,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 		async deleteAll() {
 			await driver.transaction(async (tx) => {
 				for (const table of [
+					"card_memory",
 					"text_challenges",
 					"attempts",
 					"sessions",

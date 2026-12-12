@@ -43,7 +43,7 @@ test("opening creates the schema once, and the same store is returned afterwards
 	expect(b).toBe(a);
 	expect(opened).toBe(1);
 	expect(databaseStatus()).toEqual({ state: "ready" });
-	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(2);
+	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(3);
 });
 
 test("a file that cannot be opened gives null and an unavailable status, not an exception", async () => {

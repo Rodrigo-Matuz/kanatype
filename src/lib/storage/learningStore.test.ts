@@ -62,7 +62,7 @@ test("the schema creates exactly the documented tables at the latest version", a
 		await db.select("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
 	).map((row) => row.name);
 	expect(tables).toEqual([...TABLES].sort());
-	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(2);
+	expect((await db.select("PRAGMA user_version"))[0].user_version).toBe(3);
 });
 
 test("one answer becomes one attempt with every field, and updates its day totals", async () => {
@@ -281,7 +281,7 @@ test("export lists every store, versioned, and delete all empties them", async (
 	expect(data).toMatchObject({
 		app: "KanaType",
 		kind: "learning-data",
-		schemaVersion: 2,
+		schemaVersion: 3,
 		exportedAt: T0,
 	});
 	expect(data.sessions).toHaveLength(1);
@@ -333,7 +333,7 @@ test("a recovery export keeps the readable sections and names the one that is da
 	expect(data.sessions).toHaveLength(1);
 	expect(data.baselines).toHaveLength(1);
 	expect(data.dailyTotals).toHaveLength(1);
-	expect(data.schemaVersion).toBe(2);
+	expect(data.schemaVersion).toBe(3);
 });
 
 test("a damaged label value does not stop the export", async () => {

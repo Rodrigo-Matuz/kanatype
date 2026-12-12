@@ -123,6 +123,34 @@ export const migrations: readonly Migration[] = [
 			"CREATE INDEX text_challenges_at ON text_challenges (at)",
 		],
 	},
+	{
+		version: 3,
+		statements: [
+			// The learner's own flashcards. User content, like texts: kept whether or not history is
+			// recorded, removed only by deleting cards. `deck` is the path joined with "::" ("" = none),
+			// `answers` and `tags` are JSON lists, `content_key` stops the same card being added twice.
+			`CREATE TABLE cards (
+				id TEXT PRIMARY KEY NOT NULL,
+				deck TEXT NOT NULL,
+				front TEXT NOT NULL,
+				answers TEXT NOT NULL,
+				tags TEXT NOT NULL,
+				content_key TEXT NOT NULL UNIQUE,
+				created_at INTEGER NOT NULL,
+				updated_at INTEGER NOT NULL
+			)`,
+			"CREATE INDEX cards_deck ON cards (deck)",
+			// How well a card is known: the result of its last answers, and how long "I remember"
+			// took. This is learning data: Delete all learning data clears it and keeps the cards.
+			`CREATE TABLE card_memory (
+				card_id TEXT PRIMARY KEY NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+				strength REAL NOT NULL,
+				seen INTEGER NOT NULL,
+				times TEXT NOT NULL,
+				updated_at INTEGER NOT NULL
+			)`,
+		],
+	},
 ];
 
 /** Every table the app creates, for the inventory test and for deleting. */
@@ -134,4 +162,6 @@ export const TABLES = [
 	"baselines",
 	"texts",
 	"text_challenges",
+	"cards",
+	"card_memory",
 ] as const;
