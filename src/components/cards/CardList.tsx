@@ -1,3 +1,4 @@
+import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -25,7 +26,11 @@ export default function CardList({ cards, library, onEdit, onChanged }: Props) {
 		<>
 			<ul className="text-list card-list">
 				{cards.slice(0, shown).map((card) => (
-					<li key={card.id} className="text-row">
+					<li
+						key={card.id}
+						className="text-row"
+						data-confirming={deleting === card.id ? "" : undefined}
+					>
 						<div className="text-row-copy">
 							<h3 lang="ja">{card.front}</h3>
 							<p>
@@ -67,17 +72,25 @@ export default function CardList({ cards, library, onEdit, onChanged }: Props) {
 									type="button"
 									size="sm"
 									variant="outline"
+									className="icon-action"
+									title={t("cards.list.edit")}
+									aria-label={t("cards.list.editLabel", { front: card.front })}
 									onClick={() => onEdit(card)}
 								>
-									{t("cards.list.edit")}
+									<Pencil aria-hidden="true" size={16} />
+									<span className="action-label">{t("cards.list.edit")}</span>
 								</Button>
 								<Button
 									type="button"
 									size="sm"
 									variant="outline"
+									className="icon-action"
+									title={t("cards.list.delete")}
+									aria-label={t("cards.list.deleteLabel", { front: card.front })}
 									onClick={() => setDeleting(card.id)}
 								>
-									{t("cards.list.delete")}
+									<Trash2 aria-hidden="true" size={16} />
+									<span className="action-label">{t("cards.list.delete")}</span>
 								</Button>
 							</div>
 						)}

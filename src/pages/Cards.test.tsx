@@ -133,6 +133,19 @@ test("editing changes the card, and deleting asks first", async () => {
 	});
 });
 
+test("row actions name the card they act on, so they stay clear when shown as icons", async () => {
+	await withCards(async (host, win) => {
+		await type(win, field(host, "Front"), "犬");
+		await act(async () => button(host, "Add card").click());
+		const row = host.querySelector(".card-list .text-row") as HTMLElement;
+		const labels = [...row.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+		expect(labels).toEqual(["Edit the card 犬", "Delete the card 犬"]);
+		expect(row.querySelectorAll(".icon-action svg")).toHaveLength(2);
+		const deck = host.querySelector(".deck-line .icon-action");
+		expect(deck).toBeNull(); // no deck yet: the card has none
+	});
+});
+
 test("an empty front is refused with a reason", async () => {
 	await withCards(async (host, win) => {
 		await type(win, field(host, "Front"), " ");

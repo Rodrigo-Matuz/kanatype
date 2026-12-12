@@ -802,3 +802,21 @@
 .review-key { margin-left: 10px; padding: 1px 7px; border: 1px solid currentColor; border-radius: 3px; font: inherit; font-size: 11px; font-weight: 700; opacity: 0.75; }
 .review-keys { margin: 0; font-size: 12px; }
 @media (pointer: coarse) { .review-key, .review-keys { display: none; } }
+
+/* Row actions stay on the row: on narrow windows they shrink to icons (the words stay for screen readers and as a tooltip). */
+.card-list .text-row, .deck-line { flex-wrap: nowrap; }
+.card-list .text-row-copy { flex: 1 1 0; }
+.card-list .text-row-actions, .deck-line > .icon-action { flex: none; }
+.card-list .text-row[data-confirming], .deck-line[data-confirming] { flex-wrap: wrap; }
+.deck-line .deck-pick { flex: 1 1 0; min-width: 0; }
+.deck-line .deck-pick span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.icon-action { gap: 8px; }
+.icon-action svg { flex: none; }
+@media (max-width: 640px) {
+	.icon-action { width: 44px; min-width: 44px; min-height: 44px; padding: 0; }
+	.icon-action .action-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* The phone rules stretch row actions to the full width; in the card list they stay beside the card, and only the "delete it?" question takes a line of its own. */
+.card-list .text-row-actions { width: auto; flex-wrap: nowrap; }
+.card-list .text-row-actions > * { flex: none; }
+.card-list .text-row[data-confirming] .text-row-actions { width: 100%; flex-wrap: wrap; }

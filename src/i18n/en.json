@@ -642,5 +642,7 @@
 	"cards.form.deckPlaceholder": "Japanese::Food",
 	"cards.form.tagsPlaceholder": "n5 food",
 	"cards.review.verdict.hintedExact": "Correct, with a hint.",
-	"cards.review.verdict.hintedClose": "Close, with a hint."
+	"cards.review.verdict.hintedClose": "Close, with a hint.",
+	"cards.list.editLabel": "Edit the card {front}",
+	"cards.list.deleteLabel": "Delete the card {front}"
 }

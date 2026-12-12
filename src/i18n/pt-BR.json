@@ -642,5 +642,7 @@
 	"cards.form.deckPlaceholder": "Japonês::Comida",
 	"cards.form.tagsPlaceholder": "n5 comida",
 	"cards.review.verdict.hintedExact": "Correto, com dica.",
-	"cards.review.verdict.hintedClose": "Quase, com dica."
+	"cards.review.verdict.hintedClose": "Quase, com dica.",
+	"cards.list.editLabel": "Editar o cartão {front}",
+	"cards.list.deleteLabel": "Excluir o cartão {front}"
 }

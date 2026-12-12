@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -36,7 +37,10 @@ export default function DeckList({ decks, total, selected, onSelect, onDelete }:
 				const name = deck.path[deck.path.length - 1];
 				return (
 					<li key={key} style={{ paddingLeft: `${(deck.path.length - 1) * 18}px` }}>
-						<div className="deck-line">
+						<div
+							className="deck-line"
+							data-confirming={deleting === key ? "" : undefined}
+						>
 							<button
 								type="button"
 								className="deck-pick"
@@ -76,10 +80,15 @@ export default function DeckList({ decks, total, selected, onSelect, onDelete }:
 									type="button"
 									size="sm"
 									variant="ghost"
+									className="icon-action"
+									title={t("cards.decks.deleteShort")}
 									aria-label={t("cards.decks.delete", { name })}
 									onClick={() => setDeleting(key)}
 								>
-									{t("cards.decks.deleteShort")}
+									<Trash2 aria-hidden="true" size={16} />
+									<span className="action-label">
+										{t("cards.decks.deleteShort")}
+									</span>
 								</Button>
 							)}
 						</div>
