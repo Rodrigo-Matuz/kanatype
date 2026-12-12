@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { EXAMPLE_CARDS, EXAMPLE_DECK_NAMES } from "./examples";
+import { EXAMPLE_CARDS, EXAMPLE_CARDS_PT, EXAMPLE_DECK_NAMES, exampleCards } from "./examples";
 import { importCardFiles, importCardText } from "./importFile";
 import { createMemoryCardLibrary } from "./library";
 import { parseCardText } from "./parse";
@@ -116,4 +116,82 @@ test("typing the romaji of an example earns full marks, and so does the meaning"
 	expect(matchAnswer("Cat", neko?.answers ?? []).verdict).toBe("exact");
 	const coffee = parsed.cards.find((card) => card.front === "コーヒー");
 	expect(matchAnswer("koohii", coffee?.answers ?? []).score).toBe(1);
+});
+
+// --- The Portuguese set: the same shape, in Portuguese ---------------------------------------------
+
+const pt = exampleCards("pt-BR");
+const ptParsed = parseCardText(pt.text);
+const ptDeck = (name: string) => ptParsed.cards.filter((card) => card.deck[1] === name);
+
+test("each language gets its own set, and an unknown language gets English", () => {
+	expect(exampleCards("en").text).toBe(EXAMPLE_CARDS);
+	expect(pt.text).toBe(EXAMPLE_CARDS_PT);
+	expect(pt.count).toBe(ptParsed.cards.length);
+	expect(pt.count).toBe(parsed.cards.length);
+	expect(pt.root).toBe("Exemplos");
+});
+
+test("the Portuguese examples read cleanly, in the same four decks as the English ones", () => {
+	expect(ptParsed.issues).toEqual([]);
+	expect(ptParsed.cards.every((card) => card.deck[0] === "Exemplos")).toBe(true);
+	expect([...new Set(ptParsed.cards.map((card) => card.deck[1]))]).toEqual([...pt.deckNames]);
+	// Same fronts, in the same order, as the English set.
+	expect(ptParsed.cards.map((card) => card.front)).toEqual(
+		parsed.cards.map((card) => card.front),
+	);
+	const hiragana = /^[ぁ-ゖー]+$/;
+	const katakana = /^[ァ-ヺー]+$/;
+	expect(ptDeck("Palavras em hiragana").every((card) => hiragana.test(card.front))).toBe(true);
+	expect(ptDeck("Palavras em katakana").every((card) => katakana.test(card.front))).toBe(true);
+	expect(ptDeck("Palavras em kanji").every((card) => /[一-鿿]/.test(card.front))).toBe(true);
+	expect(ptDeck("Sem resposta").every((card) => card.answers.length === 0)).toBe(true);
+	expect(ptDeck("Sem resposta").every((card) => card.tags.includes("recall"))).toBe(true);
+});
+
+test("every Portuguese card has its meaning first and its romaji last, with no stray spaces", () => {
+	for (const name of ["Palavras em hiragana", "Palavras em katakana", "Palavras em kanji"]) {
+		for (const card of ptDeck(name)) {
+			const last = card.answers[card.answers.length - 1];
+			expect(last, card.front).toMatch(/^[a-z]+$/);
+			for (const answer of card.answers) expect(answer).toBe(answer.trim());
+			// The first answer is Portuguese, not the English one (apart from words spelt the same).
+			const english = parsed.cards.find((c) => c.front === card.front)?.answers[0];
+			if (card.answers.length > 1 && english && !["hotel", "piano"].includes(english)) {
+				expect(card.answers[0].toLowerCase(), card.front).not.toBe(english.toLowerCase());
+			}
+		}
+	}
+});
+
+test("a Portuguese example typed with its accents is exact, without them close, or by its romaji exact", async () => {
+	const { matchAnswer, CLOSE } = await import("./match");
+	const find = (front: string) =>
+		ptParsed.cards.find((card) => card.front === front)?.answers ?? [];
+	expect(matchAnswer("Água", find("みず")).verdict).toBe("exact");
+	expect(matchAnswer("cão", find("いぬ")).verdict).toBe("exact");
+	for (const [typed, front] of [
+		["agua", "水"],
+		["cao", "いぬ"],
+		["onibus", "バス"],
+		["cha", "おちゃ"],
+	] as const) {
+		const result = matchAnswer(typed, find(front));
+		expect(result.verdict, typed).toBe("close");
+		expect(result.score).toBeGreaterThanOrEqual(CLOSE);
+	}
+	expect(matchAnswer("neko", find("ねこ")).verdict).toBe("exact");
+	expect(matchAnswer("cat", find("ねこ")).verdict).not.toBe("exact");
+});
+
+test("adding the Portuguese examples twice adds them once, and the two sets live side by side", async () => {
+	const library = createMemoryCardLibrary();
+	expect((await importCardText(library, "examples", pt.text)).added).toBe(pt.count);
+	expect(await importCardText(library, "examples", pt.text)).toMatchObject({
+		added: 0,
+		duplicates: pt.count,
+	});
+	expect((await importCardText(library, "examples", EXAMPLE_CARDS)).added).toBe(
+		parsed.cards.length,
+	);
 });

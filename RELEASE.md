@@ -21,6 +21,7 @@
 
 ## Changed
 
+- **Example cards in Portuguese.** With the app in Portuguese, "Try the example cards" adds the same 65 cards with Portuguese meanings (and romaji) in folders named "Exemplos"; a missing accent still counts as close.
 - **Small kana in Portuguese.** In Portuguese, the small kana (ゃ ゅ ょ っ and the small katakana vowels) are named and answered in your own language: "ya pequeno", "tsu pequeno" ("pequeno ya" and the English "small ya" are accepted too), in the hint, the choices and the reference search.
 - **Counts read correctly in both languages.** "1 card" and "2 cards", "1 run" and "12 runs", and the Portuguese forms ("1 cartão", "3 cartões"), instead of "1 cards" or "1 runs".
 - **Adding cards happens in a window.** "Add a card" and "Add many at once" are buttons that open a window, on the Cards page and on the Text page, instead of forms and folded sections on the page.

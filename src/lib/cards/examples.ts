@@ -1,3 +1,4 @@
+import type { Language } from "@/i18n/translation";
 import { parseCardText } from "./parse";
 
 /**
@@ -89,3 +90,117 @@ export const EXAMPLE_DECK_NAMES = [
 	"Kanji words",
 	"No answer",
 ] as const;
+
+/**
+ * The same cards for Portuguese speakers: the meaning in Portuguese first, then other accepted
+ * words, and the romaji last. A missing accent still counts as close ("agua" for "água" scores 95%).
+ */
+export const EXAMPLE_CARDS_PT = `#deck: Exemplos::Palavras em hiragana
+ねこ::gato|neko
+いぬ::cachorro|cão|inu
+さかな::peixe|sakana
+とり::pássaro|ave|tori
+みず::água|mizu
+やま::montanha|yama
+かわ::rio|kawa
+そら::céu|sora
+うみ::mar|umi
+はな::flor|hana
+くるま::carro|kuruma
+ほん::livro|hon
+てがみ::carta|tegami
+あめ::chuva|ame
+ゆき::neve|yuki
+つき::lua|tsuki
+ひと::pessoa|hito
+ごはん::arroz|refeição|gohan
+おちゃ::chá|chá verde|ocha
+たまご::ovo|tamago
+
+#deck: Exemplos::Palavras em katakana
+コーヒー::café|koohii|kohi
+テレビ::televisão|tevê|tv|terebi
+パン::pão|pan
+ミルク::leite|miruku
+ホテル::hotel|hoteru
+カメラ::câmera|kamera
+ギター::violão|guitarra|gitaa|gita
+ピアノ::piano
+タクシー::táxi|takushii|takushi
+ビール::cerveja|biiru|biru
+ケーキ::bolo|keeki|keki
+ペン::caneta|pen
+ノート::caderno|nooto|noto
+ドア::porta|doa
+バス::ônibus|basu
+レストラン::restaurante|resutoran
+コンピューター::computador|konpyuutaa|konpyuta
+スポーツ::esporte|esportes|supootsu|supotsu
+テニス::tênis|tenisu
+アイスクリーム::sorvete|aisukuriimu|aisukurimu
+
+#deck: Exemplos::Palavras em kanji
+日本::Japão|nihon|nippon
+水::água|mizu|sui
+火::fogo|hi|ka
+山::montanha|yama|san
+川::rio|kawa|sen
+人::pessoa|hito|jin
+大きい::grande|ookii|okii
+小さい::pequeno|chiisai
+食べる::comer|taberu
+飲む::beber|nomu
+学校::escola|gakkou|gakko
+先生::professor|professora|sensei
+学生::estudante|aluno|gakusei
+電車::trem|densha
+月::lua|mês|tsuki|getsu
+本::livro|hon
+友達::amigo|amiga|tomodachi
+時間::tempo|hora|jikan
+今日::hoje|kyou|kyo
+天気::clima|tempo|tenki
+
+#deck: Exemplos::Sem resposta
+#tags: recall
+桜
+鉄道
+図書館
+勉強
+お願いします
+`;
+
+export const EXAMPLE_DECK_NAMES_PT = [
+	"Palavras em hiragana",
+	"Palavras em katakana",
+	"Palavras em kanji",
+	"Sem resposta",
+] as const;
+
+export type ExampleSet = {
+	text: string;
+	/** How many cards the set holds. */
+	count: number;
+	/** The folder all the example decks sit in, and the decks inside it. */
+	root: string;
+	deckNames: readonly string[];
+};
+
+const EXAMPLES_PT = {
+	text: EXAMPLE_CARDS_PT,
+	count: parseCardText(EXAMPLE_CARDS_PT).cards.length,
+	root: "Exemplos",
+	deckNames: EXAMPLE_DECK_NAMES_PT,
+} satisfies ExampleSet;
+
+const EXAMPLES_EN = {
+	text: EXAMPLE_CARDS,
+	count: EXAMPLE_COUNT,
+	root: "Examples",
+	deckNames: EXAMPLE_DECK_NAMES,
+} satisfies ExampleSet;
+
+/** The example cards in the learner's language; English for any language without its own. */
+export function exampleCards(language: Language): ExampleSet {
+	return language === "pt-BR" ? EXAMPLES_PT : EXAMPLES_EN;
+}

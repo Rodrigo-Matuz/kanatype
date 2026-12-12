@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react";
 import Dialog from "@/components/Dialog";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { EXAMPLE_CARDS, EXAMPLE_COUNT } from "@/lib/cards/examples";
+import { exampleCards } from "@/lib/cards/examples";
 import { type CardImportItem, importCardFiles, importCardText } from "@/lib/cards/importFile";
 import type { CardLibrary } from "@/lib/cards/library";
 import type { IssueCode } from "@/lib/cards/parse";
@@ -37,7 +37,7 @@ type Props = {
 
 /** Adding cards from files, pasted text or the built-in examples, with how to write them. */
 export default function CardImport({ library, onChanged, onClose, notify }: Props) {
-	const { t } = useLanguage();
+	const { t, language } = useLanguage();
 	const id = useId();
 	const fileInput = useRef<HTMLInputElement>(null);
 	const [pasted, setPasted] = useState("");
@@ -58,7 +58,7 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 
 	const addExamples = () =>
 		run(async () => {
-			const item = await importCardText(library, "examples", EXAMPLE_CARDS);
+			const item = await importCardText(library, "examples", exampleCards(language).text);
 			notify(
 				t(item.added > 0 ? "cards.import.examplesAdded" : "cards.import.examplesHave", {
 					count: item.added,
@@ -71,7 +71,7 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 			<div className="add-many-body">
 				<div className="card-examples">
 					<p className="text-hint">
-						{t("cards.import.examplesAgain", { count: EXAMPLE_COUNT })}
+						{t("cards.import.examplesAgain", { count: exampleCards(language).count })}
 					</p>
 					<div className="text-actions">
 						<Button

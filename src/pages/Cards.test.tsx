@@ -29,6 +29,7 @@ type Entry = string | { pathname: string; state?: unknown };
 async function withCards(
 	check: (host: HTMLElement, win: Window) => Promise<void>,
 	entry: Entry = "/cards",
+	language: "en" | "pt-BR" = "en",
 ) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = browserGlobals.map((key) => [key, scope[key]] as const);
@@ -51,7 +52,7 @@ async function withCards(
 	try {
 		await act(async () => {
 			root.render(
-				<LanguageProvider initialLanguage="en">
+				<LanguageProvider initialLanguage={language}>
 					<MemoryRouter initialEntries={[entry]}>
 						<App />
 					</MemoryRouter>
@@ -830,4 +831,20 @@ test("the text size buttons show a minus and a plus beside the letter", async ()
 		expect(host.querySelector("[aria-label='Smaller text'] svg")).toBeTruthy();
 		expect(host.querySelector("[aria-label='Larger text'] svg")).toBeTruthy();
 	});
+});
+
+test("in Portuguese the examples come in Portuguese, in their own folders", async () => {
+	await withCards(
+		async (host) => {
+			expect(host.querySelector(".cards-empty h2")?.textContent).toBe("Nenhum cartão ainda.");
+			await click(button(host, "Experimentar os cartões de exemplo"));
+			expect(host.querySelector(".cards-empty")).toBeNull();
+			expect(host.querySelector(".present-front")?.textContent).toBe("ねこ");
+			expect(text(host)).toContain("Exemplos");
+			expect(text(host)).toContain("Palavras em hiragana");
+			expect(text(host)).not.toContain("Hiragana words");
+		},
+		"/cards",
+		"pt-BR",
+	);
 });

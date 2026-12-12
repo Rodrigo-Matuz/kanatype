@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { EXAMPLE_CARDS } from "@/lib/cards/examples";
+import { exampleCards } from "@/lib/cards/examples";
 import { importCardText } from "@/lib/cards/importFile";
 import type { CardLibrary } from "@/lib/cards/library";
 
@@ -14,7 +14,7 @@ type Props = {
 
 /** What the Cards page shows before there is a card: a friendly nudge, with the examples first. */
 export default function CardsEmpty({ library, onAddOwn, onChanged, notify }: Props) {
-	const { t } = useLanguage();
+	const { t, language } = useLanguage();
 	const [busy, setBusy] = useState(false);
 	return (
 		<section className="cards-empty" aria-labelledby="cards-empty-title">
@@ -27,7 +27,7 @@ export default function CardsEmpty({ library, onAddOwn, onChanged, notify }: Pro
 					disabled={busy}
 					onClick={() => {
 						setBusy(true);
-						void importCardText(library, "examples", EXAMPLE_CARDS)
+						void importCardText(library, "examples", exampleCards(language).text)
 							.then((item) => {
 								notify(t("cards.import.examplesAdded", { count: item.added }));
 								onChanged();
