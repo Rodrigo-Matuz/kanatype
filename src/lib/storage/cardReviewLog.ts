@@ -28,6 +28,8 @@ export interface CardReviewLog {
 	/** Newest first, for one card or for all. */
 	list(options?: { cardId?: string; limit?: number }): Promise<CardReviewResult[]>;
 	count(): Promise<number>;
+	/** When every review was made, oldest first (for the calendar and streak). */
+	times(): Promise<number[]>;
 	/** Reviews older than `before` are deleted; returns how many. */
 	purgeBefore(before: number): Promise<number>;
 }
@@ -101,6 +103,11 @@ export function createCardReviewLog(
 						[limit],
 					);
 			return rows.map(toReviewRow);
+		},
+		async times() {
+			return (await driver.select("SELECT at FROM card_reviews ORDER BY at")).map((row) =>
+				Number(row.at),
+			);
 		},
 		async count() {
 			return Number(

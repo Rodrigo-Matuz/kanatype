@@ -52,6 +52,8 @@ export interface ChallengeLog {
 	/** Newest first, for one text or for all. */
 	list(options?: { textId?: string; limit?: number }): Promise<ChallengeResult[]>;
 	count(): Promise<number>;
+	/** When every run was made, oldest first (for the calendar and streak). */
+	times(): Promise<number[]>;
 	/** How many runs each text has (texts without runs are absent). */
 	countsByText(): Promise<Record<string, number>>;
 }
@@ -143,6 +145,11 @@ export function createChallengeLog(
 				"SELECT text_id, COUNT(*) AS n FROM text_challenges WHERE text_id IS NOT NULL GROUP BY text_id",
 			);
 			return Object.fromEntries(rows.map((row) => [String(row.text_id), Number(row.n)]));
+		},
+		async times() {
+			return (await driver.select("SELECT at FROM text_challenges ORDER BY at")).map((row) =>
+				Number(row.at),
+			);
 		},
 		async count() {
 			return Number(

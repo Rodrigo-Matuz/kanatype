@@ -70,7 +70,7 @@ export default function CalendarChart({ weeks }: { weeks: readonly (CalendarCell
 			</div>
 			<ChartTable
 				caption={t("results.calendar.title")}
-				columns={[t("results.table.day"), t("results.table.answers")]}
+				columns={[t("results.table.day"), t("results.calendar.col")]}
 				rows={[...practised]
 					.reverse()
 					.map((cell) => [f.date(cell.day), f.number(cell.answered)])}

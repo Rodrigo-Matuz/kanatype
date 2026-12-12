@@ -988,3 +988,11 @@
 .results-plain-table th, .results-plain-table td { padding: 8px 10px; border-top: 1px solid var(--border); text-align: left; }
 .results-plain-table thead th { border-top: 0; color: var(--muted-foreground); font-size: 12px; font-weight: 700; }
 .results-plain-table tbody th { font-weight: 700; overflow-wrap: anywhere; }
+.results-tabs { display: flex; flex-direction: column; }
+.results-tablist { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+.results-tab { min-height: 44px; margin-bottom: -1px; padding: 0 20px; border: 1px solid transparent; border-top: 3px solid transparent; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.results-tab:hover { color: var(--foreground); }
+.results-tab:focus-visible { outline: 2px solid var(--foreground); outline-offset: -4px; }
+.results-tab-on { border-color: var(--border); border-top-color: var(--red); border-bottom-color: var(--background); background: var(--background); color: var(--foreground); }
+.results-tabpanel { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; min-width: 0; }
+@media (max-width: 760px) { .results-tab { flex: 1 1 auto; padding: 0 12px; } }

@@ -179,6 +179,37 @@ export function streaks(
 	return { current: alive ? run : 0, longest };
 }
 
+export type Activity = { answers: number; runs: number; reviews: number };
+
+export const activityTotal = (activity: Activity): number =>
+	activity.answers + activity.runs + activity.reviews;
+
+/**
+ * What was done on each day: kana and kanji answers, typing runs and card reviews. Each counts
+ * once. `dayOf` turns a time into the local day, the way the database's days are made.
+ */
+export function activityByDay(
+	kana: ReadonlyMap<string, { answered: number }>,
+	runTimes: readonly number[],
+	reviewTimes: readonly number[],
+	dayOf: (at: number) => string,
+): Map<string, Activity> {
+	const days = new Map<string, Activity>();
+	const entry = (day: string) => {
+		let found = days.get(day);
+		if (!found) {
+			found = { answers: 0, runs: 0, reviews: 0 };
+			days.set(day, found);
+		}
+		return found;
+	};
+	for (const [day, totals] of kana)
+		if (totals.answered > 0) entry(day).answers += totals.answered;
+	for (const at of runTimes) entry(dayOf(at)).runs += 1;
+	for (const at of reviewTimes) entry(dayOf(at)).reviews += 1;
+	return days;
+}
+
 export type TrendPoint = {
 	day: string;
 	answered: number;
@@ -306,7 +337,7 @@ export const calendarLevel = (answered: number): CalendarCell["level"] =>
  * ends with today; days after today are null. Not tied to the time window: it is the overview.
  */
 export function calendar(
-	days: ReadonlyMap<string, UsageTotals>,
+	days: ReadonlyMap<string, { answered: number }>,
 	today: string,
 	weeks = CALENDAR_WEEKS,
 ): (CalendarCell | null)[][] {

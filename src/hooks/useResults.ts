@@ -29,9 +29,14 @@ export type ResultsState =
 			titles: Record<string, string>;
 			/** Any typing run at all, in any window. */
 			hasRuns: boolean;
+			/** When every typing run and card review was made, for the calendar and streak. */
+			runTimes: number[];
+			reviewTimes: number[];
 			today: string;
 			recording: boolean;
 	  };
+
+export type ReadyResults = Extract<ResultsState, { state: "ready" }>;
 
 /**
  * What the history holds, for the Results page. It never creates a database: with history off and
@@ -87,7 +92,9 @@ export function useResults(span: Window): ResultsState {
 			const runs = (await store.challenges.list({ limit: 500 })).filter(
 				(run) => run.at >= (sinceAt ?? 0),
 			);
-			const hasRuns = (await store.challenges.count()) > 0;
+			const runTimes = await store.challenges.times();
+			const reviewTimes = await store.cardReviews.times();
+			const hasRuns = runTimes.length > 0;
 			const titles: Record<string, string> = {};
 			if (runs.length > 0) {
 				for (const text of await store.texts.list()) titles[text.id] = text.title;
@@ -100,6 +107,8 @@ export function useResults(span: Window): ResultsState {
 					runs,
 					titles,
 					hasRuns,
+					runTimes,
+					reviewTimes,
 					today,
 					recording,
 				});

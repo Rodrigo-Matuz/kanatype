@@ -80,6 +80,8 @@ async function render(options: {
 	tauri: boolean;
 	prefs?: Record<string, string>;
 	seed?: (now: number) => { sessions: SessionRecord[]; attempts: AttemptRecord[] };
+	/** The tab to open: most tests are about kana and kanji, so that is the default. */
+	tab?: "Overview" | "Kana and kanji" | "Text";
 }) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = names.map((key) => [key, scope[key]] as const);
@@ -117,6 +119,14 @@ async function render(options: {
 		);
 	});
 	await settle();
+	const wanted = options.tab ?? "Kana and kanji";
+	const tabButton = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
+		(button) => button.textContent === wanted,
+	);
+	if (tabButton && wanted !== "Overview") {
+		await act(async () => tabButton.click());
+		await settle();
+	}
 	const done = async () => {
 		await act(async () => root.unmount());
 		window.happyDOM.cancelAsync();
@@ -136,6 +146,15 @@ const tile = (host: HTMLElement, label: string) => {
 	return found
 		? Array.from(found.querySelectorAll("dt, dd"), (el) => el.textContent).join("|")
 		: undefined;
+};
+
+const openTab = async (host: HTMLElement, label: string) => {
+	const target = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
+		(b) => b.textContent === label,
+	);
+	if (!target) throw new Error(`no tab ${label}`);
+	await act(async () => target.click());
+	await settle();
 };
 
 const click = async (host: HTMLElement, label: string) => {
@@ -215,9 +234,13 @@ test("the streak shows only when switched on, and counts days in a row", async (
 		tauri: true,
 		prefs: { "kanatype-record-history": "on", "kanatype-results-streak": "on" },
 		seed: history,
+		tab: "Overview",
 	});
 	// Today and yesterday are in a row; the day 40 days back is a separate run.
 	expect(tile(host, "Daily streak")).toBe("Daily streak|2|Days in a row · longest 2");
+	// The kana tab keeps to kana: the streak is an overview figure.
+	await openTab(host, "Kana and kanji");
+	expect(tile(host, "Daily streak")).toBeUndefined();
 	await done();
 });
 
@@ -254,11 +277,10 @@ test("every chart has the numbers behind it as a table", async () => {
 		seed: history,
 	});
 	const tables = [...host.querySelectorAll("details.results-table table")];
-	// Accuracy and speed over time, the calendar, the weekdays, and the two bar charts.
+	// Accuracy and speed over time, the weekdays, and the two bar charts.
 	expect(tables.map((t) => t.querySelector("caption")?.textContent)).toEqual([
 		"Accuracy over time",
 		"Answer speed over time",
-		"Practice calendar",
 		"Practice by weekday",
 		"By script",
 		"By answer mode",
@@ -266,12 +288,11 @@ test("every chart has the numbers behind it as a table", async () => {
 	// Two practice days inside 30 days, in the trend; three in the 26-week calendar.
 	expect(tables[0].querySelectorAll("tbody tr")).toHaveLength(2);
 	expect(tables[1].querySelectorAll("tbody tr")).toHaveLength(2);
-	expect(tables[2].querySelectorAll("tbody tr")).toHaveLength(3);
 	// Each chart is an image with a name.
 	const labels = [...host.querySelectorAll("svg[role='img'] > title")].map(
 		(el) => el.textContent,
 	);
-	expect(labels).toHaveLength(3);
+	expect(labels).toHaveLength(2);
 	expect(labels.every((label) => (label?.length ?? 0) > 20)).toBe(true);
 	await done();
 });
@@ -372,6 +393,7 @@ test("typing runs get a section, with averages only from three runs", async () =
 		tauri: true,
 		prefs: { "kanatype-record-history": "on" },
 		seed: history,
+		tab: "Text",
 	});
 	expect(host.textContent).not.toContain("Typing your own texts");
 	await act(async () => {
@@ -434,6 +456,7 @@ test("someone who only types their own texts sees speed, accuracy, missed charac
 		notifyLearningDataChanged();
 	});
 	await settle();
+	await openTab(host, "Text");
 	// No kana practice at all: only the typing section, no empty kana tiles.
 	expect(host.textContent).toContain("Typing your own texts");
 	expect(host.querySelector("#results-insights")).toBeNull();
@@ -496,5 +519,122 @@ test("the speed chart, session figures, weekdays and the extra table columns com
 	expect(weekdays?.textContent?.match(/No practice/g)).toHaveLength(4);
 	// The mode table now has time, hints and skips per group.
 	expect(host.textContent).toContain("Average time");
+	await done();
+});
+
+const typingMetrics = {
+	characters: 40,
+	typed: 40,
+	correct: 38,
+	incorrect: 2,
+	corrected: 0,
+	firstTryCorrect: 38,
+	firstTryWrong: 2,
+	deleted: 0,
+	activeMs: 60_000,
+	idleMs: 0,
+	idleGaps: 0,
+	cpm: 100,
+	wpm5: null,
+	accuracy: 0.95,
+	completed: true,
+	errorGraphemes: [],
+};
+
+test("a day with only a typing run or a card review counts for the streak, the days and the calendar", async () => {
+	const { host, store, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on", "kanatype-results-streak": "on" },
+	});
+	await act(async () => {
+		const now = Date.now();
+		await store?.challenges.record({ textId: null, at: now, metrics: typingMetrics });
+		const cards = await store?.cards.addMany([
+			{ deck: [], tags: [], front: "犬", answers: ["dog"] },
+		]);
+		expect(cards?.added).toBe(1);
+		const [card] = (await store?.cards.list()) ?? [];
+		await store?.cardReviews.record({
+			cardId: card.id,
+			at: now - DAY,
+			mode: "typed",
+			result: 1,
+			firstTry: true,
+			hinted: false,
+			timeMs: null,
+		});
+		notifyLearningDataChanged();
+	});
+	await settle();
+	// There is no kana practice at all, and the page still has something to say.
+	expect(host.querySelector('[role="tablist"]')).not.toBeNull();
+	expect(tile(host, "Days practised")).toBe(
+		"Days practised|2|With any practice, in this time window",
+	);
+	expect(tile(host, "Daily streak")).toBe("Daily streak|2|Days in a row · longest 2");
+	expect(tile(host, "Typing runs")).toContain("1");
+	expect(tile(host, "Card reviews")).toContain("1");
+	expect(tile(host, "Kana and kanji answers")).toContain("0");
+	expect(tile(host, "Time practised")).toContain("1 min");
+	// The calendar lists both days.
+	const calendarRows = host
+		.querySelector("#results-calendar")
+		?.parentElement?.querySelectorAll("details.results-table tbody tr");
+	expect(calendarRows).toHaveLength(2);
+	await openTab(host, "Kana and kanji");
+	expect(host.textContent).toContain("No kana or kanji practice recorded yet.");
+	await done();
+});
+
+test("the tabs follow the ARIA pattern: one tab stop, arrow keys move and select, the panel is named by its tab", async () => {
+	const { host, done } = await render({
+		tauri: true,
+		prefs: { "kanatype-record-history": "on" },
+		seed: history,
+		tab: "Overview",
+	});
+	const tabs = () => [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+	expect(host.querySelector('[role="tablist"]')?.getAttribute("aria-label")).toBe(
+		"Parts of your results",
+	);
+	expect(tabs().map((tab) => tab.textContent)).toEqual(["Overview", "Kana and kanji", "Text"]);
+	expect(tabs().map((tab) => tab.getAttribute("aria-selected"))).toEqual([
+		"true",
+		"false",
+		"false",
+	]);
+	expect(tabs().map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+	const panel = host.querySelector('[role="tabpanel"]');
+	expect(panel?.getAttribute("aria-labelledby")).toBe(tabs()[0].id);
+	expect(tabs()[0].getAttribute("aria-controls")).toBe(panel?.id ?? null);
+	const key = (name: string) =>
+		act(async () => {
+			tabs()
+				.find((tab) => tab.getAttribute("aria-selected") === "true")
+				?.dispatchEvent(
+					new (
+						globalThis.window as unknown as { KeyboardEvent: typeof KeyboardEvent }
+					).KeyboardEvent("keydown", {
+						key: name,
+						bubbles: true,
+						cancelable: true,
+					}),
+				);
+		});
+	await key("ArrowRight");
+	expect(tabs().map((tab) => tab.getAttribute("aria-selected"))).toEqual([
+		"false",
+		"true",
+		"false",
+	]);
+	expect(host.querySelector("#results-insights, #results-trend")).not.toBeNull();
+	await key("End");
+	expect(tabs()[2].getAttribute("aria-selected")).toBe("true");
+	await key("ArrowRight");
+	expect(tabs()[0].getAttribute("aria-selected")).toBe("true");
+	await key("ArrowLeft");
+	expect(tabs()[2].getAttribute("aria-selected")).toBe("true");
+	await key("Home");
+	expect(tabs()[0].getAttribute("aria-selected")).toBe("true");
 	await done();
 });

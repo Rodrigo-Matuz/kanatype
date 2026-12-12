@@ -270,6 +270,7 @@ function collector() {
 		},
 		list: async () => [],
 		count: async () => rows.length,
+		times: async () => [],
 		purgeBefore: async () => 0,
 	};
 	return { rows, log };
