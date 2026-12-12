@@ -4,6 +4,7 @@ import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
 import App from "@/App";
 import { resetMemoryCardLibraryForTests } from "@/hooks/useCardServices";
+import { resetMemoryLibraryForTests } from "@/hooks/useTextServices";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 const browserGlobals = [
@@ -18,7 +19,10 @@ const browserGlobals = [
 	"IS_REACT_ACT_ENVIRONMENT",
 ] as const;
 
-afterEach(() => resetMemoryCardLibraryForTests());
+afterEach(() => {
+	resetMemoryCardLibraryForTests();
+	resetMemoryLibraryForTests();
+});
 
 type Entry = string | { pathname: string; state?: unknown };
 
@@ -109,17 +113,15 @@ const text = (host: HTMLElement) => host.textContent ?? "";
 /** The example cards, added from the empty page. */
 const withExamples = async (host: HTMLElement) => click(button(host, "Try the example cards"));
 
-test("two large ways to start come first, above the heading", async () => {
+test("one large way in comes first, above the heading: Type a text", async () => {
 	await withCards(async (host) => {
 		const main = host.querySelector("main") as HTMLElement;
 		expect(main.firstElementChild?.classList.contains("start-actions")).toBe(true);
 		const starts = [...main.querySelectorAll(".start-action-title")].map(
 			(el) => el.textContent,
 		);
-		expect(starts).toEqual(["Revise your cards", "Type a text"]);
-		// No cards yet: revising has nothing to do, and says so.
-		expect(text(main.querySelector(".start-action") as HTMLElement)).toContain("No cards yet");
-		expect((main.querySelector(".start-action") as HTMLButtonElement).disabled).toBe(true);
+		expect(starts).toEqual(["Type a text"]);
+		expect((main.querySelector(".start-action") as HTMLButtonElement).disabled).toBe(false);
 	});
 });
 
@@ -128,9 +130,6 @@ test("with no cards, a friendly page offers the examples first, or a first card 
 		expect(host.querySelector(".cards-empty h2")?.textContent).toBe("No cards yet.");
 		expect(text(host)).toContain("Add your first one, or try the example cards.");
 		await withExamples(host);
-		expect(text(host.querySelector(".start-action") as HTMLElement)).toContain(
-			"65 cards ready",
-		);
 		expect(host.querySelector(".cards-empty")).toBeNull();
 		expect(host.querySelector(".present-front")?.textContent).toBe("ねこ");
 	});
@@ -239,35 +238,23 @@ test("Revise: the tab shows how many cards are ready, and Start revising begins 
 	});
 });
 
-test("Revise your cards starts the session at once, from any mode", async () => {
+test("Revise: switching to the tab, then Start revising, runs a session; leaving it ends it", async () => {
 	await withCards(async (host) => {
 		await withExamples(host);
-		await mode(host, "Edition");
-		await click(host.querySelector(".start-action"));
+		await mode(host, "Revise");
+		await click(button(host, "Start revising"));
 		expect(text(host)).toContain("Card 1 of 20");
-		expect(host.querySelector("#cards-add")).toBeNull();
+		await mode(host, "Edition");
+		expect(host.querySelector(".review")).toBeNull();
+		expect(host.querySelector("#cards-add")).toBeTruthy();
 	});
-});
-
-test("Revise your cards, sent from another page, opens straight into a session", async () => {
-	await withCards(async (host) => {
-		await withExamples(host);
-	});
-	// The memory library outlives the first render (like the page's own lifetime), so the cards are
-	// still there; the router state is what the Text page sends.
-	await withCards(
-		async (host) => {
-			expect(text(host)).toContain("Card 1 of 20");
-			expect(host.querySelector(".start-actions")).toBeNull();
-		},
-		{ pathname: "/cards", state: { start: "revise" } },
-	);
 });
 
 test("Type a text opens the Text page", async () => {
 	await withCards(async (host) => {
-		await click(host.querySelectorAll(".start-action")[1]);
+		await click(host.querySelector(".start-action"));
 		expect(host.querySelector(".cards-main")).toBeNull();
+		expect(host.querySelector(".start-actions")).toBeTruthy();
 		expect(host.querySelector("h1")?.textContent).not.toBe("Practice with your own cards.");
 	});
 });
@@ -436,4 +423,74 @@ test("none of the technical words is used as a label on the main screens", async
 		});
 		for (const label of labels(host)) expect(label, label).not.toMatch(banned);
 	});
+});
+
+test("the Text page offers one way in, Revise cards, which is always on and opens the Cards page", async () => {
+	await withCards(async (host) => {
+		const main = host.querySelector("main") as HTMLElement;
+		expect(main.firstElementChild?.classList.contains("start-actions")).toBe(true);
+		expect(
+			[...main.querySelectorAll(".start-action-title")].map((el) => el.textContent),
+		).toEqual(["Revise cards"]);
+		const action = main.querySelector(".start-action") as HTMLButtonElement;
+		// No cards yet: still on, and it says so.
+		expect(action.disabled).toBe(false);
+		expect(text(action)).toContain("No cards yet");
+		await click(action);
+		// The Cards page opens on Presentation, with its friendly first step.
+		expect(host.querySelector(".cards-empty")).toBeTruthy();
+		expect(host.querySelector(".cards-modes")).toBeTruthy();
+	}, "/text");
+});
+
+test("with cards, Revise cards on the Text page says how many and opens Presentation", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+	});
+	await withCards(async (host) => {
+		const action = host.querySelector(".start-action") as HTMLButtonElement;
+		expect(text(action)).toContain("65 cards ready");
+		await click(action);
+		expect(host.querySelector(".present-front")?.textContent).toBe("ねこ");
+		expect(host.querySelector(".review")).toBeNull();
+	}, "/text");
+});
+
+test("on the Text page, a text you add can be typed from its row", async () => {
+	await withCards(async (host, win) => {
+		await type(
+			win,
+			host.querySelector("textarea") as HTMLTextAreaElement,
+			"こんにちは、世界。",
+		);
+		await click(button(host, "Add text"));
+		await click(button(host, "Type this text"));
+		expect(host.querySelector(".text-target")).toBeTruthy();
+		expect(host.querySelector(".start-actions")).toBeNull();
+	}, "/text");
+});
+
+test("the Text page lists your texts first, adds many at once behind a plain label, and avoids the technical words", async () => {
+	await withCards(async (host, win) => {
+		expect(host.querySelector("h1")?.textContent).toBe("Practice with your own texts.");
+		expect(host.querySelector("header .header-section-label")?.textContent).toBe("My texts");
+		const order = ["section[aria-labelledby$='-library']", "details.add-many"].map((sel) =>
+			[...host.querySelectorAll("*")].indexOf(host.querySelector(sel) as Element),
+		);
+		expect(order[0]).toBeGreaterThan(-1);
+		expect(order[0]).toBeLessThan(order[1]);
+		const many = host.querySelector("details.add-many") as HTMLDetailsElement;
+		expect(many.open).toBe(false);
+		expect(many.querySelector("summary")?.textContent).toBe("Add many at once");
+		expect(text(many)).toContain("Add text files");
+		await type(win, host.querySelector("textarea") as HTMLTextAreaElement, "犬が好きです。");
+		await click(button(host, "Add text"));
+		const banned = /\b(front|back|deck|decks|tags|json|import)\b/i;
+		const labels = [
+			...host.querySelectorAll(
+				"main label, main button, main h1, main h2, main h3, main summary, main .eyebrow",
+			),
+		].map((el) => el.textContent ?? "");
+		for (const label of labels) expect(label, label).not.toMatch(banned);
+	}, "/text");
 });

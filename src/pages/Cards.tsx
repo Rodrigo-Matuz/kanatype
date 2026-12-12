@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import CardForm from "@/components/cards/CardForm";
 import CardImport from "@/components/cards/CardImport";
 import CardList from "@/components/cards/CardList";
@@ -10,7 +10,7 @@ import DeckList from "@/components/cards/DeckList";
 import FolderSelect from "@/components/cards/FolderSelect";
 import Header from "@/components/Header";
 import { ScrollToTop } from "@/components/ScrollToTop";
-import StartActions from "@/components/StartActions";
+import StartAction from "@/components/StartActions";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -29,19 +29,16 @@ type Mode = "revise" | "present" | "edit";
 
 /**
  * Your own cards, in three modes: Revise (a session), Presentation (read-only, one card at a
- * time) and Edition (add, edit, delete, folders, many at once). Opens on Presentation, or
- * straight into a revision session when the Text page's "Revise your cards" sent us here.
+ * time) and Edition (add, edit, delete, folders, many at once). Opens on Presentation.
  */
 export default function CardsPage() {
 	const { language, t } = useLanguage();
 	const navigate = useNavigate();
-	const location = useLocation();
 	const services = useCardServices();
 	const { toast, show } = useToast();
 	const library = services.state === "ready" ? services.library : null;
-	const startsRevising = (location.state as { start?: string } | null)?.start === "revise";
-	const [mode, setMode] = useState<Mode>(startsRevising ? "revise" : "present");
-	const [reviewing, setReviewing] = useState(startsRevising);
+	const [mode, setMode] = useState<Mode>("present");
+	const [reviewing, setReviewing] = useState(false);
 	const [cards, setCards] = useState<CardRecord[]>([]);
 	const [decks, setDecks] = useState<DeckSummary[]>([]);
 	const [usage, setUsage] = useState<CardUsage>({ count: 0, bytes: 0 });
@@ -86,11 +83,6 @@ export default function CardsPage() {
 			? t("cards.revise.readyOne")
 			: t("cards.revise.ready", { count: number(count) });
 
-	const startRevising = () => {
-		setMode("revise");
-		setReviewing(true);
-		setEditing(null);
-	};
 	const switchTo = (next: Mode) => {
 		setMode(next);
 		setReviewing(false);
@@ -101,13 +93,7 @@ export default function CardsPage() {
 		<div className="app-shell settings-shell friendly">
 			<Header mode="cards" />
 			<main className="settings-main text-main cards-main">
-				{!reviewing && (
-					<StartActions
-						cardCount={loaded ? cards.length : null}
-						onRevise={startRevising}
-						onType={() => navigate("/text")}
-					/>
-				)}
+				{!reviewing && <StartAction kind="type" onClick={() => navigate("/text")} />}
 
 				{!reviewing && (
 					<div className="settings-intro">

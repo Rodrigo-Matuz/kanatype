@@ -120,20 +120,20 @@ async function addText(host: HTMLElement, window: Window, content: string, title
 			titleField.dispatchEvent(evt(window, "input"));
 		});
 	}
-	await act(async () => button(host, "Add to library")?.click());
+	await act(async () => button(host, "Add text")?.click());
 	await settle();
 }
 
 test("the browser keeps pasted texts only for the page, says so, and lists them", async () => {
 	const { host, window, done } = await render({ tauri: false });
-	expect(host.textContent).toContain("kept only until you close this page");
+	expect(host.textContent).toContain("stay only while this page is open");
 	expect(host.textContent).toContain("No texts yet");
 	await addText(host, window, "こんにちは、世界。\nこれはテストです。", "Greeting");
 	expect(host.textContent).toContain("Greeting");
 	expect(host.textContent).toContain("1 of 500 texts");
 	// Adding the same text again is refused as a duplicate, not stored twice.
 	await addText(host, window, "こんにちは、世界。\nこれはテストです。");
-	expect(host.textContent).toContain("Already in your library");
+	expect(host.textContent).toContain("Already in your texts");
 	expect(host.textContent).toContain("1 of 500 texts");
 	await done();
 });
@@ -141,7 +141,7 @@ test("the browser keeps pasted texts only for the page, says so, and lists them"
 test("typing a passage to the end shows its result; Backspace corrections are counted", async () => {
 	const { host, window, done } = await render({ tauri: false });
 	await addText(host, window, "ねこ いぬ", "Animals");
-	await act(async () => button(host, "Practise")?.click());
+	await act(async () => button(host, "Type this text")?.click());
 	await settle();
 	const field = host.querySelector<HTMLTextAreaElement>("textarea.text-field");
 	if (!field) throw new Error("no typing field");
@@ -170,7 +170,7 @@ test("typing a passage to the end shows its result; Backspace corrections are co
 test("input-method text is read only when composition ends", async () => {
 	const { host, window, done } = await render({ tauri: false });
 	await addText(host, window, "日本語", "Kanji");
-	await act(async () => button(host, "Practise")?.click());
+	await act(async () => button(host, "Type this text")?.click());
 	await settle();
 	const field = host.querySelector<HTMLTextAreaElement>("textarea.text-field");
 	if (!field) throw new Error("no typing field");
@@ -195,7 +195,7 @@ test("with history on, a finished run is saved without the text and listed next 
 		prefs: { "kanatype-record-history": "on" },
 	});
 	await addText(host, window, "あい", "Two");
-	await act(async () => button(host, "Practise")?.click());
+	await act(async () => button(host, "Type this text")?.click());
 	await settle();
 	const field = host.querySelector<HTMLTextAreaElement>("textarea.text-field");
 	if (!field) throw new Error("no typing field");
@@ -225,7 +225,7 @@ test("the library shows each text's earlier runs, on demand, and a deleted text'
 		if (!field) throw new Error("no typing field");
 		await type(window, field, typed);
 		await settle();
-		await act(async () => button(host, "Back to your texts")?.click());
+		await act(async () => button(host, "Back to my texts")?.click());
 		await settle();
 	};
 	await practise("Two", "あい");
@@ -254,6 +254,6 @@ test("the library shows each text's earlier runs, on demand, and a deleted text'
 	await act(async () => button(host, "Delete it")?.click());
 	await settle();
 	expect(rowOf("Two")).toBeUndefined();
-	expect(host.querySelectorAll("summary").length).toBe(0);
+	expect(host.querySelectorAll(".text-row summary").length).toBe(0);
 	await done();
 });

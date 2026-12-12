@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import StartAction from "@/components/StartActions";
 import AddText from "@/components/text/AddText";
 import LibraryList from "@/components/text/LibraryList";
 import ResultView, { type SaveState } from "@/components/text/ResultView";
@@ -9,6 +10,7 @@ import TypingRun from "@/components/text/TypingRun";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
+import { useCardCount } from "@/hooks/useCardCount";
 import { useTextServices } from "@/hooks/useTextServices";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import {
@@ -36,6 +38,8 @@ type Outcome = { metrics: TypingMetrics; saved: SaveState; earlier: ChallengeRes
 export default function TextPage() {
 	const { t } = useLanguage();
 	const services = useTextServices();
+	const navigate = useNavigate();
+	const cardCount = useCardCount();
 	const [recording] = usePreference(recordHistory);
 	const [length, setLength] = usePreference(textLength);
 	const [linesAsSpaces, setLinesAsSpaces] = usePreference(textLinesAsSpaces);
@@ -145,6 +149,13 @@ export default function TextPage() {
 		<div className="app-shell settings-shell friendly">
 			<Header mode="text" />
 			<main className="settings-main text-main">
+				{!run && (
+					<StartAction
+						kind="revise"
+						cardCount={cardCount}
+						onClick={() => navigate("/cards")}
+					/>
+				)}
 				<div className="settings-intro">
 					<p className="eyebrow">{t("text.eyebrow")}</p>
 					<h1>{t("text.title")}</h1>
@@ -163,10 +174,6 @@ export default function TextPage() {
 
 				{library && !run && (
 					<>
-						{services.state === "ready" && !services.persistent && (
-							<p className="text-note">{t("text.library.browser")}</p>
-						)}
-						<AddText library={library} onChanged={changed} notify={show} />
 						<LibraryList
 							library={library}
 							texts={texts}
@@ -178,6 +185,10 @@ export default function TextPage() {
 							onRandom={startRandom}
 							onChanged={changed}
 						/>
+						<AddText library={library} onChanged={changed} notify={show} />
+						{services.state === "ready" && !services.persistent && (
+							<p className="text-note">{t("text.library.browser")}</p>
+						)}
 					</>
 				)}
 
