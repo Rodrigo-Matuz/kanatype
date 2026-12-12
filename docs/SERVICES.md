@@ -181,3 +181,13 @@ How the numbers are worked out (the result page says the same, in the learner's 
 ## Reading files
 
 The page reads `.txt` files chosen by the learner. UTF-8, UTF-16 (with a byte-order mark), Shift_JIS and EUC-JP are recognised; Windows-1252 can be picked by hand. When the guess for a Japanese file is wrong the learner can pick another encoding, and the first reading is replaced (never added twice). Each file gets its own result: added, already in the library, or one of `empty`, `too-large`, `binary`, `undecodable`, `blank`, `unreadable`, `full`. One bad file does not stop the others.
+
+## Cards
+
+The learner's own flashcards (`/cards`) sit behind two more interfaces, with the same stance as the texts: they are data on the device, shown as plain text, and never instructions. The code is the reference (`src/lib/cards/library.ts`, `src/lib/storage/cardReviewLog.ts`); what follows is the shape, not a second copy of the types.
+
+- **`CardLibrary`**: `addMany` (cards parsed from a file, a pasted list or the examples; a card that has the same folder, question and accepted answers as one already there is counted as a duplicate, not added), `list` (oldest first, each with its memory, filterable by folder and label), `decks`, `tags`, `update`, `remove`, `removeDeck`, `removeAll`, `saveMemory`, `resetMemory` and `usage`. A card has a folder path (`Examples::Hiragana words`), a question, zero or more accepted answers (none means "recall": the learner says whether they remember) and labels.
+- **`CardReviewLog`**: `record`, `list`, `count`, `times` (for the calendar and streak) and `purgeBefore` (the 12-month limit); "Delete all learning data" clears the table with the rest of the history. One row per answer: when, the mode (`typed`, `remembered` or `skipped`), a result from 0 to 1, whether it was the first try, whether a hint was looked at and, for "I remember", how long it took. It never holds what was typed, a card's wording or its folder, and it is written only while "Record practice history" is on. Rows are kept for 12 months; the daily summaries are kept.
+- **Example cards**: `exampleCards(language)` returns the 65 examples in English or Portuguese (the app's language), with the folder name to match.
+- **Assistants**: an AI assistant connected through MCP reaches the card and text libraries only through the app's own handlers, after the learner confirms a change; see [the threat model](MCP_THREAT_MODEL.md). It cannot read the review log or any result.
+

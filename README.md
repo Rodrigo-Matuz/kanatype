@@ -2,7 +2,7 @@
 
 A clean, focused app for learning and practising Japanese kana (Hiragana & Katakana) and JLPT-aligned kanji, for **Windows**, **Linux** and **Android**, in **English** and **Brazilian Portuguese**.
 
-Built with **Tauri 2**: small, fast and fully offline. Your progress stays on your device: no accounts, analytics or tracking.
+Built with **Tauri 2**: small, fast and fully offline. Your progress and texts stay on your device: no accounts, analytics or tracking.
 
 ---
 
@@ -28,16 +28,23 @@ Built with **Tauri 2**: small, fast and fully offline. Your progress stays on yo
 - **Adaptive practice**: A small algorithm notes which characters you miss or mix up, brings them back more often until they stick, and offers look-alike options in choice mode. It works quietly in the background; only a first-try typed answer counts as really knowing a character
 - **JLPT levels**: Practise N5 through N1 kanji, one level at a time (**N3 only**) or cumulatively (**Through N3** = N5 + N4 + N3)
 - **Character reference**: All 2,211 kanji plus the kana, searchable by character, reading, meaning or N-level. Tap a tile to copy its character
-- **Settings**: Language, theme (light, dark or system), progress reset, app version, update checks, links to the project, and on desktop the window buttons, zoom and keyboard hints, each with a short explanation
-- **English / Brazilian Portuguese**: In Portuguese, kanji meaning questions take Portuguese answers. Meaning answers and searches ignore accents (`ideia` matches `idéia`)
+- **Type your own text**: Paste a text or import `.txt` files (UTF-8, UTF-16, Shift_JIS and EUC-JP are recognised) and type it back one passage at a time, with any Japanese input method. You get characters per minute, accuracy at first try and the characters you miss most. Three example texts (hiragana only, katakana only, and kanji with kana) are there to try
+- **Your own cards**: Make cards with a question and an answer, keep them in folders, import them from a file or a pasted list, and revise them by typing the answer or saying whether you remember it. How you answer decides when a card comes back; there is no easy or hard button. 65 example cards come in English or Portuguese
+- **Results**: A page that shows only what was measured: time practised, accuracy, a calendar, results by script and mode, answer speed, your hardest characters, typing runs and card reviews, in four tabs. Figures from too few answers are marked instead of guessed. It needs the optional **Record practice history** switch
+- **Your data stays yours**: Practice history is off by default and kept in a local database; a Privacy and your data page lists every field, exports it as JSON and deletes it. The app contacts GitHub only to check for updates, and you can switch that off. See the [privacy inventory](docs/PRIVACY_INVENTORY.md)
+- **AI assistants (desktop, off by default)**: Let Claude, Claude Code or Cursor list, add and edit your cards and texts through a local connection (MCP), with each change confirmed in the app. Your history and results are never exposed. See the [threat model](docs/MCP_THREAT_MODEL.md)
+- **Discord status (desktop, on by default)**: Shows that you are using KanaType and the kind of practice, never a character, answer, text or score; each part can be hidden
+- **Settings**: Language, theme (light, dark or system), start page, update checks, privacy and your data, links to the project, and on desktop the window buttons, zoom, keyboard hints and the Discord and AI assistant switches, each with a short explanation
+- **English / Brazilian Portuguese**: In Portuguese, kanji meaning questions take Portuguese answers, small kana are named in Portuguese (`ya pequeno`) and counts read correctly (`1 cartão`, `3 cartões`). Meaning answers and searches ignore accents (`ideia` matches `idéia`)
 - **In-app updates**: The Windows installer, the AppImage and the Android app update themselves; other installs get a notice
 - **Desktop comfort**: A two-column layout on wide windows (prompt on the left, answering on the right), five zoom levels (Ctrl and + / −, Ctrl+0 to reset), hold **Tab** to peek at the hint without leaving the field, **Shift+Enter** to skip, and rotating tips in the footer
 - **Phone-friendly**: Large tap targets, a one-row header, and the keyboard opens only when you tap the answer field, then stays open between questions
 
 ## Technologies
 
-- **App shell**: [Tauri 2](https://tauri.app/) with a thin Rust backend (window state, install detection, updater) and small Kotlin plugins on Android (APK installer, system bars)
+- **App shell**: [Tauri 2](https://tauri.app/) with a thin Rust backend (window state, install detection, updater, the local assistant connection and Discord status) and small Kotlin plugins on Android (APK installer, system bars)
 - **Frontend**: React 19 + TypeScript + Vite + Tailwind CSS
+- **Storage**: A local SQLite database (`tauri-plugin-sql`) for texts, cards and the optional practice history, with versioned migrations; the browser build keeps them in memory only
 - **Logic**: Pure, seedable TypeScript modules for answer checking, the adaptive model and multiple-choice options, shared by every platform and covered by `bun test`
 - **Tooling**: Bun, Biome, GitHub Actions (checks, signed release builds, monthly dictionary updates)
 
@@ -139,9 +146,9 @@ bun run build
 
 ## Permissions & Security
 
-KanaType follows **Tauri 2**'s capability-based permission model and only requests what it needs: window controls, opening links in your browser, and installing its own updates. You can inspect them in [`src-tauri/capabilities/default.json`](src-tauri/capabilities/default.json) (desktop) and [`src-tauri/capabilities/mobile.json`](src-tauri/capabilities/mobile.json) (Android).
+KanaType follows **Tauri 2**'s capability-based permission model and only requests what it needs: window controls and zoom, opening links in your browser, its own database and exporting it, and installing its own updates. The app also runs under a strict content security policy: it loads and runs nothing from outside itself. You can inspect them in [`src-tauri/capabilities/default.json`](src-tauri/capabilities/default.json) (desktop) and [`src-tauri/capabilities/mobile.json`](src-tauri/capabilities/mobile.json) (Android).
 
-Updates are signed, and the app checks the signature (and, on Android, the file's size and SHA-256 hash) before installing. Nothing else goes over the network: practice, the dictionary and your progress all work offline.
+Updates are signed, and the app checks the signature (and, on Android, the file's size and SHA-256 hash) before installing. The only network request KanaType makes is the update check to GitHub, which sends no learning data and can be switched off in Settings. Discord status and the AI assistant connection talk only to programs on your own computer, and both are described in the [privacy inventory](docs/PRIVACY_INVENTORY.md). Practice, the dictionary, your texts and cards, and your progress all work offline.
 
 ---
 
@@ -251,7 +258,9 @@ Romaji answers (like `ka` or `shi`) are not translated: they are the same in eve
 - [x] **In-app updates**: desktop (Windows NSIS, Linux AppImage) and Android APK, with update notices for `.deb`, `.rpm` and Nix installs. See the [plan](docs/IN_APP_UPDATER_PLAN.md).
 - [x] **Android** (1.5.0): an APK on GitHub Releases for 64-bit ARM phones (`arm64-v8a`), with in-app updates.
 - [ ] **More platforms on request**: other Android builds (older 32-bit phones, x86 devices), Google Play and iOS are planned only if there is demand. If you would use one of them, or can help build or test it, please [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) so I know there is interest.
-- [x] **Settings page** (1.6.0): language, theme, progress reset, version and updates, window buttons.
+- [x] **Settings page** (1.6.0): language, theme, version and updates, window buttons.
+- [x] **2.0**: your own texts and cards, Results, optional practice history, Discord status and AI assistant connection.
+- [ ] **Drawing practice**: planned for a later 2.x release.
 - [ ] **In-app dataset editor**: modify characters, add custom entries, etc.
 
 ---
