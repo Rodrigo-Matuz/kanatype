@@ -910,5 +910,12 @@
 	"results.insight.cardImproved": "Você sabe melhor o cartão “{front}” agora: {before}% antes, {after}% agora.",
 	"results.insight.cardSlipping": "O cartão “{front}” está escorregando: {before}% antes, {after}% agora.",
 	"kana.small": "{reading} pequeno",
-	"kana.smallAlso": "pequeno {reading}|{reading} pequena|pequena {reading}|{reading} minúsculo"
+	"kana.smallAlso": "pequeno {reading}|{reading} pequena|pequena {reading}|{reading} minúsculo",
+	"text.examples.button": "Experimentar os textos de exemplo",
+	"text.examples.hint": "Nada para digitar ainda? Experimente três textos curtos nossos: só hiragana, só katakana e uma mistura com kanji.",
+	"text.examples.title.hiragana": "Exemplo: só hiragana",
+	"text.examples.title.katakana": "Exemplo: só katakana",
+	"text.examples.title.mixed": "Exemplo: misto, com kanji",
+	"text.examples.added": "{count, plural, one {# texto de exemplo adicionado} other {# textos de exemplo adicionados}}",
+	"text.examples.have": "Você já tem os textos de exemplo."
 }

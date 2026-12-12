@@ -26,7 +26,11 @@ afterEach(() => {
 	resetMemoryLibraryForTests();
 });
 
-async function render(options: { tauri: boolean; prefs?: Record<string, string> }) {
+async function render(options: {
+	tauri: boolean;
+	prefs?: Record<string, string>;
+	language?: "en" | "pt-BR";
+}) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = names.map((key) => [key, scope[key]] as const);
 	const window = new Window({
@@ -56,7 +60,7 @@ async function render(options: { tauri: boolean; prefs?: Record<string, string> 
 	const root = createRoot(host);
 	await act(async () => {
 		root.render(
-			<LanguageProvider>
+			<LanguageProvider initialLanguage={options.language ?? "en"}>
 				<MemoryRouter>
 					<TextPage />
 				</MemoryRouter>
@@ -255,5 +259,34 @@ test("the library shows each text's earlier runs, on demand, and a deleted text'
 	await settle();
 	expect(rowOf("Two")).toBeUndefined();
 	expect(host.querySelectorAll(".text-row summary").length).toBe(0);
+	await done();
+});
+
+test("with no texts the page offers three examples; adding them is one click, and once", async () => {
+	const { host, done } = await render({ tauri: false });
+	expect(host.textContent).toContain("Nothing to type yet?");
+	await act(async () => button(host, "Try the example texts")?.click());
+	await settle();
+	expect(host.textContent).toContain("Example: hiragana only");
+	expect(host.textContent).toContain("Example: katakana only");
+	expect(host.textContent).toContain("Example: mixed with kanji");
+	expect(host.textContent).toContain("3 of 500 texts");
+	// The offer goes once there are texts; the same button in the add-many window says they are there.
+	expect(host.textContent).not.toContain("Nothing to type yet?");
+	await act(async () => button(host, "Add many at once")?.click());
+	await act(async () => button(host, "Try the example texts")?.click());
+	await settle();
+	expect(host.textContent).toContain("3 of 500 texts");
+	await done();
+});
+
+test("in Portuguese the example texts have Portuguese names", async () => {
+	const { host, done } = await render({ tauri: false, language: "pt-BR" });
+	expect(host.textContent).toContain("Nada para digitar ainda?");
+	await act(async () => button(host, "Experimentar os textos de exemplo")?.click());
+	await settle();
+	expect(host.textContent).toContain("Exemplo: só hiragana");
+	expect(host.textContent).toContain("Exemplo: só katakana");
+	expect(host.textContent).toContain("Exemplo: misto, com kanji");
 	await done();
 });

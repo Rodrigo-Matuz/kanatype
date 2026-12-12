@@ -184,6 +184,7 @@ export default function TextPage() {
 							onPractise={(id) => void start(id)}
 							onRandom={startRandom}
 							onChanged={changed}
+							notify={show}
 						/>
 						<AddText library={library} onChanged={changed} notify={show} />
 						{services.state === "ready" && !services.persistent && (

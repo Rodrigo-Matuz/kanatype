@@ -910,5 +910,12 @@
 	"results.insight.cardImproved": "You know the card “{front}” better now: {before}% before, {after}% now.",
 	"results.insight.cardSlipping": "The card “{front}” is slipping: {before}% before, {after}% now.",
 	"kana.small": "small {reading}",
-	"kana.smallAlso": "small {reading}"
+	"kana.smallAlso": "small {reading}",
+	"text.examples.button": "Try the example texts",
+	"text.examples.hint": "Nothing to type yet? Try three short texts of ours: hiragana only, katakana only, and a mix with kanji.",
+	"text.examples.title.hiragana": "Example: hiragana only",
+	"text.examples.title.katakana": "Example: katakana only",
+	"text.examples.title.mixed": "Example: mixed with kanji",
+	"text.examples.added": "Added {count, plural, one {# example text} other {# example texts}}",
+	"text.examples.have": "You already have the example texts."
 }

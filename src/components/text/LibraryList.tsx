@@ -9,6 +9,7 @@ import {
 	type TextLibrary,
 	type TextSummary,
 } from "@/lib/textTyping/library";
+import ExampleTexts from "./ExampleTexts";
 import RunsRow from "./RunsRow";
 
 export function formatSize(bytes: number): string {
@@ -29,6 +30,8 @@ type Props = {
 	onPractise: (id: string) => void;
 	onRandom: () => void;
 	onChanged: () => void;
+	/** A short message for the toast. */
+	notify: (message: string, tone?: "success" | "error") => void;
 };
 
 /** The learner's texts: practise, rename, delete, and how much of the library is used. */
@@ -42,6 +45,7 @@ export default function LibraryList({
 	onPractise,
 	onRandom,
 	onChanged,
+	notify,
 }: Props) {
 	const { language, t } = useLanguage();
 	const id = useId();
@@ -62,7 +66,10 @@ export default function LibraryList({
 				)}
 			</div>
 			{texts.length === 0 ? (
-				<p className="text-hint">{t("text.library.empty")}</p>
+				<>
+					<p className="text-hint">{t("text.library.empty")}</p>
+					<ExampleTexts library={library} onChanged={onChanged} notify={notify} />
+				</>
 			) : (
 				<ul className="text-list">
 					{texts.map((text) => (

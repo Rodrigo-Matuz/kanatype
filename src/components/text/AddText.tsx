@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { ENCODINGS, type Encoding } from "@/lib/textTyping/decode";
 import type { TextLibrary } from "@/lib/textTyping/library";
+import ExampleTexts from "./ExampleTexts";
 import { type ImportItem, importFiles, reimport } from "./importFiles";
 
 const failureKey = (reason: string) =>
@@ -136,6 +137,7 @@ export default function AddText({ library, onChanged, notify }: Props) {
 			{many && (
 				<Dialog title={t("text.add.many")} onClose={() => setMany(false)}>
 					<div className="add-many-body">
+						<ExampleTexts library={library} onChanged={onChanged} notify={notify} />
 						<div className="text-actions">
 							<Button
 								type="button"
