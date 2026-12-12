@@ -389,7 +389,9 @@
 .character-card-reading, .character-card-meaning { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; overflow-wrap: anywhere; font-size: 10px; line-height: 1.3; }
 .character-card-reading { -webkit-line-clamp: 2; line-clamp: 2; font-weight: 600; word-break: keep-all; }
 .character-card-meaning { -webkit-line-clamp: 4; line-clamp: 4; color: var(--muted-foreground); }
-.character-card[data-type="hiragana"] .character-card-reading, .character-card[data-type="katakana"] .character-card-reading { white-space: nowrap; }
+.character-card[data-type="hiragana"] .character-card-reading, .character-card[data-type="katakana"] .character-card-reading { overflow-wrap: normal; }
+/* Two-character kana (きゃ) stay on one line; the glyph shrinks to fit. */
+.character-card-glyph[data-long] { white-space: nowrap; font-size: 21px; }
 /* Copy feedback: the tapped tile flashes red, then fades back. */
 .character-card[data-flash] { border-color: var(--red); background: var(--red); color: var(--primary-foreground); transition: none; }
 .character-card[data-flash] :is(.character-card-meaning, .character-card-level) { color: inherit; }
@@ -397,7 +399,14 @@
   .character-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
   .character-card-glyph { font-size: 32px; }
   .character-card[data-type="kanji"] .character-card-glyph { font-size: 34px; }
+  .character-card-glyph[data-long] { font-size: 26px; }
   .character-card-reading, .character-card-meaning { font-size: 11px; }
+}
+/* The kana table: five columns, so one consonant stays on one line; empty cells keep the gaps. */
+.kana-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.character-gap { min-height: 72px; }
+@media (min-width: 761px) {
+  .kana-grid { grid-template-columns: repeat(5, minmax(0, 96px)); }
 }
 .character-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .character-card:active { transform: translateY(1px); }

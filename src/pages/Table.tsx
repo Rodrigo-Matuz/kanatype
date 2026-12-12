@@ -119,11 +119,13 @@ export default function TablePage() {
 					<CharacterSection
 						title={t("reference.section.hiragana")}
 						items={hiraganaItems}
+						table={search.trim() ? undefined : "hiragana"}
 						onCopy={copyCharacter}
 					/>
 					<CharacterSection
 						title={t("reference.section.katakana")}
 						items={katakanaItems}
+						table={search.trim() ? undefined : "katakana"}
 						onCopy={copyCharacter}
 					/>
 					<CharacterSection

@@ -50,7 +50,12 @@ export function CharacterCard({ item, onCopy }: Props) {
 					{level}
 				</span>
 			)}
-			<span className="character-card-glyph" lang="ja" aria-hidden="true">
+			<span
+				className="character-card-glyph"
+				lang="ja"
+				aria-hidden="true"
+				data-long={[...character].length > 1 ? "" : undefined}
+			>
 				{character}
 			</span>
 			<span className="character-card-reading" aria-hidden="true">

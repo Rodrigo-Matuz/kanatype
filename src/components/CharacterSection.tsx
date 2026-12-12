@@ -1,7 +1,8 @@
 import { CharacterCard } from "@/components/CharacterCard";
 import { SectionHeader } from "@/components/SectionHeader";
 import { promptText } from "@/lib/prompt";
-import type { JapaneseItem } from "@/types";
+import { kanaRows } from "@/lib/reference/kanaLayout";
+import type { JapaneseItem, KanaItem } from "@/types";
 
 type Props = {
 	/** Section title (e.g. "Hiragana", "Katakana", "Kanji") */
@@ -10,6 +11,8 @@ type Props = {
 	items: JapaneseItem[];
 	/** Called with the glyph when a card is clicked or tapped */
 	onCopy?: (character: string) => void;
+	/** Lay a full kana set out as the table (one consonant per line, with empty cells). */
+	table?: "hiragana" | "katakana";
 };
 
 /**
@@ -22,8 +25,37 @@ type Props = {
  * - Compact tiles: as many columns as fit (5 on a phone, more on wider screens)
  * - Generates stable React keys for each card
  */
-export function CharacterSection({ title, items, onCopy }: Props) {
+export function CharacterSection({ title, items, onCopy, table }: Props) {
 	if (items.length === 0) return null;
+
+	if (table) {
+		const rows = kanaRows(items as KanaItem[], table);
+		return (
+			<section>
+				<SectionHeader title={title} />
+				<div className="character-grid kana-grid">
+					{rows.flatMap((row, rowIndex) =>
+						row.map((cell, column) =>
+							cell ? (
+								<CharacterCard
+									key={`${table}-${promptText(cell)}`}
+									item={cell}
+									onCopy={onCopy}
+								/>
+							) : (
+								<span
+									// biome-ignore lint/suspicious/noArrayIndexKey: empty cells have no identity
+									key={`gap-${rowIndex}-${column}`}
+									className="character-gap"
+									aria-hidden="true"
+								/>
+							),
+						),
+					)}
+				</div>
+			</section>
+		);
+	}
 
 	return (
 		<section>
