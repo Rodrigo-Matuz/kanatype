@@ -33,6 +33,7 @@ export default function CardsPage() {
 	const [editing, setEditing] = useState<CardRecord | null>(null);
 	const [version, setVersion] = useState(0);
 	const [reviewing, setReviewing] = useState(false);
+	const [deletingAll, setDeletingAll] = useState(false);
 	const [recording] = usePreference(recordHistory);
 	const changed = useCallback(() => setVersion((n) => n + 1), []);
 
@@ -166,6 +167,48 @@ export default function CardsPage() {
 								onEdit={(card) => setEditing(card)}
 								onChanged={changed}
 							/>
+							{cards.length > 0 &&
+								(deletingAll ? (
+									<div className="text-actions">
+										<span className="text-ask">
+											{t("cards.all.ask", { count: cards.length })}
+										</span>
+										<Button
+											type="button"
+											size="sm"
+											variant="default"
+											onClick={() => {
+												void library.removeAll().then(() => {
+													setDeletingAll(false);
+													setSelected(null);
+													show(t("cards.all.done"));
+													changed();
+												});
+											}}
+										>
+											{t("cards.all.yes")}
+										</Button>
+										<Button
+											type="button"
+											size="sm"
+											variant="outline"
+											onClick={() => setDeletingAll(false)}
+										>
+											{t("cards.all.no")}
+										</Button>
+									</div>
+								) : (
+									<div className="text-actions">
+										<Button
+											type="button"
+											size="sm"
+											variant="outline"
+											onClick={() => setDeletingAll(true)}
+										>
+											{t("cards.all.delete")}
+										</Button>
+									</div>
+								))}
 							<p className="text-hint">
 								{t("cards.usage", {
 									count: usage.count.toLocaleString(language),

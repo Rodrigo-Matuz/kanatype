@@ -215,7 +215,7 @@
 	"data.collected.never": "Nunca registrado: seu nome, conta, localização, identificadores do dispositivo ou o tempo entre teclas.",
 	"data.collected.switch": "Ligue ou desligue o histórico nas Configurações",
 	"data.stored.title": "Onde fica guardado",
-	"data.where.desktop": "O histórico e os seus textos ficam num arquivo de banco de dados na pasta do KanaType, dentro do seu perfil de usuário (no Windows, %APPDATA%\\me.matuz.kanatype; no Linux, ~/.config/me.matuz.kanatype). Desinstalar pode deixá-lo para trás, então apague seus dados de aprendizado aqui antes se quiser que ele suma.",
+	"data.where.desktop": "O histórico, os seus textos e os seus cartões ficam num arquivo de banco de dados na pasta do KanaType, dentro do seu perfil de usuário (no Windows, %APPDATA%\\me.matuz.kanatype; no Linux, ~/.config/me.matuz.kanatype). Desinstalar pode deixá-lo para trás, então apague antes seus dados de aprendizado aqui, e seus textos e cartões nas respectivas páginas, se quiser que ele suma.",
 	"data.where.android": "O histórico é um banco de dados no armazenamento privado do app. Só o KanaType consegue lê-lo, e ele é removido quando você desinstala o app.",
 	"data.where.browser": "A versão para navegador guarda configurações e o progresso da prática no armazenamento deste navegador. Ela não tem banco de histórico.",
 	"data.stored.prefs": "As configurações e o resumo do algoritmo de prática ficam no armazenamento local do app, neste dispositivo.",
@@ -236,7 +236,7 @@
 	"data.delete.button": "Apagar todos os dados de aprendizado",
 	"data.delete.title": "Apagar todos os seus dados de aprendizado?",
 	"data.delete.what": "Isso apaga de forma permanente, neste dispositivo, seu histórico de prática (todas as sessões, respostas e totais diários registrados) e o progresso do algoritmo de prática, que anota os caracteres que você erra ou confunde para trazê-los de volta. A prática recomeça do zero, como se você fosse novo.",
-	"data.delete.keeps": "Suas configurações (idioma, tema, modo de resposta e nível de kanji) são mantidas.",
+	"data.delete.keeps": "Suas configurações (idioma, tema, modo de resposta e nível de kanji) são mantidas. Seus próprios textos e cartões também, e você os exclui nas respectivas páginas; só o quanto você sabe cada cartão é apagado.",
 	"data.delete.effect": "Isso não pode ser desfeito. Os dados estão só neste dispositivo, então não há cópia para restaurar. Exporte seu histórico antes se quiser guardar uma cópia.",
 	"data.delete.cancel": "Cancelar",
 	"data.delete.confirm": "Apagar todos os dados de aprendizado",
@@ -631,5 +631,10 @@
 	"cards.import.failed.binary": "Isto não parece um arquivo de texto.",
 	"cards.import.failed.undecodable": "A codificação não foi reconhecida.",
 	"cards.import.failed.blank": "O arquivo só tem espaço em branco.",
-	"cards.import.failed.unreadable": "Não foi possível ler o arquivo."
+	"cards.import.failed.unreadable": "Não foi possível ler o arquivo.",
+	"cards.all.delete": "Excluir todos os cartões",
+	"cards.all.ask": "Excluir todos os {count} cartões?",
+	"cards.all.yes": "Excluir todos",
+	"cards.all.no": "Manter",
+	"cards.all.done": "Todos os cartões excluídos"
 }

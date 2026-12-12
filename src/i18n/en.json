@@ -215,7 +215,7 @@
 	"data.collected.never": "Never recorded: your name, account, location, device identifiers, or keystroke timing.",
 	"data.collected.switch": "Turn history on or off in Settings",
 	"data.stored.title": "Where it is stored",
-	"data.where.desktop": "History and your texts are in a database file in KanaType's folder inside your user profile (on Windows, %APPDATA%\\me.matuz.kanatype; on Linux, ~/.config/me.matuz.kanatype). Uninstalling can leave it behind, so delete your learning data here first if you want it gone.",
+	"data.where.desktop": "History, your texts and your cards are in a database file in KanaType's folder inside your user profile (on Windows, %APPDATA%\\me.matuz.kanatype; on Linux, ~/.config/me.matuz.kanatype). Uninstalling can leave it behind, so delete your learning data here, and your texts and cards on their own pages, first if you want it gone.",
 	"data.where.android": "History is a database in the app's private storage. Only KanaType can read it, and it is removed when you uninstall the app.",
 	"data.where.browser": "The browser version keeps settings and practice progress in this browser's storage. It has no history database.",
 	"data.stored.prefs": "Settings and the practice algorithm's summary are kept in the app's local storage on this device.",
@@ -236,7 +236,7 @@
 	"data.delete.button": "Delete all learning data",
 	"data.delete.title": "Delete all your learning data?",
 	"data.delete.what": "This permanently deletes, on this device, your practice history (every recorded session, answer and daily total) and the practice algorithm's progress, which notes the characters you miss or mix up so it can bring them back. Practice starts fresh, as if you were new.",
-	"data.delete.keeps": "Your settings (language, theme, answer mode and kanji level) are kept.",
+	"data.delete.keeps": "Your settings (language, theme, answer mode and kanji level) are kept. So are your own texts and cards, which you delete on their own pages; only how well you know each card is cleared.",
 	"data.delete.effect": "This can't be undone. The data is only on this device, so there is no copy to restore. Export your history first if you want to keep a copy.",
 	"data.delete.cancel": "Cancel",
 	"data.delete.confirm": "Delete all learning data",
@@ -631,5 +631,10 @@
 	"cards.import.failed.binary": "This doesn't look like a text file.",
 	"cards.import.failed.undecodable": "The encoding isn't recognised.",
 	"cards.import.failed.blank": "The file has nothing but blank space.",
-	"cards.import.failed.unreadable": "The file couldn't be read."
+	"cards.import.failed.unreadable": "The file couldn't be read.",
+	"cards.all.delete": "Delete all cards",
+	"cards.all.ask": "Delete all {count} cards?",
+	"cards.all.yes": "Delete them all",
+	"cards.all.no": "Keep them",
+	"cards.all.done": "All cards deleted"
 }

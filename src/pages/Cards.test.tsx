@@ -188,3 +188,18 @@ test("the page explains how to write a card file", async () => {
 		expect(help?.querySelector("pre")?.textContent).toContain("ごはん::rice|meal");
 	});
 });
+
+test("Delete all cards asks first, then empties the library", async () => {
+	await withCards(async (host) => {
+		await act(async () => button(host, "Add the example cards").click());
+		await act(async () => button(host, "Delete all cards").click());
+		expect(host.textContent).toContain("Delete all 65 cards?");
+		await act(async () => button(host, "Keep them").click());
+		expect(host.querySelector(".deck-pick")?.textContent).toBe("All cards65");
+		await act(async () => button(host, "Delete all cards").click());
+		await act(async () => button(host, "Delete them all").click());
+		expect(host.querySelector(".deck-pick")?.textContent).toBe("All cards0");
+		expect(host.textContent).toContain("No cards here yet.");
+		expect(host.textContent).toContain("Add 65 example cards");
+	});
+});
