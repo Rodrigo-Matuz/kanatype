@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import CardForm from "@/components/cards/CardForm";
 import CardList from "@/components/cards/CardList";
+import CardReview from "@/components/cards/CardReview";
 import DeckList from "@/components/cards/DeckList";
 import Header from "@/components/Header";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { Button } from "@/components/ui/button";
 import { Toast, useToast } from "@/components/ui/toast";
 import { useCardServices } from "@/hooks/useCardServices";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -15,6 +17,7 @@ import {
 	deckKey,
 	MAX_LIBRARY_CARDS,
 } from "@/lib/cards/library";
+import { recordHistory, usePreference } from "@/lib/preferences";
 
 /** Your own cards: decks, adding and editing cards, and (soon) reviewing them. */
 export default function CardsPage() {
@@ -28,6 +31,8 @@ export default function CardsPage() {
 	const [selected, setSelected] = useState<readonly string[] | null>(null);
 	const [editing, setEditing] = useState<CardRecord | null>(null);
 	const [version, setVersion] = useState(0);
+	const [reviewing, setReviewing] = useState(false);
+	const [recording] = usePreference(recordHistory);
 	const changed = useCallback(() => setVersion((n) => n + 1), []);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: version is the reload trigger
@@ -75,7 +80,19 @@ export default function CardsPage() {
 					</output>
 				)}
 
-				{library && (
+				{library && reviewing && (
+					<CardReview
+						cards={visible}
+						library={library}
+						recording={recording}
+						onExit={() => {
+							setReviewing(false);
+							changed();
+						}}
+					/>
+				)}
+
+				{library && !reviewing && (
 					<>
 						{services.state === "ready" && !services.persistent && (
 							<p className="text-note">{t("cards.browser")}</p>
@@ -126,6 +143,15 @@ export default function CardsPage() {
 								{selected ? selected.join(" › ") : t("cards.decks.all")}
 								<span className="deck-count"> {visible.length}</span>
 							</h2>
+							{visible.length > 0 && (
+								<Button
+									type="button"
+									variant="default"
+									onClick={() => setReviewing(true)}
+								>
+									{t("cards.review.start", { count: visible.length })}
+								</Button>
+							)}
 							<CardList
 								cards={visible}
 								library={library}

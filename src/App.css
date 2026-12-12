@@ -776,3 +776,16 @@
 .deck-count { color: var(--muted-foreground); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .deck-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .card-list .text-row-copy h3 { font-size: 18px; }
+.text-section .review-front { margin: 8px 0 4px; padding: clamp(20px, 5vw, 44px) 12px; border: 1px solid var(--border); background: var(--muted); font-size: clamp(32px, 8vw, 64px); font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.review-progress { margin: 0; color: var(--muted-foreground); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.review-choices button { min-height: 44px; }
+.review-hint { margin: 0; font-size: 18px; letter-spacing: 0.12em; }
+.review-feedback { display: flex; flex-direction: column; gap: 10px; }
+.review-verdict { margin: 0; font-size: 18px; font-weight: 800; }
+.review-verdict[data-verdict="wrong"] { color: var(--red); }
+.review-score { color: var(--muted-foreground); font-size: 13px; font-weight: 600; }
+.review-answer { margin: 0; padding: 12px 14px; border: 1px solid var(--border); font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.review-note { margin-top: 4px; }
+.review-stat { margin: 0; font-size: 18px; font-weight: 700; }
+.review-weak { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.review-weak li { padding: 6px 12px; border: 1px solid var(--border); font-size: 20px; font-weight: 700; }
