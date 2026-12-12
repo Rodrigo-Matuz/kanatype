@@ -4,6 +4,7 @@ import {
 	ChartColumn,
 	FileText,
 	Keyboard,
+	Layers,
 	Layers3,
 	Maximize2,
 	Menu,
@@ -36,11 +37,12 @@ type HeaderProps =
 			onToggle: (script: ScriptType) => void;
 			onSelectAll: () => void;
 	  }
-	| { mode: "text" | "results" | "table" | "settings" | "notfound" };
+	| { mode: "text" | "results" | "table" | "settings" | "notfound" | "cards" };
 
 const pages = [
 	{ page: "practice", path: "/", label: "app.navigation.practice", Icon: Keyboard },
 	{ page: "text", path: "/text", label: "app.navigation.text", Icon: FileText },
+	{ page: "cards", path: "/cards", label: "app.navigation.cards", Icon: Layers },
 	{ page: "results", path: "/results", label: "app.navigation.results", Icon: ChartColumn },
 	{ page: "table", path: "/table", label: "app.navigation.reference", Icon: BookOpen },
 	{ page: "settings", path: "/settings", label: "app.navigation.settings", Icon: Settings },
@@ -214,7 +216,9 @@ export default function Header(props: HeaderProps) {
 									? "app.header.results"
 									: props.mode === "notfound"
 										? "app.header.notFound"
-										: "app.header.settings",
+										: props.mode === "cards"
+											? "app.header.cards"
+											: "app.header.settings",
 					)}
 				</p>
 			)}

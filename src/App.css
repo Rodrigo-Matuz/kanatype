@@ -274,15 +274,15 @@
 .header-section-label { flex: 1; margin: 0; text-align: center; }
 /* Reference page: brand (a "back to practice" button), a centred page title, actions. The 1fr
    side columns keep the title centred on the header whatever the widths of both sides. */
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"]) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"]) .header-leading { justify-self: start; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"]) .header-section-label { justify-self: center; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"]) .header-trailing { justify-self: end; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-leading { justify-self: start; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-section-label { justify-self: center; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-trailing { justify-self: end; }
 .brand-home { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .app-header .brand-home { height: auto; }
 .brand-home:hover strong { color: var(--red-text); }
 .brand-home:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"]) .header-section-label { color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-section-label { color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
 .app-header button { border-radius: 0; height: 32px; }
 .practice-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px 20px; }
 .practice-intro { width: min(100%, 660px); }
@@ -454,10 +454,10 @@
 /* Phones need the room for the script toggles; the theme is in Settings. */
 .app-header[data-compact="true"] .header-theme-toggle { display: none; }
 /* Reference and settings have no script toggles: keep the full brand (icon, name, tagline). */
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"])[data-compact="true"] { display: flex; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"])[data-compact="true"] .header-leading { flex: 1 1 auto; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"])[data-compact="true"] .brand-copy { display: flex; min-width: 0; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"])[data-compact="true"] .brand-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"])[data-compact="true"] { display: flex; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"])[data-compact="true"] .header-leading { flex: 1 1 auto; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"])[data-compact="true"] .brand-copy { display: flex; min-width: 0; }
+.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"])[data-compact="true"] .brand-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Still too wide when compact (a narrow desktop window with its window buttons): the brand mark and
    the buttons keep the first row, the script toggles take a row of their own, sharing its width. */
 .app-header[data-measuring] button { transition: none; }
@@ -761,3 +761,18 @@
 .notfound-text { max-width: 46ch; margin: 22px 0 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.7; }
 .notfound-actions { margin-top: 30px; }
 .notfound-actions button { min-height: 44px; padding-inline: 22px; gap: 10px; }
+
+/* Cards */
+.card-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .card-form-row { grid-template-columns: minmax(0, 1fr); } }
+.card-form-row .text-input { margin-top: 4px; }
+.deck-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.deck-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.deck-pick { flex: 1 1 200px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; border: 1px solid transparent; background: none; color: var(--foreground); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.deck-pick:hover { background: var(--muted); }
+.deck-pick[aria-pressed="true"] { border-color: var(--border); background: var(--muted); box-shadow: inset 2px 0 0 var(--red); font-weight: 700; }
+.deck-pick:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.deck-list > li > .deck-pick { width: 100%; }
+.deck-count { color: var(--muted-foreground); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.deck-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.card-list .text-row-copy h3 { font-size: 18px; }

@@ -11,6 +11,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import type { PresenceActivity } from "@/lib/discord/payload";
 import { readPreference, startPage } from "@/lib/preferences";
 import { startRedirect } from "@/lib/startPage";
+import CardsPage from "@/pages/Cards";
 import NotFoundPage from "@/pages/NotFound";
 import PracticePage from "@/pages/Practice";
 import PrivacyDataPage from "@/pages/PrivacyData";
@@ -64,6 +65,7 @@ export default function App() {
 			<Route path="/results" element={<ResultsPage />} />
 			<Route path="/table" element={<TablePage />} />
 			<Route path="/text" element={<TextPage />} />
+			<Route path="/cards" element={<CardsPage />} />
 			<Route path="/settings" element={<SettingsPage />} />
 			<Route
 				path="/settings/data"

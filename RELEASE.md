@@ -1,5 +1,6 @@
 ## New
 
+- **Your own cards.** A new Cards page: make cards with a front and a back (or only a front), group them in decks like Japanese::Food, add tags, and edit or delete them. Review and import are coming next.
 - **A proper 404 page.** An address KanaType does not know now shows a page with a large 404 (the zero is the red sun), Japanese text and a Go back button, instead of a blank screen.
 - **Choose the page KanaType opens on.** A new "Start page" setting lets the app open on any page, for example the Reference to use it as a quick lookup for kana and kanji. It is Practice by default.
 - **Copy the whole card.** A new switch on the reference page makes tapping a card copy its level, readings and meanings together with the character, for example "N5 万 まん, マン, ten thousand". Off, as before, it copies just the character.

@@ -1,0 +1,94 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { isSimple } from "@/lib/cards/grade";
+import { type CardRecord, deckKey } from "@/lib/cards/library";
+
+type Props = {
+	cards: readonly CardRecord[];
+	library: { remove: (id: string) => Promise<boolean> };
+	onEdit: (card: CardRecord) => void;
+	onChanged: () => void;
+};
+
+/** How many cards are drawn at once; a deck of thousands stays quick to open. */
+const PAGE = 100;
+
+/** The cards of the deck being looked at, with edit and delete. */
+export default function CardList({ cards, library, onEdit, onChanged }: Props) {
+	const { t } = useLanguage();
+	const [deleting, setDeleting] = useState<string | null>(null);
+	const [shown, setShown] = useState(PAGE);
+
+	if (cards.length === 0) return <p className="text-hint">{t("cards.list.empty")}</p>;
+	return (
+		<>
+			<ul className="text-list card-list">
+				{cards.slice(0, shown).map((card) => (
+					<li key={card.id} className="text-row">
+						<div className="text-row-copy">
+							<h3 lang="ja">{card.front}</h3>
+							<p>
+								{isSimple(card) ? t("cards.list.simple") : card.answers.join(" | ")}
+								{card.deck.length > 0 &&
+									` · ${deckKey(card.deck).split("::").join(" › ")}`}
+								{card.tags.length > 0 &&
+									` · ${card.tags.map((tag) => `#${tag}`).join(" ")}`}
+							</p>
+						</div>
+						{deleting === card.id ? (
+							<div className="text-row-actions">
+								<span className="text-ask">{t("cards.list.deleteAsk")}</span>
+								<Button
+									type="button"
+									size="sm"
+									variant="default"
+									onClick={() => {
+										void library.remove(card.id).then(() => {
+											setDeleting(null);
+											onChanged();
+										});
+									}}
+								>
+									{t("cards.list.deleteYes")}
+								</Button>
+								<Button
+									type="button"
+									size="sm"
+									variant="outline"
+									onClick={() => setDeleting(null)}
+								>
+									{t("cards.list.deleteNo")}
+								</Button>
+							</div>
+						) : (
+							<div className="text-row-actions">
+								<Button
+									type="button"
+									size="sm"
+									variant="outline"
+									onClick={() => onEdit(card)}
+								>
+									{t("cards.list.edit")}
+								</Button>
+								<Button
+									type="button"
+									size="sm"
+									variant="outline"
+									onClick={() => setDeleting(card.id)}
+								>
+									{t("cards.list.delete")}
+								</Button>
+							</div>
+						)}
+					</li>
+				))}
+			</ul>
+			{cards.length > shown && (
+				<Button type="button" variant="outline" onClick={() => setShown((n) => n + PAGE)}>
+					{t("cards.list.more", { count: cards.length - shown })}
+				</Button>
+			)}
+		</>
+	);
+}

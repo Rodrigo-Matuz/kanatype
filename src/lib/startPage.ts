@@ -2,6 +2,7 @@
 export const START_PAGES = [
 	{ path: "/", label: "app.navigation.practice" },
 	{ path: "/text", label: "app.navigation.text" },
+	{ path: "/cards", label: "app.navigation.cards" },
 	{ path: "/results", label: "app.navigation.results" },
 	{ path: "/table", label: "app.navigation.reference" },
 	{ path: "/settings", label: "app.navigation.settings" },
