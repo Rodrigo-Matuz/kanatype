@@ -117,6 +117,25 @@ function makeCard(
 	return { deck, tags, front: trimmed, answers };
 }
 
+/** A card typed into the form: the same checks as a line in a file. */
+export function buildCard(input: {
+	front: string;
+	answers: string;
+	deck: string;
+	tags: string;
+}): { card: ParsedCard } | { issue: IssueCode } {
+	const issues: ParseIssue[] = [];
+	const card = makeCard(
+		parseDeckName(input.deck),
+		parseTags(input.tags),
+		input.front,
+		splitAnswers(input.answers),
+		1,
+		issues,
+	);
+	return card ? { card } : { issue: issues[0].code };
+}
+
 export function parseCardText(text: string): ParseResult {
 	const cards: ParsedCard[] = [];
 	const issues: ParseIssue[] = [];

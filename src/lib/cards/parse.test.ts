@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+	buildCard,
 	MAX_ANSWER,
 	MAX_ANSWERS,
 	MAX_CARDS,
@@ -156,4 +157,23 @@ test("the format is chosen from the content", () => {
 	expect(parseCardFile('[{"front":"a","back":"b"}]').cards).toHaveLength(1);
 	expect(parseCardFile('  \n[{"front":"a"}]').cards).toHaveLength(1);
 	expect(parseCardFile("a::b").cards).toHaveLength(1);
+});
+
+test("a card typed into the form follows the same rules as a file line", () => {
+	expect(
+		buildCard({ front: " 犬 ", answers: "dog | hound", deck: "A :: B", tags: "N5 pet" }),
+	).toEqual({
+		card: { front: "犬", answers: ["dog", "hound"], deck: ["A", "B"], tags: ["n5", "pet"] },
+	});
+	expect(buildCard({ front: "犬", answers: "", deck: "", tags: "" })).toEqual({
+		card: { front: "犬", answers: [], deck: [], tags: [] },
+	});
+	expect(buildCard({ front: "  ", answers: "x", deck: "", tags: "" })).toEqual({
+		issue: "emptyFront",
+	});
+	expect(
+		buildCard({ front: "x".repeat(MAX_FRONT + 1), answers: "", deck: "", tags: "" }),
+	).toEqual({
+		issue: "frontTooLong",
+	});
 });
