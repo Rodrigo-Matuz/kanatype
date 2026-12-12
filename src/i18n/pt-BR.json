@@ -908,5 +908,7 @@
 	"results.insight.cardUp": "As notas dos seus cartões subiram: {before}% em média antes, {after}% agora.",
 	"results.insight.cardDown": "As notas dos seus cartões caíram: {before}% em média antes, {after}% agora.",
 	"results.insight.cardImproved": "Você sabe melhor o cartão “{front}” agora: {before}% antes, {after}% agora.",
-	"results.insight.cardSlipping": "O cartão “{front}” está escorregando: {before}% antes, {after}% agora."
+	"results.insight.cardSlipping": "O cartão “{front}” está escorregando: {before}% antes, {after}% agora.",
+	"kana.small": "{reading} pequeno",
+	"kana.smallAlso": "pequeno {reading}|{reading} pequena|pequena {reading}|{reading} minúsculo"
 }

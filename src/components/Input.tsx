@@ -7,6 +7,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
 import { touchFirst } from "@/lib/platform";
 import { normalizeAnswer } from "@/lib/practice";
+import { readingLabel } from "@/lib/readingLabel";
 import { hasModifier, isComposing, useShortcut } from "@/lib/shortcuts";
 import type { JapaneseItem } from "@/types";
 
@@ -42,7 +43,7 @@ export default function Input({
 			? meanings?.length
 				? t("answer.hint.meanings", { meanings: meanings.join(", ") })
 				: t("reference.meaningMissing")
-			: t("answer.hint.reading", { reading: currentItem.romaji });
+			: t("answer.hint.reading", { reading: readingLabel(currentItem.romaji, language) });
 	const [answer, setAnswer] = useState("");
 	const [feedback, setFeedback] = useState<"idle" | "correct" | "wrong">("idle");
 	const [showHint, setShowHint] = useState(false);

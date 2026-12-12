@@ -8,6 +8,7 @@ import { promptKey } from "@/lib/adaptive/keys";
 import { need, type Progress } from "@/lib/adaptive/model";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
 import { normalizeMeaningAnswer } from "@/lib/practice";
+import { readingLabel } from "@/lib/readingLabel";
 import { kanaLookalike, soundSimilarity } from "@/lib/similarity";
 import type { JapaneseItem, KanaItem, PairItem } from "@/types";
 
@@ -40,7 +41,7 @@ export function choiceLabel(item: JapaneseItem, language: Language): string | nu
 	if (item.type === "kanji") {
 		return getLocalizedMeanings(item, language)?.[0] ?? null;
 	}
-	return item.romaji;
+	return readingLabel(item.romaji, language);
 }
 
 function shuffled<T>(items: readonly T[], random: () => number): T[] {

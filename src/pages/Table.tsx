@@ -15,6 +15,7 @@ import { systemConfirmsCopy, touchFirst } from "@/lib/platform";
 import { normalizeMeaningAnswer } from "@/lib/practice";
 import { referenceCopyAll, usePreference } from "@/lib/preferences";
 import { promptText } from "@/lib/prompt";
+import { readingAnswers } from "@/lib/readingLabel";
 import { copyTextFor } from "@/lib/reference/copyText";
 import type { JapaneseItem, KanaItem } from "@/types";
 
@@ -45,7 +46,12 @@ export function filterReferenceItems(
 				`n${item.jlptLevel}` === trimmed
 			);
 		}
-		return promptText(item).includes(trimmed) || item.romaji.toLowerCase().includes(trimmed);
+		return (
+			promptText(item).includes(trimmed) ||
+			readingAnswers(item.romaji, language).some((reading) =>
+				reading.toLowerCase().includes(trimmed),
+			)
+		);
 	});
 }
 

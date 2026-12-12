@@ -908,5 +908,7 @@
 	"results.insight.cardUp": "Your card scores rose: {before}% on average before, {after}% now.",
 	"results.insight.cardDown": "Your card scores fell: {before}% on average before, {after}% now.",
 	"results.insight.cardImproved": "You know the card “{front}” better now: {before}% before, {after}% now.",
-	"results.insight.cardSlipping": "The card “{front}” is slipping: {before}% before, {after}% now."
+	"results.insight.cardSlipping": "The card “{front}” is slipping: {before}% before, {after}% now.",
+	"kana.small": "small {reading}",
+	"kana.smallAlso": "small {reading}"
 }

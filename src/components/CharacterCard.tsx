@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { promptText } from "@/lib/prompt";
+import { readingLabel } from "@/lib/readingLabel";
 import type { JapaneseItem } from "@/types";
 
 type Props = { item: JapaneseItem; onCopy?: (character: string, item: JapaneseItem) => void };
@@ -17,7 +18,7 @@ export function CharacterCard({ item, onCopy }: Props) {
 		// A no-break space keeps each "·" at the end of a line, never the start of the next.
 		item.type === "kanji"
 			? [...item.onReadings, ...item.kunReadings].join("\u00a0· ")
-			: item.romaji;
+			: readingLabel(item.romaji, language);
 	const level = item.type === "kanji" ? `N${item.jlptLevel}` : null;
 	const meaning =
 		item.type === "kanji" ? (meanings?.join(", ") ?? t("reference.meaningMissing")) : null;

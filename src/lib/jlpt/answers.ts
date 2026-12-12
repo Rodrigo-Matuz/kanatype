@@ -2,6 +2,7 @@ import type { Language } from "@/i18n/translation";
 import { getLocalizedMeanings } from "../../data/jlpt/meanings";
 import type { JapaneseItem } from "../../types";
 import { normalizeAnswer, normalizeMeaningAnswer } from "../practice";
+import { readingAnswers } from "../readingLabel";
 
 export function isCorrectAnswer(
 	answer: string,
@@ -19,5 +20,7 @@ export function isCorrectAnswer(
 				normalizeMeaningAnswer(meaning.replace(/\s+\([^()]+\)$/, "")) === normalizedMeaning,
 		);
 	}
-	return normalized === normalizeAnswer(item.romaji);
+	return readingAnswers(item.romaji, language).some(
+		(reading) => normalized === normalizeAnswer(reading),
+	);
 }
