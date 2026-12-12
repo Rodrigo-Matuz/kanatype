@@ -10,6 +10,7 @@ import {
 	type TextRecord,
 	type TextSource,
 	type TextSummary,
+	type UpdateTextResult,
 } from "@/lib/textTyping/library";
 import type { SqlDriver, SqlRow } from "./sql";
 
@@ -111,6 +112,53 @@ export function createSqlTextLibrary(
 				[deriveTitle("", undefined, clean), now(), id],
 			);
 			return result.rowsAffected > 0;
+		},
+
+		async update(id, patch): Promise<UpdateTextResult> {
+			return driver.transaction(async (tx): Promise<UpdateTextResult> => {
+				const rows = await tx.select(`SELECT ${SUMMARY_COLUMNS} FROM texts WHERE id = ?`, [
+					id,
+				]);
+				if (rows.length === 0) return { ok: false, reason: "not-found" };
+				const current = toSummary(rows[0]);
+				let title = current.title;
+				if (patch.title !== undefined && patch.title.trim() !== "") {
+					title = deriveTitle("", undefined, patch.title);
+				}
+				let { bytes, graphemes } = current;
+				let content: string | null = null;
+				if (patch.content !== undefined) {
+					const prepared = prepareText({
+						content: patch.content,
+						source: current.source,
+					});
+					if (!prepared.ok) return prepared;
+					const same = await tx.select(
+						"SELECT id FROM texts WHERE bytes = ? AND content = ? AND id <> ? LIMIT 1",
+						[prepared.bytes, prepared.content, id],
+					);
+					if (same.length > 0) return { ok: false, reason: "duplicate" };
+					const [usage] = await tx.select(
+						"SELECT COALESCE(SUM(bytes), 0) AS total FROM texts WHERE id <> ?",
+						[id],
+					);
+					if (Number(usage.total) + prepared.bytes > MAX_LIBRARY_BYTES) {
+						return { ok: false, reason: "library-full" };
+					}
+					content = prepared.content;
+					bytes = prepared.bytes;
+					graphemes = prepared.graphemes;
+				}
+				await tx.execute(
+					content === null
+						? "UPDATE texts SET title = ?, updated_at = ? WHERE id = ?"
+						: "UPDATE texts SET title = ?, content = ?, bytes = ?, graphemes = ?, updated_at = ? WHERE id = ?",
+					content === null
+						? [title, now(), id]
+						: [title, content, bytes, graphemes, now(), id],
+				);
+				return { ok: true, text: { ...current, title, bytes, graphemes } };
+			});
 		},
 
 		async remove(id) {

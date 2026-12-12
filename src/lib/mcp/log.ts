@@ -26,7 +26,35 @@ const TOOLS = [
 	"list_texts",
 	"get_text",
 	"add_text",
+	"update_text",
 ];
+
+const number = (value: unknown) => (typeof value === "number" ? value : null);
+const flag = (value: unknown) => (value === true ? 1 : 0);
+
+/** The one number worth showing for a finished request; never any of the content. */
+function countOf(tool: string, result: Record<string, unknown>): number | null {
+	switch (tool) {
+		case "add_cards":
+			return number(result.added);
+		case "delete_cards":
+			return number(result.deleted);
+		case "update_card":
+		case "update_text":
+			return flag(result.changed);
+		case "add_text":
+			return flag(result.added);
+		case "list_cards":
+		case "get_text":
+			return number(result.returned);
+		case "list_texts":
+			return number(result.total);
+		case "list_folders":
+			return Array.isArray(result.folders) ? result.folders.length : null;
+		default:
+			return null;
+	}
+}
 
 export function logEntry(method: string, outcome: ToolOutcome, at: number): LogEntry {
 	const tool = TOOLS.includes(method) ? method : "unknown";
@@ -39,31 +67,12 @@ export function logEntry(method: string, outcome: ToolOutcome, at: number): LogE
 			count: null,
 		};
 	}
-	const result = outcome.result as Record<string, unknown>;
-	const number = (value: unknown) => (typeof value === "number" ? value : null);
-	const count =
-		tool === "add_cards"
-			? number(result.added)
-			: tool === "delete_cards"
-				? number(result.deleted)
-				: tool === "update_card"
-					? result.changed === true
-						? 1
-						: 0
-					: tool === "list_cards"
-						? number(result.returned)
-						: tool === "list_folders" && Array.isArray(result.folders)
-							? result.folders.length
-							: tool === "list_texts"
-								? number(result.total)
-								: tool === "get_text"
-									? number(result.returned)
-									: tool === "add_text"
-										? result.added === true
-											? 1
-											: 0
-										: null;
-	return { at, tool, result: "done", count };
+	return {
+		at,
+		tool,
+		result: "done",
+		count: countOf(tool, outcome.result as Record<string, unknown>),
+	};
 }
 
 /** A log line, with a number that tells it apart from another made in the same moment. */

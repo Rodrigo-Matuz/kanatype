@@ -46,6 +46,8 @@ test("text requests are logged by name and size, never by what the text says", (
 	expect(
 		JSON.stringify(logEntry("get_text", ok({ returned: 1, content: "秘密" }), 1)),
 	).not.toContain("秘密");
+	expect(logEntry("update_text", ok({ changed: true, title: "秘密" }), 1).count).toBe(1);
+	expect(logEntry("update_text", ok({ changed: false }), 1).count).toBe(0);
 	expect(logEntry("add_text", bad("denied"), 1).result).toBe("declined");
 });
 

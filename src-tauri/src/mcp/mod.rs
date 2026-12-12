@@ -150,6 +150,34 @@ struct AddTextParams {
     title: String,
 }
 
+#[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
+struct Replacement {
+    /// The exact words to find in the text, with the same spaces and line breaks. They must appear
+    /// once in the text: include some words around them if needed.
+    find: String,
+    /// What to put there. Empty to remove the words.
+    replace: String,
+}
+
+#[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
+struct UpdateTextParams {
+    /// The text's id, from list_texts.
+    id: String,
+    /// A new title. Empty to keep the title.
+    #[serde(default)]
+    title: String,
+    /// Replacements, applied in order. Use this (and `append`) to change part of a text.
+    #[serde(default)]
+    replacements: Vec<Replacement>,
+    /// Words to add at the end of the text, on a new line. Empty to add nothing.
+    #[serde(default)]
+    append: String,
+    /// The whole new text, replacing the old one. Only for a rewrite; it cannot be combined with
+    /// `replacements` or `append`. Empty to keep the text.
+    #[serde(default)]
+    content: String,
+}
+
 #[derive(Clone)]
 struct KanaType;
 
@@ -224,6 +252,16 @@ impl KanaType {
     }
 
     #[tool(
+        description = "Changes one of the learner's texts, by id (from list_texts). To change part of it, send `replacements` (exact words to find and what to put instead; each must appear once) and/or `append` (words added at the end); read the text with get_text first so the words match exactly. To rewrite all of it, send `content`. You can also send a new `title`. Fields you leave empty stay as they are. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
+    )]
+    async fn update_text(
+        &self,
+        Parameters(params): Parameters<UpdateTextParams>,
+    ) -> Result<CallToolResult, McpError> {
+        Ok(forward("update_text", params).await)
+    }
+
+    #[tool(
         description = "Adds flashcards for the learner. Cards that already exist in the same folder with the same question and answers are skipped. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
     )]
     async fn add_cards(
@@ -257,7 +295,7 @@ impl KanaType {
 // What the assistant is told about this server before it calls anything (the macro needs literals).
 #[tool_handler(
     name = "kanatype",
-    instructions = "KanaType is a Japanese kana and kanji practice app. These tools read and change the learner's own flashcards, and read and add the texts they type, while the KanaType app is open. Changes ask the learner to confirm in the app."
+    instructions = "KanaType is a Japanese kana and kanji practice app. These tools read and change the learner's own flashcards, and read, add and change the texts they type, while the KanaType app is open. Changes ask the learner to confirm in the app."
 )]
 impl ServerHandler for KanaType {}
 

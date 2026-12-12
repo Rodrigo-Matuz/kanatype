@@ -111,3 +111,46 @@ test("a text to add shows its title, its size and where it is cut, as text only"
 	});
 	expect(whole).not.toContain("…");
 });
+
+test("a text change shows the old and new wording, the size, and that it cannot be undone", () => {
+	const html = render({
+		kind: "update_text",
+		title: "春 <i>x</i>",
+		newTitle: "夏",
+		before: 1234,
+		after: 1300,
+		edits: [
+			{ kind: "replace", from: "春がきた", to: "" },
+			{ kind: "replace", from: "犬", to: "<img src=x onerror=alert(1)>" },
+			{ kind: "append", text: "猫が寝る" },
+			{ kind: "rewrite", preview: "はじめから" },
+		],
+		moreEdits: 3,
+	});
+	expect(html).toContain("Change this text?");
+	expect(html).toContain("An AI assistant you connected wants to change a text in your library.");
+	expect(html).toContain("New title:");
+	expect(html).toContain("1,234 → 1,300 characters");
+	expect(html).toContain("Replace");
+	expect(html).toContain("春がきた");
+	expect(html).toContain("(nothing: it is removed)");
+	expect(html).toContain("Add at the end");
+	expect(html).toContain("猫が寝る");
+	expect(html).toContain("The whole text becomes");
+	expect(html).toContain("and 3 more");
+	expect(html).toContain("This cannot be undone.");
+	expect(html).not.toContain("<img");
+	expect(html).not.toContain("<i>");
+	// Only a title change: no wording blocks.
+	const only = render({
+		kind: "update_text",
+		title: "A",
+		newTitle: "B",
+		before: 5,
+		after: 5,
+		edits: [],
+		moreEdits: 0,
+	});
+	expect(only).not.toContain("Replace");
+	expect(only).not.toContain("and 0 more");
+});

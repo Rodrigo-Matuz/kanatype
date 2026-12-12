@@ -128,6 +128,58 @@ for (const [name, make] of [
 		expect((await library.list()).length).toBe(1);
 	});
 
+	test(`${name}: update changes the content and size, keeps the rest, and refuses what would clash`, async () => {
+		const library = await make();
+		const a = await library.add({ content: "桜が咲いた", source: "paste", title: "Spring" });
+		const b = await library.add({ content: "犬が走る", source: "file" });
+		if (!a.ok || !b.ok) throw new Error("not added");
+		await library.markPracticed(a.text.id, 99);
+		const done = await library.update(a.text.id, {
+			content: "桜が咲いた。\r\n春がきた。  \r\n",
+		});
+		if (!done.ok) throw new Error("not updated");
+		expect(done.text).toMatchObject({ title: "Spring", source: "paste", lastPracticedAt: 99 });
+		expect(done.text.graphemes).toBe(12);
+		const saved = await library.get(a.text.id);
+		expect(saved?.content).toBe("桜が咲いた。\n春がきた。");
+		expect(saved?.bytes).toBe(new TextEncoder().encode("桜が咲いた。\n春がきた。").length);
+		expect(saved?.createdAt).toBe(a.text.createdAt);
+		expect(await library.usage()).toEqual({
+			count: 2,
+			bytes: saved!.bytes + b.text.bytes,
+		});
+		// A title alone leaves the content; a blank title is ignored.
+		expect(await library.update(a.text.id, { title: "  New   name " })).toMatchObject({
+			ok: true,
+			text: { title: "New name", graphemes: 12 },
+		});
+		expect((await library.update(a.text.id, { title: "   " })).ok).toBe(true);
+		expect((await library.get(a.text.id))?.title).toBe("New name");
+		expect((await library.get(a.text.id))?.content).toBe("桜が咲いた。\n春がきた。");
+		// Refusals change nothing.
+		expect(await library.update(a.text.id, { content: "犬が走る" })).toEqual({
+			ok: false,
+			reason: "duplicate",
+		});
+		expect(await library.update(a.text.id, { content: "  \n " })).toEqual({
+			ok: false,
+			reason: "blank",
+		});
+		expect(await library.update(a.text.id, { content: "あ".repeat(MAX_FILE_BYTES) })).toEqual({
+			ok: false,
+			reason: "too-large",
+		});
+		expect(await library.update("missing", { title: "x" })).toEqual({
+			ok: false,
+			reason: "not-found",
+		});
+		expect((await library.get(a.text.id))?.content).toBe("桜が咲いた。\n春がきた。");
+		// Saving the same content again is not a clash with itself.
+		expect((await library.update(a.text.id, { content: "桜が咲いた。\n春がきた。" })).ok).toBe(
+			true,
+		);
+	});
+
 	test(`${name}: practising notes the date, usage counts bytes, removeAll empties`, async () => {
 		const library = await make();
 		const a = await library.add({ content: "abc", source: "paste" });

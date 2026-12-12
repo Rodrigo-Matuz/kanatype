@@ -1,4 +1,10 @@
-import { prepareText, type TextLibrary, type TextSummary } from "@/lib/textTyping/library";
+import {
+	deriveTitle,
+	prepareText,
+	type TextLibrary,
+	type TextSummary,
+} from "@/lib/textTyping/library";
+import { normalizeTyped } from "@/lib/textTyping/normalize";
 import { graphemes } from "@/lib/textTyping/segment";
 import {
 	type Ask,
@@ -7,6 +13,7 @@ import {
 	fail,
 	isObject,
 	Problem,
+	type TextEdit,
 	type ToolOutcome,
 	text,
 	whole,
@@ -14,10 +21,10 @@ import {
 
 /**
  * What an AI assistant can do with the learner's texts (the texts they type in the Text page):
- * see the list, read one, and add one. The learner sees an added text before it is saved, unless
- * they chose "Always allow". When a text was last practised, and every typing run, stay private.
+ * see the list, read one, add one, and change one (replace a passage, add to the end, or
+ * rewrite it). The learner sees every change before it is saved, unless they chose "Always allow". When a text was last practised, and every typing run, stay private.
  */
-export const TEXT_METHODS = ["list_texts", "get_text", "add_text"] as const;
+export const TEXT_METHODS = ["list_texts", "get_text", "add_text", "update_text"] as const;
 export type TextMethod = (typeof TEXT_METHODS)[number];
 
 /** How much of a text one `get_text` call returns, in characters as the learner counts them. */
@@ -25,6 +32,24 @@ export const DEFAULT_READ = 20_000;
 export const MAX_READ = 100_000;
 /** How much of an added text the confirmation spells out. */
 export const PREVIEW_CHARS = 300;
+/** How much of one edit's old and new wording the confirmation shows, and how many edits. */
+export const EDIT_CHARS = 200;
+export const MAX_REPLACEMENTS = 50;
+export const SHOWN_EDITS = 8;
+
+const clip = (value: string, max: number) => {
+	const parts = graphemes(value);
+	return parts.length > max ? `${parts.slice(0, max).join("")}…` : value;
+};
+
+/** How many times `part` is in `whole`, without counting overlaps. */
+function occurrences(whole: string, part: string): number {
+	let count = 0;
+	for (let at = whole.indexOf(part); at !== -1; at = whole.indexOf(part, at + part.length)) {
+		count++;
+	}
+	return count;
+}
 
 const listed = (summary: TextSummary) => ({
 	id: summary.id,
@@ -114,6 +139,136 @@ export async function runTextTool(
 					title: result.text.title,
 					characters: result.text.graphemes,
 				});
+			}
+			case "update_text": {
+				const id = text(input, "id", 200);
+				if (!id) throw new Problem('"id" is required (read it with list_texts).');
+				const newTitle = text(input, "title", 1000);
+				const rewrite = text(input, "content", 4_000_000);
+				const append = text(input, "append", 4_000_000);
+				const list = input.replacements;
+				if (list !== undefined && list !== null && !Array.isArray(list)) {
+					throw new Problem('"replacements" must be a list.');
+				}
+				const replacements = Array.isArray(list) ? list : [];
+				if (replacements.length > MAX_REPLACEMENTS) {
+					throw new Problem(`Use at most ${MAX_REPLACEMENTS} replacements in one call.`);
+				}
+				if (rewrite !== "" && (append !== "" || replacements.length > 0)) {
+					throw new Problem(
+						'Send either "content" (the whole new text) or "replacements" and "append", not both.',
+					);
+				}
+				if (
+					newTitle === "" &&
+					rewrite === "" &&
+					append === "" &&
+					replacements.length === 0
+				) {
+					throw new Problem(
+						'Nothing to change: give a "title", new "content", "replacements" or "append".',
+					);
+				}
+				const record = await library.get(id);
+				if (!record) return fail("not_found", "There is no text with that id.");
+
+				let content = record.content;
+				const edits: TextEdit[] = [];
+				if (rewrite !== "") {
+					content = rewrite;
+					edits.push({
+						kind: "rewrite",
+						preview: clip(normalizeTyped(rewrite), PREVIEW_CHARS),
+					});
+				}
+				replacements.forEach((item, index) => {
+					const where = `Replacement ${index + 1}`;
+					if (!isObject(item)) throw new Problem(`${where} must be an object.`);
+					const find = normalizeTyped(text(item, "find", 1_000_000));
+					const replace = normalizeTyped(text(item, "replace", 1_000_000));
+					if (find === "") throw new Problem(`${where}: "find" is empty.`);
+					const count = occurrences(content, find);
+					if (count === 0) {
+						throw new Problem(
+							`${where}: the text to find is not in the text. It must match exactly, including spaces and line breaks; read the text with get_text first.`,
+						);
+					}
+					if (count > 1) {
+						throw new Problem(
+							`${where}: the text to find appears ${count} times. Include more of the words around it so it appears once.`,
+						);
+					}
+					const at = content.indexOf(find);
+					content = content.slice(0, at) + replace + content.slice(at + find.length);
+					edits.push({
+						kind: "replace",
+						from: clip(find, EDIT_CHARS),
+						to: clip(replace, EDIT_CHARS),
+					});
+				});
+				if (append !== "") {
+					content = `${content}\n${normalizeTyped(append)}`;
+					edits.push({
+						kind: "append",
+						text: clip(normalizeTyped(append), PREVIEW_CHARS),
+					});
+				}
+
+				const prepared = prepareText({
+					content,
+					source: record.source,
+					title: record.title,
+				});
+				if (!prepared.ok) {
+					throw new Problem(
+						prepared.reason === "blank"
+							? "That would leave the text empty."
+							: "The text would be too large (at most 2 MB).",
+					);
+				}
+				const retitled =
+					newTitle === "" ? record.title : deriveTitle("", undefined, newTitle);
+				if (prepared.content === record.content && retitled === record.title) {
+					return done({ changed: false });
+				}
+				const refused = await confirmed(
+					ask,
+					{
+						kind: "update_text",
+						title: record.title,
+						newTitle: retitled === record.title ? null : retitled,
+						before: record.graphemes,
+						after: prepared.graphemes,
+						edits:
+							prepared.content === record.content ? [] : edits.slice(0, SHOWN_EDITS),
+						moreEdits:
+							prepared.content === record.content
+								? 0
+								: Math.max(0, edits.length - SHOWN_EDITS),
+					},
+					alwaysAllow,
+				);
+				if (refused) return refused;
+				const saved = await library.update(id, {
+					title: retitled === record.title ? undefined : retitled,
+					content: prepared.content === record.content ? undefined : prepared.content,
+				});
+				if (saved.ok) {
+					return done({
+						changed: true,
+						id,
+						title: saved.text.title,
+						characters: saved.text.graphemes,
+					});
+				}
+				return fail(
+					saved.reason === "not-found" ? "not_found" : "conflict",
+					saved.reason === "duplicate"
+						? "Another text already has exactly this content."
+						: saved.reason === "not-found"
+							? "The text was removed in the meantime."
+							: "KanaType's text library is full, so the text was not changed.",
+				);
 			}
 		}
 	} catch (error) {

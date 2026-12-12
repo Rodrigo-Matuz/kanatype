@@ -41,7 +41,24 @@ export type CardView = { question: string; answers: string[]; folder: string; la
 /** A text an assistant wants to add, as the learner sees it before agreeing. */
 export type TextPreview = { title: string; characters: number; preview: string; cut: boolean };
 
+/** One edit to a text, shortened for the learner to read. */
+export type TextEdit =
+	| { kind: "replace"; from: string; to: string }
+	| { kind: "append"; text: string }
+	| { kind: "rewrite"; preview: string };
+
 export type Change =
+	| {
+			kind: "update_text";
+			title: string;
+			/** The new title, or null when it stays. */
+			newTitle: string | null;
+			before: number;
+			after: number;
+			edits: TextEdit[];
+			/** Edits left out of `edits` because there are many. */
+			moreEdits: number;
+	  }
 	| { kind: "add_text"; text: TextPreview }
 	| { kind: "add"; total: number; folders: string[]; sample: CardView[] }
 	| { kind: "update"; before: CardView; after: CardView }

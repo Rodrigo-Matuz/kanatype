@@ -31,7 +31,13 @@ const isTextMethod = (method: string): method is TextMethod =>
 	(TEXT_METHODS as readonly string[]).includes(method);
 
 /** Methods that change cards: handled one at a time, so two confirmations never overlap. */
-const CHANGES = new Set<string>(["add_cards", "update_card", "delete_cards", "add_text"]);
+const CHANGES = new Set<string>([
+	"add_cards",
+	"update_card",
+	"delete_cards",
+	"add_text",
+	"update_text",
+]);
 
 /**
  * An `Ask` that shows the learner a confirmation, hides it once answered, and answers "timeout"

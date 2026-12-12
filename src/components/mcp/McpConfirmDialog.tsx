@@ -43,6 +43,63 @@ function Summary({ change }: { change: Change }) {
 			</>
 		);
 	}
+	if (change.kind === "update_text") {
+		return (
+			<>
+				<p className="mcp-label">{change.title}</p>
+				{change.newTitle !== null && (
+					<p>
+						{t("mcp.confirm.newTitle")} <strong>{change.newTitle}</strong>
+					</p>
+				)}
+				<p className="text-hint">
+					{t("mcp.confirm.sizeChange", {
+						before: count(change.before),
+						after: count(change.after),
+					})}
+				</p>
+				{change.edits.map((edit, index) => (
+					// The same wording can be edited twice in one call.
+					// biome-ignore lint/suspicious/noArrayIndexKey: a fixed preview, never reordered
+					<div key={index} className="mcp-edit">
+						{edit.kind === "replace" && (
+							<>
+								<p className="mcp-label">{t("mcp.confirm.replace")}</p>
+								<p className="mcp-text-preview" lang="ja">
+									{edit.from}
+								</p>
+								<p className="mcp-label">{t("mcp.confirm.with")}</p>
+								<p className="mcp-text-preview" lang="ja">
+									{edit.to === "" ? t("mcp.confirm.nothing") : edit.to}
+								</p>
+							</>
+						)}
+						{edit.kind === "append" && (
+							<>
+								<p className="mcp-label">{t("mcp.confirm.append")}</p>
+								<p className="mcp-text-preview" lang="ja">
+									{edit.text}
+								</p>
+							</>
+						)}
+						{edit.kind === "rewrite" && (
+							<>
+								<p className="mcp-label">{t("mcp.confirm.rewrite")}</p>
+								<p className="mcp-text-preview" lang="ja">
+									{edit.preview}
+								</p>
+							</>
+						)}
+					</div>
+				))}
+				{change.moreEdits > 0 && (
+					<p className="text-hint">
+						{t("mcp.confirm.more", { count: count(change.moreEdits) })}
+					</p>
+				)}
+			</>
+		);
+	}
 	if (change.kind === "add_text") {
 		const { text } = change;
 		return (
@@ -84,6 +141,7 @@ function title(
 ) {
 	if (change.kind === "update") return t("mcp.confirm.update");
 	if (change.kind === "add_text") return t("mcp.confirm.addText");
+	if (change.kind === "update_text") return t("mcp.confirm.updateText");
 	if (change.kind === "add") {
 		return change.total === 1
 			? t("mcp.confirm.addOne")
@@ -113,11 +171,13 @@ export default function McpConfirmDialog({ shown }: { shown: Shown }) {
 				{t(
 					shown.change.kind === "add_text"
 						? "mcp.confirm.introText"
-						: "mcp.confirm.intro",
+						: shown.change.kind === "update_text"
+							? "mcp.confirm.introEditText"
+							: "mcp.confirm.intro",
 				)}
 			</p>
 			<Summary change={shown.change} />
-			{shown.change.kind === "delete" && (
+			{(shown.change.kind === "delete" || shown.change.kind === "update_text") && (
 				<p className="text-note">{t("mcp.confirm.undone")}</p>
 			)}
 			<p className="text-hint" role="timer">

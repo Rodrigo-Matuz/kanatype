@@ -127,9 +127,7 @@ test("Always allow is its own choice, and switching the whole thing off withdraw
 		await click(sw(host, "Let AI assistants connect"));
 		await click(sw(host, "Always allow changes"));
 		expect(window.localStorage.getItem("kanatype-mcp-always-allow")).toBe("on");
-		expect(row(host, "Always allow changes").textContent).toContain(
-			"deleted cards cannot be brought back",
-		);
+		expect(row(host, "Always allow changes").textContent).toContain("cannot be brought back");
 		await click(sw(host, "Let AI assistants connect"));
 		expect(titles(host)).toEqual(["Let AI assistants connect"]);
 		expect(window.localStorage.getItem("kanatype-mcp")).toBeNull();

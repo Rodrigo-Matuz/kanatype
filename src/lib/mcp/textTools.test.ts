@@ -1,6 +1,14 @@
 import { expect, test } from "bun:test";
 import { createMemoryLibrary, MAX_TEXTS, type TextLibrary } from "@/lib/textTyping/library";
-import { MAX_READ, PREVIEW_CHARS, runTextTool, type TextMethod } from "./textTools";
+import {
+	EDIT_CHARS,
+	MAX_READ,
+	MAX_REPLACEMENTS,
+	PREVIEW_CHARS,
+	runTextTool,
+	SHOWN_EDITS,
+	type TextMethod,
+} from "./textTools";
 import type { Change, ToolOutcome, Verdict } from "./tools";
 
 async function call(
@@ -176,4 +184,196 @@ test("a blank, huge, odd or too-many text is refused before the user is bothered
 	const refused = await call(full, "add_text", { content: "one more" });
 	expect(code(refused.outcome)).toBe("conflict");
 	expect(await full.list()).toHaveLength(MAX_TEXTS);
+});
+
+async function one(library: TextLibrary, content: string, title = "T") {
+	const added = await library.add({ content, title, source: "paste" });
+	if (!added.ok) throw new Error("not added");
+	await library.markPracticed(added.text.id, 7);
+	return added.text.id;
+}
+const read = async (library: TextLibrary, id: string) => (await library.get(id))?.content;
+
+test("a passage can be replaced, and the user is shown the old and new words first", async () => {
+	const library = createMemoryLibrary();
+	const id = await one(library, "桜が咲いた。\n春がきた。\n犬が走る。");
+	const { outcome, asked } = await call(library, "update_text", {
+		id,
+		replacements: [{ find: "春がきた", replace: "夏がきた" }],
+	});
+	expect(asked).toEqual([
+		{
+			kind: "update_text",
+			title: "T",
+			newTitle: null,
+			before: 18,
+			after: 18,
+			edits: [{ kind: "replace", from: "春がきた", to: "夏がきた" }],
+			moreEdits: 0,
+		},
+	]);
+	expect(result(outcome)).toMatchObject({ changed: true, id, characters: 18 });
+	expect(await read(library, id)).toBe("桜が咲いた。\n夏がきた。\n犬が走る。");
+	// The date it was last practised, and the title, stay.
+	expect((await library.list())[0]).toMatchObject({ title: "T", lastPracticedAt: 7 });
+});
+
+test("replacements run in order, can remove words, and match Windows line breaks and odd forms", async () => {
+	const library = createMemoryLibrary();
+	const id = await one(library, "あ\nい\nう");
+	const { outcome, asked } = await call(library, "update_text", {
+		id,
+		replacements: [
+			{ find: "あ\r\nい", replace: "AB" },
+			{ find: "AB", replace: "ABC" },
+			{ find: "\nう", replace: "" },
+		],
+	});
+	expect(result(outcome).changed).toBe(true);
+	expect(await read(library, id)).toBe("ABC");
+	expect(asked[0]).toMatchObject({
+		edits: [{ to: "AB" }, { from: "AB", to: "ABC" }, { to: "" }],
+	});
+});
+
+test("a find that is missing, repeated or empty is explained and nothing is asked", async () => {
+	const library = createMemoryLibrary();
+	const id = await one(library, "犬 犬 猫");
+	for (const [replacements, words] of [
+		[[{ find: "鳥", replace: "x" }], "is not in the text"],
+		[[{ find: "犬", replace: "x" }], "appears 2 times"],
+		[[{ find: "", replace: "x" }], "is empty"],
+		[[{ find: 5, replace: "x" }], "must be text"],
+		[["犬"], "must be an object"],
+		[
+			[
+				{ find: "犬 犬", replace: "" },
+				{ find: "猫", replace: "" },
+			],
+			"leave the text empty",
+		],
+	] as const) {
+		const { outcome, asked } = await call(library, "update_text", { id, replacements });
+		expect(code(outcome)).toBe("bad_params");
+		expect(JSON.stringify(outcome)).toContain(words);
+		expect(asked).toEqual([]);
+	}
+	expect(await read(library, id)).toBe("犬 犬 猫");
+});
+
+test("a line can be added at the end, with the old text kept", async () => {
+	const library = createMemoryLibrary();
+	const id = await one(library, "犬が走る");
+	const { outcome, asked } = await call(library, "update_text", { id, append: "猫が寝る" });
+	expect(result(outcome).changed).toBe(true);
+	expect(await read(library, id)).toBe("犬が走る\n猫が寝る");
+	expect(asked[0]).toMatchObject({
+		edits: [{ kind: "append", text: "猫が寝る" }],
+		before: 4,
+		after: 9,
+	});
+});
+
+test("a rewrite replaces everything, and cannot be mixed with piecemeal edits", async () => {
+	const library = createMemoryLibrary();
+	const id = await one(library, "犬が走る");
+	const mixed = await call(library, "update_text", { id, content: "x", append: "y" });
+	expect(code(mixed.outcome)).toBe("bad_params");
+	expect(mixed.asked).toEqual([]);
+	const { outcome, asked } = await call(library, "update_text", {
+		id,
+		content: "新しい文章です。",
+	});
+	expect(result(outcome).changed).toBe(true);
+	expect(await read(library, id)).toBe("新しい文章です。");
+	expect(asked[0]).toMatchObject({ edits: [{ kind: "rewrite", preview: "新しい文章です。" }] });
+});
+
+test("a title can change alone, and a title-only change shows no wording edits", async () => {
+	const library = createMemoryLibrary();
+	const id = await one(library, "犬が走る", "Old");
+	const { outcome, asked } = await call(library, "update_text", { id, title: " New   title " });
+	expect(result(outcome)).toMatchObject({ changed: true, title: "New title" });
+	expect(asked[0]).toMatchObject({
+		title: "Old",
+		newTitle: "New title",
+		edits: [],
+		moreEdits: 0,
+	});
+	expect(await read(library, id)).toBe("犬が走る");
+});
+
+test("a change that changes nothing, or has nothing in it, does not bother the user", async () => {
+	const library = createMemoryLibrary();
+	const id = await one(library, "犬が走る", "Same");
+	for (const params of [
+		{ id, title: "Same" },
+		{ id, replacements: [{ find: "犬", replace: "犬" }] },
+		{ id, content: "犬が走る" },
+	]) {
+		const { outcome, asked } = await call(library, "update_text", params);
+		expect(result(outcome)).toEqual({ changed: false });
+		expect(asked).toEqual([]);
+	}
+	for (const params of [{ id }, { id, replacements: [] }, { id, title: "" }]) {
+		expect(code((await call(library, "update_text", params)).outcome)).toBe("bad_params");
+	}
+});
+
+test("declined, unanswered and unknown texts change nothing", async () => {
+	const library = createMemoryLibrary();
+	const id = await one(library, "犬が走る");
+	const denied = await call(library, "update_text", { id, append: "x" }, "deny");
+	expect(code(denied.outcome)).toBe("denied");
+	expect(JSON.stringify(denied.outcome)).toContain("Do not retry");
+	expect(code((await call(library, "update_text", { id, append: "x" }, "timeout")).outcome)).toBe(
+		"timeout",
+	);
+	expect(await read(library, id)).toBe("犬が走る");
+	expect(code((await call(library, "update_text", { id: "nope", append: "x" })).outcome)).toBe(
+		"not_found",
+	);
+	expect(code((await call(library, "update_text", { append: "x" })).outcome)).toBe("bad_params");
+	// Always allow skips the question.
+	const quiet = await call(library, "update_text", { id, append: "x" }, "deny", true);
+	expect(quiet.asked).toEqual([]);
+	expect(await read(library, id)).toBe("犬が走る\nx");
+});
+
+test("a change that would clash with another text, or be too large or long, is refused", async () => {
+	const library = createMemoryLibrary();
+	const id = await one(library, "犬");
+	await one(library, "猫", "Other");
+	const clash = await call(library, "update_text", { id, content: "猫" });
+	expect(code(clash.outcome)).toBe("conflict");
+	expect(JSON.stringify(clash.outcome)).toContain("already has exactly this content");
+	expect(await read(library, id)).toBe("犬");
+	const huge = await call(library, "update_text", { id, content: "あ".repeat(800_000) });
+	expect(code(huge.outcome)).toBe("bad_params");
+	const many = Array.from({ length: MAX_REPLACEMENTS + 1 }, () => ({
+		find: "犬",
+		replace: "犬",
+	}));
+	expect(code((await call(library, "update_text", { id, replacements: many })).outcome)).toBe(
+		"bad_params",
+	);
+});
+
+test("a long list of edits shows the first few and counts the rest; long wording is cut", async () => {
+	const library = createMemoryLibrary();
+	const words = [..."一二三四五六七八九十甲乙"];
+	const id = await one(library, words.join("、"));
+	const { asked } = await call(library, "update_text", {
+		id,
+		replacements: words.map((w) => ({ find: w, replace: `${w}!` })),
+	});
+	expect(asked[0]).toMatchObject({ moreEdits: 12 - SHOWN_EDITS });
+	expect((asked[0] as { edits: unknown[] }).edits).toHaveLength(SHOWN_EDITS);
+	const longId = await one(library, `${"あ".repeat(EDIT_CHARS + 50)}い`, "Long");
+	const cut = await call(library, "update_text", {
+		id: longId,
+		replacements: [{ find: `${"あ".repeat(EDIT_CHARS + 50)}い`, replace: "x" }],
+	});
+	const edit = (cut.asked[0] as { edits: { from: string }[] }).edits[0];
+	expect(edit.from).toBe(`${"あ".repeat(EDIT_CHARS)}…`);
 });

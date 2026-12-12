@@ -28,6 +28,16 @@ export type AddTextResult =
 	| { ok: true; text: TextSummary; duplicate: boolean }
 	| { ok: false; reason: "blank" | "too-large" | "library-full" };
 
+/** What may change in a saved text. A missing field stays as it is. */
+export type TextPatch = { title?: string; content?: string };
+
+export type UpdateTextResult =
+	| { ok: true; text: TextSummary }
+	| {
+			ok: false;
+			reason: "not-found" | "blank" | "too-large" | "duplicate" | "library-full";
+	  };
+
 export type LibraryUsage = { count: number; bytes: number };
 
 /** The library holds at most this many texts and bytes, shown to the learner as a usage meter. */
@@ -45,6 +55,11 @@ export interface TextLibrary {
 	list(): Promise<TextSummary[]>;
 	get(id: string): Promise<TextRecord | null>;
 	rename(id: string, title: string): Promise<boolean>;
+	/**
+	 * Changes a text's title and/or content. New content is cleaned like any text, must not be
+	 * blank, and must not equal another saved text. Keeps when it was last practised.
+	 */
+	update(id: string, patch: TextPatch): Promise<UpdateTextResult>;
 	remove(id: string): Promise<boolean>;
 	removeAll(): Promise<number>;
 	/** Notes that the text was practised (only called while practice history is on). */
@@ -138,6 +153,38 @@ export function createMemoryLibrary(
 			if (!record || title.trim() === "") return false;
 			records.set(id, { ...record, title: deriveTitle("", undefined, title) });
 			return true;
+		},
+		async update(id, patch) {
+			const record = records.get(id);
+			if (!record) return { ok: false, reason: "not-found" };
+			let next = record;
+			if (patch.content !== undefined) {
+				const prepared = prepareText({ content: patch.content, source: record.source });
+				if (!prepared.ok) return prepared;
+				if (
+					[...records.values()].some((r) => r.id !== id && r.content === prepared.content)
+				) {
+					return { ok: false, reason: "duplicate" };
+				}
+				const others = [...records.values()].reduce(
+					(sum, r) => (r.id === id ? sum : sum + r.bytes),
+					0,
+				);
+				if (others + prepared.bytes > MAX_LIBRARY_BYTES) {
+					return { ok: false, reason: "library-full" };
+				}
+				next = {
+					...next,
+					content: prepared.content,
+					bytes: prepared.bytes,
+					graphemes: prepared.graphemes,
+				};
+			}
+			if (patch.title !== undefined && patch.title.trim() !== "") {
+				next = { ...next, title: deriveTitle("", undefined, patch.title) };
+			}
+			records.set(id, next);
+			return { ok: true, text: summary(next) };
 		},
 		async remove(id) {
 			return records.delete(id);
