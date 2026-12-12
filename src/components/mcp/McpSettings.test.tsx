@@ -195,3 +195,25 @@ test("recent requests are listed newest first, without card content, and can be 
 		expect(host.textContent).toContain("No requests yet.");
 	});
 });
+
+test("a folded explanation says what this is, even while the switch is off, and what stays private", async () => {
+	await withSettings("C:\\KanaType\\kanatype.exe", async (host) => {
+		const explainer = host.querySelector("details.mcp-explainer") as HTMLDetailsElement;
+		expect(explainer).not.toBeNull();
+		// Folded until asked for, and before the switch (the switch is off by default).
+		expect(explainer.hasAttribute("open")).toBe(false);
+		expect(
+			host
+				.querySelector('input[role="switch"], [role="switch"]')
+				?.getAttribute("aria-checked"),
+		).toBe("false");
+		expect(explainer.querySelector("summary")?.textContent).toBe("What is this?");
+		const text = explainer.textContent ?? "";
+		expect(text).toContain("MCP is a standard way for AI assistants to use other apps");
+		expect(text).toContain("Make 30 cards from this vocabulary list");
+		expect(text).toContain("Every change asks you first");
+		expect(text).toContain("never your practice history or your results");
+		expect(text).toContain("opens no network port");
+		expect(explainer.querySelectorAll("li")).toHaveLength(8);
+	});
+});

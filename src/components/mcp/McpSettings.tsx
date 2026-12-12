@@ -68,6 +68,33 @@ function LogRow({ entry }: { entry: LogEntry }) {
 	);
 }
 
+const EXAMPLES = [1, 2, 3, 4] as const;
+const CONTROLS = [1, 2, 3, 4] as const;
+
+/** A short, plain explanation of MCP, folded away until someone asks for it. */
+function Explainer() {
+	const { t } = useLanguage();
+	return (
+		<details className="mcp-explainer">
+			<summary>{t("settings.mcpExplain.summary")}</summary>
+			<p>{t("settings.mcpExplain.intro")}</p>
+			<h3>{t("settings.mcpExplain.examples")}</h3>
+			<ul>
+				{EXAMPLES.map((n) => (
+					<li key={n}>{t(`settings.mcpExplain.example${n}` as TranslationKey)}</li>
+				))}
+			</ul>
+			<h3>{t("settings.mcpExplain.control")}</h3>
+			<ul>
+				{CONTROLS.map((n) => (
+					<li key={n}>{t(`settings.mcpExplain.control${n}` as TranslationKey)}</li>
+				))}
+			</ul>
+			<p>{t("settings.mcpExplain.setup")}</p>
+		</details>
+	);
+}
+
 /** Settings > AI assistants: the switch, "Always allow", how to connect, and what was asked lately. */
 export default function McpSettings({ notify, loadProgram = mcpProgramPath }: Props) {
 	const { t } = useLanguage();
@@ -98,6 +125,8 @@ export default function McpSettings({ notify, loadProgram = mcpProgramPath }: Pr
 			title={t("settings.group.ai.title")}
 			description={t("settings.group.ai.description")}
 		>
+			<Explainer />
+
 			<Setting
 				title={t("settings.mcp.title")}
 				description={<p>{t("settings.mcp.description")}</p>}

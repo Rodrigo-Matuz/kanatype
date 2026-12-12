@@ -802,5 +802,18 @@
 	"plus.goals.stores.title": "Official versions for Google Play and iOS",
 	"plus.goals.stores.text": "Today KanaType is on GitHub for Windows, Linux and Android. Store versions depend on enough support.",
 	"plus.interest.note": "Knowing what people want helps decide what to build first.",
-	"plus.interest.rowTitle": "Tell us which ideas you like"
+	"plus.interest.rowTitle": "Tell us which ideas you like",
+	"settings.mcpExplain.summary": "What is this?",
+	"settings.mcpExplain.intro": "MCP is a standard way for AI assistants to use other apps. Turn this on and an assistant you have set up yourself, such as Claude, Claude Code or Cursor, can work with your cards and texts while KanaType is open.",
+	"settings.mcpExplain.examples": "Things you could ask an assistant",
+	"settings.mcpExplain.example1": "“Make 30 cards from this vocabulary list.”",
+	"settings.mcpExplain.example2": "“Add this article to my texts so I can type it.”",
+	"settings.mcpExplain.example3": "“Fix the typos in my text and add a closing paragraph.”",
+	"settings.mcpExplain.example4": "“Look through my Food cards and correct any mistakes.”",
+	"settings.mcpExplain.control": "You stay in control",
+	"settings.mcpExplain.control1": "Every change asks you first, in KanaType. “Always allow” is off until you turn it on.",
+	"settings.mcpExplain.control2": "It can read your cards and texts, but never your practice history or your results.",
+	"settings.mcpExplain.control3": "It works only while KanaType is open, and it opens no network port. Turning the switch off cuts it off at once.",
+	"settings.mcpExplain.control4": "What an assistant reads goes to the AI service you use with it. Only connect one you trust with your cards and texts.",
+	"settings.mcpExplain.setup": "To connect one, turn the switch on and copy the setup text that appears below."
 }

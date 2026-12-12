@@ -802,5 +802,18 @@
 	"plus.goals.stores.title": "Versões oficiais para o Google Play e o iOS",
 	"plus.goals.stores.text": "Hoje o KanaType está no GitHub para Windows, Linux e Android. As versões de loja dependem de apoio suficiente.",
 	"plus.interest.note": "Saber o que as pessoas querem ajuda a decidir o que criar primeiro.",
-	"plus.interest.rowTitle": "Conte quais ideias você gosta"
+	"plus.interest.rowTitle": "Conte quais ideias você gosta",
+	"settings.mcpExplain.summary": "O que é isto?",
+	"settings.mcpExplain.intro": "MCP é um jeito padrão de assistentes de IA usarem outros aplicativos. Ao ligar isto, um assistente que você mesmo configurou, como Claude, Claude Code ou Cursor, pode trabalhar com seus cartões e textos enquanto o KanaType estiver aberto.",
+	"settings.mcpExplain.examples": "O que você poderia pedir a um assistente",
+	"settings.mcpExplain.example1": "“Crie 30 cartões a partir desta lista de vocabulário.”",
+	"settings.mcpExplain.example2": "“Adicione este artigo aos meus textos para eu digitar.”",
+	"settings.mcpExplain.example3": "“Corrija os erros do meu texto e acrescente um parágrafo final.”",
+	"settings.mcpExplain.example4": "“Revise meus cartões de comida e corrija os erros.”",
+	"settings.mcpExplain.control": "Você continua no controle",
+	"settings.mcpExplain.control1": "Toda mudança pede sua confirmação antes, no KanaType. “Sempre permitir” fica desligado até você ligar.",
+	"settings.mcpExplain.control2": "Ele pode ler seus cartões e textos, mas nunca seu histórico de prática nem seus resultados.",
+	"settings.mcpExplain.control3": "Funciona só enquanto o KanaType está aberto e não abre nenhuma porta de rede. Desligar a chave corta o acesso na hora.",
+	"settings.mcpExplain.control4": "O que um assistente lê vai para o serviço de IA que você usa com ele. Conecte apenas um em que você confie para ver seus cartões e textos.",
+	"settings.mcpExplain.setup": "Para conectar um, ligue a chave e copie o texto de configuração que aparece abaixo."
 }
