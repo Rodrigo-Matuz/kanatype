@@ -9,13 +9,22 @@ Built with **Tauri 2**: small, fast and fully offline. Your progress and texts s
 ## Preview
 
 <p align="center">
-  <img src="assets/screenshots/desktop-practice-light.png" width="49%" alt="Kanji practice on the desktop app, light theme">
-  <img src="assets/screenshots/desktop-reference-dark.png" width="49%" alt="Character reference searching for water, dark theme">
+  <img src="assets/screenshots/desktop-practice-paired-light.png" width="49%" alt="Paired kana practice on the desktop app: each hiragana shown next to its katakana, light theme">
+  <img src="assets/screenshots/desktop-cards-dark.png" width="49%" alt="Revising your own cards: a katakana word answered correctly, dark theme">
+</p>
+<p align="center">
+  <img src="assets/screenshots/desktop-reference-light.png" width="49%" alt="Character reference with the kana table laid out by consonant, light theme">
+  <img src="assets/screenshots/desktop-settings-dark.png" width="49%" alt="Settings, grouped into General, Practice, Your data, AI assistants, Desktop app and About, dark theme">
+</p>
+<p align="center">
+  <img src="assets/screenshots/desktop-text-light.png" width="49%" alt="Typing one of your own texts, with the typed part marked, light theme">
+  <img src="assets/screenshots/desktop-results-dark.png" width="49%" alt="Results: daily streak, time practised, answers, typing runs, card reviews and a practice calendar, dark theme">
 </p>
 <p align="center">
   <img src="assets/screenshots/mobile-practice-dark.png" width="24%" alt="Hiragana typing practice on a phone, dark theme">
-  <img src="assets/screenshots/mobile-choice-light.png" width="24%" alt="Kanji multiple choice in Portuguese on a phone, light theme">
-  <img src="assets/screenshots/mobile-reference-dark.png" width="24%" alt="Character reference on a phone, dark theme">
+  <img src="assets/screenshots/mobile-choice-pt-light.png" width="24%" alt="Kanji multiple choice in Portuguese on a phone, light theme">
+  <img src="assets/screenshots/mobile-cards-light.png" width="24%" alt="Revising your own cards on a phone, light theme">
+  <img src="assets/screenshots/mobile-results-dark.png" width="24%" alt="Results on a phone, dark theme">
 </p>
 
 ---
