@@ -162,13 +162,13 @@ export default function CardsPage() {
 							<section className="revise-prep" aria-labelledby="cards-revise">
 								<h2 id="cards-revise">{ready(visible.length)}</h2>
 								<p className="text-hint">{t("cards.revise.intro")}</p>
-								<FolderSelect
-									decks={decks}
-									total={cards.length}
-									selected={selected}
-									onSelect={setSelected}
-								/>
-								<div className="text-actions">
+								<div className="revise-row">
+									<FolderSelect
+										decks={decks}
+										total={cards.length}
+										selected={selected}
+										onSelect={setSelected}
+									/>
 									<Button
 										type="button"
 										variant="default"

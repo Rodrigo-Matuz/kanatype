@@ -124,14 +124,11 @@ export default function AddText({ library, onChanged, notify }: Props) {
 					>
 						{t("text.add.button")}
 					</Button>
+					<Button type="button" variant="outline" onClick={() => setMany(true)}>
+						<ListPlus aria-hidden="true" size={18} />
+						{t("text.add.many")}
+					</Button>
 				</div>
-			</div>
-
-			<div className="text-actions">
-				<Button type="button" variant="outline" onClick={() => setMany(true)}>
-					<ListPlus aria-hidden="true" size={18} />
-					{t("text.add.many")}
-				</Button>
 			</div>
 
 			{many && (
