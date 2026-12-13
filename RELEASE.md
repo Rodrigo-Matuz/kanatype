@@ -38,4 +38,5 @@
 - **Changing the card text size while revising** works; the question was stuck at a small size.
 - **Arrow keys on cards.** Right after picking a folder, the arrow keys and Space work on the cards instead of changing the folder.
 - **Phones use their own scrollbar.** The red scrollbar is drawn only for a mouse.
+- **Results in Portuguese on a narrow window.** The time-window buttons no longer push the page sideways at 360 pixels.
 - **Narrow desktop windows.** The script toggles no longer sit under the menu and window buttons.
