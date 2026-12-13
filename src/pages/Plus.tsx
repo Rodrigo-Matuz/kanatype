@@ -4,6 +4,7 @@ import {
 	GraduationCap,
 	Heart,
 	History,
+	Languages,
 	Layers,
 	LayoutDashboard,
 	Lightbulb,
@@ -37,6 +38,7 @@ const FEATURE_ICONS: Record<PlusFeature, ReactNode> = {
 	benchmarks: <Users aria-hidden="true" size={20} />,
 	packs: <Package aria-hidden="true" size={20} />,
 	tutor: <GraduationCap aria-hidden="true" size={20} />,
+	language: <Languages aria-hidden="true" size={20} />,
 };
 
 /** A row with a round icon, a title and one line of text. */

@@ -1,6 +1,8 @@
 ## New
 
 - **Search your texts.** With six or more texts, a search box above the list finds them by title or by words inside the text.
+- **Contact me.** Settings > About has a "Write an email" button for a question, a problem or something nice. You read the email first; KanaType sends nothing, and the version and system are added only if you tick the box.
+- **Ask for your language.** Under Language in Settings, "Don't see your language? Ask for it" opens the same email with the language you want and whether you could help translate. On the Plus page, "KanaType in my language" lets you say you would pay for Plus in it.
 
 ## Changed
 

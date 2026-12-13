@@ -202,7 +202,7 @@ test("the interest window builds the email from the ideas you tick, and sends no
 		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
 		expect(dialog.querySelector("h2")?.textContent).toBe("Tell us you're interested");
 		const boxes = [...dialog.querySelectorAll("input[type=checkbox]")] as HTMLInputElement[];
-		expect(boxes).toHaveLength(7);
+		expect(boxes).toHaveLength(8);
 		expect(boxes.some((box) => box.checked)).toBe(false);
 		// With nothing ticked, the message has no list of ideas.
 		const preview = () => dialog.querySelector(".plus-preview")?.textContent ?? "";
@@ -276,4 +276,101 @@ test("only Settings and Results put the notice on their page", async () => {
 			users.push(file.replace(/\\/g, "/"));
 	}
 	expect(users.sort()).toEqual(["src/pages/Results.tsx", "src/pages/Settings.tsx"]);
+});
+
+/** Types into a field the way a person does, so React's onChange sees it. */
+async function typeInto(window: Window, field: Element | null, value: string) {
+	const input = field as HTMLInputElement | HTMLTextAreaElement;
+	const proto =
+		input instanceof window.HTMLTextAreaElement
+			? window.HTMLTextAreaElement
+			: window.HTMLInputElement;
+	await act(async () => {
+		Object.getOwnPropertyDescriptor(proto.prototype, "value")?.set?.call(input, value);
+		input.dispatchEvent(new window.Event("input", { bubbles: true }) as unknown as Event);
+	});
+}
+
+const aboutButton = (host: HTMLElement, label: string) =>
+	[...host.querySelectorAll("button")].find((b) => b.textContent === label);
+
+test("Contact me is in Settings in every build, and opens an email you can read first", async () => {
+	for (const distribution of ["direct", "play", "appstore"]) {
+		process.env.VITE_DISTRIBUTION = distribution;
+		await at("/settings", async (host, window, location) => {
+			expect(host.textContent).toContain("Contact me");
+			await click(aboutButton(host, "Write an email"));
+			const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+			expect(dialog.querySelector("h2")?.textContent).toBe("Write to me");
+			const preview = () => dialog.querySelector(".plus-preview")?.textContent ?? "";
+			expect(preview()).toContain("KanaType: a question");
+			expect(preview()).toContain("(Write your message here.)");
+			// Nothing about the app is added unless it is asked for.
+			expect(preview()).not.toContain("Version:");
+			await typeInto(window, dialog.querySelector("textarea"), "How do I export my cards?");
+			expect(preview()).toContain("How do I export my cards?");
+			expect(preview()).not.toContain("(Write your message here.)");
+			expect(location.href).toBe("");
+			await click(aboutButton(dialog, "Write the email"));
+			expect(location.href.startsWith("mailto:kanatype@")).toBe(true);
+			const query = new URLSearchParams(location.href.slice(location.href.indexOf("?") + 1));
+			expect(query.get("subject")).toBe("KanaType: a question");
+			expect(query.get("body")).toContain("How do I export my cards?");
+		});
+	}
+});
+
+test("a problem adds the version and system by default, and the box can be cleared", async () => {
+	await at("/settings", async (host) => {
+		await click(aboutButton(host, "Write an email"));
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		const preview = () => dialog.querySelector(".plus-preview")?.textContent ?? "";
+		const radio = (label: string) =>
+			[...dialog.querySelectorAll("label")]
+				.find((l) => l.textContent === label)
+				?.querySelector("input");
+		await click(radio("A problem"));
+		expect(preview()).toContain("KanaType: a problem");
+		expect(preview()).toContain(`Version: ${packageJson.version}`);
+		expect(preview()).toContain("System:");
+		const box = dialog.querySelector<HTMLInputElement>("input[type=checkbox]");
+		await click(box);
+		expect(preview()).not.toContain("Version:");
+	});
+});
+
+test("asking for a language: from the Language setting, with the language and an offer to help", async () => {
+	await at("/settings", async (host, window) => {
+		await click(aboutButton(host, "Don't see your language? Ask for it"));
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		const preview = () => dialog.querySelector(".plus-preview")?.textContent ?? "";
+		expect(preview()).toContain("KanaType: my language");
+		expect(preview()).toContain("Language: (write it here)");
+		await typeInto(window, dialog.querySelector("input[type=text]"), "Español");
+		const help = [...dialog.querySelectorAll("label")].find(
+			(l) => l.textContent === "I could help translate it",
+		);
+		await click(help?.querySelector("input"));
+		expect(preview()).toContain("Language: Español\nI could help translate it.");
+	});
+});
+
+test("the Plus idea 'KanaType in my language' asks which language and whether you would pay", async () => {
+	await at("/settings/plus", async (host, window) => {
+		expect(host.textContent).toContain("KanaType in my language");
+		await click(aboutButton(host, "Tell us I'm interested"));
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		expect(dialog.querySelector("input[type=text]")).toBeNull();
+		const boxes = [...dialog.querySelectorAll("input[type=checkbox]")];
+		await click(boxes[boxes.length - 1]);
+		await typeInto(window, dialog.querySelector("input[type=text]"), "Español");
+		const pay = [...dialog.querySelectorAll("label")].find(
+			(l) => l.textContent === "I would pay for Plus in my language",
+		);
+		await click(pay?.querySelector("input"));
+		const preview = dialog.querySelector(".plus-preview")?.textContent ?? "";
+		expect(preview).toContain(
+			"- KanaType in my language: Español (I would pay for Plus in it)",
+		);
+	});
 });

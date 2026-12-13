@@ -1,8 +1,9 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { ExternalLink, ShieldCheck, Sparkles } from "lucide-react";
+import { ExternalLink, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
+import ContactDialog from "@/components/contact/ContactDialog";
 import Header from "@/components/Header";
 import McpSettings from "@/components/mcp/McpSettings";
 import PlusBanner from "@/components/plus/PlusBanner";
@@ -16,6 +17,7 @@ import { useUpdate } from "@/components/update/UpdateProvider";
 import { useZoomRequest } from "@/hooks/useZoom";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Language, languageName, languages, type TranslationKey } from "@/i18n/translation";
+import type { ContactTopic } from "@/lib/contact/message";
 import { openExternal } from "@/lib/openExternal";
 import { capabilities, touchFirst } from "@/lib/platform";
 import {
@@ -99,6 +101,7 @@ export default function SettingsPage() {
 	const database = useDatabaseStatus();
 	const [windowButtons, setWindowButtons] = usePreference(windowButtonsPreference);
 	const { toast, show } = useToast();
+	const [contact, setContact] = useState<ContactTopic | null>(null);
 	const zoom = useZoomRequest(show);
 	const [devFactors, setDevFactors] = usePreference(zoomFactorsDev);
 	const id = useId();
@@ -162,21 +165,30 @@ export default function SettingsPage() {
 								description={<p>{t("settings.language.description")}</p>}
 								{...ids("language")}
 							>
-								<select
-									className="setting-select"
-									value={language}
-									aria-labelledby={`${id}-language`}
-									aria-describedby={`${id}-language-text`}
-									onChange={(event) =>
-										setLanguage(event.target.value as Language)
-									}
-								>
-									{languages.map((code) => (
-										<option key={code} value={code} lang={code}>
-											{languageName(code)}
-										</option>
-									))}
-								</select>
+								<div className="setting-stack">
+									<select
+										className="setting-select"
+										value={language}
+										aria-labelledby={`${id}-language`}
+										aria-describedby={`${id}-language-text`}
+										onChange={(event) =>
+											setLanguage(event.target.value as Language)
+										}
+									>
+										{languages.map((code) => (
+											<option key={code} value={code} lang={code}>
+												{languageName(code)}
+											</option>
+										))}
+									</select>
+									<button
+										type="button"
+										className="text-link setting-ask"
+										onClick={() => setContact("language")}
+									>
+										{t("settings.language.ask")}
+									</button>
+								</div>
 							</Setting>
 
 							<Setting
@@ -603,6 +615,22 @@ export default function SettingsPage() {
 								</Setting>
 							)}
 
+							<Setting
+								title={t("settings.about.contact.title")}
+								description={<p>{t("settings.about.contact.description")}</p>}
+								{...ids("about-contact")}
+							>
+								<Button
+									type="button"
+									variant="outline"
+									aria-describedby={`${id}-about-contact-text`}
+									onClick={() => setContact("question")}
+								>
+									<Mail aria-hidden="true" size={16} />
+									{t("settings.about.contact.action")}
+								</Button>
+							</Setting>
+
 							{aboutLinks
 								.filter(({ name }) => name !== "support" || caps.donations)
 								.map(({ name, url }) => {
@@ -626,6 +654,7 @@ export default function SettingsPage() {
 					</div>
 				</div>
 			</main>
+			{contact && <ContactDialog initialTopic={contact} onClose={() => setContact(null)} />}
 			<Toast toast={toast} />
 			<ScrollToTop />
 		</div>

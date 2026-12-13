@@ -1,56 +1,37 @@
-import { ClipboardCopy, Copy, Mail } from "lucide-react";
 import { useId, useMemo, useState } from "react";
+import MailActions from "@/components/contact/MailActions";
 import Dialog from "@/components/Dialog";
-import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { copyText } from "@/lib/clipboard";
-import { openMail } from "@/lib/openExternal";
-import { systemConfirmsCopy } from "@/lib/platform";
-import {
-	contactAddress,
-	interestMessage,
-	mailtoLink,
-	PLUS_FEATURES,
-	type PlusFeature,
-} from "@/lib/plus/contact";
+import { interestMessage, PLUS_FEATURES, type PlusFeature } from "@/lib/plus/contact";
 
 /**
  * A window to say "I'm interested": pick the ideas you like, then open a prepared email in your
  * own mail app. Nothing is sent by KanaType; the address appears only here, after the window opens.
+ * Choosing "KanaType in my language" asks which language, and whether you would pay for Plus in it.
  */
 export default function InterestDialog({ onClose }: { onClose: () => void }) {
 	const { t } = useLanguage();
 	const [chosen, setChosen] = useState<readonly PlusFeature[]>([]);
-	const [status, setStatus] = useState("");
+	const [wanted, setWanted] = useState("");
+	const [wouldPay, setWouldPay] = useState(false);
 	const id = useId();
-	const address = contactAddress();
-	const message = useMemo(
-		() =>
-			interestMessage({
-				subject: t("plus.mail.subject"),
-				hello: t("plus.mail.hello"),
-				interested: t("plus.mail.interested"),
-				ideasLabel: t("plus.mail.ideas"),
-				ideas: PLUS_FEATURES.filter((feature) => chosen.includes(feature)).map((feature) =>
-					t(`plus.feature.${feature}.title`),
-				),
-				more: t("plus.mail.more"),
-				thanks: t("plus.mail.thanks"),
-			}),
-		[chosen, t],
-	);
-
-	const copy = async (text: string) => {
-		const ok = await copyText(text);
-		// Android 13 and later shows its own "Copied" notice.
-		setStatus(
-			ok
-				? systemConfirmsCopy()
-					? ""
-					: t("plus.interest.copied")
-				: t("plus.interest.failed"),
-		);
-	};
+	const message = useMemo(() => {
+		const idea = (feature: PlusFeature) => {
+			const title = t(`plus.feature.${feature}.title`);
+			if (feature !== "language") return title;
+			const language = wanted.trim() === "" ? "" : `: ${wanted.trim()}`;
+			return `${title}${language}${wouldPay ? ` (${t("plus.mail.languagePay")})` : ""}`;
+		};
+		return interestMessage({
+			subject: t("plus.mail.subject"),
+			hello: t("plus.mail.hello"),
+			interested: t("plus.mail.interested"),
+			ideasLabel: t("plus.mail.ideas"),
+			ideas: PLUS_FEATURES.filter((feature) => chosen.includes(feature)).map(idea),
+			more: t("plus.mail.more"),
+			thanks: t("plus.mail.thanks"),
+		});
+	}, [chosen, wanted, wouldPay, t]);
 
 	return (
 		<Dialog title={t("plus.interest.dialogTitle")} onClose={onClose} className="plus-dialog">
@@ -75,34 +56,34 @@ export default function InterestDialog({ onClose }: { onClose: () => void }) {
 				))}
 			</fieldset>
 
-			<p className="mcp-label">{t("plus.interest.preview")}</p>
-			<pre className="mcp-text-preview plus-preview">{`${message.subject}\n\n${message.body}`}</pre>
+			{chosen.includes("language") && (
+				<div className="contact-field">
+					<label className="text-label" htmlFor={`${id}-wanted`}>
+						{t("plus.interest.language.label")}
+					</label>
+					<input
+						id={`${id}-wanted`}
+						className="text-input"
+						type="text"
+						value={wanted}
+						maxLength={60}
+						placeholder={t("contact.language.placeholder")}
+						autoComplete="off"
+						onChange={(event) => setWanted(event.target.value)}
+					/>
+					<label className="plus-pick-row" htmlFor={`${id}-pay`}>
+						<input
+							id={`${id}-pay`}
+							type="checkbox"
+							checked={wouldPay}
+							onChange={(event) => setWouldPay(event.target.checked)}
+						/>
+						<span>{t("plus.interest.language.pay")}</span>
+					</label>
+				</div>
+			)}
 
-			<p className="text-hint">
-				{t("plus.interest.noMail")} <code className="plus-address">{address}</code>
-			</p>
-			<output className="text-hint">{status}</output>
-
-			<div className="dialog-actions plus-actions">
-				<Button type="button" variant="outline" onClick={() => void copy(address)}>
-					<Copy aria-hidden="true" size={16} />
-					{t("plus.interest.copyAddress")}
-				</Button>
-				<Button type="button" variant="outline" onClick={() => void copy(message.body)}>
-					<ClipboardCopy aria-hidden="true" size={16} />
-					{t("plus.interest.copyMessage")}
-				</Button>
-				<Button
-					type="button"
-					variant="default"
-					onClick={() =>
-						void openMail(mailtoLink(address, message.subject, message.body))
-					}
-				>
-					<Mail aria-hidden="true" size={16} />
-					{t("plus.interest.write")}
-				</Button>
-			</div>
+			<MailActions subject={message.subject} body={message.body} />
 		</Dialog>
 	);
 }

@@ -22,6 +22,7 @@ export const PLUS_FEATURES = [
 	"benchmarks",
 	"packs",
 	"tutor",
+	"language",
 ] as const;
 export type PlusFeature = (typeof PLUS_FEATURES)[number];
 
