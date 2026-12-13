@@ -1,8 +1,27 @@
+<div align="center">
+
 # KanaType
 
-A clean, focused app for learning and practising Japanese kana (Hiragana & Katakana) and JLPT-aligned kanji, for **Windows**, **Linux** and **Android**, in **English** and **Brazilian Portuguese**.
+**Learn and practise Japanese kana and JLPT kanji, one character at a time.**
 
-Built with **Tauri 2**: small, fast and fully offline. Your progress and texts stay on your device: no accounts, analytics or tracking.
+A clean, focused app for **Hiragana**, **Katakana** and **JLPT-aligned kanji**, with your own texts and flashcards.<br>
+Available for **Windows**, **Linux** and **Android**, in **English** and **Brazilian Portuguese**.
+
+[![Latest release](https://img.shields.io/github/v/release/Rodrigo-Matuz/kanatype?style=flat-square&color=2ea44f)](https://github.com/Rodrigo-Matuz/kanatype/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Rodrigo-Matuz/kanatype/total?style=flat-square&color=blue)](https://github.com/Rodrigo-Matuz/kanatype/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](#license)
+![Platforms](https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20Android-lightgrey?style=flat-square)
+![Languages](https://img.shields.io/badge/EN%20%7C%20PT--BR-informational?style=flat-square)
+
+[**Download**](#installation) ·
+[**Features**](#features) ·
+[**Help translate**](#help-translate) ·
+[**Roadmap**](#roadmap) ·
+[**Support**](#support-the-project)
+
+</div>
+
+Built with **Tauri 2**. Practice, your texts and cards, and your progress work offline and stay on your device: no accounts, analytics or tracking.
 
 ---
 
@@ -29,55 +48,100 @@ Built with **Tauri 2**: small, fast and fully offline. Your progress and texts s
 
 ---
 
+## Download
+
+| Platform | Get it | Updates |
+| --- | --- | --- |
+| **Windows** | `*-setup.exe` (64-bit) | Inside the app |
+| **Linux** (x86_64) | AppImage | Inside the app |
+| **Linux** (x86_64) | `.deb`, `.rpm` | Notice when a new version is out |
+| **NixOS** | [Flake / Home Manager](#nixos--home-manager-x86_64-linux) | Notice when a new version is out |
+| **Android** (7.0 or newer, 64-bit ARM) | `*_arm64.apk` | Inside the app |
+
+[**Download the latest release**](https://github.com/Rodrigo-Matuz/kanatype/releases/latest)
+
+Detailed steps are in [Installation](#installation).
+
+---
+
 ## Features
+
+### Practice
 
 - **Kana and kanji**: Practise Hiragana, Katakana and Kanji, individually or combined; one tap on **All** selects every script
 - **Paired kana**: With Hiragana and Katakana both on, choose **Paired** to see each hiragana next to its katakana and answer with the shared reading. A correct pair counts for both scripts
 - **Two answer modes**: **Type** the romaji reading of a kana or a dictionary meaning of a kanji, or **Choose** from a 2×2 or 3×3 grid. Hints, skips, counts and streaks work in both
 - **Adaptive practice**: A small algorithm notes which characters you miss or mix up, brings them back more often until they stick, and offers look-alike options in choice mode. It works quietly in the background; only a first-try typed answer counts as really knowing a character
 - **JLPT levels**: Practise N5 through N1 kanji, one level at a time (**N3 only**) or cumulatively (**Through N3** = N5 + N4 + N3)
-- **Character reference**: All 2,211 kanji plus the kana, searchable by character, reading, meaning or N-level. Tap a tile to copy its character
+
+### Reference and your own content
+
+- **Character reference**: All 2,211 kanji plus the kana, searchable by character, reading, meaning or N-level. Tap a tile to copy its character, or, with a switch in Settings, its level, readings and meanings too
 - **Type your own text**: Paste a text or import `.txt` files (UTF-8, UTF-16, Shift_JIS and EUC-JP are recognised) and type it back one passage at a time, with any Japanese input method. You get characters per minute, accuracy at first try and the characters you miss most. Three example texts (hiragana only, katakana only, and kanji with kana) are there to try
 - **Your own cards**: Make cards with a question and an answer, keep them in folders, import them from a file or a pasted list, and revise them by typing the answer or saying whether you remember it. How you answer decides when a card comes back; there is no easy or hard button. 65 example cards come in English or Portuguese
-- **Results**: A page that shows only what was measured: time practised, accuracy, a calendar, results by script and mode, answer speed, your hardest characters, typing runs and card reviews, in four tabs. Figures from too few answers are marked instead of guessed. It needs the optional **Record practice history** switch
-- **Your data stays yours**: Practice history is off by default and kept in a local database; a Privacy and your data page lists every field, exports it as JSON and deletes it. The app contacts GitHub only to check for updates, and you can switch that off. See the [privacy inventory](docs/PRIVACY_INVENTORY.md)
-- **AI assistants (desktop, off by default)**: Let Claude, Claude Code or Cursor list, add and edit your cards and texts through a local connection (MCP), with each change confirmed in the app. Your history and results are never exposed. See the [threat model](docs/MCP_THREAT_MODEL.md)
-- **Discord status (desktop, on by default)**: Shows that you are using KanaType and the kind of practice, never a character, answer, text or score; each part can be hidden
-- **Settings**: Language, theme (light, dark or system), start page, update checks, privacy and your data, links to the project, and on desktop the window buttons, zoom, keyboard hints and the Discord and AI assistant switches, each with a short explanation
+
+### Progress and privacy
+
+- **Results**: A page that shows only what was measured: time practised, accuracy, a practice calendar, results by script and mode, answer speed, your hardest characters, typing runs and card reviews, in four tabs. Figures from too few answers are marked instead of guessed. It needs the optional **Record practice history** switch
+- **Your data stays yours**: Practice history is off by default and kept in a local database on your device; a Privacy and your data page lists every field, exports it as JSON and deletes it. The app contacts GitHub only to check for updates, and you can switch that off. See the [privacy inventory](docs/PRIVACY_INVENTORY.md)
+
+### Integrations (desktop)
+
+- **AI assistants (off by default)**: Let an assistant such as Claude, Claude Code, Cursor or Codex list, add, edit and delete your cards and read, add and change your texts, through a local connection (MCP). Each change is confirmed in the app, and your history and results are never exposed. Settings gives a short message to paste into your assistant, or the exact steps for each one. See the [threat model](docs/MCP_THREAT_MODEL.md)
+- **Discord status (on by default)**: Shows that you are using KanaType and the kind of practice, never a character, answer, text or score; each part can be hidden
+
+### Everyday comfort
+
 - **English / Brazilian Portuguese**: In Portuguese, kanji meaning questions take Portuguese answers, small kana are named in Portuguese (`ya pequeno`) and counts read correctly (`1 cartão`, `3 cartões`). Meaning answers and searches ignore accents (`ideia` matches `idéia`)
+- **Settings**: Language, theme (light, dark or system), start page, update checks, privacy and your data, links to the project, and on desktop the window buttons, zoom, keyboard hints and the Discord and AI assistant switches, each with a short explanation
 - **In-app updates**: The Windows installer, the AppImage and the Android app update themselves; other installs get a notice
-- **Desktop comfort**: A two-column layout on wide windows (prompt on the left, answering on the right), five zoom levels (Ctrl and + / −, Ctrl+0 to reset), hold **Tab** to peek at the hint without leaving the field, **Shift+Enter** to skip, and rotating tips in the footer
-- **Phone-friendly**: Large tap targets, a one-row header, and the keyboard opens only when you tap the answer field, then stays open between questions
+- **Desktop**: A two-column layout on wide windows (prompt on the left, answering on the right), five zoom levels (Ctrl and + / −, Ctrl+0 to reset), hold **Tab** to peek at the hint without leaving the field, **Shift+Enter** to skip, and rotating tips in the footer
+- **Phone**: Large tap targets, a one-row header, and the keyboard opens only when you tap the answer field, then stays open between questions
+
+---
 
 ## Technologies
 
-- **App shell**: [Tauri 2](https://tauri.app/) with a thin Rust backend (window state, install detection, updater, the local assistant connection and Discord status) and small Kotlin plugins on Android (APK installer, system bars)
-- **Frontend**: React 19 + TypeScript + Vite + Tailwind CSS
-- **Storage**: A local SQLite database (`tauri-plugin-sql`) for texts, cards and the optional practice history, with versioned migrations; the browser build keeps them in memory only
-- **Logic**: Pure, seedable TypeScript modules for answer checking, the adaptive model and multiple-choice options, shared by every platform and covered by `bun test`
-- **Tooling**: Bun, Biome, GitHub Actions (checks, signed release builds, monthly dictionary updates)
+| Layer | What it uses |
+| --- | --- |
+| **App shell** | [Tauri 2](https://tauri.app/) with a thin Rust backend (window state, install detection, updater, the local assistant connection and Discord status) and small Kotlin plugins on Android (APK installer, system bars) |
+| **Frontend** | React 19 + TypeScript + Vite + Tailwind CSS |
+| **Storage** | A local SQLite database (`tauri-plugin-sql`) for texts, cards and the optional practice history, with versioned migrations; the browser build keeps them in memory only |
+| **Logic** | Pure, seedable TypeScript modules for answer checking, the adaptive model and multiple-choice options, shared by every platform and covered by `bun test` |
+| **Tooling** | Bun, Biome, GitHub Actions (checks, signed release builds, monthly dictionary updates) |
 
 ---
 
 ## Installation
 
-### From Releases (Recommended)
+### Windows and Linux
 
-Go to the [Releases](https://github.com/Rodrigo-Matuz/kanatype/releases/) page for Windows (`*-setup.exe`), x86_64 Linux (`.deb`, `.rpm`, AppImage) and Android (`*_arm64.apk`) downloads. For other platforms, build from source.
+Go to the [Releases](https://github.com/Rodrigo-Matuz/kanatype/releases/) page for Windows (`*-setup.exe`) and x86_64 Linux (`.deb`, `.rpm`, AppImage) downloads. For other platforms, build from source.
 
 The Windows installer and the AppImage update themselves from inside the app. `.deb`/`.rpm` and Nix installs show a notice when a new version is out.
 
-- **"Windows protected your PC".** Windows SmartScreen shows this for new apps that aren't signed with a paid certificate. Click **More info** → **Run anyway**. Updates installed from inside the app don't show it again.
-- **Updates**: when a new version is out, the app shows a notice; **Settings** → **Check it out** → **Update**.
+> [!NOTE]
+> **"Windows protected your PC".** Windows SmartScreen shows this for new apps that aren't signed with a paid certificate. Click **More info** → **Run anyway**. Updates installed from inside the app don't show it again.
+
+> [!TIP]
+> **Updates**: when a new version is out, the app shows a notice with **Check it out**, then **Update**. You can also look for one yourself in **Settings** → **Check now**.
 
 ### Android
 
 Download `KanaType_<version>_arm64.apk` from the [latest release](https://github.com/Rodrigo-Matuz/kanatype/releases/latest) on your phone and open it (Android 7.0 or newer, 64-bit ARM, which is almost every phone from recent years). Android asks once to allow your browser to install apps.
 
-- **"App scan recommended" from Google Play Protect.** Android shows this for apps that don't come from Google Play and that Google hasn't seen yet, which includes every new KanaType version for a while after release. It doesn't mean something was found. Tap **Scan app** and Google checks it, or **Install without scanning**.
-- **Updates** happen inside the app: **Settings** → **Check it out** → **Update**. The first time, Android asks you to allow KanaType to install apps; your progress is kept.
+> [!NOTE]
+> **"App scan recommended" from Google Play Protect.** Android shows this for apps that don't come from Google Play and that Google hasn't seen yet, which includes every new KanaType version for a while after release. It doesn't mean something was found. Tap **Scan app** and Google checks it, or **Install without scanning**.
+
+> [!TIP]
+> **Updates** happen inside the app: when the notice appears, choose **Check it out**, then **Update** (or look for one in **Settings** → **Check now**). The first time, Android asks you to allow KanaType to install apps; your progress is kept.
 
 ### NixOS / Home Manager (x86_64 Linux)
+
+<details>
+<summary>Show Nix instructions</summary>
+
+<br>
 
 Add the input to your existing `flake.nix`:
 
@@ -108,10 +172,14 @@ tree, and is re-pinned automatically after each release. To get a newer version,
 run `nix flake update kanatype` and rebuild (the app shows this command when an
 update is out).
 
+</details>
+
 ### Build from Source
 
 <details>
 <summary>Build instructions</summary>
+
+<br>
 
 Requires [Bun](https://bun.sh/), a [Rust toolchain](https://rustup.rs/) and the [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your system.
 
@@ -133,6 +201,8 @@ The built executable and installers are in `src-tauri/target/release/`.
 <details>
 <summary>Start the browser preview</summary>
 
+<br>
+
 You can run the app in your browser for development, without building the desktop app:
 
 ```bash
@@ -149,13 +219,14 @@ bun run check:translations
 bun test
 bun run build
 ```
+
 </details>
 
 ---
 
 ## Permissions & Security
 
-KanaType follows **Tauri 2**'s capability-based permission model and only requests what it needs: window controls and zoom, opening links in your browser, its own database and exporting it, and installing its own updates. The app also runs under a strict content security policy: it loads and runs nothing from outside itself. You can inspect them in [`src-tauri/capabilities/default.json`](src-tauri/capabilities/default.json) (desktop) and [`src-tauri/capabilities/mobile.json`](src-tauri/capabilities/mobile.json) (Android).
+KanaType follows **Tauri 2**'s capability-based permission model and only requests what it needs: window controls and zoom, opening links in your browser, its own database and exporting it, and installing its own updates. You can inspect the permissions in [`src-tauri/capabilities/default.json`](src-tauri/capabilities/default.json) (desktop) and [`src-tauri/capabilities/mobile.json`](src-tauri/capabilities/mobile.json) (Android). The app also runs under a strict content security policy: it loads and runs nothing from outside itself.
 
 Updates are signed, and the app checks the signature (and, on Android, the file's size and SHA-256 hash) before installing. The only network request KanaType makes is the update check to GitHub, which sends no learning data and can be switched off in Settings. Discord status and the AI assistant connection talk only to programs on your own computer, and both are described in the [privacy inventory](docs/PRIVACY_INVENTORY.md). Practice, the dictionary, your texts and cards, and your progress all work offline.
 
@@ -173,9 +244,18 @@ This document includes explanations about small characters, yōon combinations, 
 
 ### JLPT-aligned kanji curriculum
 
-An offline, generated **unofficial** kanji study corpus is available at `src/data/jlpt/curriculum.json`. Its 2,211 entries are grouped as N5 (79), N4 (166), N3 (367), N2 (367), and N1 (1,232). Regenerate it from the pinned bundled sources with `bun scripts/generate-jlpt.ts`. See [data sources, checksums, transformations and attribution](docs/DATA_SOURCES.md) and the [implementation plan](docs/JLPT_PLAN.md).
+An offline, generated **unofficial** kanji study corpus is available at `src/data/jlpt/curriculum.json`. Its 2,211 entries are grouped as:
 
-English mode covers all 2,211 entries. Portuguese mode offers meaning questions for the 1,929 entries with Portuguese KANJIDIC2 glosses (all N5–N2 entries and 950 N1 entries); the other 282 remain browsable in the reference with an untranslated label, not English-only practice questions. Kana questions are the same in both languages. Dictionary-meaning answers and searches ignore accents (so `ideia` matches `idéia`), while romaji spelling remains strict. These sets do **not** teach every character's reading in context. The [JLPT does not publish an official post-2010 kanji list](https://www.jlpt.jp/e/faq/index.html#anchor28); these levels are approximate study groupings, not exam requirements or a measure of readiness.
+| Level | N5 | N4 | N3 | N2 | N1 |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **Kanji** | 79 | 166 | 367 | 367 | 1,232 |
+
+Regenerate it from the pinned bundled sources with `bun scripts/generate-jlpt.ts`. See [data sources, checksums, transformations and attribution](docs/DATA_SOURCES.md) and the [implementation plan](docs/JLPT_PLAN.md).
+
+English mode covers all 2,211 entries. Portuguese mode offers meaning questions for the 1,929 entries with Portuguese KANJIDIC2 glosses (all N5–N2 entries and 950 N1 entries); the other 282 remain browsable in the reference with an untranslated label, not English-only practice questions. Kana questions are the same in both languages. Dictionary-meaning answers and searches ignore accents (so `ideia` matches `idéia`), while romaji spelling remains strict. These sets do **not** teach every character's reading in context.
+
+> [!IMPORTANT]
+> Since its 2010 revision the JLPT [no longer publishes lists of the kanji, vocabulary and grammar it tests](https://www.jlpt.jp/e/faq/index.html) (see "Why is Test Content Specifications no longer available"). These levels are approximate study groupings, not exam requirements or a measure of readiness.
 
 The dictionary data is kept current: a monthly GitHub Actions job runs `bun run update:kanjidic`, which downloads the latest KANJIDIC2, validates it, regenerates the app data and opens a pull request for review.
 
@@ -185,6 +265,8 @@ You don't need to be a programmer to help. Most translation work is editing text
 
 <details>
 <summary><strong>Fix or improve an existing translation</strong></summary>
+
+<br>
 
 All the text you see in the app lives in two files:
 
@@ -216,6 +298,8 @@ Words in curly braces are filled in by the app, so keep them exactly as they are
 
 <details>
 <summary><strong>Add a new language (example: Spanish)</strong></summary>
+
+<br>
 
 Adding a language means adding files, no code. The app finds them on its own. Use your language's code in the file names, e.g. `es` for Spanish, `fr` for French, `de` for German, or `es-MX` for a regional variant. The example uses `es`.
 
@@ -262,27 +346,27 @@ Romaji answers (like `ka` or `shi`) are not translated: they are the same in eve
 
 ---
 
-## TODO
+## Roadmap
 
 - [x] **In-app updates**: desktop (Windows NSIS, Linux AppImage) and Android APK, with update notices for `.deb`, `.rpm` and Nix installs. See the [plan](docs/IN_APP_UPDATER_PLAN.md).
 - [x] **Android** (1.5.0): an APK on GitHub Releases for 64-bit ARM phones (`arm64-v8a`), with in-app updates.
-- [ ] **More platforms on request**: other Android builds (older 32-bit phones, x86 devices), Google Play and iOS are planned only if there is demand. If you would use one of them, or can help build or test it, please [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) so I know there is interest.
 - [x] **Settings page** (1.6.0): language, theme, version and updates, window buttons.
 - [x] **2.0**: your own texts and cards, Results, optional practice history, Discord status and AI assistant connection.
 - [ ] **Drawing practice**: planned for a later 2.x release.
 - [ ] **In-app dataset editor**: modify characters, add custom entries, etc.
+- [ ] **More platforms on request**: other Android builds (older 32-bit phones, x86 devices), Google Play and iOS are planned only if there is demand. If you would use one of them, or can help build or test it, please [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) so I know there is interest.
 
 ---
 
 ## Contributing
 
-Contributions are welcome! Feel free to open issues or submit pull requests for:
+Contributions are welcome! Feel free to [open issues](https://github.com/Rodrigo-Matuz/kanatype/issues) or submit pull requests for:
 
 - New features
 - Contextual, editorially reviewed kanji reading and vocabulary prompts
 - Bug fixes
 - UI/UX improvements
-- Translations
+- Translations (see [Help translate](#help-translate))
 
 ---
 
@@ -290,10 +374,12 @@ Contributions are welcome! Feel free to open issues or submit pull requests for:
 
 KanaType stands on data that other people generously shared:
 
-- **Kanji readings and meanings**: [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) by **Jim Breen** and the [Electronic Dictionary Research and Development Group (EDRDG)](https://www.edrdg.org/), used under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ([licence](https://www.edrdg.org/edrdg/licence.html)).
-- **Portuguese kanji meanings**: contributed to KANJIDIC by **Markus Pristovsek** and **Wladimir Carvalho**. They are why KanaType can teach kanji in Portuguese.
-- **JLPT level lists**: [Tanos JLPT resources](http://www.tanos.co.uk/jlpt/), compiled into a level table by [KanjiAPI](https://github.com/onlyskin/kanjiapi.dev).
-- **Look-alike kanji**: [similar-kanji](https://github.com/siikamiika/similar-kanji) by **siikamiika** (MIT), used for the multiple-choice options.
+| Data | Source |
+| --- | --- |
+| **Kanji readings and meanings** | [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) by **Jim Breen** and the [Electronic Dictionary Research and Development Group (EDRDG)](https://www.edrdg.org/), used under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ([licence](https://www.edrdg.org/edrdg/licence.html)) |
+| **Portuguese kanji meanings** | Contributed to KANJIDIC by **Markus Pristovsek** and **Wladimir Carvalho**. They are why KanaType can teach kanji in Portuguese |
+| **JLPT level lists** | [Tanos JLPT resources](http://www.tanos.co.uk/jlpt/), compiled into a level table by [KanjiAPI](https://github.com/onlyskin/kanjiapi.dev) |
+| **Look-alike kanji** | [similar-kanji](https://github.com/siikamiika/similar-kanji) by **siikamiika** (MIT), used for the multiple-choice options |
 
 Thank you all. Full source, checksum and licence details are in [Data Sources](docs/DATA_SOURCES.md); no upstream party endorses KanaType.
 
@@ -301,9 +387,8 @@ Thank you all. Full source, checksum and licence details are in [Data Sources](d
 
 ## Support the Project
 
-If you find **KanaType** useful and want to support its development, consider [sponsoring me on Ko-fi](https://ko-fi.com/matuz).
+If you find **KanaType** useful and want to support its development, consider [sponsoring me on Ko-fi](https://ko-fi.com/matuz). Any amount is greatly appreciated!
 
-Any amount is greatly appreciated!
 
 ---
 
@@ -311,8 +396,14 @@ Any amount is greatly appreciated!
 
 A simple and effective tool to help you learn Japanese characters, one at a time.
 
+<div align="center">
+
 Made with ❤️ by [Rodrigo Matuz](https://matuz.me)
+
+</div>
 
 ---
 
-**License**: [MIT](LICENSE) for application code. Bundled KANJIDIC2-derived curriculum metadata is adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with separate upstream attribution and Tanos/KanjiAPI level-list credits in [Data Sources](docs/DATA_SOURCES.md). The MIT code licence does not cover that adapted metadata.
+## License
+
+[MIT](LICENSE) for application code. Bundled KANJIDIC2-derived curriculum metadata is adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with separate upstream attribution and Tanos/KanjiAPI level-list credits in [Data Sources](docs/DATA_SOURCES.md). The MIT code licence does not cover that adapted metadata.
