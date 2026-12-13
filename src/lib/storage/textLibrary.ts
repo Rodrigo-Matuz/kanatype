@@ -12,6 +12,7 @@ import {
 	type TextSummary,
 	type UpdateTextResult,
 } from "@/lib/textTyping/library";
+import { queryTerms, textMatches } from "@/lib/textTyping/search";
 import type { SqlDriver, SqlRow } from "./sql";
 
 const SUMMARY_COLUMNS = "id, title, source, bytes, graphemes, created_at, last_practiced_at";
@@ -163,6 +164,15 @@ export function createSqlTextLibrary(
 
 		async remove(id) {
 			return (await driver.execute("DELETE FROM texts WHERE id = ?", [id])).rowsAffected > 0;
+		},
+
+		async search(query) {
+			const terms = queryTerms(query);
+			if (terms.length === 0) return (await this.list()).map((text) => text.id);
+			const rows = await driver.select("SELECT id, title, content FROM texts");
+			return rows
+				.filter((row) => textMatches(String(row.title), String(row.content), terms))
+				.map((row) => String(row.id));
 		},
 
 		async removeAll() {

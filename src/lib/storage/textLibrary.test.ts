@@ -50,6 +50,26 @@ for (const [name, make] of [
 		expect(record?.lastPracticedAt).toBeNull();
 	});
 
+	test(`${name}: search finds texts by title or content, ignoring case and Latin accents`, async () => {
+		const library = await make();
+		const poem = await library.add({
+			content: "A vida é bela",
+			source: "paste",
+			title: "Poema",
+		});
+		const haiku = await library.add({
+			content: "古池や 蛙飛び込む",
+			source: "paste",
+			title: "Haiku",
+		});
+		if (!poem.ok || !haiku.ok) throw new Error("not added");
+		expect(await library.search("VIDA bela")).toEqual([poem.text.id]);
+		expect(await library.search("haiku")).toEqual([haiku.text.id]);
+		expect(await library.search("蛙")).toEqual([haiku.text.id]);
+		expect(await library.search("ebela")).toEqual([]);
+		expect((await library.search("  ")).sort()).toEqual([poem.text.id, haiku.text.id].sort());
+	});
+
 	test(`${name}: a file's name becomes the title, an explicit title wins`, async () => {
 		const library = await make();
 		const a = await library.add({

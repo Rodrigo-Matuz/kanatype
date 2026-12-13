@@ -1,5 +1,6 @@
 import { MAX_FILE_BYTES } from "./decode";
 import { normalizeText } from "./normalize";
+import { queryTerms, textMatches } from "./search";
 import { graphemes } from "./segment";
 
 export type TextSource = "paste" | "file" | "mcp";
@@ -62,6 +63,8 @@ export interface TextLibrary {
 	update(id: string, patch: TextPatch): Promise<UpdateTextResult>;
 	remove(id: string): Promise<boolean>;
 	removeAll(): Promise<number>;
+	/** The ids of the texts whose title or content has every word of the query (see `search.ts`). */
+	search(query: string): Promise<string[]>;
 	/** Notes that the text was practised (only called while practice history is on). */
 	markPracticed(id: string, at: number): Promise<void>;
 	usage(): Promise<LibraryUsage>;
@@ -188,6 +191,12 @@ export function createMemoryLibrary(
 		},
 		async remove(id) {
 			return records.delete(id);
+		},
+		async search(query) {
+			const terms = queryTerms(query);
+			return [...records.values()]
+				.filter((record) => textMatches(record.title, record.content, terms))
+				.map((record) => record.id);
 		},
 		async removeAll() {
 			const count = records.size;

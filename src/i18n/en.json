@@ -943,5 +943,9 @@
 	"settings.mcpConnect.copyPrompt": "Copy message",
 	"settings.mcpConnect.promptText": "Set up KanaType as an MCP server for me, following {path}",
 	"settings.mcpConnect.guideFailed": "KanaType could not write its guide for assistants. Pick your assistant in the list to set it up by hand.",
-	"settings.version.unreachable": "Couldn't check for updates. Check your connection and try again."
+	"settings.version.unreachable": "Couldn't check for updates. Check your connection and try again.",
+	"text.search.label": "Search your texts",
+	"text.search.placeholder": "Search by title or words in the text",
+	"text.search.count": "{count, plural, one {# text found} other {# texts found}} of {total}",
+	"text.search.none": "No text has “{query}”."
 }

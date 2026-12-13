@@ -290,3 +290,37 @@ test("in Portuguese the example texts have Portuguese names", async () => {
 	expect(host.textContent).toContain("Exemplo: misto, com kanji");
 	await done();
 });
+
+test("a search box appears with a longer list and finds texts by title or by words inside them", async () => {
+	const { host, window, done } = await render({ tauri: false });
+	const search = () => host.querySelector<HTMLInputElement>('input[type="search"]');
+	const rows = () => host.querySelectorAll(".text-row").length;
+	for (let n = 1; n <= 5; n++) await addText(host, window, `こんにちは ${n}`, `Poema ${n}`);
+	expect(search()).toBeNull();
+	await addText(host, window, "古池や 蛙飛び込む 水の音", "Haiku");
+	expect(search()).not.toBeNull();
+	expect(rows()).toBe(6);
+	const find = async (value: string) => {
+		const field = search();
+		if (!field) throw new Error("no search box");
+		await act(async () => {
+			setValue(window, field, value);
+			field.dispatchEvent(evt(window, "input"));
+		});
+		await act(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 300));
+		});
+	};
+	await find("poema");
+	expect(rows()).toBe(5);
+	expect(host.textContent).toContain("5 texts found of 6");
+	await find("蛙");
+	expect(rows()).toBe(1);
+	expect(host.textContent).toContain("1 text found of 6");
+	await find("nothing like this");
+	expect(rows()).toBe(0);
+	expect(host.textContent).toContain("No text has “nothing like this”.");
+	await find("");
+	expect(rows()).toBe(6);
+	await done();
+});
