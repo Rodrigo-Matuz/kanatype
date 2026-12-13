@@ -46,6 +46,19 @@ mod discord {
     pub fn discord_update(_payload: Option<serde_json::Value>) {}
 }
 
+/// What the window remembers between launches. On Linux the window reports itself as maximised
+/// from the moment it opens (even a floating one on Wayland), so remembering that would reopen
+/// every window maximised; size and position are kept, "maximised" is not.
+#[cfg(desktop)]
+fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
+    use tauri_plugin_window_state::StateFlags;
+    if cfg!(target_os = "linux") {
+        StateFlags::SIZE | StateFlags::POSITION
+    } else {
+        StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // The local learning database (src/lib/storage). Opened by name from the app's data folder.
@@ -65,11 +78,7 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .plugin(
             tauri_plugin_window_state::Builder::default()
-                .with_state_flags(
-                    tauri_plugin_window_state::StateFlags::SIZE
-                        | tauri_plugin_window_state::StateFlags::POSITION
-                        | tauri_plugin_window_state::StateFlags::MAXIMIZED,
-                )
+                .with_state_flags(window_state_flags())
                 .build(),
         )
         .setup(|app| {
