@@ -1,3 +1,4 @@
+import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -10,10 +11,18 @@ type Props = {
 	notify: (message: string, tone?: "success" | "error") => void;
 	/** Show the short explanation above the button. */
 	hint?: boolean;
+	/** Only the button, so the caller can put it in a row with others. */
+	bare?: boolean;
 };
 
 /** A button that adds the three example texts (hiragana only, katakana only, kanji and kana). */
-export default function ExampleTexts({ library, onChanged, notify, hint = true }: Props) {
+export default function ExampleTexts({
+	library,
+	onChanged,
+	notify,
+	hint = true,
+	bare = false,
+}: Props) {
 	const { t } = useLanguage();
 	const [busy, setBusy] = useState(false);
 	const add = async () => {
@@ -28,14 +37,17 @@ export default function ExampleTexts({ library, onChanged, notify, hint = true }
 			setBusy(false);
 		}
 	};
+	const button = (
+		<Button type="button" variant="default" disabled={busy} onClick={() => void add()}>
+			<Sparkles aria-hidden="true" size={16} />
+			{t("text.examples.button")}
+		</Button>
+	);
+	if (bare) return button;
 	return (
 		<div className="text-examples">
 			{hint && <p className="text-hint">{t("text.examples.hint")}</p>}
-			<div className="text-actions">
-				<Button type="button" variant="default" disabled={busy} onClick={() => void add()}>
-					{t("text.examples.button")}
-				</Button>
-			</div>
+			<div className="text-actions">{button}</div>
 		</div>
 	);
 }

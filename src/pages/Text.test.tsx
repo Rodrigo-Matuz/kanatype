@@ -271,11 +271,13 @@ test("with no texts the page offers three examples; adding them is one click, an
 	expect(host.textContent).toContain("Example: katakana only");
 	expect(host.textContent).toContain("Example: mixed with kanji");
 	expect(host.textContent).toContain("3 of 500 texts");
-	// The offer goes once there are texts; the same button in the add-many window says they are there.
+	// The offer goes once there are texts, and it is not offered again in the add-many window either.
 	expect(host.textContent).not.toContain("Nothing to type yet?");
 	await act(async () => button(host, "Add many at once")?.click());
-	await act(async () => button(host, "Try the example texts")?.click());
 	await settle();
+	expect(button(host, "Try the example texts")).toBeUndefined();
+	expect(host.textContent).not.toContain("Nothing to type yet?");
+	expect(button(host, "Add text files")).toBeDefined();
 	expect(host.textContent).toContain("3 of 500 texts");
 	await done();
 });
@@ -322,5 +324,54 @@ test("a search box appears with a longer list and finds texts by title or by wor
 	expect(host.textContent).toContain("No text has “nothing like this”.");
 	await find("");
 	expect(rows()).toBe(6);
+	await done();
+});
+
+test("Add many at once: the examples and the files button sit in one row with icons, and the examples go once added", async () => {
+	const { host, done } = await render({ tauri: false });
+	await act(async () => button(host, "Add many at once")?.click());
+	await settle();
+	const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+	const row = dialog.querySelector(".text-actions") as HTMLElement;
+	const labels = [...row.querySelectorAll("button")].map((b) => b.textContent?.trim());
+	expect(labels).toEqual(["Try the example texts", "Add text files"]);
+	for (const b of row.querySelectorAll("button")) expect(b.querySelector("svg")).not.toBeNull();
+	await act(async () => button(dialog as HTMLElement, "Try the example texts")?.click());
+	await settle();
+	expect(
+		[...(dialog.querySelectorAll(".text-actions button") ?? [])].map((b) =>
+			b.textContent?.trim(),
+		),
+	).toEqual(["Add text files"]);
+	await done();
+});
+
+test("Ask an AI for a text: a closed toggle, with the way back, a size, and a prompt that carries both", async () => {
+	const copied: string[] = [];
+	const { host, window, done } = await render({ tauri: false });
+	Object.defineProperty(window.navigator, "clipboard", {
+		configurable: true,
+		value: { writeText: async (value: string) => copied.push(value) },
+	});
+	const toggle = host.querySelector<HTMLDetailsElement>("details.ask-ai");
+	expect(toggle?.querySelector("summary")?.textContent).toBe("Ask an AI for a text");
+	expect(toggle?.open).toBe(false);
+	expect(toggle?.querySelector("summary svg.disclosure-chevron")).not.toBeNull();
+	const steps = toggle?.querySelector(".disclosure-steps")?.textContent ?? "";
+	expect(steps).toContain("press Add text");
+	expect(steps).toContain(".txt file");
+	const area = toggle?.querySelector("textarea") as HTMLTextAreaElement;
+	expect(area.placeholder).toContain("poems, articles, anime");
+	await type(window, area, "A short story about a cat at a station");
+	await act(async () => button(host, "Long")?.click());
+	expect(toggle?.textContent).toContain("About 800 Japanese characters.");
+	await act(async () => button(host, "Copy the prompt")?.click());
+	await settle();
+	expect(copied).toHaveLength(1);
+	expect(copied[0].startsWith("A short story about a cat at a station\n\n")).toBe(true);
+	expect(copied[0]).toContain("about 800 Japanese characters");
+	expect(copied[0]).toContain("No romaji");
+	expect(copied[0]).toContain("Reply with only the text");
+	expect(host.textContent).toContain("Prompt copied.");
 	await done();
 });

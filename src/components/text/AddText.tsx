@@ -1,10 +1,12 @@
-import { ListPlus } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { FileText, ListPlus, Plus } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Dialog from "@/components/Dialog";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { ENCODINGS, type Encoding } from "@/lib/textTyping/decode";
+import { hasExampleTexts } from "@/lib/textTyping/examples";
 import type { TextLibrary } from "@/lib/textTyping/library";
+import AskAiText from "./AskAiText";
 import ExampleTexts from "./ExampleTexts";
 import { type ImportItem, importFiles, reimport } from "./importFiles";
 
@@ -32,6 +34,15 @@ export default function AddText({ library, onChanged, notify }: Props) {
 	const [skipped, setSkipped] = useState(0);
 	const fileInput = useRef<HTMLInputElement>(null);
 	const [many, setMany] = useState(false);
+	// Whether the three example texts are already in the library; asked when the window opens.
+	const [haveExamples, setHaveExamples] = useState<boolean | null>(null);
+	const refreshExamples = useCallback(
+		() => hasExampleTexts(library).then(setHaveExamples),
+		[library],
+	);
+	useEffect(() => {
+		if (many) void refreshExamples().catch(() => setHaveExamples(false));
+	}, [many, refreshExamples]);
 
 	const add = async () => {
 		if (busy) return;
@@ -122,6 +133,7 @@ export default function AddText({ library, onChanged, notify }: Props) {
 						disabled={busy || content.trim() === ""}
 						onClick={() => void add()}
 					>
+						<Plus aria-hidden="true" size={18} />
 						{t("text.add.button")}
 					</Button>
 					<Button type="button" variant="outline" onClick={() => setMany(true)}>
@@ -131,17 +143,33 @@ export default function AddText({ library, onChanged, notify }: Props) {
 				</div>
 			</div>
 
+			<AskAiText notify={notify} />
+
 			{many && (
 				<Dialog title={t("text.add.many")} onClose={() => setMany(false)}>
 					<div className="add-many-body">
-						<ExampleTexts library={library} onChanged={onChanged} notify={notify} />
+						{haveExamples === false && (
+							<p className="text-hint">{t("text.examples.hint")}</p>
+						)}
 						<div className="text-actions">
+							{haveExamples === false && (
+								<ExampleTexts
+									bare
+									library={library}
+									onChanged={() => {
+										onChanged();
+										void refreshExamples().catch(() => undefined);
+									}}
+									notify={notify}
+								/>
+							)}
 							<Button
 								type="button"
 								variant="outline"
 								disabled={busy}
 								onClick={() => fileInput.current?.click()}
 							>
+								<FileText aria-hidden="true" size={18} />
 								{t("text.add.import")}
 							</Button>
 							<input

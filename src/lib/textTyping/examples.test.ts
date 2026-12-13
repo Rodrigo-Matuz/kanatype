@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { addExampleTexts, EXAMPLE_TEXTS } from "./examples";
+import { addExampleTexts, EXAMPLE_TEXTS, hasExampleTexts } from "./examples";
 import { createMemoryLibrary } from "./library";
 import { buildPassages } from "./passages";
 
@@ -42,4 +42,20 @@ test("adding the examples gives each its own title, and a second time adds nothi
 		duplicates: 3,
 		failed: 0,
 	});
+});
+
+test("the examples count as added when all three are there, under any title", async () => {
+	const library = createMemoryLibrary();
+	expect(await hasExampleTexts(library)).toBe(false);
+	await library.add({ content: byId("hiragana"), source: "paste", title: "My own name" });
+	await library.add({ content: byId("katakana"), source: "paste" });
+	expect(await hasExampleTexts(library)).toBe(false);
+	await library.add({ content: byId("mixed"), source: "paste", title: "Ejemplo" });
+	expect(await hasExampleTexts(library)).toBe(true);
+});
+
+test("a library with other texts only does not count", async () => {
+	const library = createMemoryLibrary();
+	await library.add({ content: "こんにちは、せかい。", source: "paste" });
+	expect(await hasExampleTexts(library)).toBe(false);
 });

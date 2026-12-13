@@ -68,3 +68,16 @@ export async function addExampleTexts(
 	}
 	return result;
 }
+
+/**
+ * Whether all three example texts are already in the library, whatever title they were saved
+ * under (and in whatever language the app was then): each is looked for by its first line.
+ */
+export async function hasExampleTexts(library: TextLibrary): Promise<boolean> {
+	for (const text of EXAMPLE_TEXTS) {
+		const firstLine = text.content.split("\n")[0];
+		const found = await library.search(firstLine);
+		if (found.length === 0) return false;
+	}
+	return true;
+}
