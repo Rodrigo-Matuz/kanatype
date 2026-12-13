@@ -83,8 +83,8 @@ Detailed steps are in [Installation](#installation).
 ### Reference and your own content
 
 - **Character reference**: All 2,211 kanji plus the kana, searchable by character, reading, meaning or N-level. Tap a tile to copy its character, or, with a switch in Settings, its level, readings and meanings too
-- **Type your own text**: Paste a text or import `.txt` files (UTF-8, UTF-16, Shift_JIS and EUC-JP are recognised) and type it back one passage at a time, with any Japanese input method. You get characters per minute, accuracy at first try and the characters you miss most. Three example texts (hiragana only, katakana only, and kanji with kana) are there to try
-- **Your own cards**: Make cards with a question and an answer, keep them in folders, import them from a file or a pasted list, and revise them by typing the answer or saying whether you remember it. How you answer decides when a card comes back; there is no easy or hard button. 65 example cards come in English or Portuguese
+- **Type your own text**: Paste a text or import `.txt` files (UTF-8, UTF-16, Shift_JIS and EUC-JP are recognised) and type it back one passage at a time, with any Japanese input method. You get characters per minute, accuracy at first try and the characters you miss most. A search box finds a text by title or by words inside it. Three example texts (hiragana only, katakana only, and kanji with kana) are there to try
+- **Your own cards**: Make cards with a question and an answer, keep them in folders, import them from a file or a pasted list, and revise them by typing the answer or saying whether you remember it. How you answer decides when a card comes back; there is no easy or hard button. You can also describe the cards you want, copy a ready prompt, paste it into any AI assistant and paste its answer back. 65 example cards come in English or Portuguese
 
 ### Progress and privacy
 
@@ -99,7 +99,7 @@ Detailed steps are in [Installation](#installation).
 ### Everyday comfort
 
 - **English / Brazilian Portuguese**: In Portuguese, kanji meaning questions take Portuguese answers, small kana are named in Portuguese (`ya pequeno`) and counts read correctly (`1 cartão`, `3 cartões`). Meaning answers and searches ignore accents (`ideia` matches `idéia`)
-- **Settings**: Language, theme (light, dark or system), start page, update checks, privacy and your data, links to the project, and on desktop the window buttons, zoom, keyboard hints and the Discord and AI assistant switches, each with a short explanation
+- **Settings**: Language, theme (light, dark or system), start page, update checks, privacy and your data, a way to write to the developer (an email you read before it is sent), links to the project, and on desktop the window buttons, zoom, keyboard hints and the Discord and AI assistant switches, each with a short explanation
 - **In-app updates**: The Windows installer, the AppImage and the Android app update themselves; other installs get a notice
 - **Desktop**: A two-column layout on wide windows (prompt on the left, answering on the right), five zoom levels (Ctrl and + / −, Ctrl+0 to reset), hold **Tab** to peek at the hint without leaving the field, **Shift+Enter** to skip, and rotating tips in the footer
 - **Phone**: Large tap targets, a one-row header, and the keyboard opens only when you tap the answer field, then stays open between questions

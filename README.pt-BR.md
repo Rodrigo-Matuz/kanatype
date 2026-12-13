@@ -83,8 +83,8 @@ Os passos detalhados estão em [Instalação](#instalação).
 ### Referência e seu próprio conteúdo
 
 - **Referência de caracteres**: Todos os 2.211 kanji mais os kana, com busca por caractere, leitura, significado ou nível N. Toque em um bloco para copiar o caractere ou, com uma opção nas Configurações, também o nível, as leituras e os significados
-- **Digite seu próprio texto**: Cole um texto ou importe arquivos `.txt` (UTF-8, UTF-16, Shift_JIS e EUC-JP são reconhecidos) e digite-o de volta uma passagem por vez, com qualquer método de entrada de japonês. Você vê caracteres por minuto, acertos de primeira e os caracteres que mais erra. Há três textos de exemplo para experimentar (só hiragana, só katakana e kanji com kana)
-- **Seus próprios cartões**: Crie cartões com uma pergunta e uma resposta, organize-os em pastas, importe-os de um arquivo ou de uma lista colada e revise digitando a resposta ou dizendo se você lembra. A forma como você responde decide quando o cartão volta; não há botão de fácil ou difícil. Os 65 cartões de exemplo vêm em inglês ou português
+- **Digite seu próprio texto**: Cole um texto ou importe arquivos `.txt` (UTF-8, UTF-16, Shift_JIS e EUC-JP são reconhecidos) e digite-o de volta uma passagem por vez, com qualquer método de entrada de japonês. Você vê caracteres por minuto, acertos de primeira e os caracteres que mais erra. Uma caixa de busca acha um texto pelo título ou por palavras dentro dele. Há três textos de exemplo para experimentar (só hiragana, só katakana e kanji com kana)
+- **Seus próprios cartões**: Crie cartões com uma pergunta e uma resposta, organize-os em pastas, importe-os de um arquivo ou de uma lista colada e revise digitando a resposta ou dizendo se você lembra. A forma como você responde decide quando o cartão volta; não há botão de fácil ou difícil. Você também pode descrever os cartões que quer, copiar um pedido pronto, colar em qualquer assistente de IA e colar a resposta dele de volta. Os 65 cartões de exemplo vêm em inglês ou português
 
 ### Progresso e privacidade
 
@@ -99,7 +99,7 @@ Os passos detalhados estão em [Instalação](#instalação).
 ### Conforto no dia a dia
 
 - **Inglês / português do Brasil**: Em português, as perguntas de significado de kanji aceitam respostas em português, os kana pequenos têm nome em português (`ya pequeno`) e as contagens ficam corretas (`1 cartão`, `3 cartões`). Respostas de significado e buscas ignoram acentos (`ideia` aceita `idéia`)
-- **Configurações**: Idioma, tema (claro, escuro ou do sistema), página inicial, verificação de atualizações, privacidade e seus dados, links do projeto e, no computador, botões da janela, zoom, dicas de teclado e as opções do Discord e dos assistentes de IA, cada uma com uma explicação curta
+- **Configurações**: Idioma, tema (claro, escuro ou do sistema), página inicial, verificação de atualizações, privacidade e seus dados, um jeito de escrever para o desenvolvedor (um e-mail que você lê antes de ser enviado), links do projeto e, no computador, botões da janela, zoom, dicas de teclado e as opções do Discord e dos assistentes de IA, cada uma com uma explicação curta
 - **Atualizações no app**: O instalador do Windows, o AppImage e o app Android se atualizam sozinhos; as outras instalações recebem um aviso
 - **Computador**: Layout em duas colunas em janelas largas (o enunciado à esquerda, a resposta à direita), cinco níveis de zoom (Ctrl e + / −, Ctrl+0 para voltar), segure **Tab** para espiar a dica sem sair do campo, **Shift+Enter** para pular e dicas rotativas no rodapé
 - **Celular**: Alvos de toque grandes, cabeçalho em uma linha, e o teclado só abre quando você toca no campo de resposta e depois continua aberto entre as perguntas
