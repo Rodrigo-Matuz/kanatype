@@ -58,7 +58,11 @@ Built with **Tauri 2**. Practice, your texts and cards, and your progress work o
 | **NixOS** | [Flake / Home Manager](#nixos--home-manager-x86_64-linux) | Notice when a new version is out |
 | **Android** (7.0 or newer, 64-bit ARM) | `*_arm64.apk` | Inside the app |
 
-[**Download the latest release**](https://github.com/Rodrigo-Matuz/kanatype/releases/latest)
+<p align="center">
+  <a href="https://github.com/Rodrigo-Matuz/kanatype/releases/latest">
+    <img src="https://img.shields.io/badge/Download-Latest%20Release-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="Download the latest release">
+  </a>
+</p>
 
 Detailed steps are in [Installation](#installation).
 
@@ -387,7 +391,13 @@ Thank you all. Full source, checksum and licence details are in [Data Sources](d
 
 ## Support the Project
 
-If you find **KanaType** useful and want to support its development, consider [sponsoring me on Ko-fi](https://ko-fi.com/matuz). Any amount is greatly appreciated!
+If you find **KanaType** useful and want to support its development, consider sponsoring me on Ko-fi. Any amount is greatly appreciated!
+
+<p align="center">
+  <a href="https://ko-fi.com/matuz">
+    <img src="https://img.shields.io/badge/Support%20me%20on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support me on Ko-fi">
+  </a>
+</p>
 
 
 ---
