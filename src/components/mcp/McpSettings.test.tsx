@@ -77,6 +77,14 @@ const row = (host: HTMLElement, title: string) =>
 	) as HTMLElement;
 const sw = (host: HTMLElement, title: string) =>
 	row(host, title)?.querySelector("[role=switch]") as HTMLElement;
+const pick = (host: HTMLElement, value: string) =>
+	act(async () => {
+		const select = host.querySelector(".mcp-client select") as HTMLSelectElement;
+		select.value = value;
+		select.dispatchEvent(new globalThis.window.Event("change", { bubbles: true }));
+	});
+const codeBlocks = (host: HTMLElement) =>
+	[...host.querySelectorAll(".mcp-code")].map((el) => el.textContent ?? "");
 const titles = (host: HTMLElement) =>
 	[...host.querySelectorAll(".setting h3")].map((h) => h.textContent);
 
@@ -106,7 +114,8 @@ test("switching on shows Always allow (off), how to connect and the log, and sto
 			command: "C:\\KanaType\\kanatype.exe",
 			args: ["--mcp"],
 		});
-		expect(code[1]).toBe('claude mcp add kanatype -- "C:\\KanaType\\kanatype.exe" --mcp');
+		// Only the first assistant's instructions are shown, not every one at once.
+		expect(code).toHaveLength(1);
 		expect(host.textContent).toContain("No requests yet.");
 		// Every row keeps a title and a description wired by aria, like the rest of Settings.
 		for (const r of host.querySelectorAll(".setting")) {
@@ -138,19 +147,52 @@ test("Always allow is its own choice, and switching the whole thing off withdraw
 	});
 });
 
+test("an assistant is picked from a list, and each one gets its own instructions", async () => {
+	await withSettings("C:\\KanaType\\kanatype.exe", async (host) => {
+		await click(sw(host, "Let AI assistants connect"));
+		const select = host.querySelector(".mcp-client select") as HTMLSelectElement;
+		expect([...select.options].map((o) => o.textContent)).toEqual([
+			"Claude Desktop",
+			"Claude Code",
+			"Cursor",
+			"VS Code (GitHub Copilot)",
+			"Codex CLI",
+			"Gemini CLI",
+			"Another assistant",
+		]);
+		expect(host.querySelector(".mcp-client label")?.textContent).toBe("Assistant");
+		expect(select.value).toBe("claude-desktop");
+		expect(host.textContent).toContain("Settings, Developer, Edit Config");
+		await pick(host, "claude-code");
+		expect(codeBlocks(host)).toEqual([
+			'claude mcp add --scope user kanatype -- "C:\\KanaType\\kanatype.exe" --mcp',
+		]);
+		expect(host.textContent).toContain("Run this once in a terminal");
+		await pick(host, "vscode");
+		expect(Object.keys(JSON.parse(codeBlocks(host)[0]))).toEqual(["servers"]);
+		await pick(host, "codex");
+		expect(codeBlocks(host)).toEqual([
+			'codex mcp add kanatype -- "C:\\KanaType\\kanatype.exe" --mcp',
+			'[mcp_servers.kanatype]\ncommand = "C:\\\\KanaType\\\\kanatype.exe"\nargs = ["--mcp"]',
+		]);
+		await pick(host, "other");
+		expect(codeBlocks(host).slice(0, 2)).toEqual(["C:\\KanaType\\kanatype.exe", "--mcp"]);
+		expect(host.textContent).toContain("Command to run");
+	});
+});
+
 test("the buttons copy exactly what is shown", async () => {
 	await withSettings("/usr/bin/kanatype", async (host, _window, notes, copied) => {
 		await click(sw(host, "Let AI assistants connect"));
+		await pick(host, "codex");
 		const buttons = [...host.querySelectorAll(".mcp-snippet button")];
 		expect(buttons.map((b) => b.textContent ?? "")).toEqual([
-			"Copy configuration",
 			"Copy command",
+			"Copy configuration",
 		]);
 		await click(buttons[0]);
 		await click(buttons[1]);
-		expect(copied).toEqual(
-			[...host.querySelectorAll(".mcp-code")].map((el) => el.textContent ?? ""),
-		);
+		expect(copied).toEqual(codeBlocks(host));
 		expect(notes).toEqual(["Copied", "Copied"]);
 	});
 });

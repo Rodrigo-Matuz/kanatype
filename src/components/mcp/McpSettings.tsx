@@ -6,7 +6,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import type { TranslationKey } from "@/i18n/translation";
 import { copyText } from "@/lib/clipboard";
 import { mcpProgramPath } from "@/lib/mcp/client";
-import { claudeCodeCommand, configSnippet } from "@/lib/mcp/connect";
+import { CLIENTS, type Client, type SetupPart, setupFor } from "@/lib/mcp/connect";
 import { clearLog, type LogEntry, useMcpLog } from "@/lib/mcp/log";
 import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/preferences";
 
@@ -16,27 +16,26 @@ type Props = {
 	loadProgram?: () => Promise<string | null>;
 };
 
-function Snippet({
-	label,
-	text,
-	copyLabel,
-	notify,
-}: {
-	label: string;
-	text: string;
-	copyLabel: string;
-	notify: Props["notify"];
-}) {
+const PART_LABELS: Record<SetupPart["kind"], { label: TranslationKey; copy: TranslationKey }> = {
+	json: { label: "settings.mcpConnect.config", copy: "settings.mcpConnect.copyConfig" },
+	toml: { label: "settings.mcpConnect.toml", copy: "settings.mcpConnect.copyConfig" },
+	command: { label: "settings.mcpConnect.command", copy: "settings.mcpConnect.copyCommand" },
+	program: { label: "settings.mcpConnect.program", copy: "settings.mcpConnect.copy" },
+	arguments: { label: "settings.mcpConnect.arguments", copy: "settings.mcpConnect.copy" },
+};
+
+function Snippet({ part, notify }: { part: SetupPart; notify: Props["notify"] }) {
 	const { t } = useLanguage();
+	const labels = PART_LABELS[part.kind];
 	return (
 		<div className="mcp-snippet">
-			<p className="mcp-label">{label}</p>
-			<pre className="mcp-code">{text}</pre>
+			<p className="mcp-label">{t(labels.label)}</p>
+			<pre className="mcp-code">{part.text}</pre>
 			<Button
 				type="button"
 				variant="outline"
 				onClick={() =>
-					void copyText(text).then((ok) =>
+					void copyText(part.text).then((ok) =>
 						notify(
 							t(ok ? "settings.mcpConnect.copied" : "settings.mcpConnect.copyFailed"),
 							ok ? "success" : "error",
@@ -45,7 +44,7 @@ function Snippet({
 				}
 			>
 				<Clipboard aria-hidden="true" size={16} />
-				{copyLabel}
+				{t(labels.copy)}
 			</Button>
 		</div>
 	);
@@ -102,6 +101,7 @@ export default function McpSettings({ notify, loadProgram = mcpProgramPath }: Pr
 	const [always, setAlways] = usePreference(mcpAlwaysAllow);
 	const log = useMcpLog();
 	const [program, setProgram] = useState<string | null | undefined>(undefined);
+	const [client, setClient] = useState<Client>(CLIENTS[0]);
 	const id = useId();
 	const ids = (name: string) => ({
 		titleId: `${id}-${name}`,
@@ -166,18 +166,37 @@ export default function McpSettings({ notify, loadProgram = mcpProgramPath }: Pr
 								<p>{t("settings.mcpConnect.unknown")}</p>
 							) : (
 								<>
-									<Snippet
-										label={t("settings.mcpConnect.config")}
-										text={configSnippet(program)}
-										copyLabel={t("settings.mcpConnect.copyConfig")}
-										notify={notify}
-									/>
-									<Snippet
-										label={t("settings.mcpConnect.command")}
-										text={claudeCodeCommand(program)}
-										copyLabel={t("settings.mcpConnect.copyCommand")}
-										notify={notify}
-									/>
+									<div className="mcp-client">
+										<label className="mcp-label" htmlFor={`${id}-client`}>
+											{t("settings.mcpConnect.client")}
+										</label>
+										<select
+											id={`${id}-client`}
+											className="setting-select"
+											value={client}
+											onChange={(event) =>
+												setClient(event.target.value as Client)
+											}
+										>
+											{CLIENTS.map((name) => (
+												<option key={name} value={name}>
+													{t(
+														`settings.mcpConnect.client.${name}` as TranslationKey,
+													)}
+												</option>
+											))}
+										</select>
+									</div>
+									<p>
+										{t(`settings.mcpConnect.where.${client}` as TranslationKey)}
+									</p>
+									{setupFor(client, program).map((part) => (
+										<Snippet
+											key={`${client}-${part.kind}`}
+											part={part}
+											notify={notify}
+										/>
+									))}
 								</>
 							)}
 						</>
