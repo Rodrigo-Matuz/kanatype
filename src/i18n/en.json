@@ -991,5 +991,16 @@
 	"plus.feature.language.text": "Tell us which language you would like KanaType in, and whether you would pay for Plus in it.",
 	"plus.interest.language.label": "Which language?",
 	"plus.interest.language.pay": "I would pay for Plus in my language",
-	"plus.mail.languagePay": "I would pay for Plus in it"
+	"plus.mail.languagePay": "I would pay for Plus in it",
+	"cards.ai.title": "Ask an AI to make your cards",
+	"cards.ai.hint": "Say what you want, copy the prompt and paste it into any AI assistant. Then paste its answer in the box below. KanaType sends nothing.",
+	"cards.ai.label": "What cards do you want?",
+	"cards.ai.placeholder": "Your instructions here. You can add links, or ask for content from references such as poems, articles, anime...",
+	"cards.ai.copy": "Copy the prompt",
+	"cards.ai.copied": "Prompt copied. Paste it into your AI, then paste its answer below.",
+	"cards.ai.failed": "Could not copy.",
+	"cards.ai.prompt.empty": "(Describe the cards you want here.)",
+	"cards.ai.prompt.intro": "Make flashcards for the app KanaType from my request above. Write them as plain text in this format:",
+	"cards.ai.prompt.example": "Example:",
+	"cards.ai.prompt.output": "Reply with only the cards, as plain text in one code block I can copy: no numbering, no explanations, no extra lines. Write each answer in the language of my request, and keep within the limits above."
 }

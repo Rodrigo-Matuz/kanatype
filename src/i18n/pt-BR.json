@@ -991,5 +991,16 @@
 	"plus.feature.language.text": "Diga em qual idioma você quer o KanaType e se pagaria pelo Plus nele.",
 	"plus.interest.language.label": "Qual idioma?",
 	"plus.interest.language.pay": "Eu pagaria pelo Plus no meu idioma",
-	"plus.mail.languagePay": "Eu pagaria pelo Plus nele"
+	"plus.mail.languagePay": "Eu pagaria pelo Plus nele",
+	"cards.ai.title": "Peça a uma IA para criar seus cartões",
+	"cards.ai.hint": "Diga o que você quer, copie o pedido e cole em qualquer assistente de IA. Depois cole a resposta dele na caixa abaixo. O KanaType não envia nada.",
+	"cards.ai.label": "Quais cartões você quer?",
+	"cards.ai.placeholder": "Suas instruções aqui. Você pode colocar links ou pedir conteúdo de referências como poemas, artigos, animes...",
+	"cards.ai.copy": "Copiar o pedido",
+	"cards.ai.copied": "Pedido copiado. Cole na sua IA e depois cole a resposta abaixo.",
+	"cards.ai.failed": "Não foi possível copiar.",
+	"cards.ai.prompt.empty": "(Descreva aqui os cartões que você quer.)",
+	"cards.ai.prompt.intro": "Crie cartões de estudo para o app KanaType a partir do meu pedido acima. Escreva em texto simples, neste formato:",
+	"cards.ai.prompt.example": "Exemplo:",
+	"cards.ai.prompt.output": "Responda só com os cartões, em texto simples dentro de um único bloco de código que eu possa copiar: sem numeração, sem explicações, sem linhas extras. Escreva cada resposta no idioma do meu pedido e respeite os limites acima."
 }

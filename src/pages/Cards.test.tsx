@@ -597,7 +597,7 @@ test("Edition: many at once, from the examples or a pasted list, with the lines 
 		expect(text(host)).toContain("You already have the example cards.");
 		expect(host.querySelector(".deck-pick")?.textContent).toBe("All my cards65");
 
-		const area = host.querySelector("textarea") as HTMLTextAreaElement;
+		const area = host.querySelector("textarea.text-paste") as HTMLTextAreaElement;
 		await type(win, area, "#deck: Food\nすし::sushi\n::broken\nごはん::rice|meal");
 		await click(button(host, "Add pasted cards"));
 		expect(host.querySelector(".import-outcome")?.textContent).toBe("2 added, 0 already there");
@@ -847,4 +847,36 @@ test("in Portuguese the examples come in Portuguese, in their own folders", asyn
 		"/cards",
 		"pt-BR",
 	);
+});
+
+test("Edition: Ask an AI copies a prompt with the request first and the file format after it", async () => {
+	const copied: string[] = [];
+	await withCards(async (host, win) => {
+		Object.defineProperty(win.navigator, "clipboard", {
+			configurable: true,
+			value: { writeText: async (value: string) => copied.push(value) },
+		});
+		await mode(host, "Edition");
+		await click(button(host, "Add many at once"));
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		expect(text(dialog)).toContain("Ask an AI to make your cards");
+		const ask = dialog.querySelector(".ask-ai textarea") as HTMLTextAreaElement;
+		expect(ask.placeholder).toContain("poems, articles, anime");
+		await type(win, ask, "Twenty words from the first chapter of Ghibli's Spirited Away");
+		await click(button(dialog, "Copy the prompt"));
+		expect(copied).toHaveLength(1);
+		const prompt = copied[0];
+		expect(prompt.startsWith("Twenty words from the first chapter")).toBe(true);
+		for (const rule of [
+			"One card per line: the question, then ::, then the answer.",
+			"Several accepted answers are separated by a bar",
+			"A line #deck: Japanese::Food",
+			"Up to 5,000 cards",
+		]) {
+			expect(prompt).toContain(rule);
+		}
+		expect(prompt).toContain("```\n#deck: Japanese::Food");
+		expect(prompt).toContain("Reply with only the cards");
+		expect(text(host)).toContain("Prompt copied.");
+	});
 });

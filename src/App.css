@@ -565,6 +565,9 @@
 .contact-field { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
 .setting-ask { align-self: flex-start; text-align: left; }
 @media (pointer: coarse), (max-width: 760px) { .setting-ask { display: inline-flex; align-items: center; min-height: 44px; } }
+/* Ask an AI sits above the file and paste boxes, set apart by a rule. */
+.ask-ai { padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+.ask-ai h3 { margin: 0; font-size: 16px; font-weight: 700; }
 .text-search { display: flex; flex-direction: column; gap: 8px; }
 .text-search .text-input { max-width: 420px; }
 .text-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

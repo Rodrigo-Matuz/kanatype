@@ -3,18 +3,11 @@ import Dialog from "@/components/Dialog";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { exampleCards } from "@/lib/cards/examples";
+import { FORMAT_EXAMPLE, FORMAT_RULE_KEYS } from "@/lib/cards/formatHelp";
 import { type CardImportItem, importCardFiles, importCardText } from "@/lib/cards/importFile";
 import type { CardLibrary } from "@/lib/cards/library";
 import type { IssueCode } from "@/lib/cards/parse";
-
-const FORMAT_EXAMPLE = `#deck: Japanese::Food
-#tags: n5 food
-すし::sushi
-ごはん::rice|meal
-たべもの
-
-#deck: Japanese::Animals
-犬::dog|hound`;
+import AskAi from "./AskAi";
 
 const JSON_EXAMPLE = `{
   "deck": "Japanese::Food",
@@ -84,6 +77,8 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 						</Button>
 					</div>
 				</div>
+
+				<AskAi notify={notify} />
 
 				<div className="text-form">
 					<div className="text-actions">
@@ -163,14 +158,9 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 					<summary>{t("cards.import.formatTitle")}</summary>
 					<div className="card-format-body">
 						<ul>
-							<li>{t("cards.import.format.line")}</li>
-							<li>{t("cards.import.format.answers")}</li>
-							<li>{t("cards.import.format.bar")}</li>
-							<li>{t("cards.import.format.front")}</li>
-							<li>{t("cards.import.format.deck")}</li>
-							<li>{t("cards.import.format.tags")}</li>
-							<li>{t("cards.import.format.comment")}</li>
-							<li>{t("cards.import.format.limits")}</li>
+							{FORMAT_RULE_KEYS.map((key) => (
+								<li key={key}>{t(key)}</li>
+							))}
 						</ul>
 						<p className="text-label">{t("cards.import.format.exampleText")}</p>
 						<pre className="card-format-code" lang="ja">
