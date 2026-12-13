@@ -593,8 +593,9 @@ test("Edition: many at once, from the examples or a pasted list, with the lines 
 			"Katakana words20",
 			"No answer5",
 		]);
-		await click(button(host, "Try the example cards"));
-		expect(text(host)).toContain("You already have the example cards.");
+		// Once the examples are in, the offer goes away instead of staying to say "already added".
+		expect(button(host, "Try the example cards")).toBeUndefined();
+		expect(text(host)).not.toContain("Example cards: words in hiragana");
 		expect(host.querySelector(".deck-pick")?.textContent).toBe("All my cards65");
 
 		const area = host.querySelector("textarea.text-paste") as HTMLTextAreaElement;
@@ -878,5 +879,29 @@ test("Edition: Ask an AI copies a prompt with the request first and the file for
 		expect(prompt).toContain("```\n#deck: Japanese::Food");
 		expect(prompt).toContain("Reply with only the cards");
 		expect(text(host)).toContain("Prompt copied.");
+	});
+});
+
+test("Edition: the two help sections are closed toggles with a triangle, and the AI one says how to bring the answer back", async () => {
+	await withCards(async (host) => {
+		await mode(host, "Edition");
+		await click(button(host, "Add many at once"));
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		const toggles = [...dialog.querySelectorAll<HTMLDetailsElement>("details.disclosure")];
+		expect(toggles.map((d) => d.querySelector("summary")?.textContent)).toEqual([
+			"Ask an AI to make your cards",
+			"Show me the file format",
+		]);
+		for (const toggle of toggles) {
+			expect(toggle.open).toBe(false);
+			expect(toggle.querySelector("summary svg.disclosure-chevron")).not.toBeNull();
+		}
+		const steps = toggles[0].querySelector(".disclosure-steps")?.textContent ?? "";
+		expect(steps).toContain("paste them in the list box");
+		expect(steps).toContain(".txt file");
+		// The buttons carry an icon.
+		for (const label of ["Add cards from a file", "Add pasted cards", "Copy the prompt"]) {
+			expect(button(dialog, label)?.querySelector("svg")).not.toBeNull();
+		}
 	});
 });

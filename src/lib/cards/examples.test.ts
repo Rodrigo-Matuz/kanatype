@@ -1,5 +1,11 @@
 import { expect, test } from "bun:test";
-import { EXAMPLE_CARDS, EXAMPLE_CARDS_PT, EXAMPLE_DECK_NAMES, exampleCards } from "./examples";
+import {
+	EXAMPLE_CARDS,
+	EXAMPLE_CARDS_PT,
+	EXAMPLE_DECK_NAMES,
+	exampleCards,
+	hasExampleCards,
+} from "./examples";
 import { importCardFiles, importCardText } from "./importFile";
 import { createMemoryCardLibrary } from "./library";
 import { parseCardText } from "./parse";
@@ -194,4 +200,18 @@ test("adding the Portuguese examples twice adds them once, and the two sets live
 	expect((await importCardText(library, "examples", EXAMPLE_CARDS)).added).toBe(
 		parsed.cards.length,
 	);
+});
+
+test("the examples count as added only when every one of their folders is there, in that language", async () => {
+	const library = createMemoryCardLibrary();
+	expect(hasExampleCards(await library.decks(), "en")).toBe(false);
+	await importCardText(library, "examples", exampleCards("en").text);
+	const decks = await library.decks();
+	expect(hasExampleCards(decks, "en")).toBe(true);
+	// The Portuguese examples are a different set, so they are still on offer.
+	expect(hasExampleCards(decks, "pt-BR")).toBe(false);
+	// A folder of the learner's own with the same root name does not count as the examples.
+	const own = createMemoryCardLibrary();
+	await importCardText(own, "mine", "#deck: Examples::Mine\nneko::cat");
+	expect(hasExampleCards(await own.decks(), "en")).toBe(false);
 });

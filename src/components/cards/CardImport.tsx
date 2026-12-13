@@ -1,8 +1,10 @@
-import { useId, useRef, useState } from "react";
+import { ClipboardPaste, FileText, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Dialog from "@/components/Dialog";
 import { Button } from "@/components/ui/button";
+import { Disclosure } from "@/components/ui/disclosure";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { exampleCards } from "@/lib/cards/examples";
+import { exampleCards, hasExampleCards } from "@/lib/cards/examples";
 import { FORMAT_EXAMPLE, FORMAT_RULE_KEYS } from "@/lib/cards/formatHelp";
 import { type CardImportItem, importCardFiles, importCardText } from "@/lib/cards/importFile";
 import type { CardLibrary } from "@/lib/cards/library";
@@ -37,6 +39,15 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 	const [busy, setBusy] = useState(false);
 	const [items, setItems] = useState<CardImportItem[]>([]);
 	const [unread, setUnread] = useState(0);
+	// Whether this language's example cards are already in the library (unknown until asked).
+	const [haveExamples, setHaveExamples] = useState<boolean | null>(null);
+	const refreshExamples = useCallback(
+		() => library.decks().then((decks) => setHaveExamples(hasExampleCards(decks, language))),
+		[library, language],
+	);
+	useEffect(() => {
+		void refreshExamples().catch(() => setHaveExamples(false));
+	}, [refreshExamples]);
 
 	const run = async (work: () => Promise<void>) => {
 		if (busy) return;
@@ -44,6 +55,7 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 		try {
 			await work();
 			onChanged();
+			await refreshExamples().catch(() => undefined);
 		} finally {
 			setBusy(false);
 		}
@@ -62,21 +74,26 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 	return (
 		<Dialog title={t("cards.import.title")} onClose={onClose}>
 			<div className="add-many-body">
-				<div className="card-examples">
-					<p className="text-hint">
-						{t("cards.import.examplesAgain", { count: exampleCards(language).count })}
-					</p>
-					<div className="text-actions">
-						<Button
-							type="button"
-							variant="outline"
-							disabled={busy}
-							onClick={() => void addExamples()}
-						>
-							{t("cards.import.examples")}
-						</Button>
+				{haveExamples === false && (
+					<div className="card-examples">
+						<p className="text-hint">
+							{t("cards.import.examplesAgain", {
+								count: exampleCards(language).count,
+							})}
+						</p>
+						<div className="text-actions">
+							<Button
+								type="button"
+								variant="outline"
+								disabled={busy}
+								onClick={() => void addExamples()}
+							>
+								<Sparkles aria-hidden="true" size={16} />
+								{t("cards.import.examples")}
+							</Button>
+						</div>
 					</div>
-				</div>
+				)}
 
 				<AskAi notify={notify} />
 
@@ -88,6 +105,7 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 							disabled={busy}
 							onClick={() => fileInput.current?.click()}
 						>
+							<FileText aria-hidden="true" size={16} />
 							{t("cards.import.files")}
 						</Button>
 						<input
@@ -149,13 +167,13 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 								})
 							}
 						>
+							<ClipboardPaste aria-hidden="true" size={16} />
 							{t("cards.import.pasteButton")}
 						</Button>
 					</div>
 				</div>
 
-				<details className="card-format">
-					<summary>{t("cards.import.formatTitle")}</summary>
+				<Disclosure className="card-format" title={t("cards.import.formatTitle")}>
 					<div className="card-format-body">
 						<ul>
 							{FORMAT_RULE_KEYS.map((key) => (
@@ -171,7 +189,7 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 							{JSON_EXAMPLE}
 						</pre>
 					</div>
-				</details>
+				</Disclosure>
 
 				{(items.length > 0 || unread > 0) && (
 					<div className="import-results">

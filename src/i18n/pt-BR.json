@@ -992,7 +992,6 @@
 	"plus.interest.language.pay": "Eu pagaria pelo Plus no meu idioma",
 	"plus.mail.languagePay": "Eu pagaria pelo Plus nele",
 	"cards.ai.title": "Peça a uma IA para criar seus cartões",
-	"cards.ai.hint": "Diga o que você quer, copie o pedido e cole em qualquer assistente de IA. Depois cole a resposta dele na caixa abaixo. O KanaType não envia nada.",
 	"cards.ai.label": "Quais cartões você quer?",
 	"cards.ai.placeholder": "Suas instruções aqui. Você pode colocar links ou pedir conteúdo de referências como poemas, artigos, animes...",
 	"cards.ai.copy": "Copiar o pedido",
@@ -1004,5 +1003,8 @@
 	"cards.ai.prompt.output": "Responda só com os cartões, em texto simples dentro de um único bloco de código que eu possa copiar: sem numeração, sem explicações, sem linhas extras. Escreva cada resposta no idioma do meu pedido e respeite os limites acima.",
 	"answer.meaningOrReading": "SIGNIFICADO EM PORTUGUÊS OU LEITURA",
 	"answer.placeholder.kanji": "Significado ou leitura…",
-	"answer.hint.readings": "Leituras: {readings}"
+	"answer.hint.readings": "Leituras: {readings}",
+	"cards.ai.step1": "Diga abaixo o que você quer e copie o pedido.",
+	"cards.ai.step2": "Cole em qualquer assistente de IA.",
+	"cards.ai.step3": "Copie os cartões que ele escrever e cole na caixa de lista mais abaixo, ou salve como arquivo .txt e adicione com o botão de arquivo. O KanaType não envia nada."
 }

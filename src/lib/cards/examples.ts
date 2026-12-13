@@ -204,3 +204,19 @@ const EXAMPLES_EN = {
 export function exampleCards(language: Language): ExampleSet {
 	return language === "pt-BR" ? EXAMPLES_PT : EXAMPLES_EN;
 }
+
+/**
+ * Whether the example cards of this language are in the library: every one of their folders is
+ * there. (Adding them again is harmless, so a folder the learner deleted brings the offer back.)
+ */
+export function hasExampleCards(
+	decks: readonly { path: readonly string[] }[],
+	language: Language,
+): boolean {
+	const { root, deckNames } = exampleCards(language);
+	return deckNames.every((name) =>
+		decks.some(
+			(deck) => deck.path.length === 2 && deck.path[0] === root && deck.path[1] === name,
+		),
+	);
+}

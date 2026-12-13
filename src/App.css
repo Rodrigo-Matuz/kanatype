@@ -806,8 +806,15 @@
 .review-weak li { padding: 6px 12px; border: 1px solid var(--border); font-size: 20px; font-weight: 700; }
 .card-examples { padding: 14px 16px; border: 1px solid var(--border); background: var(--muted); display: flex; flex-direction: column; gap: 10px; }
 .card-examples.is-first { box-shadow: inset 2px 0 0 var(--red); }
-.card-format summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 13px; font-weight: 700; }
-.card-format summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.disclosure > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 700; list-style: none; }
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.disclosure-chevron { flex: none; transition: transform 0.15s; }
+.disclosure[open] > summary .disclosure-chevron { transform: rotate(90deg); }
+.disclosure-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 8px 26px; }
+.disclosure-steps { margin: 0; padding-left: 20px; list-style: decimal; font-size: 13px; line-height: 1.6; color: var(--muted-foreground); }
+.disclosure-steps li + li { margin-top: 2px; }
+.card-format-body { padding-left: 0; }
 .card-format-body { display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.6; }
 .card-format-body ul { margin: 0; padding-left: 20px; }
 .card-format-code { margin: 0; padding: 12px 14px; border: 1px solid var(--border); background: var(--muted); font-size: 13px; line-height: 1.6; overflow-x: auto; }

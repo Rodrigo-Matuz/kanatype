@@ -1,5 +1,7 @@
+import { Bot, Copy } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Disclosure } from "@/components/ui/disclosure";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cardsPrompt } from "@/lib/cards/aiPrompt";
 import { FORMAT_EXAMPLE, FORMAT_RULE_KEYS } from "@/lib/cards/formatHelp";
@@ -7,8 +9,9 @@ import { copyText } from "@/lib/clipboard";
 
 /**
  * "Ask an AI to make your cards": say what you want, copy a ready prompt (your request, then how
- * cards are written), paste it into any AI, and paste its answer into the box below. The prompt
- * is only copied; KanaType sends nothing.
+ * cards are written), paste it into any AI, and bring its answer back: pasted in the box below,
+ * or saved as a .txt file and added with the file button. The prompt is only copied; KanaType
+ * sends nothing.
  */
 export default function AskAi({
 	notify,
@@ -34,9 +37,16 @@ export default function AskAi({
 	};
 
 	return (
-		<div className="text-form ask-ai">
-			<h3>{t("cards.ai.title")}</h3>
-			<p className="text-hint">{t("cards.ai.hint")}</p>
+		<Disclosure
+			className="ask-ai"
+			title={t("cards.ai.title")}
+			icon={<Bot aria-hidden="true" size={18} />}
+		>
+			<ol className="disclosure-steps">
+				<li>{t("cards.ai.step1")}</li>
+				<li>{t("cards.ai.step2")}</li>
+				<li>{t("cards.ai.step3")}</li>
+			</ol>
 			<label className="text-label" htmlFor={`${id}-request`}>
 				{t("cards.ai.label")}
 			</label>
@@ -51,9 +61,10 @@ export default function AskAi({
 			/>
 			<div className="text-actions">
 				<Button type="button" variant="outline" onClick={() => void copy()}>
+					<Copy aria-hidden="true" size={16} />
 					{t("cards.ai.copy")}
 				</Button>
 			</div>
-		</div>
+		</Disclosure>
 	);
 }
