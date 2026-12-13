@@ -77,14 +77,14 @@ export interface UpdateAdapter {
 
 type Found = { candidate: Candidate; action: UpdateAction; kind: InstallKind };
 export type UpdateState =
-	| { status: "idle" | "checking" | "current" | "unsupported" }
+	| { status: "idle" | "checking" | "current" | "unreachable" | "unsupported" }
 	| ({ status: "available" | "installing" | "failed" } & Found)
 	| ({ status: "downloading"; progress: number | null } & Found);
 
 export type Updater = {
 	state(): UpdateState;
 	subscribe(listener: () => void): () => void;
-	/** One check; concurrent calls share it. Errors (offline, bad feed) end as "current". */
+	/** One check; concurrent calls share it. A check that fails (offline, bad feed) ends as "unreachable", so nothing claims the app is up to date. */
 	check(): Promise<UpdateState>;
 	/** Only for the "install" action, after an explicit click. Never retried on its own. */
 	install(): Promise<void>;
@@ -120,7 +120,7 @@ export function createUpdater(
 					: { status: "current" },
 			);
 		} catch {
-			set({ status: "current" });
+			set({ status: "unreachable" });
 		}
 		return state;
 	}

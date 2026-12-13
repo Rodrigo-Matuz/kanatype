@@ -76,11 +76,12 @@ test("an owned install flushes progress first, then installs on request", async 
 	]);
 });
 
-test("failures are quiet on check and recoverable on install", async () => {
+test('a failed check is its own state, not "up to date", and an install failure is recoverable', async () => {
 	const offline = createUpdater(
 		fakeAdapter("appimage", { check: () => Promise.reject(new Error("offline")) }).adapter,
 	);
-	expect((await offline.check()).status).toBe("current");
+	// A failed check never claims the app is up to date; it ends as its own state, and shows nothing at start.
+	expect((await offline.check()).status).toBe("unreachable");
 
 	let attempts = 0;
 	const { adapter } = fakeAdapter("appimage", {

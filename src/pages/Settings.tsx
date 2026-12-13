@@ -124,7 +124,9 @@ export default function SettingsPage() {
 			? t("settings.version.checking")
 			: state.status === "current"
 				? t("settings.version.current")
-				: null;
+				: state.status === "unreachable"
+					? t("settings.version.unreachable")
+					: null;
 
 	return (
 		<div className="app-shell settings-shell">

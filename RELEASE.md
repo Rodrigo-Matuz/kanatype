@@ -32,6 +32,7 @@
 
 ## Fixes
 
+- **A failed update check no longer says you are up to date.** With no connection, Settings now says it could not check, instead of "You have the latest version."
 - **Portuguese reads correctly.** Counts follow the language ("1 cartão", "3 cartões", not "1 cartões"), and small kana are named and answered in Portuguese ("ya pequeno", "tsu pequeno"; "pequeno ya" and the English "small ya" are accepted too).
 - **Answers given just before closing the window are kept.** With history on, the last seconds of answers were lost if you closed the app right away.
 - **Skip right after a correct answer** no longer skips the next question too, and keeps your streak.

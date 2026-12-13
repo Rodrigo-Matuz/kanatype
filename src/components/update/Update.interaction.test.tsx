@@ -20,7 +20,7 @@ const keys = [
 ] as const;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-type Options = { autoCheck?: boolean; checks?: number[]; path?: string };
+type Options = { autoCheck?: boolean; checks?: number[]; path?: string; offline?: boolean };
 
 async function renderWith(kind: InstallKind, installs: string[], options: Options = {}) {
 	const scope = globalThis as unknown as Record<string, unknown>;
@@ -46,6 +46,7 @@ async function renderWith(kind: InstallKind, installs: string[], options: Option
 		installKind: async () => kind,
 		check: async () => {
 			options.checks?.push(1);
+			if (options.offline) throw new Error("offline");
 			return {
 				version: "1.5.0",
 				currentVersion: "1.4.0",
@@ -155,6 +156,22 @@ test("with automatic checks on, the check runs once at start-up", async () => {
 	const ui = await renderWith("nsis", [], { checks, path: "/settings" });
 	try {
 		expect(checks).toEqual([1]);
+	} finally {
+		await ui.cleanup();
+	}
+});
+
+test("when the check cannot reach GitHub, Settings says so and never says the app is up to date", async () => {
+	const ui = await renderWith("nsis", [], { offline: true, path: "/settings" });
+	try {
+		await act(async () => {
+			await wait(20);
+		});
+		const text = ui.host.textContent ?? "";
+		expect(text).toContain("Couldn't check for updates");
+		expect(text).not.toContain("You have the latest version");
+		// Nothing pops up at start-up for a failed check.
+		expect(ui.host.querySelector(".update-banner")).toBeNull();
 	} finally {
 		await ui.cleanup();
 	}
