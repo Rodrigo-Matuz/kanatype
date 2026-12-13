@@ -21,7 +21,14 @@ afterEach(clearLog);
 
 async function withSettings(
 	program: string | null,
-	check: (host: HTMLElement, window: Window, notes: string[], copied: string[]) => Promise<void>,
+	check: (
+		host: HTMLElement,
+		window: Window,
+		notes: string[],
+		copied: string[],
+		written: string[],
+	) => Promise<void>,
+	guide: string | null = "C:\\Data\\kanatype-assistants.md",
 ) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = keys.map((key) => [key, scope[key]] as const);
@@ -48,6 +55,11 @@ async function withSettings(
 	const root = createRoot(host);
 	const notes: string[] = [];
 	const load = async () => program;
+	const written: string[] = [];
+	const writeGuide = async (text: string) => {
+		written.push(text);
+		return guide;
+	};
 	try {
 		await act(async () => {
 			root.render(
@@ -55,11 +67,12 @@ async function withSettings(
 					<McpSettings
 						notify={(message) => void notes.push(message)}
 						loadProgram={load}
+						writeGuide={writeGuide}
 					/>
 				</LanguageProvider>,
 			);
 		});
-		await check(host, window, notes, copied);
+		await check(host, window, notes, copied, written);
 	} finally {
 		await act(async () => root.unmount());
 		window.happyDOM.cancelAsync();
@@ -109,13 +122,11 @@ test("switching on shows Always allow (off), how to connect and the log, and sto
 			"Recent requests",
 		]);
 		expect(sw(host, "Always allow changes").getAttribute("aria-checked")).toBe("false");
-		const code = [...host.querySelectorAll(".mcp-code")].map((el) => el.textContent ?? "");
-		expect(JSON.parse(code[0]).mcpServers.kanatype).toEqual({
-			command: "C:\\KanaType\\kanatype.exe",
-			args: ["--mcp"],
-		});
-		// Only the first assistant's instructions are shown, not every one at once.
-		expect(code).toHaveLength(1);
+		// Only one set of instructions is shown, not every assistant's at once: by default, the
+		// short message that has the assistant read the guide.
+		expect(codeBlocks(host)).toEqual([
+			"Set up KanaType as an MCP server for me, following C:\\Data\\kanatype-assistants.md",
+		]);
 		expect(host.textContent).toContain("No requests yet.");
 		// Every row keeps a title and a description wired by aria, like the rest of Settings.
 		for (const r of host.querySelectorAll(".setting")) {
@@ -152,6 +163,7 @@ test("an assistant is picked from a list, and each one gets its own instructions
 		await click(sw(host, "Let AI assistants connect"));
 		const select = host.querySelector(".mcp-client select") as HTMLSelectElement;
 		expect([...select.options].map((o) => o.textContent)).toEqual([
+			"Ask your assistant to do it",
 			"Claude Desktop",
 			"Claude Code",
 			"Cursor",
@@ -161,7 +173,8 @@ test("an assistant is picked from a list, and each one gets its own instructions
 			"Another assistant",
 		]);
 		expect(host.querySelector(".mcp-client label")?.textContent).toBe("Assistant");
-		expect(select.value).toBe("claude-desktop");
+		expect(select.value).toBe("ask");
+		await pick(host, "claude-desktop");
 		expect(host.textContent).toContain("Settings, Developer, Edit Config");
 		await pick(host, "claude-code");
 		expect(codeBlocks(host)).toEqual([
@@ -179,6 +192,44 @@ test("an assistant is picked from a list, and each one gets its own instructions
 		expect(codeBlocks(host).slice(0, 2)).toEqual(["C:\\KanaType\\kanatype.exe", "--mcp"]);
 		expect(host.textContent).toContain("Command to run");
 	});
+});
+
+test("asking the assistant writes a guide with the real command, and the message is short and points at it", async () => {
+	await withSettings(
+		"C:\\KanaType\\kanatype.exe",
+		async (host, _window, notes, copied, written) => {
+			await click(sw(host, "Let AI assistants connect"));
+			// One guide, written once the section is shown, holding the program and no key.
+			expect(written).toHaveLength(1);
+			expect(written[0]).toContain("C:\\KanaType\\kanatype.exe");
+			expect(written[0]).toContain("--mcp");
+			expect(written[0]).not.toMatch(/token/i);
+			const message = codeBlocks(host)[0];
+			expect(message.length).toBeLessThan(120);
+			expect(message).not.toContain("kanatype.exe");
+			expect(host.querySelector(".mcp-snippet button")?.textContent).toBe("Copy message");
+			await click(host.querySelector(".mcp-snippet button"));
+			expect(copied).toEqual([message]);
+			expect(notes).toEqual(["Copied"]);
+			// Choosing another assistant does not write it again, and the guide is not shown.
+			await pick(host, "cursor");
+			expect(written).toHaveLength(1);
+		},
+	);
+});
+
+test("if the guide cannot be written, it says so and the manual steps are still there", async () => {
+	await withSettings(
+		"/usr/bin/kanatype",
+		async (host) => {
+			await click(sw(host, "Let AI assistants connect"));
+			expect(host.querySelector(".mcp-code")).toBeNull();
+			expect(host.textContent).toContain("could not write its guide");
+			await pick(host, "claude-code");
+			expect(codeBlocks(host)).toHaveLength(1);
+		},
+		null,
+	);
 });
 
 test("the buttons copy exactly what is shown", async () => {

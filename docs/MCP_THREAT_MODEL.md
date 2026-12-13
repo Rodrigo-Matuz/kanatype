@@ -31,6 +31,7 @@ An assistant starts `kanatype --mcp` (the app's own program, no window) and talk
 | A tool call while the app is closed or off | The helper answers with one plain sentence; nothing is queued or retried | `mcp_e2e.py` steps 1, 2 and 6 |
 | Card content shown as markup (script injection into the confirmation) | The page renders text only | `McpConfirmDialog.test.tsx` (an `<img onerror>` card is shown as text) |
 | A tool result that is huge | The app's answer is capped at 4 MiB; a page of cards is at most 500 | `wire.rs`, `tools.ts` |
+| "Ask your assistant to do it": the assistant is told to read a file, which could be changed to hold other instructions | The file is written by the app on this computer, from the installed program's path, each time the section is shown, so an edit is overwritten; it comes from the user's own clipboard message, not from a web page; it holds no key, links nothing and asks the assistant to get the user's yes before changing anything. A program that can already write in the user's data folder can do more than this | `guide.test.ts`, `bridge.rs` |
 
 ## What leaves the computer
 

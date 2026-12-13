@@ -41,6 +41,7 @@ There are no accounts, no analytics and no tracking.
 | File | What it holds | When it is written |
 |---|---|---|
 | `mcp-token` (in the app's data folder) | A random key that lets an AI assistant's helper talk to the running app. No personal data | Each time "Let AI assistants connect" is switched on, and at start-up while it is on; the old key stops working |
+| `kanatype-assistants.md` (in the app's data folder) | A short guide for an AI assistant: how to start KanaType's assistant connection, with the program's path on this computer. No key, no personal data | When "Copy message" is shown in Settings, AI assistants ("Ask your assistant to do it"); removed when "Let AI assistants connect" is switched off |
 
 The list of recent assistant requests in Settings is kept in memory only and is gone when the app closes.
 

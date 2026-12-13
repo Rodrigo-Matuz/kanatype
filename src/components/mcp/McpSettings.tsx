@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { TranslationKey } from "@/i18n/translation";
 import { copyText } from "@/lib/clipboard";
-import { mcpProgramPath } from "@/lib/mcp/client";
+import { mcpProgramPath, writeAssistantGuide } from "@/lib/mcp/client";
 import { CLIENTS, type Client, type SetupPart, setupFor } from "@/lib/mcp/connect";
+import { assistantGuide } from "@/lib/mcp/guide";
 import { clearLog, type LogEntry, useMcpLog } from "@/lib/mcp/log";
 import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/preferences";
 
@@ -14,9 +15,19 @@ type Props = {
 	notify: (message: string, tone?: "success" | "error") => void;
 	/** Where the program to start is found; replaceable for tests. */
 	loadProgram?: () => Promise<string | null>;
+	/** Writes the guide for "ask your assistant"; returns where it is. Replaceable for tests. */
+	writeGuide?: (text: string) => Promise<string | null>;
 };
 
-const PART_LABELS: Record<SetupPart["kind"], { label: TranslationKey; copy: TranslationKey }> = {
+/** The first choice has the assistant do the setup; the others show the steps to do it by hand. */
+type Choice = "ask" | Client;
+const CHOICES: readonly Choice[] = ["ask", ...CLIENTS];
+
+const PART_LABELS: Record<
+	SetupPart["kind"] | "prompt",
+	{ label: TranslationKey; copy: TranslationKey }
+> = {
+	prompt: { label: "settings.mcpConnect.prompt", copy: "settings.mcpConnect.copyPrompt" },
 	json: { label: "settings.mcpConnect.config", copy: "settings.mcpConnect.copyConfig" },
 	toml: { label: "settings.mcpConnect.toml", copy: "settings.mcpConnect.copyConfig" },
 	command: { label: "settings.mcpConnect.command", copy: "settings.mcpConnect.copyCommand" },
@@ -24,7 +35,13 @@ const PART_LABELS: Record<SetupPart["kind"], { label: TranslationKey; copy: Tran
 	arguments: { label: "settings.mcpConnect.arguments", copy: "settings.mcpConnect.copy" },
 };
 
-function Snippet({ part, notify }: { part: SetupPart; notify: Props["notify"] }) {
+function Snippet({
+	part,
+	notify,
+}: {
+	part: { kind: SetupPart["kind"] | "prompt"; text: string };
+	notify: Props["notify"];
+}) {
 	const { t } = useLanguage();
 	const labels = PART_LABELS[part.kind];
 	return (
@@ -95,13 +112,19 @@ function Explainer() {
 }
 
 /** Settings > AI assistants: the switch, "Always allow", how to connect, and what was asked lately. */
-export default function McpSettings({ notify, loadProgram = mcpProgramPath }: Props) {
+export default function McpSettings({
+	notify,
+	loadProgram = mcpProgramPath,
+	writeGuide = writeAssistantGuide,
+}: Props) {
 	const { t } = useLanguage();
 	const [enabled, setEnabled] = usePreference(mcpEnabled);
 	const [always, setAlways] = usePreference(mcpAlwaysAllow);
 	const log = useMcpLog();
 	const [program, setProgram] = useState<string | null | undefined>(undefined);
-	const [client, setClient] = useState<Client>(CLIENTS[0]);
+	const [client, setClient] = useState<Choice>("ask");
+	// Where the guide for "ask your assistant" is: undefined while it is being written, null if it could not be.
+	const [guidePath, setGuidePath] = useState<string | null | undefined>(undefined);
 	const id = useId();
 	const ids = (name: string) => ({
 		titleId: `${id}-${name}`,
@@ -118,6 +141,17 @@ export default function McpSettings({ notify, loadProgram = mcpProgramPath }: Pr
 			current = false;
 		};
 	}, [enabled, loadProgram]);
+
+	useEffect(() => {
+		if (!enabled || !program || client !== "ask") return;
+		let current = true;
+		void writeGuide(assistantGuide(program)).then((path) => {
+			if (current) setGuidePath(path);
+		});
+		return () => {
+			current = false;
+		};
+	}, [enabled, program, client, writeGuide]);
 
 	return (
 		<Group
@@ -175,10 +209,10 @@ export default function McpSettings({ notify, loadProgram = mcpProgramPath }: Pr
 											className="setting-select"
 											value={client}
 											onChange={(event) =>
-												setClient(event.target.value as Client)
+												setClient(event.target.value as Choice)
 											}
 										>
-											{CLIENTS.map((name) => (
+											{CHOICES.map((name) => (
 												<option key={name} value={name}>
 													{t(
 														`settings.mcpConnect.client.${name}` as TranslationKey,
@@ -190,13 +224,29 @@ export default function McpSettings({ notify, loadProgram = mcpProgramPath }: Pr
 									<p>
 										{t(`settings.mcpConnect.where.${client}` as TranslationKey)}
 									</p>
-									{setupFor(client, program).map((part) => (
-										<Snippet
-											key={`${client}-${part.kind}`}
-											part={part}
-											notify={notify}
-										/>
-									))}
+									{client === "ask" ? (
+										guidePath === undefined ? null : guidePath === null ? (
+											<p>{t("settings.mcpConnect.guideFailed")}</p>
+										) : (
+											<Snippet
+												part={{
+													kind: "prompt",
+													text: t("settings.mcpConnect.promptText", {
+														path: guidePath,
+													}),
+												}}
+												notify={notify}
+											/>
+										)
+									) : (
+										setupFor(client, program).map((part) => (
+											<Snippet
+												key={`${client}-${part.kind}`}
+												part={part}
+												notify={notify}
+											/>
+										))
+									)}
 								</>
 							)}
 						</>

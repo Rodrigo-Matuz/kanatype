@@ -21,6 +21,11 @@ pub fn token_path() -> Option<PathBuf> {
     data_dir().map(|dir| dir.join("mcp-token"))
 }
 
+/// The short guide an assistant is asked to read to connect itself. It holds no secret.
+pub fn guide_path() -> Option<PathBuf> {
+    data_dir().map(|dir| dir.join("kanatype-assistants.md"))
+}
+
 /// The local socket's name: a Windows named pipe, or an abstract Unix socket on Linux. It carries
 /// the user's name, so two people on one computer do not collide. The token, not the name, is
 /// what keeps other programs out.
@@ -51,6 +56,15 @@ mod tests {
         assert!(name
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_'));
+    }
+
+    #[test]
+    fn the_guide_sits_beside_the_token_and_is_not_the_token() {
+        if let (Some(guide), Some(token)) = (guide_path(), token_path()) {
+            assert_eq!(guide.parent(), token.parent());
+            assert_ne!(guide, token);
+            assert!(guide.to_string_lossy().ends_with("kanatype-assistants.md"));
+        }
     }
 
     #[test]

@@ -936,5 +936,11 @@
 	"settings.mcpConnect.toml": "Configuração (config.toml)",
 	"settings.mcpConnect.program": "Comando a executar",
 	"settings.mcpConnect.arguments": "Argumentos",
-	"settings.mcpConnect.copy": "Copiar"
+	"settings.mcpConnect.copy": "Copiar",
+	"settings.mcpConnect.client.ask": "Peça ao seu assistente para fazer isso",
+	"settings.mcpConnect.where.ask": "Cole esta mensagem no chat do seu assistente. Ele lê um guia curto que o KanaType escreveu neste computador e pergunta a você antes de mudar qualquer coisa. Isso exige um assistente que consiga editar as próprias configurações, como Claude Code, Codex, Gemini CLI ou Cursor; para os outros, escolha-os na lista.",
+	"settings.mcpConnect.prompt": "Mensagem para o seu assistente",
+	"settings.mcpConnect.copyPrompt": "Copiar mensagem",
+	"settings.mcpConnect.promptText": "Configure o KanaType como servidor MCP para mim, seguindo {path}",
+	"settings.mcpConnect.guideFailed": "O KanaType não conseguiu escrever o guia para assistentes. Escolha seu assistente na lista para configurar manualmente."
 }

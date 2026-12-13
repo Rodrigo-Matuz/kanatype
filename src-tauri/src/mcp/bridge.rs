@@ -214,6 +214,10 @@ impl McpHandle {
         self.pending.clear();
         if !enabled {
             self.ready.store(false, Ordering::SeqCst);
+            // The guide is only for setting an assistant up, and only while this is on.
+            if let Some(path) = paths::guide_path() {
+                let _ = std::fs::remove_file(path);
+            }
             return Ok(());
         }
         // A new token each time the integration is switched on (and each time the app starts with
@@ -248,6 +252,36 @@ pub fn mcp_set_enabled(
     enabled: bool,
 ) -> Result<(), String> {
     state.set_enabled(app, enabled)
+}
+
+/// The most the guide may hold. It is a page of text, not a place to store things.
+const GUIDE_MAX_BYTES: usize = 64 * 1024;
+
+fn write_guide_file(path: &std::path::Path, text: &str) -> Result<(), String> {
+    if text.len() > GUIDE_MAX_BYTES {
+        return Err("The guide is too long.".into());
+    }
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    std::fs::write(path, text).map_err(|e| e.to_string())
+}
+
+/// Writes the guide an assistant is told to read, and returns where it is. Only while AI
+/// assistants are switched on, and always to the same file in the app's data folder.
+#[tauri::command]
+pub fn mcp_write_guide(state: tauri::State<McpHandle>, text: String) -> Result<String, String> {
+    let on = state
+        .task
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .is_some();
+    if !on {
+        return Err("AI assistants are switched off.".into());
+    }
+    let path = paths::guide_path().ok_or("The app data folder is not known.")?;
+    write_guide_file(&path, &text)?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 /// The page tells the app whether it is listening for requests.
@@ -313,6 +347,19 @@ pub fn mcp_info() -> Option<String> {
 mod tests {
     use super::super::client;
     use super::*;
+
+    #[test]
+    fn the_guide_is_written_whole_and_refused_when_huge() {
+        let dir = std::env::temp_dir().join(format!("kanatype-guide-{}", std::process::id()));
+        let path = dir.join("kanatype-assistants.md");
+        write_guide_file(&path, "# one").unwrap();
+        write_guide_file(&path, "# two").unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "# two");
+        let huge = "x".repeat(GUIDE_MAX_BYTES + 1);
+        assert!(write_guide_file(&path, &huge).is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "# two");
+        let _ = std::fs::remove_dir_all(dir);
+    }
 
     #[tokio::test]
     async fn the_helper_reaches_the_app_over_a_real_local_socket() {

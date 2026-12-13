@@ -49,6 +49,16 @@ export async function listenForRequests(onRequest: (request: McpRequest) => void
 	return listen<McpRequest>("mcp-request", (event) => onRequest(event.payload));
 }
 
+/** Writes the guide an assistant is asked to read; returns where it is, or null if it could not be. */
+export async function writeAssistantGuide(text: string): Promise<string | null> {
+	if (!isTauri()) return null;
+	try {
+		return await invoke<string>("mcp_write_guide", { text });
+	} catch {
+		return null;
+	}
+}
+
 /** The program an assistant starts to reach KanaType, or null outside the desktop app. */
 export async function mcpProgramPath(): Promise<string | null> {
 	if (!isTauri()) return null;
