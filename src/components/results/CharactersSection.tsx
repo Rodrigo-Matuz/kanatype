@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, Fragment, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import {
@@ -12,6 +12,16 @@ import {
 import { useFormat } from "./format";
 
 const FIRST_TILES = 120;
+
+/** A kana pair or a single glyph; each glyph is its own box so a wide pair wraps instead of spilling. */
+function Glyphs({ promptKey }: { promptKey: string }) {
+	return glyphsOf(promptKey).map((glyph, index) => (
+		<Fragment key={glyph}>
+			{index > 0 && " "}
+			<span className="results-glyph-part">{glyph}</span>
+		</Fragment>
+	));
+}
 
 function Entry({ stat }: { stat: CharacterStat }) {
 	const { t } = useLanguage();
@@ -112,7 +122,7 @@ export default function CharactersSection({
 							}
 						>
 							<span className="results-glyph" lang="ja">
-								{glyphs}
+								<Glyphs promptKey={stat.promptKey} />
 							</span>
 							<span className="results-char-value">
 								{accuracy.state === "ok" ? `${f.percent(accuracy.value)}%` : "–"}
