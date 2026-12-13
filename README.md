@@ -1,5 +1,7 @@
 <div align="center">
 
+**English** · [Português (Brasil)](README.pt-BR.md)
+
 # KanaType
 
 **Learn and practise Japanese kana and JLPT kanji, one character at a time.**
@@ -398,7 +400,6 @@ If you find **KanaType** useful and want to support its development, consider sp
     <img src="https://img.shields.io/badge/Support%20me%20on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support me on Ko-fi">
   </a>
 </p>
-
 
 ---
 
