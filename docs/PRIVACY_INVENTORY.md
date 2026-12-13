@@ -10,7 +10,7 @@ There are no accounts, no analytics and no tracking.
 |---|---|---|
 | `kanatype-progress-v1` | The adaptive practice model: per character, how well it is known, last-seen times and the wrong answers given | `src/lib/adaptive/storage.ts` |
 | `kanatype-practice-selection` | JLPT level and scope for kanji practice | `src/lib/preferences.ts` |
-| `kanatype-answer-settings` | Typing or multiple choice, and the number of choices | `src/lib/preferences.ts` |
+| `kanatype-answer-settings` | Typing or multiple choice, the number of choices, and what a kanji question asks for (meaning, or the reading in romaji, hiragana or katakana) | `src/lib/preferences.ts` |
 | `kanatype-language` | The chosen language | `src/i18n/LanguageProvider.tsx` |
 | `theme` | Light, dark or system | `next-themes` (`src/components/theme-provider.tsx`) |
 | `kanatype-window-buttons` | Whether the desktop window buttons are shown | `src/lib/preferences.ts` |

@@ -5,7 +5,7 @@ import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { useKeyboardHints } from "@/hooks/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
-import { readingsText } from "@/lib/jlpt/readings";
+import { type KanjiAnswer, readingOptions } from "@/lib/jlpt/readings";
 import { touchFirst } from "@/lib/platform";
 import { normalizeAnswer } from "@/lib/practice";
 import { readingLabel } from "@/lib/readingLabel";
@@ -16,6 +16,8 @@ type Props = {
 	currentItem: JapaneseItem;
 	/** Identifies the question; a new one resets the field without replacing it. */
 	questionKey: string;
+	/** What a kanji question asks for. */
+	kanji?: KanjiAnswer;
 	onCorrect: () => void;
 	onSkip: () => void;
 	/** Called with the rejected answer (used by the background progress tracker). */
@@ -30,6 +32,7 @@ const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 export default function Input({
 	currentItem,
 	questionKey,
+	kanji = "meaning",
 	onCorrect,
 	onSkip,
 	onWrong,
@@ -39,15 +42,16 @@ export default function Input({
 	const hints = useKeyboardHints();
 	const meaningQuestion = currentItem.type === "kanji" && currentItem.question === "meaning";
 	const meanings = getLocalizedMeanings(currentItem, language);
-	// A kanji can be answered with a meaning or with how it is read, so the hint offers both.
+	// The hint gives what this question asks for: the meanings, or the readings in that script.
 	const hint =
 		currentItem.type === "kanji"
-			? [
-					meanings?.length
-						? t("answer.hint.meanings", { meanings: meanings.join(", ") })
-						: t("reference.meaningMissing"),
-					t("answer.hint.readings", { readings: readingsText(currentItem) }),
-				].join(" · ")
+			? kanji === "meaning"
+				? meanings?.length
+					? t("answer.hint.meanings", { meanings: meanings.join(", ") })
+					: t("reference.meaningMissing")
+				: t("answer.hint.readings", {
+						readings: readingOptions(currentItem, kanji).join(", "),
+					})
 			: t("answer.hint.reading", { reading: readingLabel(currentItem.romaji, language) });
 	const [answer, setAnswer] = useState("");
 	const [feedback, setFeedback] = useState<"idle" | "correct" | "wrong">("idle");
@@ -129,7 +133,7 @@ export default function Input({
 		event.preventDefault();
 		if (!normalizeAnswer(answer) || answered.current) return;
 
-		if (isCorrectAnswer(answer, currentItem, language)) {
+		if (isCorrectAnswer(answer, currentItem, language, kanji)) {
 			answered.current = true;
 			setFeedback("correct");
 			onCorrect();
@@ -146,7 +150,10 @@ export default function Input({
 				<label htmlFor="romaji-answer" className="answer-label">
 					{t("answer.label")}{" "}
 					<span>
-						· {meaningQuestion ? t("answer.meaningOrReading") : t("answer.romaji")}
+						·{" "}
+						{meaningQuestion
+							? t(kanji === "meaning" ? "answer.meaning" : `answer.kanji.${kanji}`)
+							: t("answer.romaji")}
 					</span>
 				</label>
 				<div
@@ -163,8 +170,8 @@ export default function Input({
 							if (feedback === "wrong") setFeedback("idle");
 						}}
 						placeholder={t(
-							meaningQuestion
-								? "answer.placeholder.kanji"
+							meaningQuestion && kanji === "meaning"
+								? "answer.placeholder.meaning"
 								: "answer.placeholder.reading",
 						)}
 						autoComplete="off"

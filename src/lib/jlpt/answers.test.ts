@@ -8,7 +8,7 @@ test("keeps strict romaji checking for kana in every language", () => {
 	expect(isCorrectAnswer(" SHI ", item, "pt-BR")).toBe(true);
 });
 
-test("accepts documented English glosses and the dictionary readings, in any script", () => {
+test("a kanji asked for its meaning accepts glosses only; asked for a reading, only that script", () => {
 	const item = {
 		type: "kanji",
 		question: "meaning",
@@ -19,11 +19,18 @@ test("accepts documented English glosses and the dictionary readings, in any scr
 		kunReadings: ["ひ"],
 	} as const;
 	expect(isCorrectAnswer(" SUN ", item)).toBe(true);
-	expect(isCorrectAnswer("nichi", item)).toBe(true);
-	expect(isCorrectAnswer("にち", item)).toBe(true);
-	expect(isCorrectAnswer("ニチ", item)).toBe(true);
-	expect(isCorrectAnswer("hi", item)).toBe(true);
-	expect(isCorrectAnswer("ni", item)).toBe(false);
+	expect(isCorrectAnswer("nichi", item)).toBe(false);
+	expect(isCorrectAnswer("にち", item)).toBe(false);
+	expect(isCorrectAnswer("nichi", item, "en", "romaji")).toBe(true);
+	expect(isCorrectAnswer("hi", item, "en", "romaji")).toBe(true);
+	expect(isCorrectAnswer("ni", item, "en", "romaji")).toBe(false);
+	expect(isCorrectAnswer("sun", item, "en", "romaji")).toBe(false);
+	expect(isCorrectAnswer("にち", item, "en", "hiragana")).toBe(true);
+	expect(isCorrectAnswer("ニチ", item, "en", "hiragana")).toBe(false);
+	expect(isCorrectAnswer("nichi", item, "en", "hiragana")).toBe(false);
+	expect(isCorrectAnswer("ニチ", item, "en", "katakana")).toBe(true);
+	expect(isCorrectAnswer("にち", item, "en", "katakana")).toBe(false);
+	expect(isCorrectAnswer("nichi", item, "en", "katakana")).toBe(false);
 });
 
 test("accepts the whole gloss or its base without a trailing parenthetical qualifier", () => {
@@ -55,9 +62,10 @@ test("grades meaning questions against Portuguese glosses when language is pt-BR
 	expect(isCorrectAnswer("dia", item, "pt-BR")).toBe(true);
 	expect(isCorrectAnswer("SOL", item, "pt-BR")).toBe(true);
 	expect(isCorrectAnswer("day", item, "pt-BR")).toBe(false);
-	// The reading needs no translation, so it is the same in every language.
-	expect(isCorrectAnswer("nichi", item, "pt-BR")).toBe(true);
-	expect(isCorrectAnswer("ニチ", item, "pt-BR")).toBe(true);
+	expect(isCorrectAnswer("nichi", item, "pt-BR")).toBe(false);
+	// A reading needs no translation, so it is the same in every language.
+	expect(isCorrectAnswer("nichi", item, "pt-BR", "romaji")).toBe(true);
+	expect(isCorrectAnswer("ニチ", item, "pt-BR", "katakana")).toBe(true);
 });
 
 test("untranslated kanji never accept English answers in Portuguese mode", () => {

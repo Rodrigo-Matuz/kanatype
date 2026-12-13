@@ -149,11 +149,18 @@ describe("buildChoices", () => {
 });
 
 test("answer settings default to typing with a 2×2 grid and reject bad saved values", () => {
-	expect(defaultAnswerSettings).toEqual({ style: "type", choices: 4 });
+	expect(defaultAnswerSettings).toEqual({ style: "type", choices: 4, kanji: "meaning" });
 	expect(parseAnswerSettings({ style: "choice", choices: 9 })).toEqual({
 		style: "choice",
 		choices: 9,
+		kanji: "meaning",
 	});
+	expect(parseAnswerSettings({ style: "type", choices: 4, kanji: "katakana" }).kanji).toBe(
+		"katakana",
+	);
+	expect(parseAnswerSettings({ style: "type", choices: 4, kanji: "klingon" }).kanji).toBe(
+		"meaning",
+	);
 	expect(parseAnswerSettings({ style: "voice", choices: 16 })).toEqual(defaultAnswerSettings);
 	expect(parseAnswerSettings("choice")).toEqual(defaultAnswerSettings);
 	expect(choiceColumns(4)).toBe(2);
@@ -292,5 +299,59 @@ describe("kanji look-alikes", () => {
 		expect(glossShape("comer", "casa", "pt-BR")).toBe(0.4);
 		expect(glossShape("comer", "beber", "en")).toBe(0.4);
 		expect(glossShape("day", "counter for days", "en")).toBe(0);
+	});
+});
+
+describe("kanji options in the chosen reading script", () => {
+	const pool = getPracticePool(["kanji"], { level: 5, scope: "through" });
+	const sun = pool.find((item) => item.type === "kanji" && item.kanji === "日");
+	if (!sun || sun.type !== "kanji") throw new Error("no 日");
+	const HIRAGANA = /^[\u3041-\u3096ー]+$/;
+	const KATAKANA = /^[\u30a1-\u30faー]+$/;
+	const ROMAJI = /^[a-z']+$/;
+
+	for (const [kanji, shape] of [
+		["romaji", ROMAJI],
+		["hiragana", HIRAGANA],
+		["katakana", KATAKANA],
+	] as const) {
+		test(`${kanji}: every option is written in that script, one is a reading of the kanji`, () => {
+			for (let seed = 1; seed <= 40; seed++) {
+				const choices = buildChoices(sun, pool, 4, "en", { kanji, random: seeded(seed) });
+				expect(choices).toHaveLength(4);
+				for (const choice of choices) expect(choice.label).toMatch(shape);
+				const correct = choices.filter((choice) => choice.correct);
+				expect(correct).toHaveLength(1);
+				expect(isCorrectAnswer(correct[0].label, sun, "en", kanji)).toBe(true);
+				// No other option is also a reading of this kanji.
+				for (const wrong of choices.filter((choice) => !choice.correct)) {
+					expect(isCorrectAnswer(wrong.label, sun, "en", kanji)).toBe(false);
+				}
+			}
+		});
+	}
+
+	test("readings need no translation: an untranslated kanji still gets options in Portuguese", () => {
+		const untranslated = curriculumKanji.find((item) => item.kanji === "藤");
+		if (!untranslated) throw new Error("no 藤");
+		expect(buildChoices(untranslated, [untranslated], 4, "pt-BR")).toEqual([]);
+		const choices = buildChoices(untranslated, pool, 4, "pt-BR", { kanji: "hiragana" });
+		expect(choices).toHaveLength(4);
+		expect(choices.some((choice) => choice.correct)).toBe(true);
+	});
+
+	test("a 3×3 grid is filled with distinct readings", () => {
+		const labels = buildChoices(sun, pool, 9, "en", { kanji: "romaji", random: seeded(3) }).map(
+			(choice) => choice.label,
+		);
+		expect(labels).toHaveLength(9);
+		expect(new Set(labels).size).toBe(9);
+	});
+
+	test("the label of a kanji follows the script asked for", () => {
+		expect(choiceLabel(sun, "en", "meaning")).toBe("day");
+		expect(choiceLabel(sun, "en", "romaji")).toBe("nichi");
+		expect(choiceLabel(sun, "en", "hiragana")).toBe("にち");
+		expect(choiceLabel(sun, "en", "katakana")).toBe("ニチ");
 	});
 });

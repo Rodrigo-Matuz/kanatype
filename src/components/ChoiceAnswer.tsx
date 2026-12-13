@@ -5,6 +5,7 @@ import { useKeyboardHints } from "@/hooks/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Progress } from "@/lib/adaptive/model";
 import { buildChoices, type ChoiceCount, choiceColumns } from "@/lib/choices";
+import type { KanjiAnswer } from "@/lib/jlpt/readings";
 import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/shortcuts";
 import type { JapaneseItem } from "@/types";
 
@@ -12,6 +13,8 @@ type Props = {
 	currentItem: JapaneseItem;
 	pool: readonly JapaneseItem[];
 	count: ChoiceCount;
+	/** What a kanji question asks for. */
+	kanji?: KanjiAnswer;
 	/** Background progress snapshot, used to pick tempting distractors. */
 	progress?: Progress;
 	onCorrect: () => void;
@@ -24,6 +27,7 @@ export default function ChoiceAnswer({
 	currentItem,
 	pool,
 	count,
+	kanji = "meaning",
 	progress,
 	onCorrect,
 	onSkip,
@@ -34,7 +38,7 @@ export default function ChoiceAnswer({
 	const meaningQuestion = currentItem.type === "kanji" && currentItem.question === "meaning";
 	// Options are fixed per mount; the parent keys this component by question and grid size.
 	const [choices] = useState(() =>
-		buildChoices(currentItem, pool, count, language, { progress, now: Date.now() }),
+		buildChoices(currentItem, pool, count, language, { progress, now: Date.now(), kanji }),
 	);
 	const [wrong, setWrong] = useState<ReadonlySet<number>>(() => new Set());
 	const [solved, setSolved] = useState(false);
@@ -79,7 +83,12 @@ export default function ChoiceAnswer({
 			<fieldset className="choice-fieldset">
 				<legend className="answer-label">
 					{t("choice.label")}{" "}
-					<span>· {meaningQuestion ? t("answer.meaning") : t("answer.romaji")}</span>
+					<span>
+						·{" "}
+						{meaningQuestion
+							? t(kanji === "meaning" ? "answer.meaning" : `answer.kanji.${kanji}`)
+							: t("answer.romaji")}
+					</span>
 				</legend>
 				<div
 					className="choice-grid"

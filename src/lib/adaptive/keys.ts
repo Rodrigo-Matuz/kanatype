@@ -1,6 +1,7 @@
 import type { Language } from "@/i18n/translation";
 import { PAIR_CREDIT, type PromptCredit } from "@/lib/adaptive/model";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
+import type { KanjiAnswer } from "@/lib/jlpt/readings";
 import type { JapaneseItem } from "@/types";
 
 /**
@@ -32,6 +33,7 @@ export function answerOwners(
 	current: JapaneseItem,
 	pool: readonly JapaneseItem[],
 	language: Language,
+	kanji: KanjiAnswer = "meaning",
 ): string[] {
 	if (!answer.trim()) return [];
 	const self = promptKey(current);
@@ -39,7 +41,7 @@ export function answerOwners(
 	for (const item of pool) {
 		if (item.type !== current.type) continue;
 		const key = promptKey(item);
-		if (key !== self && isCorrectAnswer(answer, item, language)) owners.add(key);
+		if (key !== self && isCorrectAnswer(answer, item, language, kanji)) owners.add(key);
 	}
 	return [...owners].slice(0, 3);
 }

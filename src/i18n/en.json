@@ -1001,8 +1001,6 @@
 	"cards.ai.prompt.intro": "Make flashcards for the app KanaType from my request above. Write them as plain text in this format:",
 	"cards.ai.prompt.example": "Example:",
 	"cards.ai.prompt.output": "Reply with only the cards, as plain text in one code block I can copy: no numbering, no explanations, no extra lines. Write each answer in the language of my request, and keep within the limits above.",
-	"answer.meaningOrReading": "ENGLISH MEANING OR READING",
-	"answer.placeholder.kanji": "A meaning or a reading…",
 	"answer.hint.readings": "Readings: {readings}",
 	"cards.ai.step1": "Say what you want below and copy the prompt.",
 	"cards.ai.step2": "Paste it into any AI assistant.",
@@ -1027,5 +1025,16 @@
 	"text.ai.prompt.rule2": "Plain text with Japanese punctuation. No title, no headings and no list marks.",
 	"text.ai.prompt.rule3": "Separate paragraphs with one blank line.",
 	"text.ai.prompt.rule4": "Stay as close to the length above as you can.",
-	"text.ai.prompt.output": "Reply with only the text, in one code block I can copy, with nothing before or after it."
+	"text.ai.prompt.output": "Reply with only the text, in one code block I can copy, with nothing before or after it.",
+	"practice.kanjiAnswer.label": "Kanji answer",
+	"practice.kanjiAnswer.meaning": "Meaning",
+	"practice.kanjiAnswer.romaji": "Reading in romaji",
+	"practice.kanjiAnswer.hiragana": "Reading in hiragana",
+	"practice.kanjiAnswer.katakana": "Reading in katakana",
+	"practice.count.readings": "Dictionary readings in any language, not official JLPT requirements",
+	"answer.kanji.romaji": "ROMAJI READING",
+	"answer.kanji.hiragana": "HIRAGANA READING",
+	"answer.kanji.katakana": "KATAKANA READING",
+	"answer.placeholder.meaning": "Type a meaning…",
+	"display.kanjiReadingPrompt": "How is this N{level} character read?"
 }

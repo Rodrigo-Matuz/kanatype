@@ -195,14 +195,32 @@ function readingForms(reading: string): string[] {
 	return [...new Set([readingKey(whole), readingKey(stem)].filter((key) => key !== ""))];
 }
 
-/** All the keys an answer could mean as a reading; empty when it is neither kana nor romaji. */
-export function answerKeys(answer: string): string[] {
+/** In which script a reading is written or asked for. */
+export type ReadingScript = "romaji" | "hiragana" | "katakana";
+
+/** What a kanji question asks for: its meaning in the app's language, or how it is read. */
+export type KanjiAnswer = "meaning" | ReadingScript;
+export const KANJI_ANSWERS: readonly KanjiAnswer[] = ["meaning", "romaji", "hiragana", "katakana"];
+
+const HAS_HIRAGANA = /[\u3041-\u3096]/;
+const HAS_KATAKANA = /[\u30a1-\u30fa]/;
+
+/**
+ * All the keys an answer could mean as a reading; empty when it is neither kana nor romaji.
+ * With a `script`, only an answer written in that script counts: hiragana for hiragana, katakana
+ * for katakana, letters for romaji.
+ */
+export function answerKeys(answer: string, script?: ReadingScript): string[] {
 	const trimmed = answer.trim();
 	if (trimmed === "") return [];
 	if (KANA_ONLY.test(trimmed)) {
+		if (script === "romaji") return [];
+		if (script === "hiragana" && HAS_KATAKANA.test(trimmed)) return [];
+		if (script === "katakana" && HAS_HIRAGANA.test(trimmed)) return [];
 		const key = readingKey(trimmed);
 		return key === "" ? [] : [key];
 	}
+	if (script === "hiragana" || script === "katakana") return [];
 	return [
 		...new Set(
 			romajiToKana(trimmed)
@@ -212,23 +230,21 @@ export function answerKeys(answer: string): string[] {
 	];
 }
 
-let lastAnswer = "";
-let lastKeys: string[] = [];
-
-/** Whether the answer is one of the kanji's readings, typed as hiragana, katakana or romaji. */
+/**
+ * Whether the answer is one of the kanji's readings, typed as hiragana, katakana or romaji (or,
+ * with a `script`, only in that one).
+ */
 export function isReadingAnswer(
 	answer: string,
 	readings: { onReadings: readonly string[]; kunReadings: readonly string[] },
+	script?: ReadingScript,
 ): boolean {
-	if (answer !== lastAnswer) {
-		lastAnswer = answer;
-		lastKeys = answerKeys(answer);
-	}
-	if (lastKeys.length === 0) return false;
+	const keys = answerKeys(answer, script);
+	if (keys.length === 0) return false;
 	const accepted = new Set(
 		[...readings.onReadings, ...readings.kunReadings].flatMap(readingForms),
 	);
-	return lastKeys.some((key) => accepted.has(key));
+	return keys.some((key) => accepted.has(key));
 }
 
 /** The readings as the hint shows them: on readings, then kun readings, as the dictionary has them. */
@@ -237,4 +253,81 @@ export function readingsText(readings: {
 	kunReadings: readonly string[];
 }): string {
 	return [...readings.onReadings, ...readings.kunReadings].join(", ");
+}
+
+// ---- Showing a reading in a chosen script (for the options of a multiple-choice question) ----
+
+const toHiragana = (text: string) =>
+	text.replace(KATAKANA, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
+const toKatakana = (text: string) =>
+	text.replace(/[\u3041-\u3096]/g, (char) => String.fromCharCode(char.charCodeAt(0) + 0x60));
+
+/** The spellings an input method also accepts but that are not the usual Hepburn ones. */
+const ALTERNATIVE = /^(si|ti|tu|hu|zi|di|du|[a-z]*(sy|ty|cy|zy|jy|dy))/;
+
+const ROMAJI_OF: Record<string, string> = (() => {
+	const table: Record<string, string> = {};
+	for (const [romaji, kana] of Object.entries(SYLLABLES)) {
+		if (ALTERNATIVE.test(romaji)) continue;
+		if (!(kana in table) || romaji.length < table[kana].length) table[kana] = romaji;
+	}
+	// ぢ and づ read as じ and ず; を as o.
+	Object.assign(table, { ぢ: "ji", づ: "zu", を: "o", ぢゃ: "ja", ぢゅ: "ju", ぢょ: "jo" });
+	return table;
+})();
+
+const SMALL_YOU = "ゃゅょ";
+
+/** Hepburn romaji for hiragana (a long-vowel mark repeats the vowel); anything else is kept. */
+export function kanaToRomaji(hiragana: string): string {
+	const chars = [...hiragana];
+	let out = "";
+	for (let index = 0; index < chars.length; index++) {
+		const char = chars[index];
+		const small = chars[index + 1];
+		const pair = small && SMALL_YOU.includes(small) ? char + small : "";
+		if (pair && ROMAJI_OF[pair]) {
+			out += ROMAJI_OF[pair];
+			index++;
+		} else if (char === "っ") {
+			const next = kanaToRomaji(chars.slice(index + 1, index + 3).join(""));
+			out += next.startsWith("ch") ? "t" : next.slice(0, 1);
+		} else if (char === "ー") {
+			out += out.slice(-1);
+		} else if (char === "ん") {
+			out += /^[あいうえおやゆよ]/.test(chars[index + 1] ?? "") ? "n'" : "n";
+		} else {
+			out += ROMAJI_OF[char] ?? char;
+		}
+	}
+	return out;
+}
+
+/** A dictionary reading as it is shown: no marks, in the chosen script. */
+export function displayReading(reading: string, script: ReadingScript): string {
+	const hiragana = toHiragana(reading.normalize("NFKC").replace(/[\s.\-・]/g, ""));
+	if (script === "hiragana") return hiragana;
+	if (script === "katakana") return toKatakana(hiragana);
+	return kanaToRomaji(hiragana);
+}
+
+/** Every reading of a kanji as it would be shown in `script`, without repeats. */
+export function readingOptions(
+	readings: { onReadings: readonly string[]; kunReadings: readonly string[] },
+	script: ReadingScript,
+): string[] {
+	return [
+		...new Set(
+			[...readings.onReadings, ...readings.kunReadings]
+				// Bound forms that end in っ (ジッ, ガッ) are not words of their own, so not offered.
+				.filter((reading) => !/[っッ]$/.test(reading.replace(/[.-]/g, "")))
+				.map((reading) => displayReading(reading, script))
+				.filter((text) => text !== ""),
+		),
+	];
+}
+
+/** The romaji of text shown in any script, for comparing sounds. */
+export function readingToRomaji(text: string): string {
+	return kanaToRomaji(toHiragana(text));
 }

@@ -3,28 +3,28 @@ import { getLocalizedMeanings } from "../../data/jlpt/meanings";
 import type { JapaneseItem } from "../../types";
 import { normalizeAnswer, normalizeMeaningAnswer } from "../practice";
 import { readingAnswers } from "../readingLabel";
-import { isReadingAnswer } from "./readings";
+import { isReadingAnswer, type KanjiAnswer } from "./readings";
 
+/**
+ * Whether a typed answer (or the label of an option) is right. A kanji asks for one thing at a
+ * time: its meaning, or its reading written in romaji, hiragana or katakana (`kanji`).
+ */
 export function isCorrectAnswer(
 	answer: string,
 	item: JapaneseItem,
 	language: Language = "en",
+	kanji: KanjiAnswer = "meaning",
 ): boolean {
 	const normalized = normalizeAnswer(answer);
 	if (!normalized) return false;
 	if (item.type === "kanji") {
+		if (kanji !== "meaning") return isReadingAnswer(answer, item, kanji);
 		const candidates = getLocalizedMeanings(item, language) ?? [];
 		const normalizedMeaning = normalizeMeaningAnswer(answer);
-		return (
-			candidates.some(
-				(meaning) =>
-					normalizeMeaningAnswer(meaning) === normalizedMeaning ||
-					normalizeMeaningAnswer(meaning.replace(/\s+\([^()]+\)$/, "")) ===
-						normalizedMeaning,
-			) ||
-			// How the kanji is read counts too, in hiragana, katakana or romaji, so nobody
-			// has to type a translation.
-			isReadingAnswer(answer, item)
+		return candidates.some(
+			(meaning) =>
+				normalizeMeaningAnswer(meaning) === normalizedMeaning ||
+				normalizeMeaningAnswer(meaning.replace(/\s+\([^()]+\)$/, "")) === normalizedMeaning,
 		);
 	}
 	return readingAnswers(item.romaji, language).some(

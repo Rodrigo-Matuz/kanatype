@@ -1,6 +1,14 @@
 import { expect, test } from "bun:test";
 import curriculum from "@/data/jlpt/curriculum.json";
-import { answerKeys, isReadingAnswer, readingKey, romajiToKana } from "./readings";
+import {
+	answerKeys,
+	displayReading,
+	isReadingAnswer,
+	kanaToRomaji,
+	readingKey,
+	readingOptions,
+	romajiToKana,
+} from "./readings";
 
 const kanji = (character: string) => {
 	const found = curriculum.find((entry) => entry.kanji === character);
@@ -101,7 +109,7 @@ test("meanings in English are not mistaken for readings", () => {
 test("every dictionary reading of every kanji is accepted as typed (hiragana or katakana)", () => {
 	for (const entry of curriculum) {
 		for (const reading of [...entry.onReadings, ...entry.kunReadings]) {
-			const typed = reading.replace(/[.\-]/g, "");
+			const typed = reading.replace(/[.-]/g, "");
 			if (typed === "") continue;
 			expect(isReadingAnswer(typed, entry), `${entry.kanji} ${reading}`).toBe(true);
 		}
@@ -221,7 +229,7 @@ test("every reading of every kanji is accepted in romaji, written the usual way"
 	const misses: string[] = [];
 	for (const entry of curriculum) {
 		for (const reading of [...entry.onReadings, ...entry.kunReadings]) {
-			const kana = toHiragana(reading.replace(/[.\-]/g, ""));
+			const kana = toHiragana(reading.replace(/[.-]/g, ""));
 			// Bound forms that end in っ (ジッ, ガッ) have no usual romaji of their own.
 			if (kana === "" || kana.endsWith("っ") || /[ぁぃぅぇぉゎ]/.test(kana)) continue;
 			const romaji = hepburn(kana);
@@ -229,4 +237,52 @@ test("every reading of every kanji is accepted in romaji, written the usual way"
 		}
 	}
 	expect(misses).toEqual([]);
+});
+
+test("a script restricts what counts: hiragana only for hiragana, katakana for katakana, letters for romaji", () => {
+	const day = kanji("日");
+	expect(isReadingAnswer("にち", day, "hiragana")).toBe(true);
+	expect(isReadingAnswer("ニチ", day, "hiragana")).toBe(false);
+	expect(isReadingAnswer("nichi", day, "hiragana")).toBe(false);
+	expect(isReadingAnswer("ニチ", day, "katakana")).toBe(true);
+	expect(isReadingAnswer("にち", day, "katakana")).toBe(false);
+	expect(isReadingAnswer("nichi", day, "romaji")).toBe(true);
+	expect(isReadingAnswer("にち", day, "romaji")).toBe(false);
+	expect(isReadingAnswer("ニチ", day)).toBe(true);
+});
+
+test("readings are shown without dictionary marks, in the script asked for", () => {
+	expect(displayReading("ひと.つ", "hiragana")).toBe("ひとつ");
+	expect(displayReading("ひと.つ", "katakana")).toBe("ヒトツ");
+	expect(displayReading("ひと.つ", "romaji")).toBe("hitotsu");
+	expect(displayReading("-び", "romaji")).toBe("bi");
+	expect(readingOptions(kanji("日"), "romaji")).toEqual(["nichi", "jitsu", "hi", "bi", "ka"]);
+});
+
+test("kana become Hepburn romaji", () => {
+	const cases: Record<string, string> = {
+		しゅう: "shuu",
+		じゅう: "juu",
+		がっこう: "gakkou",
+		まっち: "matchi",
+		きんえん: "kin'en",
+		ほん: "hon",
+		はっぴょう: "happyou",
+		おおきい: "ookii",
+	};
+	for (const [kana, romaji] of Object.entries(cases)) expect(kanaToRomaji(kana)).toBe(romaji);
+});
+
+test("what is shown for every reading is accepted back, in each script", () => {
+	for (const entry of curriculum) {
+		for (const script of ["romaji", "hiragana", "katakana"] as const) {
+			for (const shown of readingOptions(entry, script)) {
+				if (/[ぁぃぅぇぉゎ]/.test(shown)) continue;
+				expect(
+					isReadingAnswer(shown, entry, script),
+					`${entry.kanji} ${script} ${shown}`,
+				).toBe(true);
+			}
+		}
+	}
 });

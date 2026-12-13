@@ -1001,8 +1001,6 @@
 	"cards.ai.prompt.intro": "Crie cartões de estudo para o app KanaType a partir do meu pedido acima. Escreva em texto simples, neste formato:",
 	"cards.ai.prompt.example": "Exemplo:",
 	"cards.ai.prompt.output": "Responda só com os cartões, em texto simples dentro de um único bloco de código que eu possa copiar: sem numeração, sem explicações, sem linhas extras. Escreva cada resposta no idioma do meu pedido e respeite os limites acima.",
-	"answer.meaningOrReading": "SIGNIFICADO EM PORTUGUÊS OU LEITURA",
-	"answer.placeholder.kanji": "Significado ou leitura…",
 	"answer.hint.readings": "Leituras: {readings}",
 	"cards.ai.step1": "Diga abaixo o que você quer e copie o pedido.",
 	"cards.ai.step2": "Cole em qualquer assistente de IA.",
@@ -1027,5 +1025,16 @@
 	"text.ai.prompt.rule2": "Texto simples com pontuação japonesa. Sem título, sem cabeçalhos e sem marcadores de lista.",
 	"text.ai.prompt.rule3": "Separe os parágrafos com uma linha em branco.",
 	"text.ai.prompt.rule4": "Fique o mais perto possível do tamanho acima.",
-	"text.ai.prompt.output": "Responda só com o texto, em um único bloco de código que eu possa copiar, sem nada antes ou depois."
+	"text.ai.prompt.output": "Responda só com o texto, em um único bloco de código que eu possa copiar, sem nada antes ou depois.",
+	"practice.kanjiAnswer.label": "Resposta do kanji",
+	"practice.kanjiAnswer.meaning": "Significado",
+	"practice.kanjiAnswer.romaji": "Leitura em romaji",
+	"practice.kanjiAnswer.hiragana": "Leitura em hiragana",
+	"practice.kanjiAnswer.katakana": "Leitura em katakana",
+	"practice.count.readings": "leituras do dicionário em qualquer idioma, não requisitos oficiais do JLPT",
+	"answer.kanji.romaji": "LEITURA EM ROMAJI",
+	"answer.kanji.hiragana": "LEITURA EM HIRAGANA",
+	"answer.kanji.katakana": "LEITURA EM KATAKANA",
+	"answer.placeholder.meaning": "Digite um significado…",
+	"display.kanjiReadingPrompt": "Como se lê este caractere N{level}?"
 }

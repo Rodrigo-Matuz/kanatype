@@ -281,6 +281,7 @@ test("choice mode: wrong picks turn red and break the streak, the correct pick t
 			{
 				style: "choice",
 				choices: 4,
+				kanji: "meaning",
 			},
 		);
 
@@ -621,6 +622,102 @@ test("delete all learning data, on the data page, explains itself in a dialog, t
 		expect(host.querySelector(".toast")?.textContent).toBe("Learning data deleted");
 	} finally {
 		await act(async () => root.unmount());
+		window.happyDOM.cancelAsync();
+		restoreGlobals(globals);
+	}
+});
+
+test("the Kanji answer dropdown: readings need no translation, meanings do, and it changes what is asked", async () => {
+	const globals = saveGlobals();
+	const window = new Window({ url: "http://localhost/#/" });
+	Object.assign(globalThis, {
+		window,
+		document: window.document,
+		navigator: window.navigator,
+		localStorage: window.localStorage,
+		HTMLElement: window.HTMLElement,
+		Node: window.Node,
+		Event: window.Event,
+		IS_REACT_ACT_ENVIRONMENT: true,
+	});
+	const selection = { level: 1, scope: "exact" } as const;
+	window.localStorage.setItem("kanatype-practice-selection", JSON.stringify(selection));
+	window.localStorage.setItem(
+		"kanatype-answer-settings",
+		JSON.stringify({ style: "type", choices: 4, kanji: "hiragana" }),
+	);
+	const englishPool = getPracticePool(["kanji"], selection, "en");
+	const index = englishPool.findIndex((item) => item.type === "kanji" && item.kanji === "藤");
+	if (index < 0) throw new Error("Missing untranslated N1 fixture");
+	const random = Math.random;
+	Math.random = () => (index + 0.5) / englishPool.length;
+	const { createRoot } = await import("react-dom/client");
+	const host = globalThis.document.createElement("div");
+	globalThis.document.body.append(host);
+	const root = createRoot(host);
+	try {
+		await act(async () => {
+			root.render(
+				<LanguageProvider initialLanguage="pt-BR">
+					<MemoryRouter>
+						<App />
+					</MemoryRouter>
+				</LanguageProvider>,
+			);
+		});
+		const buttons = [...host.querySelectorAll<HTMLButtonElement>(".script-switcher button")];
+		const find = (label: string) => buttons.find((button) => button.textContent === label);
+		await act(async () => find("Kanji")?.click());
+		await act(async () => find("Hiragana")?.click());
+		// In Portuguese, asked for a reading, even a kanji with no Portuguese meaning is on offer.
+		expect(host.querySelector(".character-glyph")?.textContent).toBe("藤");
+		expect(host.textContent).toContain("Como se lê este caractere N1?");
+		expect(host.textContent).toContain("LEITURA EM HIRAGANA");
+		expect(host.textContent).toContain("1.232 perguntas de kanji");
+		const select = host.querySelector<HTMLSelectElement>("#kanji-answer");
+		if (!select) throw new Error("Missing the kanji answer dropdown");
+		expect([...select.options].map((option) => option.textContent)).toEqual([
+			"Significado",
+			"Leitura em romaji",
+			"Leitura em hiragana",
+			"Leitura em katakana",
+		]);
+		// Typing the reading in hiragana is right; in romaji it is not, for this question.
+		const input = host.querySelector<HTMLInputElement>("#romaji-answer");
+		if (!input) throw new Error("Missing the answer field");
+		const typeAnswer = async (value: string) => {
+			await act(async () => {
+				const setter = Object.getOwnPropertyDescriptor(
+					window.HTMLInputElement.prototype,
+					"value",
+				)?.set;
+				setter?.call(input, value);
+				input.dispatchEvent(
+					new window.Event("input", { bubbles: true }) as unknown as Event,
+				);
+			});
+			await act(async () => {
+				host.querySelector<HTMLFormElement>(".answer-form")?.requestSubmit();
+			});
+		};
+		await typeAnswer("fuji");
+		expect(host.textContent).toContain("Ainda não");
+		await typeAnswer("ふじ");
+		expect(host.textContent).toContain("Correto!");
+		// Choosing Meaning needs a translation: the untranslated kanji gives way to one that has it.
+		await act(async () => {
+			select.value = "meaning";
+			select.dispatchEvent(new window.Event("change", { bubbles: true }) as unknown as Event);
+		});
+		expect(
+			JSON.parse(window.localStorage.getItem("kanatype-answer-settings") ?? "{}").kanji,
+		).toBe("meaning");
+		expect(host.textContent).toContain("SIGNIFICADO EM PORTUGUÊS");
+		expect(host.textContent).toContain("950 perguntas de kanji");
+		expect(host.querySelector(".character-glyph")?.textContent).not.toBe("藤");
+	} finally {
+		await act(async () => root.unmount());
+		Math.random = random;
 		window.happyDOM.cancelAsync();
 		restoreGlobals(globals);
 	}

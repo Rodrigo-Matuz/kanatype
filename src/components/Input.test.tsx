@@ -22,7 +22,7 @@ test("Portuguese meaning prompt and answer affordances request a Portuguese glos
 		</LanguageProvider>,
 	);
 	expect(html).toContain("O que significa este caractere N5?");
-	expect(html).toContain("Significado ou leitura…");
+	expect(html).toContain("Digite um significado…");
 	expect(html).toContain("SIGNIFICADO EM PORTUGUÊS");
 	expect(html).toContain("Conferir");
 	expect(html).not.toContain("ENGLISH MEANING");
@@ -43,4 +43,28 @@ test("English prompts remain in English and romaji practice remains phonetic", (
 	);
 	expect(html).toContain("What does this N5 character mean?");
 	expect(html).toContain("ENGLISH MEANING");
+});
+
+test("asked for a reading, the prompt, label, placeholder and hint all speak of readings, in that script", () => {
+	const html = (kanji: "romaji" | "hiragana" | "katakana") =>
+		renderToStaticMarkup(
+			<LanguageProvider initialLanguage="pt-BR">
+				<Display item={person} kanji={kanji} />
+				<Input
+					questionKey="test"
+					kanji={kanji}
+					currentItem={person}
+					onCorrect={() => {}}
+					onWrong={() => {}}
+					onSkip={() => {}}
+				/>
+			</LanguageProvider>,
+		);
+	const romaji = html("romaji");
+	expect(romaji).toContain("Como se lê este caractere N5?");
+	expect(romaji).toContain("LEITURA EM ROMAJI");
+	expect(romaji).toContain("Digite a leitura…");
+	expect(romaji).not.toContain("SIGNIFICADO EM PORTUGUÊS");
+	expect(html("hiragana")).toContain("LEITURA EM HIRAGANA");
+	expect(html("katakana")).toContain("LEITURA EM KATAKANA");
 });

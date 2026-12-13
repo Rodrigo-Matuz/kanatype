@@ -22,10 +22,13 @@ export const itemKinds: Record<ItemKind, { labelKey: `app.scripts.${ItemKind}` }
 
 type FormatInfo = {
 	/** The answer-mode setting that selects this format. */
-	settings: AnswerSettings;
+	settings: FormatSettings;
 	/** Card tagline shown above the prompt. */
 	taglineKey: "practice.card.tagline" | "practice.card.taglineChoice";
 };
+
+/** The part of the answer settings that decides the format (not what a kanji asks for). */
+export type FormatSettings = Pick<AnswerSettings, "style" | "choices">;
 
 export const answerFormats: Record<AnswerFormat, FormatInfo> = {
 	type: { settings: { style: "type", choices: 4 }, taglineKey: "practice.card.tagline" },
@@ -40,7 +43,7 @@ export const answerFormats: Record<AnswerFormat, FormatInfo> = {
 };
 
 /** The answer format for the answer-mode setting (the choice count only matters for choice). */
-export function formatOf(settings: AnswerSettings): AnswerFormat {
+export function formatOf(settings: FormatSettings): AnswerFormat {
 	if (settings.style === "type") return "type";
 	return settings.choices === 9 ? "choice-9" : "choice-4";
 }

@@ -45,6 +45,9 @@ export function usePracticeSession(
 	const [answerSettings, setAnswerSettings] = usePreference(answerSettingsPreference);
 	const [kanaMode, setKanaMode] = usePreference(kanaModePreference);
 	const format = formatOf(answerSettings);
+	// Meanings need a translation, so the pool follows the app's language; readings do not, so
+	// then every kanji of the level is on offer in any language.
+	const poolLanguage = answerSettings.kanji === "meaning" ? language : "en";
 
 	const deps = useMemo<SessionDeps>(
 		() => ({
@@ -60,7 +63,14 @@ export function usePracticeSession(
 	const [, render] = useReducer((count: number) => count + 1, 0);
 	if (state.current === null) {
 		state.current = startSession(
-			{ scripts: ["hiragana"], selection, language, kanaMode, format, at: Date.now() },
+			{
+				scripts: ["hiragana"],
+				selection,
+				language: poolLanguage,
+				kanaMode,
+				format,
+				at: Date.now(),
+			},
 			deps,
 		);
 	}
@@ -111,8 +121,9 @@ export function usePracticeSession(
 	}, [current.pendingAdvance, dispatch]);
 
 	useEffect(() => {
-		if (language !== current.language) dispatch({ type: "language", language, at: Date.now() });
-	}, [language, current.language, dispatch]);
+		if (poolLanguage !== current.language)
+			dispatch({ type: "language", language: poolLanguage, at: Date.now() });
+	}, [poolLanguage, current.language, dispatch]);
 
 	useEffect(() => {
 		if (format !== current.format) dispatch({ type: "format", format, at: Date.now() });
@@ -130,8 +141,8 @@ export function usePracticeSession(
 	}, [dispatch]);
 
 	const pool = useMemo(
-		() => getPracticePool(current.scripts, selection, language, kanaMode),
-		[current.scripts, selection, language, kanaMode],
+		() => getPracticePool(current.scripts, selection, poolLanguage, kanaMode),
+		[current.scripts, selection, poolLanguage, kanaMode],
 	);
 
 	const chooseScripts = (scripts: ScriptType[]) =>
@@ -147,7 +158,7 @@ export function usePracticeSession(
 		pool,
 		completed: current.completed,
 		streak: current.streak,
-		questionKey: questionKeyOf(language, current.current, selection),
+		questionKey: `${questionKeyOf(poolLanguage, current.current, selection)}-${answerSettings.kanji}`,
 		activity: activityOf(current),
 		progress: () => tracker.progress(),
 
@@ -168,7 +179,11 @@ export function usePracticeSession(
 			dispatch({ type: "kanaMode", kanaMode: next, at: Date.now() });
 		},
 		chooseAnswerSettings(next: AnswerSettings) {
-			if (next.style === answerSettings.style && next.choices === answerSettings.choices)
+			if (
+				next.style === answerSettings.style &&
+				next.choices === answerSettings.choices &&
+				next.kanji === answerSettings.kanji
+			)
 				return;
 			setAnswerSettings(next);
 			dispatch({ type: "format", format: formatOf(next), at: Date.now() });
@@ -184,7 +199,11 @@ export function usePracticeSession(
 			dispatch({ type: "skip", at: Date.now() });
 		},
 		onWrong(answer: string) {
-			tracker.wrong(answer, format, answerOwners(answer, current.current, pool, language));
+			tracker.wrong(
+				answer,
+				format,
+				answerOwners(answer, current.current, pool, language, answerSettings.kanji),
+			);
 			dispatch({ type: "wrong", at: Date.now() });
 		},
 		onHint() {

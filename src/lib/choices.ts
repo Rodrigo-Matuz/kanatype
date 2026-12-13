@@ -7,6 +7,12 @@ import type { Language } from "@/i18n/translation";
 import { promptKey } from "@/lib/adaptive/keys";
 import { need, type Progress } from "@/lib/adaptive/model";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
+import {
+	KANJI_ANSWERS,
+	type KanjiAnswer,
+	readingOptions,
+	readingToRomaji,
+} from "@/lib/jlpt/readings";
 import { normalizeMeaningAnswer } from "@/lib/practice";
 import { readingLabel } from "@/lib/readingLabel";
 import { kanaLookalike, soundSimilarity } from "@/lib/similarity";
@@ -14,18 +20,28 @@ import type { JapaneseItem, KanaItem, PairItem } from "@/types";
 
 export type AnswerStyle = "type" | "choice";
 export type ChoiceCount = 4 | 9;
-export type AnswerSettings = { style: AnswerStyle; choices: ChoiceCount };
+export type AnswerSettings = {
+	style: AnswerStyle;
+	choices: ChoiceCount;
+	/** For kanji: whether the question asks for the meaning or the reading in a script. */
+	kanji: KanjiAnswer;
+};
 export type Choice = { label: string; correct: boolean };
 
-export const defaultAnswerSettings: AnswerSettings = { style: "type", choices: 4 };
+export const defaultAnswerSettings: AnswerSettings = {
+	style: "type",
+	choices: 4,
+	kanji: "meaning",
+};
 
 /** Validates persisted settings; anything unexpected falls back to the default. */
 export function parseAnswerSettings(value: unknown): AnswerSettings {
 	if (typeof value !== "object" || value === null) return defaultAnswerSettings;
-	const { style, choices } = value as Partial<Record<keyof AnswerSettings, unknown>>;
+	const { style, choices, kanji } = value as Partial<Record<keyof AnswerSettings, unknown>>;
 	return {
 		style: style === "choice" || style === "type" ? style : defaultAnswerSettings.style,
 		choices: choices === 4 || choices === 9 ? choices : defaultAnswerSettings.choices,
+		kanji: KANJI_ANSWERS.find((known) => known === kanji) ?? defaultAnswerSettings.kanji,
 	};
 }
 
@@ -36,9 +52,21 @@ export function choiceColumns(count: ChoiceCount): 2 | 3 {
 const isMeaningQuestion = (item: JapaneseItem) =>
 	item.type === "kanji" && item.question === "meaning";
 
-/** The text shown on an option for this item: the first gloss for meanings, otherwise romaji. */
-export function choiceLabel(item: JapaneseItem, language: Language): string | null {
+/**
+ * The text shown on an option for this item: for a kanji, the first gloss or one of its readings
+ * in the chosen script (`pick` chooses which when there are several); otherwise romaji.
+ */
+export function choiceLabel(
+	item: JapaneseItem,
+	language: Language,
+	kanji: KanjiAnswer = "meaning",
+	pick: (count: number) => number = () => 0,
+): string | null {
 	if (item.type === "kanji") {
+		if (kanji !== "meaning") {
+			const labels = readingOptions(item, kanji);
+			return labels.length === 0 ? null : labels[pick(labels.length)];
+		}
 		return getLocalizedMeanings(item, language)?.[0] ?? null;
 	}
 	return readingLabel(item.romaji, language);
@@ -76,6 +104,8 @@ export type ChoiceOptions = {
 	/** Background progress: personal confusions and how well the prompt is known. */
 	progress?: Progress;
 	now?: number;
+	/** What kanji questions ask for; meanings by default. */
+	kanji?: KanjiAnswer;
 };
 
 type Difficulty = "easy" | "normal" | "hard";
@@ -117,6 +147,7 @@ function scoreCandidate(
 	correct: string,
 	language: Language,
 	confusions: Readonly<Record<string, number>>,
+	kanji: KanjiAnswer,
 ): number {
 	let score = confusions[label.trim().toLowerCase()] ? 4 : 0;
 	if (item.type === "kanji") {
@@ -124,6 +155,10 @@ function scoreCandidate(
 		// The gloss of a look-alike kanji (末 "end" against 未 "not yet") forces a careful read.
 		if (lookalikeKanji[item.kanji]?.includes(candidate.kanji)) score += 3;
 		if (candidate.jlptLevel === item.jlptLevel) score += 0.5;
+		// A reading is told apart by its sound, a meaning by the shape of the gloss.
+		if (kanji !== "meaning") {
+			return score + 2 * soundSimilarity(readingToRomaji(correct), readingToRomaji(label));
+		}
 		return score + glossShape(correct, label, language);
 	}
 	if (looksAlike(item, candidate)) score += 3;
@@ -193,7 +228,9 @@ export function buildChoices(
 	options: ChoiceOptions = {},
 ): Choice[] {
 	const random = options.random ?? Math.random;
-	const correct = choiceLabel(item, language);
+	const kanji = options.kanji ?? "meaning";
+	const pickFrom = (count: number) => Math.floor(random() * count);
+	const correct = choiceLabel(item, language, kanji, pickFrom);
 	// Transient state (e.g. an untranslated kanji during a language switch, before the
 	// parent picks an eligible question): offer nothing rather than a grid with no answer.
 	if (!correct) return [];
@@ -204,14 +241,14 @@ export function buildChoices(
 	for (const tier of distractorTiers(item, pool)) {
 		if (eligible.length >= count - 1) break;
 		for (const candidate of tier) {
-			const label = choiceLabel(candidate, language);
+			const label = choiceLabel(candidate, language, kanji, pickFrom);
 			if (!label) continue;
 			const key = normalizeMeaningAnswer(label);
-			if (seen.has(key) || isCorrectAnswer(label, item, language)) continue;
+			if (seen.has(key) || isCorrectAnswer(label, item, language, kanji)) continue;
 			seen.add(key);
 			eligible.push({
 				label,
-				score: scoreCandidate(item, candidate, label, correct, language, confusions),
+				score: scoreCandidate(item, candidate, label, correct, language, confusions, kanji),
 			});
 		}
 	}

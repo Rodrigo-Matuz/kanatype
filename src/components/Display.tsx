@@ -1,12 +1,13 @@
 import { Fragment } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import type { KanjiAnswer } from "@/lib/jlpt/readings";
 import { promptGlyphs } from "@/lib/prompt";
 import type { JapaneseItem } from "@/types";
 
-type Props = { item: JapaneseItem };
+type Props = { item: JapaneseItem; kanji?: KanjiAnswer };
 
 /** The character and its question; how to answer is in the answer area's label. */
-export default function Display({ item }: Props) {
+export default function Display({ item, kanji = "meaning" }: Props) {
 	const { t } = useLanguage();
 	const pair = item.type === "pair";
 
@@ -35,7 +36,14 @@ export default function Display({ item }: Props) {
 			)}
 			<p className="character-caption">
 				{item.type === "kanji" && item.question === "meaning"
-					? t("display.meaningPrompt", { level: item.jlptLevel })
+					? t(
+							kanji === "meaning"
+								? "display.meaningPrompt"
+								: "display.kanjiReadingPrompt",
+							{
+								level: item.jlptLevel,
+							},
+						)
 					: pair
 						? t("display.pairPrompt")
 						: t("display.readingPrompt")}

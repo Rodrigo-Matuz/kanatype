@@ -88,11 +88,20 @@ test("practice selection reads 1.6.1 values, ignores the old mode field and reje
 
 test("answer settings round-trip and fall back per field", () => {
 	const storage = memoryStorage({ "kanatype-answer-settings": '{"style":"choice","choices":9}' });
-	expect(readPreference(answerSettings, storage)).toEqual({ style: "choice", choices: 9 });
-	writePreference(answerSettings, { style: "type" as const, choices: 4 as const }, storage);
+	expect(readPreference(answerSettings, storage)).toEqual({
+		style: "choice",
+		choices: 9,
+		kanji: "meaning",
+	});
+	writePreference(
+		answerSettings,
+		{ style: "type" as const, choices: 4 as const, kanji: "romaji" as const },
+		storage,
+	);
 	expect(JSON.parse(storage.values.get("kanatype-answer-settings") ?? "")).toEqual({
 		style: "type",
 		choices: 4,
+		kanji: "romaji",
 	});
 	const partial = memoryStorage({ "kanatype-answer-settings": '{"style":"choice","choices":5}' });
 	expect(readPreference(answerSettings, partial).style).toBe("choice");

@@ -76,8 +76,9 @@ Detailed steps are in [Installation](#installation).
 
 - **Kana and kanji**: Practise Hiragana, Katakana and Kanji, individually or combined; one tap on **All** selects every script
 - **Paired kana**: With Hiragana and Katakana both on, choose **Paired** to see each hiragana next to its katakana and answer with the shared reading. A correct pair counts for both scripts
-- **Two answer modes**: **Type** the romaji reading of a kana, or for a kanji its meaning or any of its readings (in hiragana, katakana or romaji), or **Choose** from a 2×2 or 3×3 grid. Hints, skips, counts and streaks work in both
+- **Two answer modes**: **Type** the romaji reading of a kana, or **Choose** from a 2×2 or 3×3 grid. Hints, skips, counts and streaks work in both
 - **Adaptive practice**: A small algorithm notes which characters you miss or mix up, brings them back more often until they stick, and offers look-alike options in choice mode. It works quietly in the background; only a first-try typed answer counts as really knowing a character
+- **Kanji answers**: For kanji, a **Kanji answer** menu picks what you are asked: the meaning, or the reading in romaji, hiragana or katakana. It works the same way when typing and in the 2×2 and 3×3 grids, and readings need no translation, so every kanji of a level is available in Portuguese too
 - **JLPT levels**: Practise N5 through N1 kanji, one level at a time (**N3 only**) or cumulatively (**Through N3** = N5 + N4 + N3)
 
 ### Reference and your own content

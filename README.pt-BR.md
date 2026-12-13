@@ -76,8 +76,9 @@ Os passos detalhados estão em [Instalação](#instalação).
 
 - **Kana e kanji**: Pratique Hiragana, Katakana e Kanji, separados ou combinados; um toque em **Todos** seleciona todos os sistemas de escrita
 - **Kana em pares**: Com Hiragana e Katakana ligados, escolha **Em pares** para ver cada hiragana ao lado do seu katakana e responder com a leitura em comum. Um par correto conta para os dois sistemas
-- **Dois modos de resposta**: **Digitar** a leitura em romaji de um kana ou, para um kanji, o significado ou qualquer uma das suas leituras (em hiragana, katakana ou romaji), ou **Escolher** em uma grade 2×2 ou 3×3. Dicas, pulos, contagens e sequências funcionam nos dois
+- **Dois modos de resposta**: **Digitar** a leitura em romaji de um kana, ou **Escolher** em uma grade 2×2 ou 3×3. Dicas, pulos, contagens e sequências funcionam nos dois
 - **Prática adaptativa**: Um pequeno algoritmo anota os caracteres que você erra ou confunde, faz com que voltem com mais frequência até fixarem e oferece opções parecidas no modo de escolha. Funciona em silêncio, ao fundo; só uma resposta digitada certa de primeira conta como conhecer de verdade um caractere
+- **Respostas de kanji**: Para kanji, um menu **Resposta do kanji** escolhe o que é perguntado: o significado, ou a leitura em romaji, hiragana ou katakana. Funciona igual ao digitar e nas grades 2×2 e 3×3, e leituras não precisam de tradução, então todos os kanji de um nível ficam disponíveis também em português
 - **Níveis do JLPT**: Pratique kanji de N5 a N1, um nível por vez (**Somente N3**) ou de forma cumulativa (**Até N3** = N5 + N4 + N3)
 
 ### Referência e seu próprio conteúdo

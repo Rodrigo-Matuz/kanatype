@@ -11,13 +11,20 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { PracticeSession } from "@/hooks/usePracticeSession";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { JLPTLevel } from "@/lib/jlpt/filter";
+import { KANJI_ANSWERS, type KanjiAnswer } from "@/lib/jlpt/readings";
 import { WIDE_LAYOUT_QUERY } from "@/lib/layout";
 
 const jlptLevels: readonly JLPTLevel[] = [5, 4, 3, 2, 1];
 
 export default function PracticePage({ session }: { session: PracticeSession }) {
 	const { language, t } = useLanguage();
-	const kanjiCount = getPracticePool(["kanji"], session.selection, language).length;
+	const kanjiKind = session.answerSettings.kanji;
+	// Meanings need a translation; readings do not, so then every kanji of the level counts.
+	const kanjiCount = getPracticePool(
+		["kanji"],
+		session.selection,
+		kanjiKind === "meaning" ? language : "en",
+	).length;
 	const englishCount =
 		language !== "en" ? getPracticePool(["kanji"], session.selection, "en").length : kanjiCount;
 
@@ -64,10 +71,14 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 					<p>
 						{t("practice.count", {
 							count: kanjiCount,
-							description: t("practice.count.meanings"),
+							description: t(
+								kanjiKind === "meaning"
+									? "practice.count.meanings"
+									: "practice.count.readings",
+							),
 						})}
 					</p>
-					{kanjiCount < englishCount && (
+					{kanjiKind === "meaning" && kanjiCount < englishCount && (
 						<p>
 							{t("practice.count.partial", {
 								count: kanjiCount,
@@ -157,6 +168,28 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 						]}
 					/>
 				)}
+				{session.scripts.includes("kanji") && (
+					<div className="kanji-answer-control">
+						<label htmlFor="kanji-answer">{t("practice.kanjiAnswer.label")}</label>
+						<select
+							id="kanji-answer"
+							className="setting-select"
+							value={kanjiKind}
+							onChange={(event) =>
+								session.chooseAnswerSettings({
+									...session.answerSettings,
+									kanji: event.target.value as KanjiAnswer,
+								})
+							}
+						>
+							{KANJI_ANSWERS.map((kind) => (
+								<option key={kind} value={kind}>
+									{t(`practice.kanjiAnswer.${kind}`)}
+								</option>
+							))}
+						</select>
+					</div>
+				)}
 			</section>
 		</>
 	);
@@ -177,6 +210,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 			{session.answerSettings.style === "choice" ? (
 				<ChoiceAnswer
 					key={`${session.questionKey}-${session.answerSettings.choices}`}
+					kanji={kanjiKind}
 					currentItem={session.item}
 					pool={session.pool}
 					count={session.answerSettings.choices}
@@ -187,6 +221,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 				/>
 			) : (
 				<Input
+					kanji={kanjiKind}
 					questionKey={session.questionKey}
 					currentItem={session.item}
 					onCorrect={session.onCorrect}
@@ -225,7 +260,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 							aria-label={t("practice.prompt.label")}
 						>
 							{promptTop}
-							<Display item={session.item} />
+							<Display item={session.item} kanji={kanjiKind} />
 						</section>
 						<section className="practice-card response-slot">
 							<div className="practice-controls">{controls}</div>
@@ -238,7 +273,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 						{controls}
 						<div className="practice-card">
 							{promptTop}
-							<Display item={session.item} />
+							<Display item={session.item} kanji={kanjiKind} />
 							{answer}
 						</div>
 						{stats}
