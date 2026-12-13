@@ -28,6 +28,7 @@ Let a learner choose a target from N5 (beginner) through N1 (advanced), either *
 - [x] Generate level-tagged metadata once for all 2,211 mapped N5–N1 kanji without duplicating a character. The generator checks bundled source hashes and rejects missing dictionary entries/English meanings and duplicate level assignments.
 - [x] Preserve the existing 140 reading questions as a separate curated-romaji mode; do not promote them to complete level coverage. *(Superseded after 1.3.0: the curated-romaji mode and `src/data/kanji.json` were removed; kanji practice is meaning recognition only.)*
 - [x] Give every imported character a typed **English dictionary-gloss recognition** exercise, accepting each of its listed English meanings. Never auto-grade context-free dictionary readings as romaji; expand contextual reading/word prompts in reviewed batches. Audit ambiguous glosses and old okurigana-dependent reading prompts before a future release.
+  - 2.1 (owner request): a typed kanji answer may also be any one of the character's listed on or kun readings, in hiragana, katakana or romaji (`src/lib/jlpt/readings.ts`), so nobody has to type a translation. It still grades only against the dictionary's context-free readings: it does not ask for the right reading in a word, and the grid stays meaning-only.
 
 **Done when:** every eligible level character appears exactly once in the reference and has a valid practice route; generated records validate deterministically; source attribution and licenses accompany the corpus.
 

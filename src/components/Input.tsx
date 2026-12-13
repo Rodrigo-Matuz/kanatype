@@ -5,6 +5,7 @@ import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { useKeyboardHints } from "@/hooks/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
+import { readingsText } from "@/lib/jlpt/readings";
 import { touchFirst } from "@/lib/platform";
 import { normalizeAnswer } from "@/lib/practice";
 import { readingLabel } from "@/lib/readingLabel";
@@ -38,11 +39,15 @@ export default function Input({
 	const hints = useKeyboardHints();
 	const meaningQuestion = currentItem.type === "kanji" && currentItem.question === "meaning";
 	const meanings = getLocalizedMeanings(currentItem, language);
+	// A kanji can be answered with a meaning or with how it is read, so the hint offers both.
 	const hint =
 		currentItem.type === "kanji"
-			? meanings?.length
-				? t("answer.hint.meanings", { meanings: meanings.join(", ") })
-				: t("reference.meaningMissing")
+			? [
+					meanings?.length
+						? t("answer.hint.meanings", { meanings: meanings.join(", ") })
+						: t("reference.meaningMissing"),
+					t("answer.hint.readings", { readings: readingsText(currentItem) }),
+				].join(" · ")
 			: t("answer.hint.reading", { reading: readingLabel(currentItem.romaji, language) });
 	const [answer, setAnswer] = useState("");
 	const [feedback, setFeedback] = useState<"idle" | "correct" | "wrong">("idle");
@@ -140,7 +145,9 @@ export default function Input({
 			<form onSubmit={checkAnswer} className="answer-form">
 				<label htmlFor="romaji-answer" className="answer-label">
 					{t("answer.label")}{" "}
-					<span>· {meaningQuestion ? t("answer.meaning") : t("answer.romaji")}</span>
+					<span>
+						· {meaningQuestion ? t("answer.meaningOrReading") : t("answer.romaji")}
+					</span>
 				</label>
 				<div
 					className={`answer-control ${feedback === "wrong" ? "answer-wrong" : ""} ${feedback === "correct" ? "answer-correct" : ""}`}
@@ -157,7 +164,7 @@ export default function Input({
 						}}
 						placeholder={t(
 							meaningQuestion
-								? "answer.placeholder.meaning"
+								? "answer.placeholder.kanji"
 								: "answer.placeholder.reading",
 						)}
 						autoComplete="off"

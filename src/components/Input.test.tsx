@@ -22,7 +22,7 @@ test("Portuguese meaning prompt and answer affordances request a Portuguese glos
 		</LanguageProvider>,
 	);
 	expect(html).toContain("O que significa este caractere N5?");
-	expect(html).toContain("Digite um significado…");
+	expect(html).toContain("Significado ou leitura…");
 	expect(html).toContain("SIGNIFICADO EM PORTUGUÊS");
 	expect(html).toContain("Conferir");
 	expect(html).not.toContain("ENGLISH MEANING");

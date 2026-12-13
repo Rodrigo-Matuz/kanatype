@@ -76,7 +76,7 @@ Os passos detalhados estão em [Instalação](#instalação).
 
 - **Kana e kanji**: Pratique Hiragana, Katakana e Kanji, separados ou combinados; um toque em **Todos** seleciona todos os sistemas de escrita
 - **Kana em pares**: Com Hiragana e Katakana ligados, escolha **Em pares** para ver cada hiragana ao lado do seu katakana e responder com a leitura em comum. Um par correto conta para os dois sistemas
-- **Dois modos de resposta**: **Digitar** a leitura em romaji de um kana ou o significado de um kanji no dicionário, ou **Escolher** em uma grade 2×2 ou 3×3. Dicas, pulos, contagens e sequências funcionam nos dois
+- **Dois modos de resposta**: **Digitar** a leitura em romaji de um kana ou, para um kanji, o significado ou qualquer uma das suas leituras (em hiragana, katakana ou romaji), ou **Escolher** em uma grade 2×2 ou 3×3. Dicas, pulos, contagens e sequências funcionam nos dois
 - **Prática adaptativa**: Um pequeno algoritmo anota os caracteres que você erra ou confunde, faz com que voltem com mais frequência até fixarem e oferece opções parecidas no modo de escolha. Funciona em silêncio, ao fundo; só uma resposta digitada certa de primeira conta como conhecer de verdade um caractere
 - **Níveis do JLPT**: Pratique kanji de N5 a N1, um nível por vez (**Somente N3**) ou de forma cumulativa (**Até N3** = N5 + N4 + N3)
 
@@ -258,7 +258,7 @@ Há um corpus de estudo de kanji **não oficial**, gerado e offline, em `src/dat
 
 Regenere-o a partir das fontes embutidas e fixadas com `bun scripts/generate-jlpt.ts`. Veja as [fontes de dados, checksums, transformações e atribuições](docs/DATA_SOURCES.md) e o [plano de implementação](docs/JLPT_PLAN.md) (ambos em inglês).
 
-O modo em inglês cobre as 2.211 entradas. O modo em português oferece perguntas de significado para as 1.929 entradas que têm glosas em português no KANJIDIC2 (todas as de N5 a N2 e 950 de N1); as outras 282 continuam disponíveis para consulta na referência, com um rótulo de "sem tradução", e não viram perguntas de prática só em inglês. As perguntas de kana são iguais nos dois idiomas. Respostas de significado e buscas ignoram acentos (então `ideia` aceita `idéia`), enquanto a grafia em romaji continua estrita. Esses conjuntos **não** ensinam a leitura de cada caractere em contexto.
+O modo em inglês cobre as 2.211 entradas. O modo em português oferece perguntas de significado para as 1.929 entradas que têm glosas em português no KANJIDIC2 (todas as de N5 a N2 e 950 de N1); as outras 282 continuam disponíveis para consulta na referência, com um rótulo de "sem tradução", e não viram perguntas de prática só em inglês. As perguntas de kana são iguais nos dois idiomas. Respostas de significado e buscas ignoram acentos (então `ideia` aceita `idéia`), enquanto o romaji de um kana continua estrito (a leitura de um kanji também é aceita nas grafias usuais, como `shi` ou `si`, `kyou` ou `kyō`). Esses conjuntos **não** ensinam a leitura de cada caractere em contexto.
 
 > [!IMPORTANT]
 > Desde a revisão de 2010, o JLPT [não publica mais listas dos kanji, do vocabulário e da gramática que cobra](https://www.jlpt.jp/e/faq/index.html) (veja "Why is Test Content Specifications no longer available"). Esses níveis são agrupamentos aproximados para estudo, não requisitos da prova nem uma medida de preparo.

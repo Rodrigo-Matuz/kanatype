@@ -52,7 +52,6 @@
 	"answer.label": "Sua resposta",
 	"answer.meaning": "SIGNIFICADO EM PORTUGUÊS",
 	"answer.romaji": "ROMAJI",
-	"answer.placeholder.meaning": "Digite um significado…",
 	"answer.placeholder.reading": "Digite a leitura…",
 	"answer.check": "Conferir",
 	"answer.feedback.correct": "Correto! Vamos ao próximo caractere.",
@@ -1002,5 +1001,8 @@
 	"cards.ai.prompt.empty": "(Descreva aqui os cartões que você quer.)",
 	"cards.ai.prompt.intro": "Crie cartões de estudo para o app KanaType a partir do meu pedido acima. Escreva em texto simples, neste formato:",
 	"cards.ai.prompt.example": "Exemplo:",
-	"cards.ai.prompt.output": "Responda só com os cartões, em texto simples dentro de um único bloco de código que eu possa copiar: sem numeração, sem explicações, sem linhas extras. Escreva cada resposta no idioma do meu pedido e respeite os limites acima."
+	"cards.ai.prompt.output": "Responda só com os cartões, em texto simples dentro de um único bloco de código que eu possa copiar: sem numeração, sem explicações, sem linhas extras. Escreva cada resposta no idioma do meu pedido e respeite os limites acima.",
+	"answer.meaningOrReading": "SIGNIFICADO EM PORTUGUÊS OU LEITURA",
+	"answer.placeholder.kanji": "Significado ou leitura…",
+	"answer.hint.readings": "Leituras: {readings}"
 }

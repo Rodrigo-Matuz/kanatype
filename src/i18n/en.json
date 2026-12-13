@@ -52,7 +52,6 @@
 	"answer.label": "Your answer",
 	"answer.meaning": "ENGLISH MEANING",
 	"answer.romaji": "ROMAJI",
-	"answer.placeholder.meaning": "Type a meaning…",
 	"answer.placeholder.reading": "Type the reading…",
 	"answer.check": "Check",
 	"answer.feedback.correct": "Correct! On to the next character.",
@@ -1002,5 +1001,8 @@
 	"cards.ai.prompt.empty": "(Describe the cards you want here.)",
 	"cards.ai.prompt.intro": "Make flashcards for the app KanaType from my request above. Write them as plain text in this format:",
 	"cards.ai.prompt.example": "Example:",
-	"cards.ai.prompt.output": "Reply with only the cards, as plain text in one code block I can copy: no numbering, no explanations, no extra lines. Write each answer in the language of my request, and keep within the limits above."
+	"cards.ai.prompt.output": "Reply with only the cards, as plain text in one code block I can copy: no numbering, no explanations, no extra lines. Write each answer in the language of my request, and keep within the limits above.",
+	"answer.meaningOrReading": "ENGLISH MEANING OR READING",
+	"answer.placeholder.kanji": "A meaning or a reading…",
+	"answer.hint.readings": "Readings: {readings}"
 }

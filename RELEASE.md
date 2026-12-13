@@ -4,6 +4,7 @@
 - **Contact me.** Settings > About has a "Write an email" button for a question, a problem or something nice. You read the email first; KanaType sends nothing, and the version and system are added only if you tick the box.
 - **Ask for your language.** Under Language in Settings, "Don't see your language? Ask for it" opens the same email with the language you want and whether you could help translate. On the Plus page, "KanaType in my language" lets you say you would pay for Plus in it.
 - **Ask an AI to make your cards.** In Add many at once, write what you want (a poem, an article, an anime...), copy the ready prompt, paste it into any AI and paste its answer back. KanaType sends nothing.
+- **Answer a kanji with its reading.** In typing practice, a kanji now accepts its meaning or how it is read, in hiragana, katakana or romaji ("nichi", "にち" and "ニチ" all work for 日), so you never have to type a translation. The hint shows both.
 
 ## Changed
 
