@@ -544,50 +544,47 @@ export default function SettingsPage() {
 										</p>
 										{updateStatus && <p>{updateStatus}</p>}
 										{!isTauri() && <p>{t("settings.version.web")}</p>}
+										{updater && <p>{t("settings.updates.description")}</p>}
 									</>
 								}
 								{...ids("version")}
 							>
-								<UpdateBanner notify={show} />
-							</Setting>
-
-							{updater && (
-								<Setting
-									title={t("settings.updates.title")}
-									description={<p>{t("settings.updates.description")}</p>}
-									{...ids("updates")}
-								>
-									<div className="setting-actions">
-										<button
-											type="button"
-											role="switch"
-											className="setting-switch"
-											aria-checked={autoCheck}
-											aria-labelledby={`${id}-updates`}
-											aria-describedby={`${id}-updates-text`}
-											onClick={() => setAutoCheck(!autoCheck)}
-										>
-											<span
-												className="setting-switch-track"
-												aria-hidden="true"
+								<div className="setting-stack">
+									<UpdateBanner notify={show} />
+									{updater && (
+										<div className="setting-actions">
+											<button
+												type="button"
+												role="switch"
+												className="setting-switch"
+												aria-checked={autoCheck}
+												aria-label={t("settings.updates.title")}
+												aria-describedby={`${id}-version-text`}
+												onClick={() => setAutoCheck(!autoCheck)}
 											>
-												<span className="setting-switch-thumb" />
-											</span>
-											<span aria-hidden="true">
-												{t(autoCheck ? "settings.on" : "settings.off")}
-											</span>
-										</button>
-										<Button
-											type="button"
-											variant="outline"
-											disabled={state.status === "checking"}
-											onClick={() => void updater.check()}
-										>
-											{t("settings.updates.check")}
-										</Button>
-									</div>
-								</Setting>
-							)}
+												<span
+													className="setting-switch-track"
+													aria-hidden="true"
+												>
+													<span className="setting-switch-thumb" />
+												</span>
+												<span aria-hidden="true">
+													{t(autoCheck ? "settings.on" : "settings.off")}
+												</span>
+											</button>
+											<Button
+												type="button"
+												variant="outline"
+												disabled={state.status === "checking"}
+												aria-describedby={`${id}-version-text`}
+												onClick={() => void updater.check()}
+											>
+												{t("settings.updates.check")}
+											</Button>
+										</div>
+									)}
+								</div>
+							</Setting>
 
 							{caps.plusPreview && (
 								<Setting

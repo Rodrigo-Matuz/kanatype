@@ -176,3 +176,26 @@ test("when the check cannot reach GitHub, Settings says so and never says the ap
 		await ui.cleanup();
 	}
 });
+
+test("the version, the update status, the switch and Check now are one block in Settings", async () => {
+	const ui = await renderWith("nsis", [], { autoCheck: false, path: "/settings" });
+	try {
+		const block = [...ui.host.querySelectorAll("section.setting")].find(
+			(section) => section.querySelector("h3")?.textContent === "Version and updates",
+		);
+		expect(block).toBeDefined();
+		expect(block?.textContent).toContain("KanaType ");
+		expect(block?.querySelector('[role="switch"]')?.getAttribute("aria-label")).toBe(
+			"Update checks",
+		);
+		expect([...(block?.querySelectorAll("button") ?? [])].map((b) => b.textContent)).toContain(
+			"Check now",
+		);
+		// Nothing is left behind as a separate "Update checks" row.
+		expect(
+			[...ui.host.querySelectorAll("h3")].filter((h) => h.textContent === "Update checks"),
+		).toHaveLength(0);
+	} finally {
+		await ui.cleanup();
+	}
+});

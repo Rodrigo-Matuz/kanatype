@@ -141,7 +141,7 @@
 	"settings.window.description": "Show minimize, maximize and close at the right of the header. Without them, drag the header to move the window, double-click it to maximize, and press [[Alt+F4]] to close.",
 	"settings.on": "On",
 	"settings.off": "Off",
-	"settings.version.title": "Version",
+	"settings.version.title": "Version and updates",
 	"settings.version.description": "KanaType {version}.",
 	"settings.version.current": "You have the latest version.",
 	"settings.version.checking": "Checking for updates…",

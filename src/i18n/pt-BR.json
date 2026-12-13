@@ -141,7 +141,7 @@
 	"settings.window.description": "Mostra minimizar, maximizar e fechar à direita do cabeçalho. Sem eles, arraste o cabeçalho para mover a janela, clique duas vezes nele para maximizar e use [[Alt+F4]] para fechar.",
 	"settings.on": "Ativado",
 	"settings.off": "Desativado",
-	"settings.version.title": "Versão",
+	"settings.version.title": "Versão e atualizações",
 	"settings.version.description": "KanaType {version}.",
 	"settings.version.current": "Você está na versão mais recente.",
 	"settings.version.checking": "Procurando atualizações…",
