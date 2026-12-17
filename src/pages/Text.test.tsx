@@ -410,3 +410,25 @@ test("Delete in the text library looks like danger, and Rename does not", async 
 	expect(named("Rename")?.className ?? "").not.toContain("hover:bg-destructive");
 	await done();
 });
+
+test("the library's buttons carry icons, the random and back buttons are full size, and search has a magnifier", async () => {
+	const { host, window, done } = await render({ tauri: false });
+	for (let n = 1; n <= 6; n++) await addText(host, window, `ねこがいます。${n}`, `Text ${n}`);
+	const named = (label: string) =>
+		[...host.querySelectorAll("button")].find((b) => b.textContent?.trim() === label);
+	for (const label of ["Type this text", "Rename", "Delete", "Type a random text"]) {
+		const found = named(label);
+		expect(found?.querySelector("svg[aria-hidden=true]"), label).toBeTruthy();
+	}
+	// Same size as the other buttons, not the small outline one in the corner.
+	expect(named("Type a random text")?.getAttribute("data-size")).toBe("default");
+	expect(host.querySelector(".text-search-field svg[aria-hidden=true]")).toBeTruthy();
+	expect(host.querySelector(".text-search-field input[type=search]")).toBeTruthy();
+	await act(async () => named("Type this text")?.click());
+	await settle();
+	const back = named("Back to my texts");
+	expect(back?.querySelector("svg[aria-hidden=true]")).toBeTruthy();
+	expect(back?.getAttribute("data-size")).toBe("default");
+	expect(named("Start over")?.getAttribute("data-size")).toBe("default");
+	await done();
+});

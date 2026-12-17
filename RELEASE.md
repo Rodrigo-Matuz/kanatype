@@ -2,6 +2,7 @@
 
 ## Changed
 
+- **Text page: icons on the buttons.** A magnifier in the search box, a keyboard on Type this text, a pencil on Rename, a bin on Delete and dice on Type a random text, which is now as big as the other buttons. "Back to my texts", while typing, has an arrow and the same size as Start over and Finish now.
 - **The email windows keep one size, and have a close button on a phone.** "Write to me", "Tell us I'm interested" and "Ask for my language" no longer grow and shrink as you choose options on a computer. On a phone they are narrower, with a close button in the corner, and tapping outside still closes them. "KanaType in my language" no longer asks whether you would pay.
 - **Delete buttons show danger.** Delete buttons (cards, folders, texts, all cards, your learning data, the activity log) stay quiet until you point at them or reach them with the keyboard, then turn red with white text. On a phone, where there is no pointing, their border is red.
 - **A deeper green, with white on it.** The correct-answer green is now `#15803D`, and the text on a green tile is white instead of dark.

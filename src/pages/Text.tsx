@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
@@ -200,7 +201,8 @@ export default function TextPage() {
 					<section className="text-section" aria-label={run.text.title}>
 						<div className="text-section-head">
 							<h2>{run.text.title}</h2>
-							<Button type="button" variant="outline" size="sm" onClick={back}>
+							<Button type="button" variant="outline" onClick={back}>
+								<ArrowLeft aria-hidden="true" size={18} />
 								{t("text.challenge.back")}
 							</Button>
 						</div>

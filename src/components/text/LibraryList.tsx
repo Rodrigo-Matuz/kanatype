@@ -1,3 +1,4 @@
+import { Dices, Keyboard, Pencil, Search, Trash2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -87,7 +88,8 @@ export default function LibraryList({
 			<div className="text-section-head">
 				<h2 id={`${id}-library`}>{t("text.library.title")}</h2>
 				{texts.length > 1 && (
-					<Button type="button" variant="outline" size="sm" onClick={onRandom}>
+					<Button type="button" variant="outline" onClick={onRandom}>
+						<Dices aria-hidden="true" size={18} />
 						{t("text.library.random")}
 					</Button>
 				)}
@@ -104,16 +106,19 @@ export default function LibraryList({
 							<label className="sr-only" htmlFor={`${id}-search`}>
 								{t("text.search.label")}
 							</label>
-							<input
-								id={`${id}-search`}
-								className="text-input"
-								type="search"
-								value={query}
-								placeholder={t("text.search.placeholder")}
-								autoComplete="off"
-								spellCheck={false}
-								onChange={(event) => setQuery(event.target.value)}
-							/>
+							<div className="text-search-field">
+								<Search aria-hidden="true" size={18} />
+								<input
+									id={`${id}-search`}
+									className="text-input"
+									type="search"
+									value={query}
+									placeholder={t("text.search.placeholder")}
+									autoComplete="off"
+									spellCheck={false}
+									onChange={(event) => setQuery(event.target.value)}
+								/>
+							</div>
 							{searching && matches && (
 								<output className="text-hint">
 									{shown.length === 0
@@ -240,6 +245,7 @@ export default function LibraryList({
 													variant="default"
 													onClick={() => onPractise(text.id)}
 												>
+													<Keyboard aria-hidden="true" size={16} />
 													{t("text.library.practise")}
 												</Button>
 												<Button
@@ -251,6 +257,7 @@ export default function LibraryList({
 														setRenaming(text.id);
 													}}
 												>
+													<Pencil aria-hidden="true" size={16} />
 													{t("text.library.rename")}
 												</Button>
 												<Button
@@ -259,6 +266,7 @@ export default function LibraryList({
 													variant="danger"
 													onClick={() => setDeleting(text.id)}
 												>
+													<Trash2 aria-hidden="true" size={16} />
 													{t("text.library.delete")}
 												</Button>
 											</div>
