@@ -1,5 +1,4 @@
-import { Info } from "lucide-react";
-import { useId, useState } from "react";
+import { InfoButton, InfoPanel, useInfo } from "@/components/ui/info";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
 /**
@@ -29,9 +28,7 @@ export function Setting({
 	nested?: boolean;
 }) {
 	const { t } = useLanguage();
-	const panelId = useId();
-	const [open, setOpen] = useState(false);
-	const label = t("settings.info.label", { title });
+	const detail = useInfo();
 	return (
 		<section
 			className="setting"
@@ -41,24 +38,13 @@ export function Setting({
 			<div className="setting-copy">
 				<span className="setting-info-slot">
 					{info && (
-						<button
-							type="button"
-							className="setting-info"
-							aria-expanded={open}
-							aria-controls={panelId}
-							aria-label={label}
-							title={label}
-							onClick={() => setOpen(!open)}
-							onKeyDown={(event) => {
-								// The panel is text only, so the focus stays here: Escape closes it.
-								if (event.key === "Escape" && open) {
-									event.stopPropagation();
-									setOpen(false);
-								}
-							}}
-						>
-							<Info aria-hidden="true" size={18} />
-						</button>
+						<InfoButton
+							label={t("settings.info.label", { title })}
+							open={detail.open}
+							panelId={detail.panelId}
+							onToggle={detail.toggle}
+							onClose={detail.close}
+						/>
 					)}
 				</span>
 				<h3 id={titleId}>{title}</h3>
@@ -66,9 +52,9 @@ export function Setting({
 					{description}
 				</div>
 				{info && (
-					<div id={panelId} className="setting-info-panel" hidden={!open}>
+					<InfoPanel id={detail.panelId} open={detail.open}>
 						{info}
-					</div>
+					</InfoPanel>
 				)}
 			</div>
 			<div className="setting-control">{children}</div>

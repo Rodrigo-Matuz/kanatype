@@ -69,16 +69,16 @@ const row = (extra: { info?: React.ReactNode; title?: string }) => (
 
 test("a setting with no info has no (i) but keeps the slot, so titles line up", async () => {
 	await withRows(row({}), async (host) => {
-		expect(host.querySelector("button.setting-info")).toBeNull();
-		expect(host.querySelector(".setting-info-panel")).toBeNull();
+		expect(host.querySelector("button.info-button")).toBeNull();
+		expect(host.querySelector(".info-panel")).toBeNull();
 		expect(host.querySelector(".setting-info-slot")).not.toBeNull();
 	});
 });
 
 test("the (i) opens and closes the long explanation, and says which setting it is about", async () => {
 	await withRows(row({ info: <p>The long part.</p> }), async (host) => {
-		const button = host.querySelector("button.setting-info") as HTMLButtonElement;
-		const panel = host.querySelector(".setting-info-panel") as HTMLElement;
+		const button = host.querySelector("button.info-button") as HTMLButtonElement;
+		const panel = host.querySelector(".info-panel") as HTMLElement;
 		expect(button.getAttribute("aria-label")).toBe("More about Streak");
 		expect(button.getAttribute("aria-expanded")).toBe("false");
 		expect(button.getAttribute("aria-controls")).toBe(panel.id);
@@ -100,14 +100,14 @@ test("the control is described by the short line only, never by the long one", a
 		const control = host.querySelector(".setting-control button") as HTMLElement;
 		const described = host.querySelector(`#${control.getAttribute("aria-describedby")}`);
 		expect(described?.textContent).toBe("Short line.");
-		expect(described?.contains(host.querySelector(".setting-info-panel"))).toBe(false);
+		expect(described?.contains(host.querySelector(".info-panel"))).toBe(false);
 	});
 });
 
 test("Escape on the (i) closes an open panel and keeps the focus there", async () => {
 	await withRows(row({ info: <p>The long part.</p> }), async (host, window) => {
-		const button = host.querySelector("button.setting-info") as HTMLButtonElement;
-		const panel = host.querySelector(".setting-info-panel") as HTMLElement;
+		const button = host.querySelector("button.info-button") as HTMLButtonElement;
+		const panel = host.querySelector(".info-panel") as HTMLElement;
 		await act(async () => button.click());
 		button.focus();
 		await act(async () => {
@@ -131,7 +131,7 @@ test("two rows open independently", async () => {
 			{row({ info: <p>Two.</p>, title: "Two" })}
 		</>,
 		async (host) => {
-			const buttons = [...host.querySelectorAll<HTMLButtonElement>("button.setting-info")];
+			const buttons = [...host.querySelectorAll<HTMLButtonElement>("button.info-button")];
 			await act(async () => buttons[0].click());
 			await act(async () => buttons[1].click());
 			expect(buttons.map((b) => b.getAttribute("aria-expanded"))).toEqual(["true", "true"]);

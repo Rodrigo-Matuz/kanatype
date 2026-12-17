@@ -248,8 +248,8 @@ test("the version, the update status, the switch and Check now are one block in 
 			"Check now",
 		);
 		// The first line says what it does and who is contacted; the fine print is behind the (i).
-		const info = block?.querySelector("button.setting-info") as HTMLButtonElement;
-		const panel = block?.querySelector(".setting-info-panel") as HTMLElement;
+		const info = block?.querySelector("button.info-button") as HTMLButtonElement;
+		const panel = block?.querySelector(".info-panel") as HTMLElement;
 		expect(info.getAttribute("aria-expanded")).toBe("false");
 		expect(info.getAttribute("aria-label")).toBe("More about Version and updates");
 		expect(panel.hasAttribute("hidden")).toBe(true);

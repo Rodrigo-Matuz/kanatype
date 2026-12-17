@@ -459,6 +459,9 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .search-control input { width: 100%; padding: 13px 0; background: transparent; outline: none; font-size: 14px; }
 .reference-option { display: flex; align-items: flex-start; gap: 14px; margin: -16px 0 32px; }
 .reference-option-title { font-size: 13px; font-weight: 700; }
+.reference-title { display: flex; align-items: center; gap: 8px; }
+.reference-option-copy { min-width: 0; }
+.reference-option-head { display: flex; align-items: center; gap: 8px; }
 .reference-option-text { margin-top: 2px; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
 .reference-sections { display: grid; gap: 40px; }
 .character-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
@@ -837,14 +840,14 @@ html[data-window-chrome] .update-notice { right: 31px; }
 /* The (i): a 20px column at the start of the title line, kept empty in rows with nothing more to say so every title lines up. The button is 44px square and overlaps its neighbours so the row does not grow. */
 .setting-info-slot { grid-column: 1; grid-row: 1; display: flex; justify-content: center; align-self: center; }
 .setting-copy > h3 { grid-column: 2; grid-row: 1; }
-.setting-info { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px; padding: 0; border: 0; background: none; color: var(--muted-foreground); cursor: pointer; }
-.setting-info:hover { color: var(--foreground); }
-.setting-info[aria-expanded="true"] { color: var(--red-text); }
-.setting-info:focus-visible { outline: 2px solid var(--ring); outline-offset: -4px; }
-.setting-info-panel { margin-top: 8px; padding: 10px 12px; border-left: 2px solid var(--border); font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
-.setting-info-panel[hidden] { display: none; }
-.setting-info-panel p { margin: 0; }
-.setting-info-panel p + p { margin-top: 6px; }
+.info-button { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px; padding: 0; border: 0; background: none; color: var(--muted-foreground); cursor: pointer; }
+.info-button:hover { color: var(--foreground); }
+.info-button[aria-expanded="true"] { color: var(--red-text); }
+.info-button:focus-visible { outline: 2px solid var(--ring); outline-offset: -4px; }
+.info-panel { margin-top: 8px; padding: 10px 12px; border-left: 2px solid var(--border); font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
+.info-panel[hidden] { display: none; }
+.info-panel p { margin: 0; }
+.info-panel p + p { margin-top: 6px; }
 .setting-copy :is(h2, h3) { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
 .setting-description p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 .setting-description p + p { margin-top: 4px; }

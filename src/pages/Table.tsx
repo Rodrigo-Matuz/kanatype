@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CharacterSection } from "@/components/CharacterSection";
 import Header from "@/components/Header";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { InfoButton, InfoPanel, useInfo } from "@/components/ui/info";
 import { Toast, useToast } from "@/components/ui/toast";
 import { getDataByTypes } from "@/data";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
@@ -65,6 +66,8 @@ export default function TablePage() {
 	// Two consonant rows per line once they fit side by side; one per line otherwise.
 	const kanaColumns = sectionsWidth >= TWO_COLUMN_MIN_WIDTH ? 2 : 1;
 	const [copyAll, setCopyAll] = usePreference(referenceCopyAll);
+	const intro = useInfo();
+	const copyInfo = useInfo();
 
 	async function copyCharacter(character: string, item: JapaneseItem) {
 		const copied = await copyText(
@@ -101,9 +104,24 @@ export default function TablePage() {
 			<main className="reference-main">
 				<div className="reference-intro">
 					<div>
-						<p className="eyebrow">{t("reference.eyebrow")}</p>
-						<h1>{t("reference.title")}</h1>
-						<p>{t("reference.intro")}</p>
+						{" "}
+						<p className="eyebrow">{t("reference.eyebrow")}</p>{" "}
+						<div className="reference-title">
+							{" "}
+							<InfoButton
+								label={t("settings.info.label", { title: t("reference.title") })}
+								open={intro.open}
+								panelId={intro.panelId}
+								onToggle={intro.toggle}
+								onClose={intro.close}
+							/>{" "}
+							<h1>{t("reference.title")}</h1>{" "}
+						</div>{" "}
+						<p>{t("reference.intro")}</p>{" "}
+						<InfoPanel id={intro.panelId} open={intro.open}>
+							{" "}
+							<p>{t("reference.info")}</p>{" "}
+						</InfoPanel>{" "}
 					</div>
 					<span className="result-count">
 						{t(
@@ -150,13 +168,32 @@ export default function TablePage() {
 							{t(copyAll ? "settings.on" : "settings.off")}
 						</span>
 					</button>
-					<div>
-						<p id="copy-all-title" className="reference-option-title">
-							{t("reference.copyAll.title")}
-						</p>
+					<div className="reference-option-copy">
+						{" "}
+						<div className="reference-option-head">
+							{" "}
+							<InfoButton
+								label={t("settings.info.label", {
+									title: t("reference.copyAll.title"),
+								})}
+								open={copyInfo.open}
+								panelId={copyInfo.panelId}
+								onToggle={copyInfo.toggle}
+								onClose={copyInfo.close}
+							/>{" "}
+							<p id="copy-all-title" className="reference-option-title">
+								{" "}
+								{t("reference.copyAll.title")}{" "}
+							</p>{" "}
+						</div>{" "}
 						<p id="copy-all-text" className="reference-option-text">
-							{t("reference.copyAll.description")}
-						</p>
+							{" "}
+							{t("reference.copyAll.description")}{" "}
+						</p>{" "}
+						<InfoPanel id={copyInfo.panelId} open={copyInfo.open}>
+							{" "}
+							<p>{t("reference.copyAll.info")}</p>{" "}
+						</InfoPanel>{" "}
 					</div>
 				</div>
 				<div className="reference-sections" ref={sectionsRef}>

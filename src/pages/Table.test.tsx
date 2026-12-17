@@ -45,9 +45,7 @@ test("Portuguese reference localizes visible copy, search accessibility, and pre
 	expect(html).toContain(
 		"Buscar kana ou kanji, leituras japonesas de dicionário (não romaji de kanji)",
 	);
-	expect(html).toContain(
-		'placeholder="Busque kanji, leituras japonesas, significados, níveis N…"',
-	);
+	expect(html).toContain('placeholder="Kanji, leituras, significados…"');
 	expect(html).toContain("Mostrar mais");
 	expect(html).toContain("Sobre estes conjuntos de estudo e fontes dos dados");
 	expect(html).toContain("2.211 kanji");
@@ -103,4 +101,29 @@ test("Portuguese search indexes translated meanings, Japanese readings, glyphs a
 	expect(
 		filterReferenceItems([{ type: "hiragana", kana: "あ", romaji: "a" }], "あ", "pt-BR"),
 	).toHaveLength(1);
+});
+
+test("the intro and the copy option are one short line each, with the rest behind an (i)", () => {
+	const html = renderReference("en");
+	// The short lines are on show.
+	expect(html).toContain("Every character, whatever you practise. Search below.");
+	expect(html).toContain("Copy the level, readings and meanings, not just the character.");
+	// Each (i) is named for what it explains, starts closed, and controls a hidden panel.
+	const buttons = [...html.matchAll(/<button[^>]*class="info-button"[^>]*>/g)].map((m) => m[0]);
+	expect(buttons).toHaveLength(2);
+	expect(buttons[0]).toContain('aria-label="More about Character reference."');
+	expect(buttons[1]).toContain('aria-label="More about Copy the whole card"');
+	for (const button of buttons) expect(button).toContain('aria-expanded="false"');
+	const panels = [...html.matchAll(/<div[^>]*class="info-panel"[^>]*>.*?<\/div>/g)].map(
+		(m) => m[0],
+	);
+	expect(panels).toHaveLength(2);
+	for (const panel of panels) expect(panel).toContain("hidden");
+	// The long text, with the JLPT disclaimer, is still on the page, in the panels.
+	expect(panels[0]).toContain("regardless of practice filters");
+	expect(panels[0]).toContain("not official exam requirements");
+	expect(panels[1]).toContain("N5 万 まん, マン, ten thousand");
+	// The switch is described by the short line, not by the panel.
+	expect(html).toContain('id="copy-all-text"');
+	expect(html).not.toMatch(/id="copy-all-text"[^>]*>[^<]*ten thousand/);
 });

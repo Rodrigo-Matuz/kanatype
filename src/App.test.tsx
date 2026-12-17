@@ -107,7 +107,7 @@ test("reference includes the entire JLPT-aligned library and in-app attribution"
 	expect(html).toContain("ALL LEVELS");
 	expect(html).toContain("Showing 120 of ");
 	expect(html).toContain("Japanese dictionary readings (not kanji romaji)");
-	expect(html).toContain("Japanese dictionary readings, meanings, N-levels");
+	expect(html).toContain('placeholder="Kanji, readings, meanings…"');
 	expect(html).toContain("EDRDG KANJIDIC2");
 	expect(html).toContain("James William Breen");
 	expect(html).toContain("EDRDG contributors");
