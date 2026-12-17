@@ -495,6 +495,15 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .app-header[data-compact="true"][data-wrap="true"] .header-leading { display: flex; }
 .app-header[data-compact="true"][data-wrap="true"] .script-switcher { order: 3; flex: 1 0 100%; }
 .app-header[data-compact="true"][data-wrap="true"] .script-switcher button { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 4px; }
+/* A phone held sideways: the header is a slim bar, and the notch's sides are kept clear. The page
+   takes the side insets once (the body); the header and footer, which add them themselves, do not
+   add them again. */
+@media (orientation: landscape) and (max-height: 500px) {
+  body { padding-inline: var(--safe-left) var(--safe-right); }
+  .app-header, .app-footer { --safe-left: 0px; --safe-right: 0px; }
+  .app-header, .app-header[data-compact="true"] { padding-top: calc(4px + var(--safe-top)); padding-bottom: 4px; }
+  .app-header[data-compact="true"][data-wrap="true"] { row-gap: 4px; }
+}
 /* Page menu: a dropdown under the menu button, at every width. */
 .header-actions { display: none; position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; flex-direction: column; align-items: stretch; gap: 8px; width: min(260px, calc(100vw - 40px)); padding: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
 .header-actions.is-open { display: flex; }
