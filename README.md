@@ -105,7 +105,7 @@ Detailed steps are in [Installation](#installation).
 - **Settings**: Language, theme (light, dark or system), start page, update checks, privacy and your data, a way to write to the developer (an email you read before it is sent), links to the project, and on desktop the window buttons, zoom, keyboard hints and the Discord and AI assistant switches, each with a short explanation
 - **In-app updates**: The Windows installer, the AppImage and the Android app update themselves; other installs get a notice
 - **Desktop**: A two-column layout on wide windows (prompt on the left, answering on the right), five zoom levels (Ctrl and + / −, Ctrl+0 to reset), hold **Tab** to peek at the hint without leaving the field, **Shift+Enter** to skip, and rotating tips in the footer
-- **Phone**: Large tap targets, a one-row header, and the keyboard opens only when you tap the answer field, then stays open between questions
+- **Phone**: Large tap targets, a one-row header, and the keyboard opens only when you tap the answer field, then stays open between questions. On Android it turns with your phone: held sideways, the prompt sits on the left and the answer on the right, above the keyboard too
 
 ---
 

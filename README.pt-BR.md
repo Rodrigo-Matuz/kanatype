@@ -105,7 +105,7 @@ Os passos detalhados estão em [Instalação](#instalação).
 - **Configurações**: Idioma, tema (claro, escuro ou do sistema), página inicial, verificação de atualizações, privacidade e seus dados, um jeito de escrever para o desenvolvedor (um e-mail que você lê antes de ser enviado), links do projeto e, no computador, botões da janela, zoom, dicas de teclado e as opções do Discord e dos assistentes de IA, cada uma com uma explicação curta
 - **Atualizações no app**: O instalador do Windows, o AppImage e o app Android se atualizam sozinhos; as outras instalações recebem um aviso
 - **Computador**: Layout em duas colunas em janelas largas (o enunciado à esquerda, a resposta à direita), cinco níveis de zoom (Ctrl e + / −, Ctrl+0 para voltar), segure **Tab** para espiar a dica sem sair do campo, **Shift+Enter** para pular e dicas rotativas no rodapé
-- **Celular**: Alvos de toque grandes, cabeçalho em uma linha, e o teclado só abre quando você toca no campo de resposta e depois continua aberto entre as perguntas
+- **Celular**: Alvos de toque grandes, cabeçalho em uma linha, e o teclado só abre quando você toca no campo de resposta e depois continua aberto entre as perguntas. No Android o app gira com o celular: na horizontal, o enunciado fica à esquerda e a resposta à direita, também acima do teclado
 
 ---
 
