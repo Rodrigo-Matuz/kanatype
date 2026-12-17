@@ -2,6 +2,8 @@
 
 [English](README.md) · **Português (Brasil)**
 
+<img src="assets/icon.png" width="112" alt="O ícone do KanaType: o katakana ka sobre um sol vermelho">
+
 # KanaType
 
 **Aprenda e pratique kana e kanji do JLPT em japonês, um caractere de cada vez.**

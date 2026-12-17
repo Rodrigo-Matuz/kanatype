@@ -2,6 +2,8 @@
 
 **English** · [Português (Brasil)](README.pt-BR.md)
 
+<img src="assets/icon.png" width="112" alt="The KanaType icon: the katakana ka over a red sun">
+
 # KanaType
 
 **Learn and practise Japanese kana and JLPT kanji, one character at a time.**
