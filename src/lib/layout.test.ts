@@ -47,3 +47,9 @@ test("Cards held sideways: the presenter is two columns, and revising hides the 
 	expect(rules).toContain(".cards-main[data-reviewing] .cards-modes { display: none; }");
 	expect(rules).toContain(".text-section.review { display: grid;");
 });
+
+test("the email windows held sideways: two columns of choices and buttons that stay in view", () => {
+	const rules = css.split(`@media ${LANDSCAPE_QUERY} {`).join(" ");
+	expect(rules).toContain(".plus-pick { display: grid; grid-template-columns: 1fr 1fr;");
+	expect(rules).toContain(".plus-dialog .plus-actions { position: sticky; bottom: -14px;");
+});

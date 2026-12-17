@@ -1034,7 +1034,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
    already names the page), the banner is a slim bar, and the presenter puts the card on the left
    and everything that moves through the cards on the right, so both fit above the fold. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .friendly .settings-intro { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .settings-intro { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .settings-main { padding-top: 12px; padding-bottom: calc(16px + var(--safe-bottom)); }
   .friendly .text-main { gap: 10px; }
   .friendly .text-section { gap: 10px; }
@@ -1144,6 +1144,15 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .plus-pick legend { grid-column: 1 / -1; margin-bottom: 8px; }
   .plus-pick-row { min-height: 30px; }
   .plus-actions { justify-content: flex-end; }
+}
+/* A phone held sideways: the email windows take the height they have. Their choices sit in two
+   columns and the buttons stay at the bottom while the rest scrolls. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .plus-dialog { width: min(100%, 720px); padding: 14px 20px; gap: 10px; }
+  .plus-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-bottom: 8px; }
+  .plus-pick legend { grid-column: 1 / -1; margin-bottom: 4px; }
+  .plus-dialog .plus-actions { position: sticky; bottom: -14px; z-index: 1; justify-content: flex-end; margin: 0 -20px -14px; padding: 8px 20px; background: var(--card); border-top: 1px solid var(--border); }
+  .plus-dialog .plus-preview { max-height: 24vh; }
 }
 .setting-details { margin-top: 2px; }
 .setting-details > summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
