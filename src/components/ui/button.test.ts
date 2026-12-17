@@ -21,6 +21,9 @@ test("a delete button is quiet until reached, then red with white text; red alre
 			);
 		}
 	}
+	// The outline version's dark-theme fill would otherwise win over the red one on focus and press.
+	expect(buttonVariants({ variant: "danger" })).toContain("dark:focus-visible:bg-destructive");
+	expect(buttonVariants({ variant: "danger" })).toContain("dark:active:bg-destructive");
 	// The outline version also changes its dark-theme border, which would otherwise win.
 	expect(buttonVariants({ variant: "danger" })).toContain(
 		"dark:[@media(hover:none)]:border-destructive",
