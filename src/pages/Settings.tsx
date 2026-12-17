@@ -12,6 +12,7 @@ import { Group, Setting, SettingDetails } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
+import { useLandOnUpdate } from "@/components/update/landOnUpdate";
 import UpdateBanner from "@/components/update/UpdateBanner";
 import { useUpdate } from "@/components/update/UpdateProvider";
 import { useZoomRequest } from "@/hooks/useZoom";
@@ -90,6 +91,7 @@ export default function SettingsPage() {
 	const { language, setLanguage, t, tr } = useLanguage();
 	const { theme, setTheme } = useTheme();
 	const { updater, state } = useUpdate();
+	useLandOnUpdate("settings-about");
 	const [autoCheck, setAutoCheck] = usePreference(autoUpdateCheck);
 	const [hintsWanted, setHintsWanted] = usePreference(keyboardHints);
 	const [recording, setRecording] = usePreference(recordHistory);

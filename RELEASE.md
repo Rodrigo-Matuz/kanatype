@@ -2,6 +2,7 @@
 
 ## Changed
 
+- **"See update" takes you to the update.** Tapping it on the update notice now scrolls Settings to the update row, puts the focus on it and lets a streak of light cross it once when it arrives (a still outline if you ask your system for less motion), instead of leaving you at the top of Settings to find it.
 - **The theme and menu icons are bare and bigger.** Without the box around them, the icons grow to 24 px inside a 44 px target (they were 18 px in 32 to 40), fill softly when you point at them or press, and show their focus ring inside the button.
 - **Icons on the buttons of a revise run.** Stop, Check, Show a hint, I don't know, I remember, I don't remember, Next card, Revise again and Back to my cards now carry an icon, the same ones Practice uses. The example and first-card buttons of an empty Cards page, Delete all cards, and Add card, Save, Cancel and Done in the cards windows and Add many at once do too.
 - **The length number box is centred.** In "Ask an AI for a text" the box for an exact length sits in the middle of the row, with the label at the start and "characters" beside it, instead of leaning right.

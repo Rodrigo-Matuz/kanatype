@@ -238,6 +238,12 @@
 .update-notice button { border-radius: 0; }
 .update-banner { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-bottom: 16px; padding: 6px 12px; border: 1px solid var(--primary); background: color-mix(in oklab, var(--primary) 8%, var(--card)); color: var(--foreground); font-size: 14px; text-align: left; cursor: pointer; }
 .update-banner:hover { background: color-mix(in oklab, var(--primary) 14%, var(--card)); }
+/* The notice's "See update" scrolls here and then marks the row once: a streak of light crosses it,
+   and a reader who asked for less motion gets a still outline instead. */
+.update-banner { position: relative; overflow: hidden; }
+.update-banner[data-landed]::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: linear-gradient(100deg, transparent, color-mix(in oklab, var(--primary) 40%, transparent), transparent); transform: skewX(-20deg); animation: landed-shine 0.9s ease-out 1; pointer-events: none; }
+@keyframes landed-shine { from { left: -40%; } to { left: 110%; } }
+@media (prefers-reduced-motion: reduce) { .update-banner[data-landed]::after { display: none; animation: none; } .update-banner[data-landed] { outline: 2px solid var(--primary); outline-offset: 2px; } }
 .update-banner:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .update-banner svg { flex: none; color: var(--primary); }
 .update-banner strong { flex: 1; min-width: 0; }

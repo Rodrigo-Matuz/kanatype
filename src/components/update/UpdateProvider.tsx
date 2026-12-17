@@ -24,6 +24,7 @@ import {
 	type Updater,
 	type UpdateState,
 } from "@/lib/update/updater";
+import { UPDATE_FOCUS } from "./landOnUpdate";
 
 const PREVIEW_KEY = "kanatype-update-preview";
 const STARTUP_DELAY = 4000;
@@ -137,7 +138,7 @@ function UpdateNotice({ version, onClose }: { version: string; onClose: () => vo
 				size="sm"
 				onClick={() => {
 					onClose();
-					navigate("/settings");
+					navigate("/settings", { state: { focus: UPDATE_FOCUS } });
 				}}
 			>
 				{t("update.noticeAction")}

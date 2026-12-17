@@ -118,6 +118,62 @@ test("a new version is announced, shown on the settings page, and installed on r
 	}
 });
 
+test('"See update" scrolls to the update row, focuses it and marks it once, without repeating', async () => {
+	const ui = await renderWith("nsis", []);
+	const scrolled: Array<{ text: string; options: unknown }> = [];
+	const proto = ui.window.HTMLElement.prototype as unknown as {
+		scrollIntoView: (this: HTMLElement, options?: unknown) => void;
+	};
+	proto.scrollIntoView = function (options) {
+		scrolled.push({ text: this.className, options });
+	};
+	try {
+		await act(async () => ui.button(/See update/)?.click());
+		const row = ui.host.querySelector<HTMLElement>(".update-banner");
+		expect(row).not.toBeNull();
+		// It waits for the page to settle (a few frames), then focuses the row and marks it.
+		await act(async () => {
+			await wait(400);
+		});
+		expect(scrolled.filter((s) => s.text.includes("update-banner"))).toHaveLength(1);
+		expect(scrolled[0].options).toMatchObject({ block: "center" });
+		// Compared as a boolean: a failing assertion on a DOM node prints the whole document.
+		expect((ui.window.document.activeElement as unknown) === row).toBe(true);
+		expect(row?.hasAttribute("data-landed")).toBe(true);
+		// The route state is cleared: a re-render does not scroll again.
+		await act(async () => {
+			await wait(100);
+		});
+		expect(scrolled.filter((s) => s.text.includes("update-banner"))).toHaveLength(1);
+		// The cue is a moment, not a state: it comes off the row again.
+		await act(async () => {
+			await wait(2300);
+		});
+		expect(row?.hasAttribute("data-landed")).toBe(false);
+	} finally {
+		await ui.cleanup();
+	}
+});
+
+test("Settings opened any other way does not scroll to the update row", async () => {
+	const ui = await renderWith("nsis", [], { path: "/settings" });
+	let scrolls = 0;
+	(ui.window.HTMLElement.prototype as unknown as { scrollIntoView: () => void }).scrollIntoView =
+		() => {
+			scrolls += 1;
+		};
+	try {
+		await act(async () => {
+			await wait(400);
+		});
+		expect(ui.host.querySelector(".update-banner")).not.toBeNull();
+		expect(scrolls).toBe(0);
+		expect(ui.host.querySelector(".update-banner")?.hasAttribute("data-landed")).toBe(false);
+	} finally {
+		await ui.cleanup();
+	}
+});
+
 test("Nix installs only offer to copy the flake update command", async () => {
 	const installs: string[] = [];
 	const ui = await renderWith("nix", installs);
