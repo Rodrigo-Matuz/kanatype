@@ -832,7 +832,19 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .data-counts dt { color: var(--muted-foreground); font-size: 12px; }
 .data-counts dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.setting-copy { flex: 1 1 280px; min-width: 0; }
+.setting-copy { flex: 1 1 280px; min-width: 0; display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.setting-copy > :not(.setting-info-slot, h3) { grid-column: 2; }
+/* The (i): a 20px column at the start of the title line, kept empty in rows with nothing more to say so every title lines up. The button is 44px square and overlaps its neighbours so the row does not grow. */
+.setting-info-slot { grid-column: 1; grid-row: 1; display: flex; justify-content: center; align-self: center; }
+.setting-copy > h3 { grid-column: 2; grid-row: 1; }
+.setting-info { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px; padding: 0; border: 0; background: none; color: var(--muted-foreground); cursor: pointer; }
+.setting-info:hover { color: var(--foreground); }
+.setting-info[aria-expanded="true"] { color: var(--red-text); }
+.setting-info:focus-visible { outline: 2px solid var(--ring); outline-offset: -4px; }
+.setting-info-panel { margin-top: 8px; padding: 10px 12px; border-left: 2px solid var(--border); font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
+.setting-info-panel[hidden] { display: none; }
+.setting-info-panel p { margin: 0; }
+.setting-info-panel p + p { margin-top: 6px; }
 .setting-copy :is(h2, h3) { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
 .setting-description p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 .setting-description p + p { margin-top: 4px; }
@@ -1206,11 +1218,6 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .plus-dialog .plus-actions { position: sticky; bottom: -14px; z-index: 1; justify-content: flex-end; margin: 0 -20px -14px; padding: 8px 20px; background: var(--card); border-top: 1px solid var(--border); }
   .plus-dialog .plus-preview { max-height: 24vh; }
 }
-.setting-details { margin-top: 2px; }
-.setting-details > summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.setting-details > summary:hover { color: var(--red-text); }
-.setting-details > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.setting-details-body p { margin: 0 0 6px; }
 .mcp-explainer, .mcp-fold { padding: 4px 0; font-size: 13px; line-height: 1.55; border-top: 1px solid var(--border); }
 .mcp-explainer p, .mcp-fold p { margin: 0; color: var(--muted-foreground); max-width: 80ch; }
 .mcp-explainer h3 { margin: 6px 0 0; font-size: 14px; font-weight: 700; }

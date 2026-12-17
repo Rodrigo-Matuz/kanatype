@@ -8,7 +8,7 @@ import Header from "@/components/Header";
 import McpSettings from "@/components/mcp/McpSettings";
 import PlusBanner from "@/components/plus/PlusBanner";
 import { ScrollToTop } from "@/components/ScrollToTop";
-import { Group, Setting, SettingDetails } from "@/components/settings/parts";
+import { Group, Setting } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -247,6 +247,7 @@ export default function SettingsPage() {
 										description={
 											<p>{tr("settings.keyboardHints.description")}</p>
 										}
+										info={<p>{tr("settings.keyboardHints.info")}</p>}
 										{...ids("hints")}
 									>
 										<button
@@ -374,13 +375,16 @@ export default function SettingsPage() {
 										title={t("settings.zoom.title")}
 										description={
 											<>
-												<p>{t("settings.zoom.description")}</p>
-												<SettingDetails summary={t("settings.details")}>
-													<p>{tr("settings.zoom.details")}</p>
-													{import.meta.env.DEV && (
-														<p>{t("settings.zoom.dev")}</p>
-													)}
-												</SettingDetails>
+												<p>{t("settings.zoom.description")}</p>{" "}
+											</>
+										}
+										info={
+											<>
+												{" "}
+												<p>{tr("settings.zoom.info")}</p>{" "}
+												{import.meta.env.DEV && (
+													<p>{t("settings.zoom.dev")}</p>
+												)}{" "}
 											</>
 										}
 										{...ids("zoom")}
@@ -423,6 +427,7 @@ export default function SettingsPage() {
 									<Setting
 										title={t("settings.window.title")}
 										description={<p>{tr("settings.window.description")}</p>}
+										info={<p>{tr("settings.window.info")}</p>}
 										{...ids("window")}
 									>
 										<button
@@ -450,14 +455,8 @@ export default function SettingsPage() {
 								{capabilities().discord && (
 									<Setting
 										title={t("settings.discord.title")}
-										description={
-											<>
-												<p>{t("settings.discord.description")}</p>
-												<SettingDetails summary={t("settings.details")}>
-													<p>{t("settings.discord.details")}</p>
-												</SettingDetails>
-											</>
-										}
+										description={<p>{t("settings.discord.description")}</p>}
+										info={<p>{t("settings.discord.info")}</p>}
 										{...ids("discord")}
 									>
 										<button
@@ -571,13 +570,11 @@ export default function SettingsPage() {
 										{updater && (
 											<>
 												<p>{t("settings.updates.description")}</p>
-												<SettingDetails summary={t("settings.details")}>
-													<p>{t("settings.updates.details")}</p>
-												</SettingDetails>
 											</>
 										)}
 									</>
 								}
+								info={updater ? <p>{t("settings.updates.info")}</p> : undefined}
 								{...ids("version")}
 							>
 								<div className="setting-stack">
@@ -637,6 +634,7 @@ export default function SettingsPage() {
 							<Setting
 								title={t("settings.about.contact.title")}
 								description={<p>{t("settings.about.contact.description")}</p>}
+								info={<p>{t("settings.about.contact.info")}</p>}
 								{...ids("about-contact")}
 							>
 								<Button

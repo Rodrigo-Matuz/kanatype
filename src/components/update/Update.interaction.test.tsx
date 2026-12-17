@@ -247,14 +247,24 @@ test("the version, the update status, the switch and Check now are one block in 
 		expect([...(block?.querySelectorAll("button") ?? [])].map((b) => b.textContent)).toContain(
 			"Check now",
 		);
-		// The first line says what it does and who is contacted; the fine print is folded behind Details.
-		const details = block?.querySelector("details.setting-details") as HTMLDetailsElement;
-		expect(details.hasAttribute("open")).toBe(false);
-		expect(details.querySelector("summary")?.textContent).toBe("Details");
+		// The first line says what it does and who is contacted; the fine print is behind the (i).
+		const info = block?.querySelector("button.setting-info") as HTMLButtonElement;
+		const panel = block?.querySelector(".setting-info-panel") as HTMLElement;
+		expect(info.getAttribute("aria-expanded")).toBe("false");
+		expect(info.getAttribute("aria-label")).toBe("More about Version and updates");
+		expect(panel.hasAttribute("hidden")).toBe(true);
 		expect(block?.querySelector(".setting-description > p")).not.toBeNull();
-		expect(block?.textContent).toContain("by contacting GitHub");
-		expect(details.textContent).toContain("can see your IP address");
-		expect(details.textContent).toContain("never sent");
+		expect(block?.querySelector(".setting-description")?.textContent).toContain(
+			"by contacting GitHub",
+		);
+		expect(block?.querySelector(".setting-description")?.textContent).not.toContain(
+			"can see your IP address",
+		);
+		await act(async () => info.click());
+		expect(info.getAttribute("aria-expanded")).toBe("true");
+		expect(panel.hasAttribute("hidden")).toBe(false);
+		expect(panel.textContent).toContain("can see your IP address");
+		expect(panel.textContent).toContain("never sent");
 		// Nothing is left behind as a separate "Update checks" row.
 		expect(
 			[...ui.host.querySelectorAll("h3")].filter((h) => h.textContent === "Update checks"),

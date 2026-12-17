@@ -1,9 +1,18 @@
+import { Info } from "lucide-react";
+import { useId, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
-/** One setting: a title and a short description, with its control beside or below them. */
+/**
+ * One setting: a title and a short description, with its control beside or below them. A setting
+ * with more to say gets an (i) button at the start of the title line; it opens `info` under the
+ * row. The short description is what the control is described by, so anything that says data is
+ * stored or leaves the device belongs there and not in `info`. A row without `info` keeps the slot
+ * empty so every title starts in the same column.
+ */
 export function Setting({
 	title,
 	description,
+	info,
 	children,
 	titleId,
 	descriptionId,
@@ -11,12 +20,18 @@ export function Setting({
 }: {
 	title: string;
 	description: React.ReactNode;
+	/** The long explanation, shown when the (i) button is pressed. Leave out when there is none. */
+	info?: React.ReactNode;
 	children: React.ReactNode;
 	titleId: string;
 	descriptionId: string;
 	/** A setting that only matters while the one above it is on. */
 	nested?: boolean;
 }) {
+	const { t } = useLanguage();
+	const panelId = useId();
+	const [open, setOpen] = useState(false);
+	const label = t("settings.info.label", { title });
 	return (
 		<section
 			className="setting"
@@ -24,32 +39,40 @@ export function Setting({
 			aria-labelledby={titleId}
 		>
 			<div className="setting-copy">
+				<span className="setting-info-slot">
+					{info && (
+						<button
+							type="button"
+							className="setting-info"
+							aria-expanded={open}
+							aria-controls={panelId}
+							aria-label={label}
+							title={label}
+							onClick={() => setOpen(!open)}
+							onKeyDown={(event) => {
+								// The panel is text only, so the focus stays here: Escape closes it.
+								if (event.key === "Escape" && open) {
+									event.stopPropagation();
+									setOpen(false);
+								}
+							}}
+						>
+							<Info aria-hidden="true" size={18} />
+						</button>
+					)}
+				</span>
 				<h3 id={titleId}>{title}</h3>
 				<div id={descriptionId} className="setting-description">
 					{description}
 				</div>
+				{info && (
+					<div id={panelId} className="setting-info-panel" hidden={!open}>
+						{info}
+					</div>
+				)}
 			</div>
 			<div className="setting-control">{children}</div>
 		</section>
-	);
-}
-
-/**
- * The long part of a setting's description, folded away behind "Details". The first line of the
- * description says what the setting does; this holds the how and the fine print.
- */
-export function SettingDetails({
-	summary,
-	children,
-}: {
-	summary: string;
-	children: React.ReactNode;
-}) {
-	return (
-		<details className="setting-details">
-			<summary>{summary}</summary>
-			<div className="setting-details-body">{children}</div>
-		</details>
 	);
 }
 

@@ -213,6 +213,7 @@ export default function McpSettings({
 							)}
 						</>
 					}
+					info={<p>{t("settings.mcpConnect.info")}</p>}
 					{...ids("connect")}
 				>
 					<span />
