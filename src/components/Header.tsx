@@ -115,6 +115,22 @@ export default function Header(props: HeaderProps) {
 			observer?.disconnect();
 		};
 	}, [compact, wrapped, language, props.mode, windowButtons]);
+	// Desktop app: the header is fixed at the top (it holds the window buttons and is where the
+	// window is moved from) and the page scrolls under it. Its height is shared as --header-h so
+	// the page's scrolling area starts below it.
+	useLayoutEffect(() => {
+		const header = headerRef.current;
+		if (!header || !windowControls) return;
+		const root = header.ownerDocument.documentElement;
+		const share = () => root.style.setProperty("--header-h", `${header.offsetHeight}px`);
+		share();
+		const observer = typeof ResizeObserver === "function" ? new ResizeObserver(share) : null;
+		observer?.observe(header);
+		return () => {
+			observer?.disconnect();
+			root.style.removeProperty("--header-h");
+		};
+	}, [windowControls]);
 	// Desktop app: the whole header moves the window (hold and move); clicks still click.
 	useEffect(() => {
 		const header = headerRef.current;
@@ -160,6 +176,8 @@ export default function Header(props: HeaderProps) {
 			ref={headerRef}
 			className="app-header"
 			data-mode={props.mode}
+			data-desktop={windowControls ? "true" : undefined}
+			data-window-buttons={nativeWindow && windowButtons ? "true" : undefined}
 			data-compact={compact ? "true" : undefined}
 			data-wrap={wrapped ? "true" : undefined}
 		>

@@ -12,6 +12,9 @@ import App from "./App";
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing app root element");
 
+// The desktop app's header is fixed and the page scrolls beneath it (see `--header-h`).
+if (capabilities().windowControls) document.documentElement.dataset.windowChrome = "true";
+
 // Development builds keep the menu for Inspect.
 if (capabilities().desktopApp && import.meta.env.PROD) installDesktopGuards(document);
 

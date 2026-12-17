@@ -3,6 +3,13 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { initialScrollTop, nextScrollTop } from "@/lib/scrollTop";
 
+/** In the desktop app the page scrolls inside `.app-shell`, under the fixed header; elsewhere it is the window. */
+function scrollArea(): HTMLElement | null {
+	const root = globalThis.document?.documentElement;
+	if (!root || root.dataset.windowChrome !== "true") return null;
+	return globalThis.document.querySelector<HTMLElement>(".app-shell");
+}
+
 /** Floating "back to top" button, offered when the reader starts scrolling back up. */
 export function ScrollToTop() {
 	const { t } = useLanguage();
@@ -10,13 +17,17 @@ export function ScrollToTop() {
 
 	useEffect(() => {
 		// Scroll events arrive at most once per frame; React skips renders when nothing changed.
-		let state = initialScrollTop(globalThis.scrollY);
+		const area = scrollArea();
+		const y = () => area?.scrollTop ?? globalThis.scrollY;
+		const height = () => area?.clientHeight ?? globalThis.innerHeight;
+		let state = initialScrollTop(y());
 		const onScroll = () => {
-			state = nextScrollTop(state, globalThis.scrollY, globalThis.innerHeight);
+			state = nextScrollTop(state, y(), height());
 			setVisible(state.visible);
 		};
-		globalThis.addEventListener("scroll", onScroll, { passive: true });
-		return () => globalThis.removeEventListener("scroll", onScroll);
+		const target: EventTarget = area ?? globalThis;
+		target.addEventListener("scroll", onScroll, { passive: true });
+		return () => target.removeEventListener("scroll", onScroll);
 	}, []);
 
 	if (!visible) return null;
@@ -28,7 +39,8 @@ export function ScrollToTop() {
 			title={t("app.scrollTop")}
 			onClick={() => {
 				const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-				globalThis.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+				const options: ScrollToOptions = { top: 0, behavior: reduce ? "auto" : "smooth" };
+				(scrollArea() ?? globalThis).scrollTo(options);
 			}}
 		>
 			<ArrowUp aria-hidden="true" size={20} />

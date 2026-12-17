@@ -267,6 +267,26 @@
 
 .window-controls { display: flex; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid var(--border); }
 .window-controls button:last-child:hover { background: var(--destructive); color: var(--destructive-foreground); }
+/* Desktop app: the header is fixed at the top of the window and the page scrolls in the area under
+   it (not the window), so the page's scrollbar starts below the header and the window buttons can
+   reach the corner. The header shares its height as --header-h. */
+html[data-window-chrome], html[data-window-chrome] body { overflow: hidden; }
+html[data-window-chrome] .app-shell { height: calc(100dvh - var(--header-h, 0px)); min-height: 0; margin-top: var(--header-h, 0px); overflow-y: auto; }
+.app-header[data-desktop] { position: fixed; top: 0; left: 0; right: 0; z-index: 55; background: var(--background); }
+html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
+html[data-window-chrome] .update-notice { right: 31px; }
+/* Window buttons are big targets that run the full height of the header and end at the window's
+   top and right edges, so the pointer can be thrown into the corner to close the app. */
+.app-header[data-window-buttons] { padding-right: 0; }
+.app-header[data-window-buttons] .header-trailing { align-self: stretch; gap: 14px; }
+.app-header[data-window-buttons] .window-controls { align-self: stretch; margin-block: -16px; gap: 0; padding-left: 0; border-left: 0; }
+.app-header[data-window-buttons] .window-controls button { width: 48px; height: auto; align-self: stretch; padding: 0; border-radius: 0; }
+.app-header[data-window-buttons] .window-controls button:hover { background: var(--muted); color: var(--foreground); }
+.app-header[data-window-buttons] .window-controls button:last-child { width: 56px; }
+.app-header[data-window-buttons] .window-controls button:last-child:hover { background: var(--destructive); color: var(--destructive-foreground); }
+.app-header[data-window-buttons] .window-controls button:focus-visible { outline-offset: -3px; }
+.app-header[data-window-buttons] .window-controls svg { width: 18px; height: 18px; }
+.app-header[data-window-buttons] .header-actions { right: calc(clamp(20px, 4vw, 48px)); }
 .brand-mark { display: grid; place-items: center; width: 39px; height: 39px; color: var(--primary-foreground); background: var(--primary); font-size: 22px; font-weight: 700; }
 .brand-copy { display: flex; flex-direction: column; gap: 1px; }
 .brand-copy strong { font-size: 18px; line-height: 1.1; letter-spacing: -0.05em; }
@@ -446,6 +466,9 @@
 .empty-results { padding: 40px 0; color: var(--muted-foreground); text-align: center; }
 /* Compact header: Header sets data-compact when the one-row header would overflow (any window
    width or language). Logo mark, script toggles, then the theme and menu buttons. */
+.app-header[data-compact="true"][data-window-buttons] { padding-right: 0; }
+.app-header[data-compact="true"][data-window-buttons] .window-controls { margin-block: -10px; }
+.app-header[data-compact="true"][data-window-buttons] .header-actions { right: 12px; }
 .app-header[data-compact="true"] { flex-wrap: nowrap; gap: 8px; padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) 10px calc(12px + var(--safe-left)); }
 .app-header[data-compact="true"] .header-leading { flex: 0 0 auto; min-width: 0; }
 .app-header[data-compact="true"] .brand-copy { display: none; }
