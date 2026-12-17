@@ -26,3 +26,16 @@ test("a phone held sideways is told apart by its height, the same in code and in
 	expect(blocks.length).toBeGreaterThan(0);
 	for (const block of blocks) expect(block).toBe(`@media ${LANDSCAPE_QUERY} {`);
 });
+
+test("typing a text sideways with the keyboard up: the passage on the left, the rest on the right", () => {
+	const block = css.slice(css.indexOf(`@media ${LANDSCAPE_QUERY} {\n  .text-run.is-keyboard`));
+	const end = block.indexOf("\n}\n");
+	const rules = block.slice(0, end);
+	expect(rules).toContain(".text-run.is-keyboard { display: grid;");
+	expect(rules).toContain(
+		".text-run.is-keyboard .text-target { grid-column: 1; grid-row: 1 / -1;",
+	);
+	for (const part of [".text-run-top", ".text-field", ".text-run-bar"]) {
+		expect(rules).toContain(`.text-run.is-keyboard ${part} { grid-column: 2;`);
+	}
+});
