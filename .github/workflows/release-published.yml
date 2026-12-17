@@ -1,8 +1,9 @@
 name: Release published
 
 # After the developer publishes a release:
-# 1. rewrite latest.json with the published notes (signatures cover payloads, not notes);
-# 2. pin flake.nix to the now-public .deb, prove it builds, reset RELEASE.md, commit to main.
+# 1. pin flake.nix to the now-public .deb, prove it builds, reset RELEASE.md, commit to main.
+# latest.json and mobile.json are written once, while the release is still a draft, from RELEASE.md:
+# published releases are immutable, so their assets can no longer be replaced afterwards.
 # If a step fails, nothing on main changes: fix the cause and re-run this workflow.
 
 on:
@@ -17,20 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  feed:
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v5
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.2
-      - name: Refresh latest.json with the published notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bun scripts/release.ts feed "${{ github.event.release.tag_name }}"
-
   flake:
-    needs: feed
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5

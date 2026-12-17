@@ -181,7 +181,7 @@ Decisions: GitHub APK only, `arm64-v8a` only, portrait, Android 7+ (minSdk 24), 
 **Step 3: install detection and `mobile.json`**
 - `install_kind` on Android returns `android-apk`, or `android-store` if the installer package is a store (`getInstallSourceInfo`). Store installs get a notice only.
 - `scripts/release.ts feed` also writes `mobile.json` with `version`, `notes`, `pub_date` and `android: { url, sha256, size, signature }`. The `signature` is `tauri signer sign` over the APK, done in the Android build job with the updater key.
-- `release-published.yml` refreshes the notes in `mobile.json` too.
+- `mobile.json` and `latest.json` are written once, from RELEASE.md, while the release is a draft; published releases are immutable, so they cannot be refreshed afterwards (notes edited on the release page do not reach the in-app notes).
 
 **Step 4: Android update flow**
 - Rust commands (mobile only) in `src-tauri/src/android_update.rs`:

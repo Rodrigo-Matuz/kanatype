@@ -1,7 +1,7 @@
 name: Release
 
 # Pushing a vX.Y.Z tag builds a signed DRAFT release; the developer reviews the notes and
-# publishes it. Publishing triggers release-published.yml (feed notes, flake bump).
+# publishes it. Publishing triggers release-published.yml (flake bump). Published releases are immutable, so the feeds are final once the draft is published.
 # Secrets: TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD (updater signing).
 #
 # Speed: checks run in parallel with the platform builds (a draft is never published
