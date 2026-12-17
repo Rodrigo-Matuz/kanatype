@@ -840,9 +840,10 @@ html[data-window-chrome] .update-notice { right: 31px; }
 /* The (i): a 20px column at the start of the title line, kept empty in rows with nothing more to say so every title lines up. The button is 44px square and overlaps its neighbours so the row does not grow. */
 .setting-info-slot { grid-column: 1; grid-row: 1; display: flex; justify-content: center; align-self: center; }
 .setting-copy > h3 { grid-column: 2; grid-row: 1; }
-.info-button { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px; padding: 0; border: 0; background: none; color: var(--muted-foreground); cursor: pointer; }
-.info-button:hover { color: var(--foreground); }
-.info-button[aria-expanded="true"] { color: var(--red-text); }
+/* Red in both themes (the app's one --red, like the red Delete icon) so it reads as something to press. */
+.info-button { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px; padding: 0; border: 0; background: none; color: var(--red); cursor: pointer; }
+.info-button:hover { background: var(--muted); }
+.info-button[aria-expanded="true"] svg { fill: color-mix(in oklab, var(--red) 22%, transparent); }
 .info-button:focus-visible { outline: 2px solid var(--ring); outline-offset: -4px; }
 .info-panel { margin-top: 8px; padding: 10px 12px; border-left: 2px solid var(--border); font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
 .info-panel[hidden] { display: none; }
