@@ -1,3 +1,4 @@
+import { Folder } from "lucide-react";
 import { useId, useRef } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type DeckSummary, deckKey } from "@/lib/cards/library";
@@ -23,38 +24,41 @@ export default function FolderSelect({ decks, total, selected, onSelect }: Props
 			<label className="text-label" htmlFor={id}>
 				{t("cards.folder.label")}
 			</label>
-			<select
-				id={id}
-				className="text-input"
-				value={current}
-				onPointerDown={() => {
-					pointer.current = true;
-				}}
-				onKeyDown={() => {
-					pointer.current = false;
-				}}
-				onChange={(event) => {
-					if (pointer.current) {
+			<div className="folder-select-field">
+				<Folder aria-hidden="true" size={20} />
+				<select
+					id={id}
+					className="text-input"
+					value={current}
+					onPointerDown={() => {
+						pointer.current = true;
+					}}
+					onKeyDown={() => {
 						pointer.current = false;
-						event.currentTarget.blur();
-					}
-					const key = event.target.value;
-					onSelect(
-						key === ""
-							? null
-							: (decks.find((deck) => deckKey(deck.path) === key)?.path ?? null),
-					);
-				}}
-			>
-				<option value="">
-					{t("cards.decks.all")} ({number(total)})
-				</option>
-				{decks.map((deck) => (
-					<option key={deckKey(deck.path)} value={deckKey(deck.path)}>
-						{deck.path.join(" › ")} ({number(deck.total)})
+					}}
+					onChange={(event) => {
+						if (pointer.current) {
+							pointer.current = false;
+							event.currentTarget.blur();
+						}
+						const key = event.target.value;
+						onSelect(
+							key === ""
+								? null
+								: (decks.find((deck) => deckKey(deck.path) === key)?.path ?? null),
+						);
+					}}
+				>
+					<option value="">
+						{t("cards.decks.all")} ({number(total)})
 					</option>
-				))}
-			</select>
+					{decks.map((deck) => (
+						<option key={deckKey(deck.path)} value={deckKey(deck.path)}>
+							{deck.path.join(" › ")} ({number(deck.total)})
+						</option>
+					))}
+				</select>
+			</div>
 		</div>
 	);
 }

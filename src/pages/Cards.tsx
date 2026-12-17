@@ -1,4 +1,4 @@
-import { ListPlus, Plus } from "lucide-react";
+import { Brain, ListPlus, Pencil, Play, Plus, Presentation } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import CardEditDialog from "@/components/cards/CardEditDialog";
@@ -128,9 +128,33 @@ export default function CardsPage() {
 							value={mode}
 							onChange={switchTo}
 							options={[
-								{ value: "revise", label: t("cards.mode.revise") },
-								{ value: "present", label: t("cards.mode.present") },
-								{ value: "edit", label: t("cards.mode.edit") },
+								{
+									value: "revise",
+									label: (
+										<>
+											<Brain aria-hidden="true" size={18} />
+											{t("cards.mode.revise")}
+										</>
+									),
+								},
+								{
+									value: "present",
+									label: (
+										<>
+											<Presentation aria-hidden="true" size={18} />
+											{t("cards.mode.present")}
+										</>
+									),
+								},
+								{
+									value: "edit",
+									label: (
+										<>
+											<Pencil aria-hidden="true" size={18} />
+											{t("cards.mode.edit")}
+										</>
+									),
+								},
 							]}
 						/>
 
@@ -179,6 +203,7 @@ export default function CardsPage() {
 										disabled={visible.length === 0}
 										onClick={() => setReviewing(true)}
 									>
+										<Play aria-hidden="true" size={20} />
 										{t("cards.review.start")}
 									</Button>
 								</div>

@@ -943,3 +943,19 @@ test("every delete button on the Edition tab looks like danger: card, folder and
 		expect(danger(exact(host, "Edit"))).toBe(false);
 	});
 });
+
+test("the three modes and the Revise controls carry icons; the names are unchanged", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+		const tabs = [...host.querySelectorAll(".cards-modes button")];
+		expect(tabs.map((b) => b.textContent)).toEqual(["Revise", "Presentation", "Edition"]);
+		for (const tab of tabs) expect(tab.querySelector("svg[aria-hidden=true]")).toBeTruthy();
+		await mode(host, "Revise");
+		expect(
+			host.querySelector(".revise-row .folder-select-field svg[aria-hidden=true]"),
+		).toBeTruthy();
+		expect(button(host, "Start revising").querySelector("svg[aria-hidden=true]")).toBeTruthy();
+		// Pressed state still reads from the control, not from the icon.
+		expect(tabs[0].getAttribute("aria-pressed")).toBe("true");
+	});
+});
