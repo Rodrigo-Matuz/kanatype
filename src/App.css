@@ -845,7 +845,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .info-button:hover { background: var(--muted); }
 .info-button[aria-expanded="true"] svg { fill: color-mix(in oklab, var(--red) 22%, transparent); }
 .info-button:focus-visible { outline: 2px solid var(--ring); outline-offset: -4px; }
-.info-panel { margin-top: 8px; padding: 10px 12px; border-left: 2px solid var(--border); font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
+.info-panel { margin-top: 8px; padding: 10px 12px; border-left: 2px solid var(--red); font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
 .info-panel[hidden] { display: none; }
 .info-panel p { margin: 0; }
 .info-panel p + p { margin-top: 6px; }

@@ -86,3 +86,22 @@ test("on a touch screen there is no Practice group (it only holds keyboard hints
 		expect(groupTitles(host)).toEqual(["General", "Your data", "About"]);
 	});
 });
+
+test("the history row keeps its long explanation behind an (i), and the short line stays short", async () => {
+	await withSettings(false, async (host) => {
+		const row = [...host.querySelectorAll("section.setting")].find(
+			(section) => section.querySelector("h3")?.textContent === "Record practice history",
+		) as HTMLElement;
+		const button = row.querySelector("button.info-button") as HTMLButtonElement;
+		expect(button.getAttribute("aria-label")).toBe("More about Record practice history");
+		const panel = row.querySelector(".info-panel") as HTMLElement;
+		expect(panel.hasAttribute("hidden")).toBe(true);
+		expect(panel.textContent).toContain("how long it took");
+		const short = row.querySelector(".setting-description") as HTMLElement;
+		expect(short.textContent).not.toContain("how long it took");
+		expect(short.textContent).toContain("on this device");
+		expect(short.textContent).toContain("Off by default");
+		// The short part, with the browser note, stays a few short lines.
+		expect((short.textContent ?? "").length).toBeLessThan(120);
+	});
+});

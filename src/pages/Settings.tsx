@@ -299,6 +299,7 @@ export default function SettingsPage() {
 											)}
 									</>
 								}
+								info={<p>{t("settings.history.info")}</p>}
 								{...ids("history")}
 							>
 								{capabilities().history && (
@@ -325,6 +326,7 @@ export default function SettingsPage() {
 								<Setting
 									title={t("settings.streak.title")}
 									description={<p>{t("settings.streak.description")}</p>}
+									info={<p>{t("settings.streak.info")}</p>}
 									{...ids("streak")}
 								>
 									<button
