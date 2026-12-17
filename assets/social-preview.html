@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanaType social preview (1280 x 640)</title>
+<style>
+	/* Source of assets/social-preview.png: open this file in a browser at 1280 x 640 and take a
+	   screenshot of the page. Keep the text and pictures inside the middle so a crop never cuts them. */
+	* { box-sizing: border-box; margin: 0; }
+	html, body { width: 1280px; height: 640px; overflow: hidden; }
+	body { position: relative; background: #121212; color: #f0f0f0; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+	.sun { position: absolute; left: -170px; top: -170px; width: 560px; height: 560px; border-radius: 50%; background: #7a1a10; opacity: .55; }
+	.left { position: absolute; left: 88px; top: 110px; width: 560px; }
+	.brand { display: flex; align-items: center; gap: 22px; }
+	.brand img { width: 104px; height: 104px; }
+	.brand h1 { font-size: 78px; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+	.tag { margin-top: 40px; font-size: 36px; font-weight: 700; line-height: 1.22; letter-spacing: -.01em; }
+	.tag em { font-style: normal; color: #ff5a45; }
+	.meta { margin-top: 30px; font-size: 24px; color: #b8b8b8; line-height: 1.4; }
+	.chips { display: flex; gap: 10px; margin-top: 30px; }
+	.chips span { padding: 8px 16px; border: 2px solid #f0f0f0; font-size: 20px; font-weight: 700; }
+	.chips span:first-child { background: #b32d1c; border-color: #b32d1c; }
+	.shot { position: absolute; border: 3px solid #f0f0f0; box-shadow: 10px 10px 0 #000; background: #fff; }
+	.shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+	.desktop { left: 700px; top: 128px; width: 470px; height: 266px; }
+	.phone { left: 1030px; top: 252px; width: 140px; height: 252px; }
+</style>
+</head>
+<body>
+	<div class="sun"></div>
+	<div class="left">
+		<div class="brand"><img src="icon.png" alt=""><h1>KanaType</h1></div>
+		<p class="tag">Learn Japanese kana and <em>JLPT kanji</em>, one character at a time.</p>
+		<p class="meta">With your own texts and flashcards. Works offline.</p>
+		<div class="chips"><span>Windows</span><span>Linux</span><span>Android</span></div>
+	</div>
+	<div class="shot desktop"><img src="screenshots/desktop-practice-paired-light.png" alt=""></div>
+	<div class="shot phone"><img src="screenshots/mobile-practice-dark.png" alt=""></div>
+</body>
+</html>
