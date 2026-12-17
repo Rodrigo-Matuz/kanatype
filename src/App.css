@@ -869,6 +869,8 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .card-list .text-row-actions, .deck-line > .icon-action { flex: none; }
 .card-list .text-row[data-confirming], .deck-line[data-confirming] { flex-wrap: wrap; }
 .deck-line .deck-pick { flex: 1 1 0; min-width: 0; }
+/* The folder's Delete is as tall as the folder it belongs to, so the row reads as one line. */
+.deck-line > .icon-action { align-self: stretch; height: auto; min-height: 44px; padding-inline: 14px; }
 .deck-line .deck-pick span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .icon-action { gap: 8px; }
 .icon-action svg { flex: none; }
