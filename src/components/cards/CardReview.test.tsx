@@ -356,3 +356,31 @@ test("a skipped card is recorded as skipped, scored 0, with no time", async () =
 	expect(on.rows).toHaveLength(1);
 	expect(on.rows[0]).toMatchObject({ mode: "skipped", result: 0, timeMs: null, firstTry: true });
 });
+
+test("every button of a revise run carries an icon, and the names are unchanged", async () => {
+	const hasIcon = (host: HTMLElement, text: string) =>
+		button(host, text)?.querySelector('svg[aria-hidden="true"]') !== null;
+	const typed = await library("犬", ["dog"]);
+	await withReview(typed, false, async (host, win) => {
+		for (const name of ["Stop", "Check", "Show a hint", "I don't know"]) {
+			expect(button(host, name), name).toBeTruthy();
+			expect(hasIcon(host, name), name).toBe(true);
+		}
+		await type(win, input(host), "dog");
+		await click(button(host, "Check"));
+		expect(hasIcon(host, "Next card")).toBe(true);
+		await click(button(host, "Next card"));
+		await click(button(host, "I don't know"));
+		await click(button(host, "Next card"));
+		expect(hasIcon(host, "Revise again")).toBe(true);
+		expect(hasIcon(host, "Back to my cards")).toBe(true);
+	});
+	const simple = await library("水", []);
+	await withReview(simple, false, async (host) => {
+		expect(hasIcon(host, "I remember")).toBe(true);
+		expect(hasIcon(host, "I don't remember")).toBe(true);
+	});
+	await withReview(createMemoryCardLibrary(), false, async (host) => {
+		expect(hasIcon(host, "Back to my cards")).toBe(true);
+	});
+});

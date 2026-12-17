@@ -1,3 +1,4 @@
+import { Plus, Save, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -164,10 +165,16 @@ export default function CardForm({
 			</details>
 			<div className="text-actions">
 				<Button type="submit" variant="default" disabled={busy || front.trim() === ""}>
+					{editing ? (
+						<Save aria-hidden="true" size={16} />
+					) : (
+						<Plus aria-hidden="true" size={16} />
+					)}
 					{t(editing ? "cards.form.save" : "cards.form.add")}
 				</Button>
 				{onCancel && (
 					<Button type="button" variant="outline" onClick={onCancel}>
+						<X aria-hidden="true" size={16} />
 						{t(editing ? "cards.form.cancel" : "cards.form.close")}
 					</Button>
 				)}

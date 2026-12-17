@@ -1,4 +1,4 @@
-import { ClipboardPaste, FileText, Sparkles } from "lucide-react";
+import { Check, ClipboardPaste, FileText, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Dialog from "@/components/Dialog";
 import { Button } from "@/components/ui/button";
@@ -251,6 +251,7 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 				)}
 				<div className="dialog-actions">
 					<Button type="button" variant="outline" onClick={onClose}>
+						<Check aria-hidden="true" size={16} />
 						{t("cards.form.close")}
 					</Button>
 				</div>

@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, Check, Eye, RotateCcw, SkipForward, Square, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import CardTextSize from "@/components/cards/CardTextSize";
@@ -187,6 +188,7 @@ export default function CardReview({ cards, library, reviews = null, recording, 
 					<p className="text-hint">{t("cards.review.empty")}</p>
 					<div className="text-actions">
 						<Button type="button" variant="outline" onClick={onExit}>
+							<ArrowLeft aria-hidden="true" size={16} />
 							{t("cards.review.back")}
 						</Button>
 					</div>
@@ -220,9 +222,11 @@ export default function CardReview({ cards, library, reviews = null, recording, 
 						variant="default"
 						onClick={() => setState(startReview(cards, Math.random))}
 					>
+						<RotateCcw aria-hidden="true" size={16} />
 						{t("cards.review.again")}
 					</Button>
 					<Button type="button" variant="outline" onClick={onExit}>
+						<ArrowLeft aria-hidden="true" size={16} />
 						{t("cards.review.back")}
 					</Button>
 				</div>
@@ -251,6 +255,7 @@ export default function CardReview({ cards, library, reviews = null, recording, 
 						className="review-stop"
 						onClick={onExit}
 					>
+						<Square aria-hidden="true" size={14} />
 						{t("cards.review.stop")}
 					</Button>
 				</div>
@@ -265,10 +270,12 @@ export default function CardReview({ cards, library, reviews = null, recording, 
 					<p className="text-hint">{t("cards.review.timed")}</p>
 					<div className="text-actions review-choices">
 						<Button type="button" variant="default" onClick={() => answerSimple(true)}>
+							<Check aria-hidden="true" size={16} />
 							{t("cards.review.remember")}
 							{keyboardHints && <Kbd className={BUTTON_KEY}>Z</Kbd>}
 						</Button>
 						<Button type="button" variant="outline" onClick={() => answerSimple(false)}>
+							<X aria-hidden="true" size={16} />
 							{t("cards.review.forgot")}
 							{keyboardHints && <Kbd className={BUTTON_KEY}>X</Kbd>}
 						</Button>
@@ -308,6 +315,7 @@ export default function CardReview({ cards, library, reviews = null, recording, 
 					<div className="text-actions">
 						<Button type="submit" variant="default" disabled={typed.trim() === ""}>
 							{t("cards.review.check")}
+							<ArrowRight aria-hidden="true" size={16} />
 						</Button>
 						{!pinned && (
 							<Button
@@ -319,10 +327,12 @@ export default function CardReview({ cards, library, reviews = null, recording, 
 									input.current?.focus();
 								}}
 							>
+								<Eye aria-hidden="true" size={16} />
 								{t("cards.review.hint")}
 							</Button>
 						)}
 						<Button type="button" variant="outline" onClick={skip}>
+							<SkipForward aria-hidden="true" size={16} />
 							{t("cards.review.skip")}
 						</Button>
 					</div>
@@ -364,6 +374,7 @@ export default function CardReview({ cards, library, reviews = null, recording, 
 							onClick={() => advance(feedback)}
 						>
 							{t("cards.review.next")}
+							<ArrowRight aria-hidden="true" size={16} />
 							{keyboardHints && <Kbd className={BUTTON_KEY}>Enter</Kbd>}
 						</Button>
 					</div>

@@ -1,3 +1,4 @@
+import { Plus, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -35,9 +36,11 @@ export default function CardsEmpty({ library, onAddOwn, onChanged, notify }: Pro
 							.finally(() => setBusy(false));
 					}}
 				>
+					<Sparkles aria-hidden="true" size={16} />
 					{t("cards.empty.examples")}
 				</Button>
 				<Button type="button" variant="outline" onClick={onAddOwn}>
+					<Plus aria-hidden="true" size={16} />
 					{t("cards.empty.add")}
 				</Button>
 			</div>

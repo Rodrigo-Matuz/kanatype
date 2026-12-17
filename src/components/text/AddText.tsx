@@ -1,4 +1,4 @@
-import { FileText, ListPlus, Plus } from "lucide-react";
+import { Check, FileText, ListPlus, Plus } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Dialog from "@/components/Dialog";
 import { Button } from "@/components/ui/button";
@@ -240,6 +240,7 @@ export default function AddText({ library, onChanged, notify }: Props) {
 						)}
 						<div className="dialog-actions">
 							<Button type="button" variant="outline" onClick={() => setMany(false)}>
+								<Check aria-hidden="true" size={16} />
 								{t("text.add.close")}
 							</Button>
 						</div>

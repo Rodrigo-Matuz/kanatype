@@ -1,4 +1,4 @@
-import { Brain, ListPlus, Pencil, Play, Plus, Presentation } from "lucide-react";
+import { Brain, ListPlus, Pencil, Play, Plus, Presentation, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import CardEditDialog from "@/components/cards/CardEditDialog";
@@ -321,6 +321,7 @@ export default function CardsPage() {
 													variant="danger"
 													onClick={() => setDeletingAll(true)}
 												>
+													<Trash2 aria-hidden="true" size={16} />
 													{t("cards.all.delete")}
 												</Button>
 											</div>
