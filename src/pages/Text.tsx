@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FilePlus, Library } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
@@ -33,6 +33,7 @@ function lengthSpec(length: TextLength): PassageLength {
 	return length === "chars" ? { kind: "chars", target: CHARS_TARGET } : { kind: length };
 }
 
+type Section = "library" | "add";
 type Run = { text: TextRecord; index: number; attempt: number };
 type Outcome = { metrics: TypingMetrics; saved: SaveState; earlier: ChallengeResult[] };
 
@@ -50,6 +51,7 @@ export default function TextPage() {
 	const [usage, setUsage] = useState<LibraryUsage>({ count: 0, bytes: 0 });
 	const [runCounts, setRunCounts] = useState<Record<string, number>>({});
 	const [version, setVersion] = useState(0);
+	const [section, setSection] = useState<Section>("library");
 	const [run, setRun] = useState<Run | null>(null);
 	const [outcome, setOutcome] = useState<Outcome | null>(null);
 	const library = services.state === "ready" ? services.library : null;
@@ -178,19 +180,51 @@ export default function TextPage() {
 
 				{library && !run && (
 					<>
-						<LibraryList
-							library={library}
-							texts={texts}
-							usage={usage}
-							challenges={services.state === "ready" ? services.challenges : null}
-							runCounts={runCounts}
-							showPractised={recording}
-							onPractise={(id) => void start(id)}
-							onRandom={startRandom}
-							onChanged={changed}
-							notify={show}
+						<SegmentedControl
+							className="cards-modes text-tabs"
+							legendClassName="sr-only"
+							legend={t("text.tabs.label")}
+							value={section}
+							onChange={setSection}
+							options={[
+								{
+									value: "library",
+									label: (
+										<>
+											<Library aria-hidden="true" size={18} />
+											{t("text.tabs.library")}
+										</>
+									),
+								},
+								{
+									value: "add",
+									label: (
+										<>
+											<FilePlus aria-hidden="true" size={18} />
+											{t("text.tabs.add")}
+										</>
+									),
+								},
+							]}
 						/>
-						<AddText library={library} onChanged={changed} notify={show} />
+						{section === "library" && (
+							<LibraryList
+								library={library}
+								texts={texts}
+								usage={usage}
+								challenges={services.state === "ready" ? services.challenges : null}
+								runCounts={runCounts}
+								showPractised={recording}
+								onPractise={(id) => void start(id)}
+								onRandom={startRandom}
+								onAdd={() => setSection("add")}
+								onChanged={changed}
+								notify={show}
+							/>
+						)}
+						{section === "add" && (
+							<AddText library={library} onChanged={changed} notify={show} />
+						)}
 						{services.state === "ready" && !services.persistent && (
 							<p className="text-note">{t("text.library.browser")}</p>
 						)}

@@ -110,7 +110,19 @@ async function type(window: Window, field: HTMLTextAreaElement | HTMLInputElemen
 	});
 }
 
+/** Opens one of the page's two tabs ("My texts" or "Add a text"). */
+async function openTab(host: HTMLElement, name: string) {
+	const tab = [...host.querySelectorAll<HTMLButtonElement>(".text-tabs button")].find((b) =>
+		b.textContent?.includes(name),
+	);
+	if (!tab) throw new Error(`no tab ${name}`);
+	await act(async () => tab.click());
+	await settle();
+}
+
+/** Adds a text through the form on the "Add a text" tab, and comes back to "My texts". */
 async function addText(host: HTMLElement, window: Window, content: string, title = "") {
+	await openTab(host, "Add a text");
 	const paste = host.querySelector<HTMLTextAreaElement>("textarea.text-paste");
 	if (!paste) throw new Error("no paste box");
 	await act(async () => {
@@ -127,6 +139,7 @@ async function addText(host: HTMLElement, window: Window, content: string, title
 	}
 	await act(async () => button(host, "Add text")?.click());
 	await settle();
+	await openTab(host, "My texts");
 }
 
 test("the browser keeps pasted texts only for the page, says so, and lists them", async () => {
@@ -274,12 +287,12 @@ test("with no texts the page offers three examples; adding them is one click, an
 	expect(host.textContent).toContain("3 of 500 texts");
 	// The offer goes once there are texts, and it is not offered again in the add-many window either.
 	expect(host.textContent).not.toContain("Nothing to type yet?");
+	await openTab(host, "Add a text");
 	await act(async () => button(host, "Add many at once")?.click());
 	await settle();
 	expect(button(host, "Try the example texts")).toBeUndefined();
 	expect(host.textContent).not.toContain("Nothing to type yet?");
 	expect(button(host, "Add text files")).toBeDefined();
-	expect(host.textContent).toContain("3 of 500 texts");
 	await done();
 });
 
@@ -330,6 +343,7 @@ test("a search box appears with a longer list and finds texts by title or by wor
 
 test("Add many at once: the examples and the files button sit in one row with icons, and the examples go once added", async () => {
 	const { host, done } = await render({ tauri: false });
+	await openTab(host, "Add a text");
 	await act(async () => button(host, "Add many at once")?.click());
 	await settle();
 	const dialog = host.querySelector("[role=dialog]") as HTMLElement;
@@ -350,6 +364,7 @@ test("Add many at once: the examples and the files button sit in one row with ic
 test("Ask an AI for a text: a closed toggle, with the way back, a size, and a prompt that carries both", async () => {
 	const copied: string[] = [];
 	const { host, window, done } = await render({ tauri: false });
+	await openTab(host, "Add a text");
 	Object.defineProperty(window.navigator, "clipboard", {
 		configurable: true,
 		value: { writeText: async (value: string) => copied.push(value) },
@@ -447,6 +462,7 @@ test("the library's buttons carry icons, the random and back buttons are full si
 
 test("the length bar: the box and the bar agree, the Page keys and arrow buttons step evenly, and the warning grows", async () => {
 	const { host, window, done } = await render({ tauri: false });
+	await openTab(host, "Add a text");
 	const toggle = host.querySelector<HTMLDetailsElement>("details.ask-ai") as HTMLDetailsElement;
 	const box = toggle.querySelector(".length-number") as HTMLInputElement;
 	const slider = toggle.querySelector("input[type=range]") as HTMLInputElement;
@@ -492,5 +508,61 @@ test("the length bar: the box and the bar agree, the Page keys and arrow buttons
 	expect(length()).toContain("100 ");
 	await type(window, box, "10000");
 	expect(longer.disabled).toBe(true);
+	await done();
+});
+
+test("two tabs, My texts first: the list on one, the form on the other, and the toast follows you", async () => {
+	const { host, window, done } = await render({ tauri: false });
+	const tabs = () =>
+		[...host.querySelectorAll<HTMLButtonElement>(".text-tabs button")].map((b) => [
+			b.textContent?.trim(),
+			b.getAttribute("aria-checked") ?? b.getAttribute("aria-pressed"),
+		]);
+	expect(tabs().map(([name]) => name)).toEqual(["My texts", "Add a text"]);
+	for (const b of host.querySelectorAll(".text-tabs button"))
+		expect(b.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+	// My texts is open: the list is there, the form is not.
+	expect(host.querySelector("textarea.text-paste")).toBeNull();
+	expect(host.textContent).toContain("0 of 500 texts");
+	await openTab(host, "Add a text");
+	expect(host.querySelector("textarea.text-paste")).not.toBeNull();
+	expect(host.textContent).not.toContain("No texts yet");
+	// Adding keeps you on the form (to add another), and the toast says it worked.
+	const paste = host.querySelector<HTMLTextAreaElement>(
+		"textarea.text-paste",
+	) as HTMLTextAreaElement;
+	await type(window, paste, "ねこがいます。");
+	await act(async () => button(host, "Add text")?.click());
+	await settle();
+	expect(host.querySelector("textarea.text-paste")).not.toBeNull();
+	expect(host.textContent).toContain("Added");
+	await openTab(host, "My texts");
+	expect(host.querySelector("textarea.text-paste")).toBeNull();
+	expect(host.textContent).toContain("1 of 500 texts");
+	await done();
+});
+
+test("with no texts, My texts has an Add a text button that opens the form", async () => {
+	const { host, done } = await render({ tauri: false });
+	const add = [...host.querySelectorAll<HTMLButtonElement>(".text-actions button")].find((b) =>
+		b.textContent?.includes("Add a text"),
+	);
+	expect(add?.querySelector("svg")).not.toBeNull();
+	await act(async () => add?.click());
+	await settle();
+	expect(host.querySelector("textarea.text-paste")).not.toBeNull();
+	await done();
+});
+
+test("a typing run hides the tabs, and Back returns to My texts", async () => {
+	const { host, window, done } = await render({ tauri: false });
+	await addText(host, window, "ねこがいます。", "Cat");
+	await act(async () => button(host, "Type this text")?.click());
+	await settle();
+	expect(host.querySelector(".text-tabs")).toBeNull();
+	await act(async () => button(host, "Back to my texts")?.click());
+	await settle();
+	expect(host.querySelector(".text-tabs")).not.toBeNull();
+	expect(host.textContent).toContain("Cat");
 	await done();
 });

@@ -2,6 +2,7 @@
 
 ## Changed
 
+- **The Text page has two tabs.** "My texts" lists your texts and "Add a text" holds the form, Add many at once and Ask an AI, in the same style as the tabs on Cards. With no texts yet, My texts has an Add a text button, and a typing run still hides the tabs.
 - **Android asks whether to keep your data when you uninstall.** On Android 10 or later, uninstalling KanaType from Android Settings now offers to keep the app's data, so your texts, cards and history come back if you install it again. Other ways of uninstalling may not ask. The Privacy page says what is lost and how to keep it.
 - **Pop-ups on a phone leave a gap, all have a close button, and share one width.** Held upright, every window (Add many at once, New card, Write to me, Tell us you're interested, the assistant confirmation, and the rest) is at most 70% of the screen high, with the page showing above and below it, its buttons kept in view at the bottom while the rest scrolls, and the same width as the cards window (the email windows were narrower). Each has a close X in the corner. With the keyboard up the window fits the space above it.
 - **"See update" takes you to the update.** Tapping it on the update notice now scrolls Settings to the update row, puts the focus on it and lets a streak of light cross it once when it arrives (a still outline if you ask your system for less motion), instead of leaving you at the top of Settings to find it.

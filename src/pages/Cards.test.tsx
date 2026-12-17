@@ -697,14 +697,24 @@ test("with cards, Revise cards on the Text page says how many and opens Presenta
 	}, "/text");
 });
 
+/** The Text page's two tabs: opens "My texts" or "Add a text". */
+const textTab = (host: HTMLElement, name: string) =>
+	click(
+		[...host.querySelectorAll<HTMLButtonElement>(".text-tabs button")].find((b) =>
+			b.textContent?.includes(name),
+		),
+	);
+
 test("on the Text page, a text you add can be typed from its row", async () => {
 	await withCards(async (host, win) => {
+		await textTab(host, "Add a text");
 		await type(
 			win,
 			host.querySelector("textarea") as HTMLTextAreaElement,
 			"こんにちは、世界。",
 		);
 		await click(button(host, "Add text"));
+		await textTab(host, "My texts");
 		await click(button(host, "Type this text"));
 		expect(host.querySelector(".text-target")).toBeTruthy();
 		expect(host.querySelector(".start-actions")).toBeNull();
@@ -715,15 +725,14 @@ test("the Text page lists your texts first, adds many at once behind a plain lab
 	await withCards(async (host, win) => {
 		expect(host.querySelector("h1")?.textContent).toBe("Practice with your own texts.");
 		expect(host.querySelector("header .header-section-label")?.textContent).toBe("My texts");
+		// My texts comes first: the list is there and the form is on the other tab.
+		expect(host.querySelector("section[aria-labelledby$='-library']")).not.toBeNull();
+		expect(button(host, "Add many at once")).toBeUndefined();
+		await textTab(host, "Add a text");
 		const many = button(host, "Add many at once");
 		expect(many).toBeTruthy();
 		expect(host.querySelector("details.add-many")).toBeNull();
 		expect(host.querySelector("[role=dialog]")).toBeNull();
-		const order = ["section[aria-labelledby$='-library']"].map((sel) =>
-			[...host.querySelectorAll("*")].indexOf(host.querySelector(sel) as Element),
-		);
-		expect(order[0]).toBeGreaterThan(-1);
-		expect(order[0]).toBeLessThan([...host.querySelectorAll("*")].indexOf(many));
 		await click(many);
 		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
 		expect(dialog.querySelector("h2")?.textContent).toBe("Add many at once");

@@ -1,4 +1,4 @@
-import { Dices, Keyboard, Pencil, Search, Trash2 } from "lucide-react";
+import { Dices, FilePlus, Keyboard, Pencil, Search, Trash2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -34,6 +34,8 @@ type Props = {
 	showPractised: boolean;
 	onPractise: (id: string) => void;
 	onRandom: () => void;
+	/** Takes the learner to the form for a new text (it lives on its own tab). */
+	onAdd: () => void;
 	onChanged: () => void;
 	/** A short message for the toast. */
 	notify: (message: string, tone?: "success" | "error") => void;
@@ -49,6 +51,7 @@ export default function LibraryList({
 	showPractised,
 	onPractise,
 	onRandom,
+	onAdd,
 	onChanged,
 	notify,
 }: Props) {
@@ -97,6 +100,12 @@ export default function LibraryList({
 			{texts.length === 0 ? (
 				<>
 					<p className="text-hint">{t("text.library.empty")}</p>
+					<div className="text-actions">
+						<Button type="button" onClick={onAdd}>
+							<FilePlus aria-hidden="true" size={18} />
+							{t("text.add.title")}
+						</Button>
+					</div>
 					<ExampleTexts library={library} onChanged={onChanged} notify={notify} />
 				</>
 			) : (
