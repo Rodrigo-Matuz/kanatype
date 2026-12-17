@@ -863,12 +863,16 @@ test("Edition: Ask an AI copies a prompt with the request first and the file for
 		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
 		expect(text(dialog)).toContain("Ask an AI to make your cards");
 		const ask = dialog.querySelector(".ask-ai textarea") as HTMLTextAreaElement;
-		// The box says it feeds a ready-made prompt, and a line that stays says so once text is typed.
+		// The box only asks the question; the line under it says once, and stays, that KanaType builds
+		// a ready-made prompt.
 		expect(ask.placeholder).toContain("a poem, an article, an anime");
-		expect(ask.placeholder).toContain("copy that prompt below and paste it into your AI");
-		expect(text(dialog.querySelector(".ask-ai") as HTMLElement)).toContain(
+		expect(ask.placeholder).not.toContain("ready-made prompt");
+		expect(ask.placeholder).not.toContain("copy that prompt below");
+		const askText = text(dialog.querySelector(".ask-ai") as HTMLElement);
+		expect(askText).toContain(
 			"KanaType adds this to a ready-made prompt. Press Copy the prompt",
 		);
+		expect(askText.split("ready-made prompt")).toHaveLength(2);
 		expect(button(dialog, "Copy the prompt").getAttribute("data-variant")).toBe("default");
 		await type(win, ask, "Twenty words from the first chapter of Ghibli's Spirited Away");
 		await click(button(dialog, "Copy the prompt"));

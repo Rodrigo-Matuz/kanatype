@@ -363,10 +363,13 @@ test("Ask an AI for a text: a closed toggle, with the way back, a size, and a pr
 	expect(steps).toContain(".txt file");
 	const area = toggle?.querySelector("textarea") as HTMLTextAreaElement;
 	expect(area.placeholder).toContain("a poem, an article, an anime");
-	expect(area.placeholder).toContain("copy that prompt below and paste it into your AI");
+	expect(area.placeholder).not.toContain("ready-made prompt");
+	expect(area.placeholder).not.toContain("copy that prompt below");
 	expect(toggle?.textContent).toContain(
 		"KanaType adds this to a ready-made prompt. Press Copy the prompt",
 	);
+	// Said once: the line under the box, not the placeholder inside it.
+	expect((toggle?.textContent ?? "").split("ready-made prompt")).toHaveLength(2);
 	await type(window, area, "A short story about a cat at a station");
 	const box = toggle?.querySelector(".length-number") as HTMLInputElement;
 	const slider = toggle?.querySelector("input[type=range]") as HTMLInputElement;
