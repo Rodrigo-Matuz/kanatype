@@ -219,7 +219,7 @@
 	"data.collected.switch": "Ligue ou desligue o histórico nas Configurações",
 	"data.stored.title": "Onde fica guardado",
 	"data.where.desktop": "O histórico, os seus textos e os seus cartões ficam num arquivo de banco de dados na pasta do KanaType, dentro do seu perfil de usuário (no Windows, %APPDATA%\\me.matuz.kanatype; no Linux, ~/.config/me.matuz.kanatype). Desinstalar pode deixá-lo para trás, então apague antes seus dados de aprendizado aqui, e seus textos e cartões nas respectivas páginas, se quiser que ele suma.",
-	"data.where.android": "O histórico é um banco de dados no armazenamento privado do app. Só o KanaType consegue lê-lo, e ele é removido quando você desinstala o app.",
+	"data.where.android": "Seu histórico, seus textos e seus cartões ficam em um banco de dados no armazenamento privado do app. Só o KanaType consegue lê-lo. Desinstalar o app o remove, a menos que você escolha manter os dados do app quando o Android perguntar (no Android 10 ou mais recente, ao desinstalar pelas Configurações do Android). Os dados mantidos voltam quando você instala o KanaType de novo. Se você desinstalar de outro jeito, o Android pode não perguntar.",
 	"data.where.browser": "A versão para navegador guarda configurações e o progresso da prática no armazenamento deste navegador. Ela não tem banco de histórico.",
 	"data.stored.prefs": "As configurações e o resumo do algoritmo de prática ficam no armazenamento local do app, neste dispositivo.",
 	"data.leaves.title": "O que sai do seu dispositivo",
