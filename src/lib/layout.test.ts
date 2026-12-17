@@ -74,3 +74,15 @@ test("the length picker's number box is centred by two equal outer columns", () 
 	);
 	expect(css).toContain(".length-box { display: contents; }");
 });
+
+test("the theme and menu icons are bare 44px targets with a 24px glyph", () => {
+	expect(css).toContain(
+		".app-header .header-icon-button { width: 44px; height: 44px; margin-block: -3px; padding: 0; }",
+	);
+	expect(css).toContain(".app-header .header-icon-button svg { width: 24px; height: 24px; }");
+	// The compact header used to shrink them to 40px, under the 44px touch rule.
+	expect(css).not.toContain(".header-icon-button.header-icon-button { width: 40px");
+	// Reached or pressed they fill like the window buttons; the focus ring is drawn inside.
+	expect(css).toContain(".app-header .header-icon-button:active { background: var(--muted);");
+	expect(css).toContain("outline-offset: -4px;");
+});

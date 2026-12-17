@@ -307,6 +307,14 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .brand-home:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 .app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-section-label { color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
 .app-header button { border-radius: 0; height: 32px; }
+/* The theme and menu buttons are bare icons: no border, no fill at rest (the ghost variant), a 44px
+   target. The negative margin keeps the header the height it had, so nothing below it moves. They
+   fill with --muted when reached or pressed, like the window buttons; the focus ring is drawn inside
+   so the header's edge cannot clip it. */
+.app-header .header-icon-button { width: 44px; height: 44px; margin-block: -3px; padding: 0; }
+.app-header .header-icon-button svg { width: 24px; height: 24px; }
+.app-header .header-icon-button:active { background: var(--muted); color: var(--foreground); }
+.app-header .header-icon-button:focus-visible { box-shadow: none; outline: 2px solid var(--ring); outline-offset: -4px; }
 .practice-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px 20px; }
 .practice-intro { width: min(100%, 660px); }
 .level-controls { width: min(100%, 660px); display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px; border: 1px solid var(--border); background: var(--card); }
@@ -517,7 +525,6 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .app-header[data-compact="true"] .script-switcher button { height: 40px; padding: 0 8px; }
 .app-header[data-compact="true"] .script-all-text { display: none; }
 .app-header[data-compact="true"] .header-trailing { margin-left: auto; gap: 6px; }
-.app-header[data-compact="true"] .header-icon-button.header-icon-button { width: 40px; height: 40px; }
 .app-header[data-compact="true"] .header-section-label { display: none; }
 /* Phones need the room for the script toggles; the theme is in Settings. */
 .app-header[data-compact="true"] .header-theme-toggle { display: none; }

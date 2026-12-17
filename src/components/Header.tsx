@@ -28,6 +28,9 @@ import type { ScriptType } from "@/types";
 
 const scriptOptions: ScriptType[] = ["hiragana", "katakana", "kanji"];
 
+/** The theme and menu icons are bare glyphs; their target is the 44px square App.css gives them. */
+const HEADER_ICON = 24;
+
 type Page = "practice" | "text" | "results" | "table" | "settings";
 
 type HeaderProps =
@@ -244,22 +247,22 @@ export default function Header(props: HeaderProps) {
 			<div className="header-trailing" ref={menuArea}>
 				<Button
 					type="button"
-					variant="outline"
+					variant="ghost"
 					size="icon-sm"
 					className="header-icon-button header-theme-toggle"
 					onClick={() => setTheme(isDark ? "light" : "dark")}
 					aria-label={t(isDark ? "app.theme.light" : "app.theme.dark")}
 				>
 					{isDark ? (
-						<Sun aria-hidden="true" size={18} />
+						<Sun aria-hidden="true" size={HEADER_ICON} />
 					) : (
-						<Moon aria-hidden="true" size={18} />
+						<Moon aria-hidden="true" size={HEADER_ICON} />
 					)}
 				</Button>
 				<Button
 					ref={menuToggle}
 					type="button"
-					variant="outline"
+					variant="ghost"
 					size="icon-sm"
 					className="header-icon-button header-menu-toggle"
 					aria-expanded={menuOpen}
@@ -268,9 +271,9 @@ export default function Header(props: HeaderProps) {
 					onClick={() => setMenuOpen((open) => !open)}
 				>
 					{menuOpen ? (
-						<X aria-hidden="true" size={18} />
+						<X aria-hidden="true" size={HEADER_ICON} />
 					) : (
-						<Menu aria-hidden="true" size={18} />
+						<Menu aria-hidden="true" size={HEADER_ICON} />
 					)}
 				</Button>
 				<nav
