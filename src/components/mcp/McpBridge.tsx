@@ -12,6 +12,7 @@ import {
 import { recordCall } from "@/lib/mcp/log";
 import { confirmation, createRequestHandler, type Shown } from "@/lib/mcp/session";
 import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/preferences";
+import { notifyLibraryChanged } from "@/lib/storage/changes";
 
 /**
  * Connects the app to AI assistants while the switch in Settings is on (desktop app only): keeps
@@ -59,6 +60,7 @@ function Active() {
 			ask,
 			reply: replyMcp,
 			record: recordCall,
+			changed: notifyLibraryChanged,
 		});
 		void listenForRequests(handle).then((unlisten) => {
 			if (cancelled) {

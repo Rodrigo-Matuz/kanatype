@@ -21,6 +21,7 @@ import {
 	usePreference,
 } from "@/lib/preferences";
 import type { ChallengeResult } from "@/lib/storage/challengeLog";
+import { onLibraryChanged } from "@/lib/storage/changes";
 import type { LibraryUsage, TextRecord, TextSummary } from "@/lib/textTyping/library";
 import { buildPassages, type PassageLength, pickPassage } from "@/lib/textTyping/passages";
 import { metrics as measure, type TypingMetrics, type TypingState } from "@/lib/textTyping/typing";
@@ -73,6 +74,8 @@ export default function TextPage() {
 		};
 	}, [library, version]);
 	const changed = useCallback(() => setVersion((v) => v + 1), []);
+	// An AI assistant may add, edit or delete texts while this page is open.
+	useEffect(() => onLibraryChanged(changed), [changed]);
 
 	const passages = useMemo(
 		() =>

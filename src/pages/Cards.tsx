@@ -25,6 +25,7 @@ import {
 	MAX_LIBRARY_CARDS,
 } from "@/lib/cards/library";
 import { recordHistory, usePreference } from "@/lib/preferences";
+import { onLibraryChanged } from "@/lib/storage/changes";
 
 type Mode = "revise" | "present" | "edit";
 
@@ -53,6 +54,8 @@ export default function CardsPage() {
 	const [deletingAll, setDeletingAll] = useState(false);
 	const [recording] = usePreference(recordHistory);
 	const changed = useCallback(() => setVersion((n) => n + 1), []);
+	// An AI assistant may add, edit or delete cards while this page is open.
+	useEffect(() => onLibraryChanged(changed), [changed]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: version is the reload trigger
 	useEffect(() => {

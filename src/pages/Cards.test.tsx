@@ -3,9 +3,10 @@ import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
 import App from "@/App";
-import { resetMemoryCardLibraryForTests } from "@/hooks/useCardServices";
+import { memoryCardLibraryForTests, resetMemoryCardLibraryForTests } from "@/hooks/useCardServices";
 import { resetMemoryLibraryForTests } from "@/hooks/useTextServices";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { notifyLibraryChanged } from "@/lib/storage/changes";
 
 const browserGlobals = [
 	"window",
@@ -903,5 +904,22 @@ test("Edition: the two help sections are closed toggles with a triangle, and the
 		for (const label of ["Add cards from a file", "Add pasted cards", "Copy the prompt"]) {
 			expect(button(dialog, label)?.querySelector("svg")).not.toBeNull();
 		}
+	});
+});
+
+test("cards an assistant adds while the page is open appear at once, with no restart", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+		await mode(host, "Revise");
+		expect(host.querySelector("#cards-revise")?.textContent).toBe("65 cards ready");
+		await act(async () => {
+			await memoryCardLibraryForTests().addMany([
+				{ deck: [], tags: [], front: "犬", answers: ["dog"] },
+				{ deck: [], tags: [], front: "猫", answers: ["cat"] },
+			]);
+			// What the MCP bridge does once the assistant's change has gone through.
+			notifyLibraryChanged();
+		});
+		expect(host.querySelector("#cards-revise")?.textContent).toBe("67 cards ready");
 	});
 });

@@ -14,3 +14,21 @@ export function onLearningDataChanged(listener: () => void): () => void {
 export function notifyLearningDataChanged() {
 	for (const listener of [...listeners]) listener();
 }
+
+/**
+ * Told when something other than the page itself added, edited or deleted cards or texts (an AI
+ * assistant, through the MCP), so an open Cards or Text page, and the card count on the start
+ * page, reload their lists at once instead of showing the old ones until the app is reopened.
+ */
+const libraryListeners = new Set<() => void>();
+
+export function onLibraryChanged(listener: () => void): () => void {
+	libraryListeners.add(listener);
+	return () => {
+		libraryListeners.delete(listener);
+	};
+}
+
+export function notifyLibraryChanged() {
+	for (const listener of [...libraryListeners]) listener();
+}

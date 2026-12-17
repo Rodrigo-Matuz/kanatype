@@ -30,7 +30,7 @@ const isMethod = (method: string): method is McpMethod =>
 const isTextMethod = (method: string): method is TextMethod =>
 	(TEXT_METHODS as readonly string[]).includes(method);
 
-/** Methods that change cards: handled one at a time, so two confirmations never overlap. */
+/** Methods that change cards or texts: handled one at a time, so two confirmations never overlap. */
 const CHANGES = new Set<string>([
 	"add_cards",
 	"update_card",
@@ -73,6 +73,8 @@ type Deps = {
 	reply: (id: number, outcome: ToolOutcome) => void | Promise<void>;
 	/** Told how each request ended, for the log in Settings. */
 	record?: (entry: LogEntry) => void;
+	/** Told after a change went through, so pages showing the cards or texts can reload. */
+	changed?: () => void;
 	now?: () => number;
 };
 
@@ -107,6 +109,7 @@ export function createRequestHandler(deps: Deps): (request: McpRequest) => void 
 			);
 		}
 		deps.record?.(logEntry(request.method, outcome, (deps.now ?? Date.now)()));
+		if (outcome.ok && CHANGES.has(request.method)) deps.changed?.();
 		try {
 			await deps.reply(request.id, outcome);
 		} catch {

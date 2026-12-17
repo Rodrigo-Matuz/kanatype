@@ -19,6 +19,12 @@ export type TextServices =
 /** The browser demo's library lives for the page's lifetime, across visits to this page. */
 let memoryLibrary: TextLibrary | null = null;
 
+/** The browser demo's library, so a test can change it from outside the page (tests). */
+export function memoryTextLibraryForTests(): TextLibrary {
+	memoryLibrary ??= createMemoryLibrary();
+	return memoryLibrary;
+}
+
 /** Starts the browser demo's library over (tests). */
 export function resetMemoryLibraryForTests() {
 	memoryLibrary = null;

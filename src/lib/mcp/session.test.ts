@@ -14,6 +14,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function setup(alwaysAllow = false, ms = 80) {
 	const library = createMemoryCardLibrary();
+	const changedLog: string[] = [];
 	const replies: { id: number; outcome: ToolOutcome }[] = [];
 	const shownLog: Shown[] = [];
 	let visible: Shown | null = null;
@@ -35,9 +36,13 @@ function setup(alwaysAllow = false, ms = 80) {
 		reply: (id, outcome) => {
 			replies.push({ id, outcome });
 		},
+		changed: () => {
+			changedLog.push("changed");
+		},
 	});
 	return {
 		library,
+		changedLog,
 		replies,
 		shownLog,
 		visible: () => visible,
@@ -184,4 +189,32 @@ test("a failing reply cannot stop later requests", async () => {
 	await wait(30);
 	expect(calls).toBe(2);
 	expect((await library.list()).length).toBe(2);
+});
+
+test("pages are told after a change goes through, never for a decline, a read or a failure", async () => {
+	const s = setup(true);
+	s.handle({ id: 1, method: "list_cards", params: {} });
+	await wait(10);
+	expect(s.changedLog).toEqual([]);
+	s.handle(add(2, "犬"));
+	await wait(10);
+	expect(s.changedLog).toEqual(["changed"]);
+	s.handle({ id: 3, method: "delete_cards", params: { ids: ["no-such-card"] } });
+	await wait(10);
+	expect(s.replies.find((reply) => reply.id === 3)?.outcome.ok).toBe(false);
+	expect(s.changedLog).toEqual(["changed"]);
+	s.handle({
+		id: 4,
+		method: "add_text",
+		params: { title: "猫", content: "ねこがいます。" },
+	});
+	await wait(10);
+	expect(s.changedLog).toEqual(["changed", "changed"]);
+
+	const asking = setup(false, 5000);
+	asking.handle(add(5, "鳥"));
+	await wait(10);
+	asking.visible()?.decide("deny");
+	await wait(10);
+	expect(asking.changedLog).toEqual([]);
 });

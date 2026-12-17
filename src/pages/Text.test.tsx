@@ -2,8 +2,9 @@ import { afterEach, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
-import { resetMemoryLibraryForTests } from "@/hooks/useTextServices";
+import { memoryTextLibraryForTests, resetMemoryLibraryForTests } from "@/hooks/useTextServices";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { notifyLibraryChanged } from "@/lib/storage/changes";
 import { openLearningStore, resetDatabaseForTests } from "@/lib/storage/database";
 import { openTestDriver } from "@/lib/storage/testDriver";
 import TextPage from "./Text";
@@ -373,5 +374,29 @@ test("Ask an AI for a text: a closed toggle, with the way back, a size, and a pr
 	expect(copied[0]).toContain("No romaji");
 	expect(copied[0]).toContain("Reply with only the text");
 	expect(host.textContent).toContain("Prompt copied.");
+	await done();
+});
+
+test("a text an assistant adds or deletes while the page is open shows up at once", async () => {
+	const { host, done } = await render({ tauri: false });
+	expect(host.textContent).toContain("No texts yet");
+	const library = memoryTextLibraryForTests();
+	await act(async () => {
+		await library.add({
+			title: "From my assistant",
+			content: "ひとつめのぶんです。",
+			source: "mcp",
+		});
+		notifyLibraryChanged();
+	});
+	expect(host.textContent).toContain("From my assistant");
+	expect(host.textContent).toContain("1 of 500 texts");
+	await act(async () => {
+		const [only] = await library.list();
+		await library.remove(only.id);
+		notifyLibraryChanged();
+	});
+	expect(host.textContent).not.toContain("From my assistant");
+	expect(host.textContent).toContain("No texts yet");
 	await done();
 });

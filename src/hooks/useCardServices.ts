@@ -19,6 +19,12 @@ export type CardServices =
 /** The browser demo's library lives for the page's lifetime, across visits to this page. */
 let memoryLibrary: CardLibrary | null = null;
 
+/** The browser demo's library, so a test can change it from outside the page (tests). */
+export function memoryCardLibraryForTests(): CardLibrary {
+	memoryLibrary ??= createMemoryCardLibrary();
+	return memoryLibrary;
+}
+
 /** Starts the browser demo's library over (tests). */
 export function resetMemoryCardLibraryForTests() {
 	memoryLibrary = null;
