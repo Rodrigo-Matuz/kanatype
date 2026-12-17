@@ -65,12 +65,7 @@ export default function ContactDialog({
 	}, [t, topic, message, wanted, canHelp, withDetails]);
 
 	return (
-		<Dialog
-			title={t("contact.dialogTitle")}
-			onClose={onClose}
-			className="plus-dialog"
-			closeButton
-		>
+		<Dialog title={t("contact.dialogTitle")} onClose={onClose} className="plus-dialog">
 			<fieldset className="plus-pick contact-topics">
 				<legend>{t("contact.topic.legend")}</legend>
 				{CONTACT_TOPICS.map((value) => (

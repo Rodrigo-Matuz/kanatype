@@ -1,6 +1,8 @@
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import { useKeyboardArea } from "@/hooks/useKeyboardArea";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { touchFirst } from "@/lib/platform";
 import { useModalShield } from "@/lib/shortcuts";
 
 type Props = {
@@ -9,8 +11,11 @@ type Props = {
 	children: ReactNode;
 	/** Extra class for the window itself, for a page that needs another width. */
 	className?: string;
-	/** A close button in the corner, shown on a phone, where Escape is not at hand. */
-	closeButton?: boolean;
+	/**
+	 * What the corner button is called. It is there on every window and shown only where there is no
+	 * Escape key at hand (a phone); a window whose Escape means "no" says so, so the button does too.
+	 */
+	closeLabel?: string;
 };
 
 const FOCUSABLE =
@@ -21,18 +26,23 @@ const FOCUSABLE =
  * click outside closes it; Tab stays inside until it closes, and focus then goes back to the
  * button that opened it.
  */
-export default function Dialog({ title, onClose, children, className, closeButton }: Props) {
+export default function Dialog({ title, onClose, children, className, closeLabel }: Props) {
 	const { t } = useLanguage();
 	useModalShield();
 	const titleId = useId();
 	const dialog = useRef<HTMLDivElement>(null);
+	// With the phone keyboard up, the window fits what is left above it, so a field being typed in
+	// is not under the keyboard.
+	const keyboard = useKeyboardArea(touchFirst());
 
 	useEffect(() => {
 		const opener = document.activeElement as HTMLElement | null;
 		const first = dialog.current?.querySelector<HTMLElement>(
 			"input:not([type=file]), textarea, select",
 		);
-		(first ?? dialog.current?.querySelector<HTMLElement>("button"))?.focus();
+		// Not the corner button: on a phone it comes first in the page, and the focus belongs to the
+		// field or the main action.
+		(first ?? dialog.current?.querySelector<HTMLElement>("button:not(.dialog-close)"))?.focus();
 		return () => {
 			if (opener?.isConnected) opener.focus();
 		};
@@ -41,6 +51,15 @@ export default function Dialog({ title, onClose, children, className, closeButto
 	return (
 		<div
 			className="dialog-backdrop"
+			data-keyboard={keyboard ? "" : undefined}
+			style={
+				keyboard
+					? ({
+							"--vv-top": `${keyboard.top}px`,
+							"--vv-h": `${keyboard.height}px`,
+						} as React.CSSProperties)
+					: undefined
+			}
 			onPointerDown={(event) => {
 				if (event.target === event.currentTarget) onClose();
 			}}
@@ -48,7 +67,9 @@ export default function Dialog({ title, onClose, children, className, closeButto
 			<div
 				ref={dialog}
 				className={
-					className ? `dialog-card dialog-wide ${className}` : "dialog-card dialog-wide"
+					className
+						? `dialog-card dialog-wide dialog-x ${className}`
+						: "dialog-card dialog-wide dialog-x"
 				}
 				role="dialog"
 				aria-modal="true"
@@ -77,17 +98,15 @@ export default function Dialog({ title, onClose, children, className, closeButto
 					}
 				}}
 			>
-				{closeButton && (
-					<button
-						type="button"
-						className="dialog-close"
-						aria-label={t("dialog.close")}
-						title={t("dialog.close")}
-						onClick={onClose}
-					>
-						<X aria-hidden="true" size={22} />
-					</button>
-				)}
+				<button
+					type="button"
+					className="dialog-close"
+					aria-label={closeLabel ?? t("dialog.close")}
+					title={closeLabel ?? t("dialog.close")}
+					onClick={onClose}
+				>
+					<X aria-hidden="true" size={22} />
+				</button>
 				<h2 id={titleId}>{title}</h2>
 				{children}
 			</div>

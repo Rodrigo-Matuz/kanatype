@@ -32,12 +32,7 @@ export default function InterestDialog({ onClose }: { onClose: () => void }) {
 	}, [chosen, wanted, t]);
 
 	return (
-		<Dialog
-			title={t("plus.interest.dialogTitle")}
-			onClose={onClose}
-			className="plus-dialog"
-			closeButton
-		>
+		<Dialog title={t("plus.interest.dialogTitle")} onClose={onClose} className="plus-dialog">
 			<fieldset className="plus-pick">
 				<legend>{t("plus.interest.pick")}</legend>
 				{PLUS_FEATURES.map((feature) => (

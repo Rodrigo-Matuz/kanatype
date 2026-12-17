@@ -196,7 +196,11 @@ export default function McpConfirmDialog({ shown }: { shown: Shown }) {
 	const seconds = Math.max(0, Math.ceil((shown.deadline - now) / 1000));
 	const count = (n: number) => n.toLocaleString(language);
 	return (
-		<Dialog title={title(shown.change, t, count)} onClose={() => shown.decide("deny")}>
+		<Dialog
+			title={title(shown.change, t, count)}
+			onClose={() => shown.decide("deny")}
+			closeLabel={t("mcp.confirm.deny")}
+		>
 			<p className="text-hint">
 				{t(
 					shown.change.kind === "add_text"

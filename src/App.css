@@ -1165,10 +1165,25 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .dialog-close { display: none; position: sticky; top: 0; z-index: 1; align-self: flex-end; flex: none; place-items: center; width: 44px; height: 44px; margin: -16px -16px -30px 0; border: 0; background: var(--card); color: var(--foreground); cursor: pointer; }
 .dialog-close:hover { background: var(--muted); }
 .dialog-close:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
-.plus-dialog h2 { padding-right: 36px; }
 @media (max-width: 760px), (pointer: coarse) {
-  .plus-dialog { width: max(70%, 280px); max-width: 100%; padding: 18px; }
+  /* Every window has the corner X here, and the width the cards window has (the backdrop's 12px on each side). */
+  .dialog-x { padding: 18px; }
+  .dialog-x h2 { padding-right: 36px; }
   .dialog-close { display: grid; margin: -12px -12px -30px 0; }
+}
+/* A phone held upright: every window leaves a gap above and below (about 15% of the height each),
+   so the page stays in sight around it. The height is a ceiling, so a short window stays short;
+   what does not fit scrolls inside, and the buttons stay in view at the bottom. The email windows
+   always have more than fits, so they take the whole ceiling and nothing jumps when an option
+   opens. Held sideways there is no room to spare: those windows keep the height they have. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .dialog-card { max-height: min(70dvh, calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom))); }
+  .plus-dialog { height: min(70dvh, calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom))); }
+  /* Keyboard up: the backdrop is the visible part above it, and the window fits inside that. */
+  .dialog-backdrop[data-keyboard] { inset: auto; top: var(--vv-top, 0px); left: 0; right: 0; height: var(--vv-h, 100dvh); box-sizing: border-box; padding-top: calc(8px + var(--safe-top)); padding-bottom: 8px; }
+  .dialog-backdrop[data-keyboard] .dialog-card { max-height: calc(var(--vv-h, 100dvh) - 16px - var(--safe-top)); }
+  .dialog-backdrop[data-keyboard] .plus-dialog { height: calc(var(--vv-h, 100dvh) - 16px - var(--safe-top)); }
+  .dialog-x .dialog-actions, .dialog-x form > .text-actions, .plus-dialog .plus-actions { position: sticky; bottom: -18px; z-index: 1; margin: 0 -18px -18px; padding: 10px 18px; background: var(--card); border-top: 1px solid var(--border); }
 }
 @media (min-width: 761px) and (pointer: fine) {
   /* One size for every state: what grows (a language field) takes room from the email preview. */

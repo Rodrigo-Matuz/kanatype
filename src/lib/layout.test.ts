@@ -86,3 +86,20 @@ test("the theme and menu icons are bare 44px targets with a 24px glyph", () => {
 	expect(css).toContain(".app-header .header-icon-button:active { background: var(--muted);");
 	expect(css).toContain("outline-offset: -4px;");
 });
+
+test("a phone held upright: every window leaves a gap above and below, with the cards window's width", () => {
+	const block = css.slice(css.indexOf("@media (max-width: 760px) and (orientation: portrait) {"));
+	expect(block).toContain(
+		"min(70dvh, calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom)))",
+	);
+	expect(block).toContain(".plus-dialog { height: min(70dvh");
+	// The buttons of a window stay in view at the bottom.
+	expect(block).toContain(
+		".dialog-x .dialog-actions, .dialog-x form > .text-actions, .plus-dialog .plus-actions {",
+	);
+	// The email windows used to be 70% wide on a phone; they now share the cards window's width.
+	expect(css).not.toContain("width: max(70%, 280px)");
+	// The corner X is on every window (Dialog renders it), shown only on a phone or touch screen.
+	expect(css).toContain(".dialog-close { display: none;");
+	expect(css).toContain("  .dialog-close { display: grid;");
+});
