@@ -154,3 +154,27 @@ test("a text change shows the old and new wording, the size, and that it cannot 
 	expect(only).not.toContain("Replace");
 	expect(only).not.toContain("and 0 more");
 });
+
+test("a text deletion names the titles and sizes, as text only, and says it cannot be undone", () => {
+	const html = render({
+		kind: "delete_text",
+		total: 12,
+		sample: [
+			{ title: "春 <i>x</i>", characters: 1234 },
+			{ title: "犬", characters: 1 },
+		],
+	});
+	expect(html).toContain("Delete 12 texts?");
+	expect(html).toContain(
+		"An AI assistant you connected wants to delete texts from your library.",
+	);
+	expect(html).toContain("1,234 characters");
+	expect(html).toContain("1 character");
+	expect(html).toContain("and 10 more");
+	expect(html).toContain("This cannot be undone.");
+	expect(html).not.toContain("<i>");
+	expect(html.indexOf("Decline")).toBeLessThan(html.indexOf("Allow"));
+	expect(
+		render({ kind: "delete_text", total: 1, sample: [{ title: "A", characters: 5 }] }),
+	).toContain("Delete 1 text?");
+});

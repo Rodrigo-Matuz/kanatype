@@ -20,7 +20,7 @@ use super::wire::{self, Handler, Token, WireError};
 const MAX_CONNECTIONS: usize = 8;
 
 /// The requests the page (the webview) answers: it owns the card and text libraries.
-pub const WEBVIEW_METHODS: [&str; 9] = [
+pub const WEBVIEW_METHODS: [&str; 10] = [
     "list_folders",
     "list_cards",
     "add_cards",
@@ -30,6 +30,7 @@ pub const WEBVIEW_METHODS: [&str; 9] = [
     "get_text",
     "add_text",
     "update_text",
+    "delete_texts",
 ];
 
 /// Long enough for the learner to answer a confirmation. The page gives up first, at 55 s, with a

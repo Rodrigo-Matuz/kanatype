@@ -115,6 +115,31 @@ function Summary({ change }: { change: Change }) {
 			</>
 		);
 	}
+	if (change.kind === "delete_text") {
+		return (
+			<>
+				<ul className="mcp-cards">
+					{change.sample.map((text, index) => (
+						// Two texts can share a title.
+						// biome-ignore lint/suspicious/noArrayIndexKey: a fixed preview, never reordered
+						<li key={`${index}-${text.title}`} className="mcp-card">
+							<strong>{text.title}</strong>{" "}
+							<span className="text-hint">
+								{t("mcp.confirm.characters", { count: count(text.characters) })}
+							</span>
+						</li>
+					))}
+				</ul>
+				{change.total > change.sample.length && (
+					<p className="text-hint">
+						{t("mcp.confirm.more", {
+							count: count(change.total - change.sample.length),
+						})}
+					</p>
+				)}
+			</>
+		);
+	}
 	const shown = change.sample.length;
 	return (
 		<>
@@ -142,6 +167,11 @@ function title(
 	if (change.kind === "update") return t("mcp.confirm.update");
 	if (change.kind === "add_text") return t("mcp.confirm.addText");
 	if (change.kind === "update_text") return t("mcp.confirm.updateText");
+	if (change.kind === "delete_text") {
+		return change.total === 1
+			? t("mcp.confirm.deleteOneText")
+			: t("mcp.confirm.deleteTexts", { count: count(change.total) });
+	}
 	if (change.kind === "add") {
 		return change.total === 1
 			? t("mcp.confirm.addOne")
@@ -173,11 +203,15 @@ export default function McpConfirmDialog({ shown }: { shown: Shown }) {
 						? "mcp.confirm.introText"
 						: shown.change.kind === "update_text"
 							? "mcp.confirm.introEditText"
-							: "mcp.confirm.intro",
+							: shown.change.kind === "delete_text"
+								? "mcp.confirm.introDeleteText"
+								: "mcp.confirm.intro",
 				)}
 			</p>
 			<Summary change={shown.change} />
-			{(shown.change.kind === "delete" || shown.change.kind === "update_text") && (
+			{(shown.change.kind === "delete" ||
+				shown.change.kind === "delete_text" ||
+				shown.change.kind === "update_text") && (
 				<p className="text-note">{t("mcp.confirm.undone")}</p>
 			)}
 			<p className="text-hint" role="timer">

@@ -83,3 +83,8 @@ test("the log keeps the newest few and can be cleared", async () => {
 	renderToStaticMarkup(<Probe />);
 	expect(seen).toHaveLength(0);
 });
+
+test("a text deletion logs only how many went, never a title", () => {
+	expect(logEntry("delete_texts", ok({ deleted: 3, notFound: [] }), 1).count).toBe(3);
+	expect(logEntry("delete_texts", bad("denied"), 1).result).toBe("declined");
+});

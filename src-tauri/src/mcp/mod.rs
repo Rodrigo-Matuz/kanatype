@@ -128,6 +128,12 @@ struct DeleteCardsParams {
 }
 
 #[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
+struct DeleteTextsParams {
+    /// The ids of the texts to delete, from list_texts. At most 200.
+    ids: Vec<String>,
+}
+
+#[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
 struct GetTextParams {
     /// The text's id, from list_texts.
     id: String,
@@ -290,12 +296,22 @@ impl KanaType {
     ) -> Result<CallToolResult, McpError> {
         Ok(forward("delete_cards", params).await)
     }
+
+    #[tool(
+        description = "Deletes texts from the learner's text library by id (from list_texts). This cannot be undone. Their practice results stay, without the text. KanaType asks the user to confirm this in the app, naming the titles, before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
+    )]
+    async fn delete_texts(
+        &self,
+        Parameters(params): Parameters<DeleteTextsParams>,
+    ) -> Result<CallToolResult, McpError> {
+        Ok(forward("delete_texts", params).await)
+    }
 }
 
 // What the assistant is told about this server before it calls anything (the macro needs literals).
 #[tool_handler(
     name = "kanatype",
-    instructions = "KanaType is a Japanese kana and kanji practice app. These tools read and change the learner's own flashcards, and read, add and change the texts they type, while the KanaType app is open. Changes ask the learner to confirm in the app."
+    instructions = "KanaType is a Japanese kana and kanji practice app. These tools read and change the learner's own flashcards, and read, add, change and delete the texts they type, while the KanaType app is open. Changes ask the learner to confirm in the app."
 )]
 impl ServerHandler for KanaType {}
 

@@ -37,6 +37,7 @@ const CHANGES = new Set<string>([
 	"delete_cards",
 	"add_text",
 	"update_text",
+	"delete_texts",
 ]);
 
 /**

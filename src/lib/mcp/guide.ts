@@ -12,7 +12,7 @@ KanaType is a Japanese kana and kanji practice app. Its user asked you to connec
 
 ## Do this
 
-1. **Ask first.** Before you change any file or setting, tell the user in a sentence or two what this does, and wait for a yes. For example: "This adds KanaType as an MCP server. Then I can list, add, edit and delete your flashcards, and read, add and change your typing texts. I cannot see your practice history or results, and KanaType asks you to confirm each change. Shall I go ahead?"
+1. **Ask first.** Before you change any file or setting, tell the user in a sentence or two what this does, and wait for a yes. For example: "This adds KanaType as an MCP server. Then I can list, add, edit and delete your flashcards and your typing texts. I cannot see your practice history or results, and KanaType asks you to confirm each change. Shall I go ahead?"
 2. **Add a local (stdio) MCP server named \`kanatype\`**, in the way your own tool does it, for the user rather than one folder:
    - command: \`${program}\`
    - arguments: \`--mcp\`
@@ -57,6 +57,6 @@ KanaType is a Japanese kana and kanji practice app. Its user asked you to connec
 - A card has a question, the answers that count as right (several are fine, and a missing accent is marked close, not wrong), an optional folder written as \`Parent::Child\`, and labels. A card with no answers is a recall card: the learner says whether they remember it.
 - For Japanese, put the natural meaning first and the romaji last, because the learner types answers with a Latin keyboard.
 - Add at most 200 cards per call, and ask the user before adding a lot.
-- Texts are for typing practice. Read one with \`get_text\` before changing it, and change part of it with \`update_text\` replacements instead of sending the whole text again.
+- Texts are for typing practice. Read one with \`get_text\` before changing it, and change part of it with \`update_text\` replacements instead of sending the whole text again. \`delete_texts\` removes texts for good, so ask the user before you delete more than one.
 `;
 }

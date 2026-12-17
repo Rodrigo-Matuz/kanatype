@@ -1,13 +1,13 @@
 # AI assistants (MCP): threat model
 
-KanaType 2.0 lets an AI assistant that the user sets up (Claude Desktop, Claude Code, Cursor and others that speak MCP) list, add, edit and delete the user's flashcards, and read, add and change the texts they type. This page says what is protected, from whom, and how. It describes the code in `src-tauri/src/mcp/`, `src/lib/mcp/` and `src/components/mcp/`.
+KanaType 2.0 lets an AI assistant that the user sets up (Claude Desktop, Claude Code, Cursor and others that speak MCP) list, add, edit and delete the user's flashcards, and read, add, change and delete the texts they type. This page says what is protected, from whom, and how. It describes the code in `src-tauri/src/mcp/`, `src/lib/mcp/` and `src/components/mcp/`.
 
 ## What is protected
 
 | Asset | Why it matters |
 |---|---|
 | The card library | The user's own content; deleting or corrupting it costs them work |
-| The text library | Texts the user pasted or imported, which can be personal (letters, notes). Read access sends them to the AI service; changes overwrite them with no undo |
+| The text library | Texts the user pasted or imported, which can be personal (letters, notes). Read access sends them to the AI service; changes and deletions have no undo |
 | Learning memory, practice history, results | Personal learning data; never reachable through this feature |
 | The user's attention and consent | Changes must be what the user agreed to |
 
@@ -25,9 +25,9 @@ An assistant starts `kanatype --mcp` (the app's own program, no window) and talk
 | A stale copy of the key (a backup, a screenshot of the file) | A new key is made every time the feature is switched on and every time the app starts with it on; the old one stops working at once | `mcp_e2e.py` step 5 |
 | A flood or an oversized request | One request line, at most 1 MiB; 5 s to send it; 8 requests at once; at most 200 cards or ids per call and 500 cards per page | `wire.rs` tests (oversized, silent, garbage); `tools.test.ts` limits |
 | Malformed or hostile messages | Strict parser (version, method name pattern, JSON depth limit); random-input test finds no panic and no pass without the key | `garbage_is_rejected_without_panicking`, `random_input_is_always_refused_safely` |
-| The assistant is tricked (prompt injection), for example by a card or imported file that says "delete everything" | Card text is returned as data. Every change shows the user exactly what will change (cards named, before and after, "cannot be undone") and waits; Decline is the default; one confirmation at a time; no confirmation answers itself (it expires after 55 s and counts as no) | `session.test.ts`, `McpConfirmDialog.test.tsx` |
+| The assistant is tricked (prompt injection), for example by a card or imported file that says "delete everything" | Card text is returned as data. Every change shows the user exactly what will change (cards or text titles named, before and after, "cannot be undone") and waits; Decline is the default; one confirmation at a time; no confirmation answers itself (it expires after 55 s and counts as no) | `session.test.ts`, `McpConfirmDialog.test.tsx` |
 | The user switches on "Always allow changes" and then regrets it | Off by default; says plainly that deleted cards cannot be brought back; switching the whole feature off also switches it off | `McpSettings.test.tsx` |
-| The assistant reads more than it should | Only nine methods (five for cards, four for texts) are forwarded by the app, by name; they return question, answers, folder and labels, and a text's title, size and content. Memory, history, results and when a text was practised have no method at all | `bridge.rs` test (unknown names refused, nothing queued); `tools.test.ts` lists the exact keys a card has |
+| The assistant reads more than it should | Only ten methods (five for cards, five for texts) are forwarded by the app, by name; they return question, answers, folder and labels, and a text's title, size and content. Memory, history, results and when a text was practised have no method at all | `bridge.rs` test (unknown names refused, nothing queued); `tools.test.ts` lists the exact keys a card has |
 | A tool call while the app is closed or off | The helper answers with one plain sentence; nothing is queued or retried | `mcp_e2e.py` steps 1, 2 and 6 |
 | Card content shown as markup (script injection into the confirmation) | The page renders text only | `McpConfirmDialog.test.tsx` (an `<img onerror>` card is shown as text) |
 | A tool result that is huge | The app's answer is capped at 4 MiB; a page of cards is at most 500 | `wire.rs`, `tools.ts` |
@@ -46,6 +46,6 @@ KanaType itself sends nothing. The assistant program sends what it reads to the 
 
 ## Out of scope
 
-Drawing practice, results and learning memory are not exposed. Deleting texts is not offered: an assistant can add and change texts, and the learner removes them in the Text page.
+Drawing practice, results and learning memory are not exposed. Deleting texts is offered like deleting cards (`delete_texts`): the question names the titles and sizes, never the content, says it cannot be undone, and Decline is the default. Practice results of a deleted text stay, without the text.
 
-**Reading texts has no confirmation**, like reading cards. Texts can be more personal than cards, so the Settings text names them next to the switch. Adding or changing a text always asks first unless "Always allow changes" is on.
+**Reading texts has no confirmation**, like reading cards. Texts can be more personal than cards, so the Settings text names them next to the switch. Adding, changing or deleting a text always asks first unless "Always allow changes" is on.

@@ -60,6 +60,8 @@ export type Change =
 			moreEdits: number;
 	  }
 	| { kind: "add_text"; text: TextPreview }
+	/** Texts an assistant wants to delete: their titles and sizes, never their content. */
+	| { kind: "delete_text"; total: number; sample: { title: string; characters: number }[] }
 	| { kind: "add"; total: number; folders: string[]; sample: CardView[] }
 	| { kind: "update"; before: CardView; after: CardView }
 	| { kind: "delete"; total: number; sample: CardView[] };
@@ -112,7 +114,7 @@ export function text(source: Record<string, unknown>, name: string, max: number)
 	return value;
 }
 
-function strings(source: Record<string, unknown>, name: string, max: number): string[] {
+export function strings(source: Record<string, unknown>, name: string, max: number): string[] {
 	const value = source[name];
 	if (value === undefined || value === null) return [];
 	if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {

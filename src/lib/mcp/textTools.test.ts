@@ -6,6 +6,7 @@ import {
 	MAX_REPLACEMENTS,
 	PREVIEW_CHARS,
 	runTextTool,
+	SHOWN_DELETIONS,
 	SHOWN_EDITS,
 	type TextMethod,
 } from "./textTools";
@@ -376,4 +377,59 @@ test("a long list of edits shows the first few and counts the rest; long wording
 	});
 	const edit = (cut.asked[0] as { edits: { from: string }[] }).edits[0];
 	expect(edit.from).toBe(`${"あ".repeat(EDIT_CHARS)}…`);
+});
+
+test("deleting asks first with titles and sizes only, then removes exactly those texts", async () => {
+	const library = createMemoryLibrary();
+	const spring = await seed(library);
+	const dog = (await library.list()).find((summary) => summary.id !== spring)?.id ?? "";
+	const keep = await one(library, "魚が泳ぐ");
+	const { outcome, asked } = await call(library, "delete_texts", {
+		ids: [spring, dog, dog, "nope"],
+	});
+	expect(result(outcome)).toEqual({ deleted: 2, notFound: ["nope"] });
+	expect(asked).toHaveLength(1);
+	const change = asked[0];
+	if (change.kind !== "delete_text") throw new Error("wrong kind");
+	expect(change.total).toBe(2);
+	expect(change.sample.map((text) => text.title).sort()).toEqual(["Spring", "dog"]);
+	expect(change.sample.every((text) => text.characters > 0)).toBe(true);
+	// The content of a text about to go is never put in the question.
+	expect(JSON.stringify(change)).not.toContain("桜");
+	expect(JSON.stringify(change)).not.toContain("犬");
+	expect((await library.list()).map((summary) => summary.id)).toEqual([keep]);
+});
+
+test("a declined, unanswered or unknown deletion removes nothing; Always allow skips the question", async () => {
+	const library = createMemoryLibrary();
+	const id = await one(library, "犬が走る");
+	const denied = await call(library, "delete_texts", { ids: [id] }, "deny");
+	expect(code(denied.outcome)).toBe("denied");
+	expect(JSON.stringify(denied.outcome)).toContain("Do not retry");
+	expect(code((await call(library, "delete_texts", { ids: [id] }, "timeout")).outcome)).toBe(
+		"timeout",
+	);
+	expect(await read(library, id)).toBe("犬が走る");
+	// Nothing to delete: the learner is not asked.
+	const none = await call(library, "delete_texts", { ids: ["nope"] });
+	expect(code(none.outcome)).toBe("not_found");
+	expect(none.asked).toEqual([]);
+	expect(code((await call(library, "delete_texts", { ids: [] })).outcome)).toBe("bad_params");
+	expect(code((await call(library, "delete_texts", {})).outcome)).toBe("bad_params");
+	const quiet = await call(library, "delete_texts", { ids: [id] }, "deny", true);
+	expect(quiet.asked).toEqual([]);
+	expect(result(quiet.outcome)).toEqual({ deleted: 1, notFound: [] });
+	expect(await library.list()).toEqual([]);
+});
+
+test("the confirmation names at most a few titles and counts the rest", async () => {
+	const library = createMemoryLibrary();
+	const ids: string[] = [];
+	for (let n = 0; n < SHOWN_DELETIONS + 3; n++) ids.push(await one(library, `文${n}`));
+	const { asked } = await call(library, "delete_texts", { ids });
+	const change = asked[0];
+	if (change.kind !== "delete_text") throw new Error("wrong kind");
+	expect(change.total).toBe(SHOWN_DELETIONS + 3);
+	expect(change.sample).toHaveLength(SHOWN_DELETIONS);
+	expect(await library.list()).toEqual([]);
 });

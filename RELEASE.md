@@ -1,5 +1,6 @@
 ## New
 
+- **Assistants can delete texts.** An assistant connected through AI assistants can now delete texts from your library, with the same care as deleting cards: KanaType names the titles and sizes (never the content), says it cannot be undone, and Decline is the default. "Always allow" covers it.
 ## Changed
 
 - **"Ask an AI" tells you to copy the prompt.** In Cards and Text, the box now says what to write and that KanaType adds it to a ready-made prompt, with a line under it that stays once you start typing. Copy the prompt is the main button.

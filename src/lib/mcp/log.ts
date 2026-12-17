@@ -27,6 +27,7 @@ const TOOLS = [
 	"get_text",
 	"add_text",
 	"update_text",
+	"delete_texts",
 ];
 
 const number = (value: unknown) => (typeof value === "number" ? value : null);
@@ -38,6 +39,7 @@ function countOf(tool: string, result: Record<string, unknown>): number | null {
 		case "add_cards":
 			return number(result.added);
 		case "delete_cards":
+		case "delete_texts":
 			return number(result.deleted);
 		case "update_card":
 		case "update_text":

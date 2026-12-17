@@ -13,6 +13,7 @@ import {
 	fail,
 	isObject,
 	Problem,
+	strings,
 	type TextEdit,
 	type ToolOutcome,
 	text,
@@ -21,10 +22,16 @@ import {
 
 /**
  * What an AI assistant can do with the learner's texts (the texts they type in the Text page):
- * see the list, read one, add one, and change one (replace a passage, add to the end, or
- * rewrite it). The learner sees every change before it is saved, unless they chose "Always allow". When a text was last practised, and every typing run, stay private.
+ * see the list, read one, add one, change one (replace a passage, add to the end, or rewrite it)
+ * and delete some. The learner sees every change before it is saved, unless they chose "Always allow". When a text was last practised, and every typing run, stay private.
  */
-export const TEXT_METHODS = ["list_texts", "get_text", "add_text", "update_text"] as const;
+export const TEXT_METHODS = [
+	"list_texts",
+	"get_text",
+	"add_text",
+	"update_text",
+	"delete_texts",
+] as const;
 export type TextMethod = (typeof TEXT_METHODS)[number];
 
 /** How much of a text one `get_text` call returns, in characters as the learner counts them. */
@@ -36,6 +43,9 @@ export const PREVIEW_CHARS = 300;
 export const EDIT_CHARS = 200;
 export const MAX_REPLACEMENTS = 50;
 export const SHOWN_EDITS = 8;
+/** How many titles a deletion's confirmation names, and how many ids one call may carry. */
+export const SHOWN_DELETIONS = 8;
+export const MAX_DELETIONS = 200;
 
 const clip = (value: string, max: number) => {
 	const parts = graphemes(value);
@@ -139,6 +149,33 @@ export async function runTextTool(
 					title: result.text.title,
 					characters: result.text.graphemes,
 				});
+			}
+			case "delete_texts": {
+				const ids = [...new Set(strings(input, "ids", MAX_DELETIONS))];
+				if (ids.length === 0) throw new Problem('"ids" must list at least one text id.');
+				const byId = new Map(
+					(await library.list()).map((summary) => [summary.id, summary]),
+				);
+				const found = ids.filter((id) => byId.has(id));
+				const missing = ids.filter((id) => !byId.has(id));
+				if (found.length === 0) return fail("not_found", "None of those ids is a text.");
+				const refused = await confirmed(
+					ask,
+					{
+						kind: "delete_text",
+						total: found.length,
+						// Titles and sizes only: the content of a text being deleted is not shown or sent.
+						sample: found.slice(0, SHOWN_DELETIONS).map((id) => {
+							const summary = byId.get(id) as TextSummary;
+							return { title: summary.title, characters: summary.graphemes };
+						}),
+					},
+					alwaysAllow,
+				);
+				if (refused) return refused;
+				let deleted = 0;
+				for (const id of found) if (await library.remove(id)) deleted++;
+				return done({ deleted, notFound: missing });
 			}
 			case "update_text": {
 				const id = text(input, "id", 200);
