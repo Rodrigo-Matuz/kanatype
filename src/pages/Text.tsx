@@ -310,6 +310,7 @@ export default function TextPage() {
 								passage={passages[index]}
 								onFinish={(state) => void finished(state)}
 								onRestart={() => restart()}
+								onBack={back}
 							/>
 						)}
 					</section>

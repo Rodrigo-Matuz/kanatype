@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useKeyboardArea } from "@/hooks/useKeyboardArea";
 import { useKeyboardHints } from "@/hooks/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { touchFirst } from "@/lib/platform";
 import { isComposing } from "@/lib/shortcuts";
 import {
 	applyInput,
@@ -25,6 +28,8 @@ type Props = {
 	/** Called once, when the whole passage is typed correctly or the learner stops. */
 	onFinish: (state: TypingState) => void;
 	onRestart: () => void;
+	/** Leaves the run; offered while the on-screen keyboard hides the rest of the page. */
+	onBack?: () => void;
 };
 
 /**
@@ -33,12 +38,16 @@ type Props = {
  * works the same way as a plain keyboard. Pasting and dropping text are refused, and the caret
  * stays at the end: the field is for typing forward and Backspace.
  */
-export default function TypingRun({ passage, onFinish, onRestart }: Props) {
+export default function TypingRun({ passage, onFinish, onRestart, onBack }: Props) {
 	const { t, tr } = useLanguage();
 	const keyboardHints = useKeyboardHints();
 	const [state, setState] = useState(() => createTyping(passage));
 	const current = useRef(state);
 	const field = useRef<HTMLTextAreaElement>(null);
+	const target = useRef<HTMLDivElement>(null);
+	// On a phone with the keyboard up, the run takes the visible part of the window, so the passage
+	// and the field are both on screen (the page above would otherwise be left half cut off).
+	const area = useKeyboardArea(touchFirst());
 	const composing = useRef(false);
 	const finished = useRef(false);
 	const [now, setNow] = useState(() => Date.now());
@@ -83,6 +92,20 @@ export default function TypingRun({ passage, onFinish, onRestart }: Props) {
 		return () => element.removeEventListener("beforeinput", refuse);
 	}, []);
 
+	// Keep the character to type next in view inside the passage box, with a line of context.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: follows the typed length and the box's size
+	useEffect(() => {
+		const box = target.current;
+		const cell = box?.querySelector<HTMLElement>(".is-current");
+		if (!box || !cell) return;
+		const margin = cell.offsetHeight * 1.5;
+		const bottom = cell.offsetTop + cell.offsetHeight + margin;
+		if (cell.offsetTop - margin < box.scrollTop)
+			box.scrollTop = Math.max(0, cell.offsetTop - margin);
+		else if (bottom > box.scrollTop + box.clientHeight)
+			box.scrollTop = bottom - box.clientHeight;
+	}, [state.typed.length, area?.height]);
+
 	const started = state.startedAt !== null;
 	const running = started && state.finishedAt === null;
 	useEffect(() => {
@@ -104,9 +127,51 @@ export default function TypingRun({ passage, onFinish, onRestart }: Props) {
 		publish(finishTyping(current.current, Date.now()));
 	};
 
+	const stats = (
+		<p className="text-run-stats">
+			<span>
+				{t("text.challenge.progress", {
+					typed: state.typed.length,
+					total: state.target.length,
+				})}
+			</span>
+			<span>
+				{t("text.challenge.time")} {formatDuration(elapsed)}
+			</span>
+		</p>
+	);
+
 	return (
-		<div className="text-run">
-			<div className="text-target">
+		<div
+			className={area ? "text-run is-keyboard" : "text-run"}
+			style={
+				area
+					? ({
+							"--vv-top": `${area.top}px`,
+							"--vv-h": `${area.height}px`,
+						} as CSSProperties)
+					: undefined
+			}
+		>
+			{area && (
+				<div className="text-run-top">
+					{onBack && (
+						<Button
+							type="button"
+							variant="outline"
+							size="icon"
+							aria-label={t("text.challenge.back")}
+							title={t("text.challenge.back")}
+							onMouseDown={(event) => event.preventDefault()}
+							onClick={onBack}
+						>
+							<ArrowLeft aria-hidden="true" size={18} />
+						</Button>
+					)}
+					{stats}
+				</div>
+			)}
+			<div className="text-target" ref={target}>
 				{state.target.map((char, index) => (
 					<span
 						// The passage never changes inside one run, so the index is the identity.
@@ -173,17 +238,7 @@ export default function TypingRun({ passage, onFinish, onRestart }: Props) {
 				{keyboardHints && <span className="text-keys"> {tr("text.challenge.keys")}</span>}
 			</p>
 			<div className="text-run-bar">
-				<p className="text-run-stats">
-					<span>
-						{t("text.challenge.progress", {
-							typed: state.typed.length,
-							total: state.target.length,
-						})}
-					</span>
-					<span>
-						{t("text.challenge.time")} {formatDuration(elapsed)}
-					</span>
-				</p>
+				{!area && stats}
 				<div className="text-actions">
 					<Button
 						type="button"
