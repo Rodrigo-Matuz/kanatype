@@ -355,22 +355,50 @@ test("asking for a language: from the Language setting, with the language and an
 	});
 });
 
-test("the Plus idea 'KanaType in my language' asks which language and whether you would pay", async () => {
+test("the Plus idea 'KanaType in my language' asks which language, and nothing about paying", async () => {
 	await at("/settings/plus", async (host, window) => {
 		expect(host.textContent).toContain("KanaType in my language");
+		expect(host.textContent).not.toContain("would pay");
 		await click(aboutButton(host, "Tell us I'm interested"));
 		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
 		expect(dialog.querySelector("input[type=text]")).toBeNull();
 		const boxes = [...dialog.querySelectorAll("input[type=checkbox]")];
 		await click(boxes[boxes.length - 1]);
 		await typeInto(window, dialog.querySelector("input[type=text]"), "Español");
-		const pay = [...dialog.querySelectorAll("label")].find(
-			(l) => l.textContent === "I would pay for Plus in my language",
-		);
-		await click(pay?.querySelector("input"));
+		// The language field is all there is: no "would pay" box, and the email does not mention it.
+		expect(dialog.textContent).not.toContain("would pay");
+		expect(dialog.querySelectorAll("input[type=checkbox]")).toHaveLength(boxes.length);
 		const preview = dialog.querySelector(".plus-preview")?.textContent ?? "";
-		expect(preview).toContain(
-			"- KanaType in my language: Español (I would pay for Plus in it)",
-		);
+		expect(preview).toContain("- KanaType in my language: Español");
+		expect(preview).not.toContain("pay");
+	});
+});
+
+test("the interest window has a close button, and a tap outside closes it too", async () => {
+	await at("/settings/plus", async (host, window) => {
+		await click(aboutButton(host, "Tell us I'm interested"));
+		const dialog = host.querySelector("[role=dialog]") as HTMLElement;
+		const close = dialog.querySelector<HTMLButtonElement>(".dialog-close");
+		expect(close?.getAttribute("aria-label")).toBe("Close");
+		await click(close);
+		expect(host.querySelector("[role=dialog]")).toBeNull();
+		await click(aboutButton(host, "Tell us I'm interested"));
+		const backdrop = host.querySelector(".dialog-backdrop") as HTMLElement;
+		await act(async () => {
+			backdrop.dispatchEvent(
+				new window.Event("pointerdown", { bubbles: true }) as unknown as Event,
+			);
+		});
+		expect(host.querySelector("[role=dialog]")).toBeNull();
+	});
+});
+
+test("Contact me has the close button too", async () => {
+	await at("/settings", async (host) => {
+		await click(aboutButton(host, "Write an email"));
+		const close = host.querySelector<HTMLButtonElement>("[role=dialog] .dialog-close");
+		expect(close).toBeTruthy();
+		await click(close);
+		expect(host.querySelector("[role=dialog]")).toBeNull();
 	});
 });

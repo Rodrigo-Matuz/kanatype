@@ -1034,9 +1034,22 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .plus-row-copy { flex: 1; min-width: 0; }
 .plus-row-copy h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
 .plus-row-copy p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.55; }
+/* The email windows (Contact me, Tell us I'm interested, Ask for my language). */
 .plus-dialog { width: min(100%, 560px); }
+/* A close button in the corner: only where there is no Escape key at hand. It stays in view if the window scrolls. */
+.dialog-close { display: none; position: sticky; top: 0; z-index: 1; align-self: flex-end; flex: none; place-items: center; width: 44px; height: 44px; margin: -16px -16px -30px 0; border: 0; background: var(--card); color: var(--foreground); cursor: pointer; }
+.dialog-close:hover { background: var(--muted); }
+.dialog-close:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.plus-dialog h2 { padding-right: 36px; }
+@media (max-width: 760px), (pointer: coarse) {
+  .plus-dialog { width: max(70%, 280px); max-width: 100%; padding: 18px; }
+  .dialog-close { display: grid; margin: -12px -12px -30px 0; }
+}
 @media (min-width: 761px) and (pointer: fine) {
-  .plus-dialog { width: min(100%, 780px); padding: 30px 40px; gap: 16px; }
+  /* One size for every state: what grows (a language field) takes room from the email preview. */
+  .plus-dialog { width: min(100%, 780px); height: min(880px, calc(100dvh - 32px)); padding: 30px 40px; gap: 16px; }
+  .plus-dialog .plus-preview { flex: 1 1 0; min-height: 80px; max-height: none; }
+  .plus-dialog h2 { padding-right: 0; }
   .plus-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
   .plus-pick legend { grid-column: 1 / -1; margin-bottom: 8px; }
   .plus-pick-row { min-height: 30px; }

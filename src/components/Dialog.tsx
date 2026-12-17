@@ -1,4 +1,6 @@
+import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { useModalShield } from "@/lib/shortcuts";
 
 type Props = {
@@ -7,6 +9,8 @@ type Props = {
 	children: ReactNode;
 	/** Extra class for the window itself, for a page that needs another width. */
 	className?: string;
+	/** A close button in the corner, shown on a phone, where Escape is not at hand. */
+	closeButton?: boolean;
 };
 
 const FOCUSABLE =
@@ -17,7 +21,8 @@ const FOCUSABLE =
  * click outside closes it; Tab stays inside until it closes, and focus then goes back to the
  * button that opened it.
  */
-export default function Dialog({ title, onClose, children, className }: Props) {
+export default function Dialog({ title, onClose, children, className, closeButton }: Props) {
+	const { t } = useLanguage();
 	useModalShield();
 	const titleId = useId();
 	const dialog = useRef<HTMLDivElement>(null);
@@ -72,6 +77,17 @@ export default function Dialog({ title, onClose, children, className }: Props) {
 					}
 				}}
 			>
+				{closeButton && (
+					<button
+						type="button"
+						className="dialog-close"
+						aria-label={t("dialog.close")}
+						title={t("dialog.close")}
+						onClick={onClose}
+					>
+						<X aria-hidden="true" size={22} />
+					</button>
+				)}
 				<h2 id={titleId}>{title}</h2>
 				{children}
 			</div>

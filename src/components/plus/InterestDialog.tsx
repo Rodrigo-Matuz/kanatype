@@ -7,20 +7,18 @@ import { interestMessage, PLUS_FEATURES, type PlusFeature } from "@/lib/plus/con
 /**
  * A window to say "I'm interested": pick the ideas you like, then open a prepared email in your
  * own mail app. Nothing is sent by KanaType; the address appears only here, after the window opens.
- * Choosing "KanaType in my language" asks which language, and whether you would pay for Plus in it.
+ * Choosing "KanaType in my language" asks which language.
  */
 export default function InterestDialog({ onClose }: { onClose: () => void }) {
 	const { t } = useLanguage();
 	const [chosen, setChosen] = useState<readonly PlusFeature[]>([]);
 	const [wanted, setWanted] = useState("");
-	const [wouldPay, setWouldPay] = useState(false);
 	const id = useId();
 	const message = useMemo(() => {
 		const idea = (feature: PlusFeature) => {
 			const title = t(`plus.feature.${feature}.title`);
 			if (feature !== "language") return title;
-			const language = wanted.trim() === "" ? "" : `: ${wanted.trim()}`;
-			return `${title}${language}${wouldPay ? ` (${t("plus.mail.languagePay")})` : ""}`;
+			return wanted.trim() === "" ? title : `${title}: ${wanted.trim()}`;
 		};
 		return interestMessage({
 			subject: t("plus.mail.subject"),
@@ -31,10 +29,15 @@ export default function InterestDialog({ onClose }: { onClose: () => void }) {
 			more: t("plus.mail.more"),
 			thanks: t("plus.mail.thanks"),
 		});
-	}, [chosen, wanted, wouldPay, t]);
+	}, [chosen, wanted, t]);
 
 	return (
-		<Dialog title={t("plus.interest.dialogTitle")} onClose={onClose} className="plus-dialog">
+		<Dialog
+			title={t("plus.interest.dialogTitle")}
+			onClose={onClose}
+			className="plus-dialog"
+			closeButton
+		>
 			<fieldset className="plus-pick">
 				<legend>{t("plus.interest.pick")}</legend>
 				{PLUS_FEATURES.map((feature) => (
@@ -71,15 +74,6 @@ export default function InterestDialog({ onClose }: { onClose: () => void }) {
 						autoComplete="off"
 						onChange={(event) => setWanted(event.target.value)}
 					/>
-					<label className="plus-pick-row" htmlFor={`${id}-pay`}>
-						<input
-							id={`${id}-pay`}
-							type="checkbox"
-							checked={wouldPay}
-							onChange={(event) => setWouldPay(event.target.checked)}
-						/>
-						<span>{t("plus.interest.language.pay")}</span>
-					</label>
 				</div>
 			)}
 
