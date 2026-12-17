@@ -65,3 +65,12 @@ test("Practice held sideways: the prompt starts under the status bar, and with t
 		".practice-main[data-keyboard] .answer-actions button { min-height: 44px; }",
 	);
 });
+
+test("the length picker's number box is centred by two equal outer columns", () => {
+	// The label and the unit differ in width (and in pt-BR), so a flex row with space-between put
+	// the box off centre; equal 1fr sides around an auto middle cannot.
+	expect(css).toContain(
+		".length-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);",
+	);
+	expect(css).toContain(".length-box { display: contents; }");
+});

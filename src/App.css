@@ -1034,9 +1034,11 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .present-jump-button { min-width: 44px; min-height: 44px; }
 .present-slider { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--red); cursor: pointer; }
 .length-picker { display: flex; flex-direction: column; gap: 8px; }
-.length-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
+/* Three columns, the outer two equal, so the number box sits exactly in the middle whatever the label and the unit say; the unit stays beside it. */
+.length-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px 8px; }
 .length-top .text-label { margin: 0; }
-.length-box { display: inline-flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 15px; font-weight: 600; }
+.length-box { display: contents; }
+.length-box > span { justify-self: start; color: var(--muted-foreground); font-size: 15px; font-weight: 600; }
 .length-number { min-width: 5.5em; }
 .length-warning { margin: 0; min-height: 3em; }
 .length-warning[data-warning="short"], .length-warning[data-warning="several"] { color: var(--foreground); }

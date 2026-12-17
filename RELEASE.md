@@ -2,6 +2,7 @@
 
 ## Changed
 
+- **The length number box is centred.** In "Ask an AI for a text" the box for an exact length sits in the middle of the row, with the label at the start and "characters" beside it, instead of leaning right.
 - **The length arrows move evenly.** In "Ask an AI for a text", the double arrows (and Page Up and Page Down on the bar) now change the length by 100 characters up to 1,000 and by 500 above it, wherever you start. They used to jump ten bar stops, which was 250 characters at the start and thousands at the end.
 - **Delete buttons have a red icon.** The bin is red before you reach the button, and turns white with the label when the button turns red (pointer, keyboard focus or press).
 - **"Ask an AI" says it once.** The box now only asks what the cards or text should be about, and the line under it tells you KanaType adds your words to a ready-made prompt to copy. It used to say that twice, side by side.
