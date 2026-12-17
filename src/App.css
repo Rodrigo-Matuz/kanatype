@@ -974,6 +974,14 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .present-scrub { display: flex; align-items: center; gap: 10px; }
 .present-jump-button { min-width: 44px; min-height: 44px; }
 .present-slider { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--red); cursor: pointer; }
+.length-picker { display: flex; flex-direction: column; gap: 8px; }
+.length-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
+.length-top .text-label { margin: 0; }
+.length-box { display: inline-flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 15px; font-weight: 600; }
+.length-number { min-width: 5.5em; }
+.length-warning { margin: 0; min-height: 3em; }
+.length-warning[data-warning="short"], .length-warning[data-warning="several"] { color: var(--foreground); }
+.length-warning[data-warning="several"] { font-weight: 600; }
 .present-slider:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 .present-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; width: 100%; min-height: clamp(280px, 48vh, 460px); padding: clamp(20px, 5vw, 56px); border: 1px solid var(--border); background: var(--card); color: var(--foreground); font: inherit; text-align: center; cursor: pointer; }
 .present-card:hover { border-color: var(--foreground); }

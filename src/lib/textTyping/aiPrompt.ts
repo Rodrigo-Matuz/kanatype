@@ -4,15 +4,61 @@
  * Japanese, then how to answer.
  */
 
-export const TEXT_SIZES = [
-	{ id: "short", characters: 100 },
-	{ id: "medium", characters: 300 },
-	{ id: "long", characters: 800 },
-] as const;
-export type TextSizeId = (typeof TEXT_SIZES)[number]["id"];
+export const LENGTH_MIN = 50;
+export const LENGTH_MAX = 10_000;
+export const LENGTH_DEFAULT = 300;
 
-export function textSizeCharacters(id: TextSizeId): number {
-	return TEXT_SIZES.find((size) => size.id === id)?.characters ?? 300;
+/**
+ * The lengths the slider stops at: fine steps where most texts are, wider ones further up. A
+ * linear bar from 50 to 10,000 would squeeze every ordinary text into its first few pixels. The
+ * number box takes any exact value in between.
+ */
+export const LENGTH_STOPS: readonly number[] = (() => {
+	const stops: number[] = [];
+	const run = (to: number, by: number) => {
+		for (
+			let at = stops.length === 0 ? LENGTH_MIN : stops[stops.length - 1] + by;
+			at <= to;
+			at += by
+		) {
+			stops.push(at);
+		}
+	};
+	run(300, 25);
+	run(1000, 50);
+	run(3000, 250);
+	run(LENGTH_MAX, 500);
+	return stops;
+})();
+
+/** The slider position (0-based) whose length is closest to `length`. */
+export function nearestStop(length: number): number {
+	let best = 0;
+	for (let index = 1; index < LENGTH_STOPS.length; index++) {
+		if (Math.abs(LENGTH_STOPS[index] - length) < Math.abs(LENGTH_STOPS[best] - length))
+			best = index;
+	}
+	return best;
+}
+
+/** What was typed in the length box as a length, or null while it is not a whole number in range. */
+export function parseLength(text: string): number | null {
+	const trimmed = text.trim().replace(/[.,\s]/g, "");
+	if (!/^\d{1,6}$/.test(trimmed)) return null;
+	const value = Number(trimmed);
+	return value >= LENGTH_MIN && value <= LENGTH_MAX ? value : null;
+}
+
+/** Past these lengths an AI, a free one on its default effort most of all, tends to fall short. */
+export const LENGTH_MAY_FALL_SHORT = 1000;
+export const LENGTH_ASK_SEVERAL = 5000;
+
+export type LengthWarning = "none" | "short" | "several";
+
+export function lengthWarning(length: number): LengthWarning {
+	if (length > LENGTH_ASK_SEVERAL) return "several";
+	if (length > LENGTH_MAY_FALL_SHORT) return "short";
+	return "none";
 }
 
 export type TextPromptText = {

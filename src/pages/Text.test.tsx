@@ -103,7 +103,7 @@ function setValue(window: Window, field: HTMLTextAreaElement | HTMLInputElement,
 	setter?.call(field, value);
 }
 
-async function type(window: Window, field: HTMLTextAreaElement, value: string) {
+async function type(window: Window, field: HTMLTextAreaElement | HTMLInputElement, value: string) {
 	await act(async () => {
 		setValue(window, field, value);
 		field.dispatchEvent(evt(window, "input"));
@@ -368,8 +368,13 @@ test("Ask an AI for a text: a closed toggle, with the way back, a size, and a pr
 		"KanaType adds this to a ready-made prompt. Press Copy the prompt",
 	);
 	await type(window, area, "A short story about a cat at a station");
-	await act(async () => button(host, "Long")?.click());
+	const box = toggle?.querySelector(".length-number") as HTMLInputElement;
+	const slider = toggle?.querySelector("input[type=range]") as HTMLInputElement;
+	expect(box.value).toBe("300");
+	expect(toggle?.textContent).toContain("About 300 Japanese characters.");
+	await type(window, box, "800");
 	expect(toggle?.textContent).toContain("About 800 Japanese characters.");
+	expect(slider.getAttribute("aria-valuetext")).toBe("800 characters");
 	await act(async () => button(host, "Copy the prompt")?.click());
 	await settle();
 	expect(copied).toHaveLength(1);
@@ -434,5 +439,44 @@ test("the library's buttons carry icons, the random and back buttons are full si
 	expect(back?.querySelector("svg[aria-hidden=true]")).toBeTruthy();
 	expect(back?.getAttribute("data-size")).toBe("default");
 	expect(named("Start over")?.getAttribute("data-size")).toBe("default");
+	await done();
+});
+
+test("the length bar: the box and the bar agree, Page keys jump ten stops, and the warning grows", async () => {
+	const { host, window, done } = await render({ tauri: false });
+	const toggle = host.querySelector<HTMLDetailsElement>("details.ask-ai") as HTMLDetailsElement;
+	const box = toggle.querySelector(".length-number") as HTMLInputElement;
+	const slider = toggle.querySelector("input[type=range]") as HTMLInputElement;
+	const note = () => toggle.querySelector(".length-warning")?.getAttribute("data-warning");
+	expect(note()).toBe("none");
+	// An exact value moves the bar to its nearest stop; a half-typed or out-of-range one changes nothing.
+	await type(window, box, "1500");
+	expect(note()).toBe("short");
+	expect(toggle.textContent).toContain("An AI may come out shorter than asked");
+	await type(window, box, "20");
+	expect(note()).toBe("short");
+	await type(window, box, "7000");
+	expect(note()).toBe("several");
+	expect(toggle.textContent).toContain("several shorter texts");
+	// The bar's ends are the limits.
+	const key = (name: string) =>
+		act(async () => {
+			slider.dispatchEvent(
+				Object.assign(new window.Event("keydown", { bubbles: true, cancelable: true }), {
+					key: name,
+				}) as unknown as Event,
+			);
+		});
+	await key("PageDown");
+	expect(Number(slider.value)).toBeLessThan(Number(slider.max));
+	const before = Number(slider.value);
+	await key("PageUp");
+	expect(Number(slider.value)).toBe(Math.min(Number(slider.max), before + 10));
+	// The buttons either side do the same ten stops.
+	const shorter = host.querySelector<HTMLButtonElement>(
+		'[aria-label="Much shorter"]',
+	) as HTMLButtonElement;
+	await act(async () => shorter.click());
+	expect(Number(slider.value)).toBe(Math.max(0, Math.min(Number(slider.max), before + 10) - 10));
 	await done();
 });

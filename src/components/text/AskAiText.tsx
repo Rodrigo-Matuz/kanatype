@@ -1,16 +1,11 @@
 import { Bot, Copy } from "lucide-react";
 import { useId, useState } from "react";
+import LengthPicker from "@/components/text/LengthPicker";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
-import { SegmentedControl } from "@/components/ui/segmented";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { copyText } from "@/lib/clipboard";
-import {
-	TEXT_SIZES,
-	type TextSizeId,
-	textPrompt,
-	textSizeCharacters,
-} from "@/lib/textTyping/aiPrompt";
+import { LENGTH_DEFAULT, textPrompt } from "@/lib/textTyping/aiPrompt";
 
 /**
  * "Ask an AI for a text": say what the text is about and how long it should be, copy a ready
@@ -26,8 +21,8 @@ export default function AskAiText({
 	const { language, t } = useLanguage();
 	const id = useId();
 	const [request, setRequest] = useState("");
-	const [size, setSize] = useState<TextSizeId>("medium");
-	const characters = textSizeCharacters(size).toLocaleString(language);
+	const [length, setLength] = useState(LENGTH_DEFAULT);
+	const characters = length.toLocaleString(language);
 
 	const copy = async () => {
 		const prompt = textPrompt(request, {
@@ -73,16 +68,7 @@ export default function AskAiText({
 			<p id={`${id}-hint`} className="text-hint">
 				{t("text.ai.hint")}
 			</p>
-			<SegmentedControl
-				legend={t("text.ai.size.legend")}
-				value={size}
-				onChange={setSize}
-				options={TEXT_SIZES.map((option) => ({
-					value: option.id,
-					label: t(`text.ai.size.${option.id}`),
-				}))}
-			/>
-			<p className="text-hint">{t("text.ai.size.note", { count: characters })}</p>
+			<LengthPicker value={length} onChange={setLength} />
 			<div className="text-actions">
 				<Button type="button" variant="default" onClick={() => void copy()}>
 					<Copy aria-hidden="true" size={16} />
