@@ -53,14 +53,18 @@ export default function AskAi({
 			<textarea
 				id={`${id}-request`}
 				className="text-input"
-				rows={4}
+				rows={5}
 				value={request}
 				maxLength={4000}
 				placeholder={t("cards.ai.placeholder")}
+				aria-describedby={`${id}-hint`}
 				onChange={(event) => setRequest(event.target.value)}
 			/>
+			<p id={`${id}-hint`} className="text-hint">
+				{t("cards.ai.hint")}
+			</p>
 			<div className="text-actions">
-				<Button type="button" variant="outline" onClick={() => void copy()}>
+				<Button type="button" variant="default" onClick={() => void copy()}>
 					<Copy aria-hidden="true" size={16} />
 					{t("cards.ai.copy")}
 				</Button>

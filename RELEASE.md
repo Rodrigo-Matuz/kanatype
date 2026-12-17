@@ -2,6 +2,7 @@
 
 ## Changed
 
+- **"Ask an AI" tells you to copy the prompt.** In Cards and Text, the box now says what to write and that KanaType adds it to a ready-made prompt, with a line under it that stays once you start typing. Copy the prompt is the main button.
 - **Cards: icons on the three modes, the folder list and Start revising.** Revise, Presentation and Edition have icons (on a phone the three share one row, icon above name), the folder list has a folder, and Start revising has a play icon and is the same height as the folder list.
 - **Text page: icons on the buttons.** A magnifier in the search box, a keyboard on Type this text, a pencil on Rename, a bin on Delete and dice on Type a random text, which is now as big as the other buttons. "Back to my texts", while typing, has an arrow and the same size as Start over and Finish now.
 - **The email windows keep one size, and have a close button on a phone.** "Write to me", "Tell us I'm interested" and "Ask for my language" no longer grow and shrink as you choose options on a computer. On a phone they are narrower, with a close button in the corner, and tapping outside still closes them. "KanaType in my language" no longer asks whether you would pay.

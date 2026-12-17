@@ -597,6 +597,8 @@ html[data-window-chrome] .update-notice { right: 31px; }
 /* Ask an AI sits above the file and paste boxes, set apart by a rule. */
 .ask-ai { padding-bottom: 18px; border-bottom: 1px solid var(--border); }
 .ask-ai h3 { margin: 0; font-size: 16px; font-weight: 700; }
+/* The box's placeholder is a few sentences: a narrow screen needs the height to show all of it. */
+@media (max-width: 560px) { .ask-ai textarea.text-input { min-height: 200px; } }
 .text-search { display: flex; flex-direction: column; gap: 8px; }
 .text-search .text-input { max-width: 420px; }
 .text-search-field { position: relative; max-width: 420px; }

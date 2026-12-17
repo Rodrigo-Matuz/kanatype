@@ -362,7 +362,11 @@ test("Ask an AI for a text: a closed toggle, with the way back, a size, and a pr
 	expect(steps).toContain("press Add text");
 	expect(steps).toContain(".txt file");
 	const area = toggle?.querySelector("textarea") as HTMLTextAreaElement;
-	expect(area.placeholder).toContain("poems, articles, anime");
+	expect(area.placeholder).toContain("a poem, an article, an anime");
+	expect(area.placeholder).toContain("copy that prompt below and paste it into your AI");
+	expect(toggle?.textContent).toContain(
+		"KanaType adds this to a ready-made prompt. Press Copy the prompt",
+	);
 	await type(window, area, "A short story about a cat at a station");
 	await act(async () => button(host, "Long")?.click());
 	expect(toggle?.textContent).toContain("About 800 Japanese characters.");

@@ -63,12 +63,16 @@ export default function AskAiText({
 			<textarea
 				id={`${id}-request`}
 				className="text-input"
-				rows={4}
+				rows={5}
 				value={request}
 				maxLength={4000}
 				placeholder={t("text.ai.placeholder")}
+				aria-describedby={`${id}-hint`}
 				onChange={(event) => setRequest(event.target.value)}
 			/>
+			<p id={`${id}-hint`} className="text-hint">
+				{t("text.ai.hint")}
+			</p>
 			<SegmentedControl
 				legend={t("text.ai.size.legend")}
 				value={size}
@@ -80,7 +84,7 @@ export default function AskAiText({
 			/>
 			<p className="text-hint">{t("text.ai.size.note", { count: characters })}</p>
 			<div className="text-actions">
-				<Button type="button" variant="outline" onClick={() => void copy()}>
+				<Button type="button" variant="default" onClick={() => void copy()}>
 					<Copy aria-hidden="true" size={16} />
 					{t("text.ai.copy")}
 				</Button>
