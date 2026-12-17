@@ -41,6 +41,28 @@ export function nearestStop(length: number): number {
 	return best;
 }
 
+/** Up to this length the buttons move by `STEP_SMALL`, above it by `STEP_LARGE`. */
+export const LENGTH_STEP_UNTIL = 1000;
+const STEP_SMALL = 100;
+const STEP_LARGE = 500;
+
+/**
+ * The next length on an even grid, up (`1`) or down (`-1`): every 100 characters up to 1,000, then
+ * every 500 up to 10,000, so each press moves the same distance wherever the value is. A value
+ * between two steps (the box takes any whole number) snaps to the next step in that direction, so
+ * the sequence stays round. The ends are the limits. The bar's own arrow keys keep using the
+ * finer stops.
+ */
+export function stepLength(length: number, direction: 1 | -1): number {
+	const clamp = (n: number) => Math.min(LENGTH_MAX, Math.max(LENGTH_MIN, n));
+	if (direction === 1) {
+		const step = length < LENGTH_STEP_UNTIL ? STEP_SMALL : STEP_LARGE;
+		return clamp((Math.floor(length / step) + 1) * step);
+	}
+	const step = length <= LENGTH_STEP_UNTIL ? STEP_SMALL : STEP_LARGE;
+	return clamp((Math.ceil(length / step) - 1) * step);
+}
+
 /** What was typed in the length box as a length, or null while it is not a whole number in range. */
 export function parseLength(text: string): number | null {
 	const trimmed = text.trim().replace(/[.,\s]/g, "");

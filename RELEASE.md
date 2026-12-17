@@ -2,6 +2,7 @@
 
 ## Changed
 
+- **The length arrows move evenly.** In "Ask an AI for a text", the double arrows (and Page Up and Page Down on the bar) now change the length by 100 characters up to 1,000 and by 500 above it, wherever you start. They used to jump ten bar stops, which was 250 characters at the start and thousands at the end.
 - **Delete buttons have a red icon.** The bin is red before you reach the button, and turns white with the label when the button turns red (pointer, keyboard focus or press).
 - **"Ask an AI" says it once.** The box now only asks what the cards or text should be about, and the line under it tells you KanaType adds your words to a ready-made prompt to copy. It used to say that twice, side by side.
 - **Folded sections use the whole width.** What opens under "Ask an AI", "Show me the file format" and the folds in Settings starts at the left edge instead of stepping in, so the box and buttons line up with the ones around them. Numbered and bulleted items keep the number or bullet at the edge and wrap under their own text.

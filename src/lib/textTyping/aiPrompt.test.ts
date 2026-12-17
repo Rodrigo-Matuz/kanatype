@@ -8,6 +8,7 @@ import {
 	lengthWarning,
 	nearestStop,
 	parseLength,
+	stepLength,
 	textPrompt,
 } from "./aiPrompt";
 
@@ -71,4 +72,40 @@ test("the warning grows in steps: none, may fall short, ask for several", () => 
 	expect(lengthWarning(LENGTH_ASK_SEVERAL)).toBe("short");
 	expect(lengthWarning(LENGTH_ASK_SEVERAL + 1)).toBe("several");
 	expect(lengthWarning(LENGTH_MAX)).toBe("several");
+});
+
+test("the arrow buttons move by an even step: 100 up to 1,000, then 500", () => {
+	const up: number[] = [];
+	for (let at = LENGTH_MIN; at < LENGTH_MAX; at = stepLength(at, 1)) up.push(stepLength(at, 1));
+	expect(up).toEqual([
+		100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500,
+		5000, 5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000,
+	]);
+	const down: number[] = [];
+	for (let at = LENGTH_MAX; at > LENGTH_MIN; at = stepLength(at, -1))
+		down.push(stepLength(at, -1));
+	expect(down).toEqual([
+		9500, 9000, 8500, 8000, 7500, 7000, 6500, 6000, 5500, 5000, 4500, 4000, 3500, 3000, 2500,
+		2000, 1500, 1000, 900, 800, 700, 600, 500, 400, 300, 200, 100, 50,
+	]);
+});
+
+test("a step stops at the ends, and a value between two steps snaps to the next one", () => {
+	expect(stepLength(LENGTH_MIN, -1)).toBe(LENGTH_MIN);
+	expect(stepLength(LENGTH_MAX, 1)).toBe(LENGTH_MAX);
+	expect(stepLength(9999, 1)).toBe(LENGTH_MAX);
+	expect(stepLength(60, -1)).toBe(LENGTH_MIN);
+	// The box takes any whole number: 333 goes to 400 up and 300 down, never to 433 or 233.
+	expect(stepLength(333, 1)).toBe(400);
+	expect(stepLength(333, -1)).toBe(300);
+	expect(stepLength(1234, 1)).toBe(1500);
+	expect(stepLength(1234, -1)).toBe(1000);
+	// A step lands on 1,000 from both sides, and leaves it by the size of the side it goes to.
+	expect(stepLength(999, 1)).toBe(1000);
+	expect(stepLength(1001, -1)).toBe(1000);
+	expect(stepLength(1000, 1)).toBe(1500);
+	expect(stepLength(1000, -1)).toBe(900);
+	// A value already on a step moves to the next one, not nowhere.
+	expect(stepLength(300, 1)).toBe(400);
+	expect(stepLength(300, -1)).toBe(200);
 });

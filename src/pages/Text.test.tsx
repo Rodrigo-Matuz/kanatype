@@ -445,7 +445,7 @@ test("the library's buttons carry icons, the random and back buttons are full si
 	await done();
 });
 
-test("the length bar: the box and the bar agree, Page keys jump ten stops, and the warning grows", async () => {
+test("the length bar: the box and the bar agree, the Page keys and arrow buttons step evenly, and the warning grows", async () => {
 	const { host, window, done } = await render({ tauri: false });
 	const toggle = host.querySelector<HTMLDetailsElement>("details.ask-ai") as HTMLDetailsElement;
 	const box = toggle.querySelector(".length-number") as HTMLInputElement;
@@ -470,16 +470,27 @@ test("the length bar: the box and the bar agree, Page keys jump ten stops, and t
 				}) as unknown as Event,
 			);
 		});
+	// The length is 7,000: the Page keys move it by the same 500 whatever the bar's stops are.
+	const length = () => slider.getAttribute("aria-valuetext") ?? "";
 	await key("PageDown");
-	expect(Number(slider.value)).toBeLessThan(Number(slider.max));
-	const before = Number(slider.value);
+	expect(length()).toContain("6,500");
 	await key("PageUp");
-	expect(Number(slider.value)).toBe(Math.min(Number(slider.max), before + 10));
-	// The buttons either side do the same ten stops.
+	await key("PageUp");
+	expect(length()).toContain("7,500");
+	// The buttons either side do the same steps, and stop at the limits.
 	const shorter = host.querySelector<HTMLButtonElement>(
 		'[aria-label="Much shorter"]',
 	) as HTMLButtonElement;
+	const longer = host.querySelector<HTMLButtonElement>(
+		'[aria-label="Much longer"]',
+	) as HTMLButtonElement;
 	await act(async () => shorter.click());
-	expect(Number(slider.value)).toBe(Math.max(0, Math.min(Number(slider.max), before + 10) - 10));
+	expect(length()).toContain("7,000");
+	await type(window, box, "50");
+	expect(shorter.disabled).toBe(true);
+	await act(async () => longer.click());
+	expect(length()).toContain("100 ");
+	await type(window, box, "10000");
+	expect(longer.disabled).toBe(true);
 	await done();
 });
