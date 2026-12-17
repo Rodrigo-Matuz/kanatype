@@ -53,3 +53,15 @@ test("the email windows held sideways: two columns of choices and buttons that s
 	expect(rules).toContain(".plus-pick { display: grid; grid-template-columns: 1fr 1fr;");
 	expect(rules).toContain(".plus-dialog .plus-actions { position: sticky; bottom: -14px;");
 });
+
+test("Practice held sideways: the prompt starts under the status bar, and with the keyboard up the page is the visible part", () => {
+	const rules = css.split(`@media ${LANDSCAPE_QUERY} {`).join(" ");
+	// The status bar strip covers the top safe-top: the sticky prompt is placed and sized to clear it.
+	expect(rules).toContain(".prompt-slot { position: sticky; top: calc(8px + var(--safe-top));");
+	expect(rules).toContain("height: calc(100dvh - 76px - var(--safe-top) - var(--safe-bottom));");
+	expect(rules).toContain(".practice-main[data-keyboard] { position: fixed;");
+	expect(rules).toContain("top: var(--vv-top, 0px); height: var(--vv-h, 100dvh);");
+	expect(rules).toContain(
+		".practice-main[data-keyboard] .answer-actions button { min-height: 44px; }",
+	);
+});

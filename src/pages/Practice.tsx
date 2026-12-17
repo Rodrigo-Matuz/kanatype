@@ -7,12 +7,14 @@ import Input from "@/components/Input";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { getPracticePool } from "@/data/practice-pool";
+import { useKeyboardArea } from "@/hooks/useKeyboardArea";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { PracticeSession } from "@/hooks/usePracticeSession";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { JLPTLevel } from "@/lib/jlpt/filter";
 import { KANJI_ANSWERS, type KanjiAnswer } from "@/lib/jlpt/readings";
-import { TWO_COLUMN_QUERY } from "@/lib/layout";
+import { LANDSCAPE_QUERY, TWO_COLUMN_QUERY } from "@/lib/layout";
+import { touchFirst } from "@/lib/platform";
 
 const jlptLevels: readonly JLPTLevel[] = [5, 4, 3, 2, 1];
 
@@ -29,6 +31,10 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 		language !== "en" ? getPracticePool(["kanji"], session.selection, "en").length : kanjiCount;
 
 	const wide = useMediaQuery(TWO_COLUMN_QUERY);
+	// A phone held sideways with its keyboard up has about 130 px of page left: the page then takes
+	// exactly the visible part and keeps only the prompt, the answer and its buttons.
+	const sideways = useMediaQuery(LANDSCAPE_QUERY);
+	const keyboard = useKeyboardArea(touchFirst() && sideways && session.format === "type");
 
 	const controls = (
 		<>
@@ -247,7 +253,19 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 				onToggle={session.toggleScript}
 				onSelectAll={session.selectAllScripts}
 			/>
-			<main className="practice-main" data-layout={wide ? "wide" : "narrow"}>
+			<main
+				className="practice-main"
+				data-layout={wide ? "wide" : "narrow"}
+				data-keyboard={keyboard ? "" : undefined}
+				style={
+					keyboard
+						? ({
+								"--vv-top": `${keyboard.top}px`,
+								"--vv-h": `${keyboard.height}px`,
+							} as React.CSSProperties)
+						: undefined
+				}
+			>
 				<div className="practice-intro">
 					<p className="eyebrow">{t("practice.eyebrow")}</p>
 					<h1>{t("practice.title")}</h1>

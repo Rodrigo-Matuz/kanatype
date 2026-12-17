@@ -408,7 +408,25 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .choice-grid[data-columns="3"] .choice-option { min-height: 44px; padding-block: 6px; }
   /* The prompt is as tall as the screen under the header and stays in view while a long list of
      controls (the kanji levels) scrolls beside it. */
-  .prompt-slot { position: sticky; top: 8px; align-self: start; height: calc(100dvh - 76px); }
+  /* The status bar covers the top safe-top of the screen (a strip drawn over the page), so the
+     prompt starts under it and is that much shorter. */
+  .prompt-slot { position: sticky; top: calc(8px + var(--safe-top)); align-self: start; height: calc(100dvh - 76px - var(--safe-top) - var(--safe-bottom)); }
+  /* Keyboard up: the page is exactly the visible part, with only the prompt on the left and the
+     answer, its Check, Hint and Skip on the right. The rest (levels, counts) comes back with the
+     keyboard closed. */
+  .practice-main[data-keyboard] { position: fixed; z-index: 62; left: 0; right: 0; top: var(--vv-top, 0px); height: var(--vv-h, 100dvh); box-sizing: border-box; margin: 0; padding: calc(4px + var(--safe-top)) calc(12px + var(--safe-right)) 4px calc(12px + var(--safe-left)); gap: 0; background: var(--background); overflow: hidden; }
+  .practice-main[data-keyboard] .practice-frame { flex: 1 1 auto; min-height: 0; height: 100%; grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 8px; }
+  .practice-main[data-keyboard] .practice-card { min-height: 0; padding: 6px 12px; overflow: hidden; }
+  .practice-main[data-keyboard] .prompt-slot { position: static; align-self: stretch; height: auto; }
+  .practice-main[data-keyboard] .practice-card-top, .practice-main[data-keyboard] .character-caption, .practice-main[data-keyboard] .practice-controls, .practice-main[data-keyboard] .practice-stats, .practice-main[data-keyboard] .answer-shortcuts { display: none; }
+  .practice-main[data-keyboard] .character-display { flex: 1; min-height: 0; padding: 0; }
+  .practice-main[data-keyboard] .character-glyph { font-size: calc((var(--vv-h, 160px) - var(--safe-top)) * 0.6); line-height: 1; }
+  .practice-main[data-keyboard] .character-pair { --pair-size: calc((var(--vv-h, 160px) - var(--safe-top)) * 0.32); }
+  .practice-main[data-keyboard] .response-slot { display: flex; flex-direction: column; justify-content: center; }
+  .practice-main[data-keyboard] .answer-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .practice-main[data-keyboard] .answer-control { padding-bottom: 4px; }
+  .practice-main[data-keyboard] .answer-meta { margin-top: 2px; min-height: 44px; flex-wrap: nowrap; }
+  .practice-main[data-keyboard] .answer-actions button { min-height: 44px; }
 }
 .app-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 12px calc(clamp(20px, 4vw, 48px) + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 11px; }
 .app-footer a { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
