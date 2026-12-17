@@ -37,14 +37,23 @@
 			"appimage"
 		],
 		"category": "Education",
-		"shortDescription": "Practice Japanese kana and kanji with instant feedback",
-		"longDescription": "Learn hiragana, katakana, and kanji through focused typing practice and a searchable character reference.",
+		"publisher": "Rodrigo Matuz",
+		"copyright": "Copyright (c) 2026 Matuz",
+		"homepage": "https://github.com/Rodrigo-Matuz/kanatype",
+		"shortDescription": "Practise Japanese kana and JLPT kanji, with your own texts and flashcards",
+		"longDescription": "KanaType helps you learn hiragana, katakana and JLPT kanji with typing practice that adapts to your mistakes, your own Japanese texts to type, flashcards, and a searchable character reference. It works offline and sends nothing.",
 		"windows": {
 			"wix": {
 				"upgradeCode": "4a81f750-67a4-572a-93b4-49a799f93c81"
 			},
 			"nsis": {
-				"installMode": "currentUser"
+				"installMode": "currentUser",
+				"installerIcon": "icons/icon.ico",
+				"uninstallerIcon": "icons/icon.ico",
+				"headerImage": "installer/header.bmp",
+				"sidebarImage": "installer/sidebar.bmp",
+				"languages": ["English", "PortugueseBR"],
+				"displayLanguageSelector": false
 			}
 		},
 		"icon": [

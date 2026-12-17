@@ -4,6 +4,7 @@
 
 ## Changed
 
+- **The Windows installer looks like KanaType.** The setup file, its window and the uninstaller carry the KanaType icon, the Welcome and Finish pages and the page headers have KanaType pictures, Add or remove programs lists the publisher and a link to the project, and the installer speaks Brazilian Portuguese on a Portuguese Windows. The package description on Linux is updated too.
 - **Settings: a short line under each title, and the rest behind an (i).** Settings that had a long explanation (history, streak, keyboard hints, window buttons, zoom, Discord status, version and updates, Contact me, and connecting an assistant) now show one short line, with a small (i) before the title that opens the rest. What is stored, what leaves your device and what is on by default stays in the short line. The old "Details" links are gone.
 - **Reference: one short line, and the rest behind an (i).** The intro under "Character reference." is one line now, and the "Copy the whole card" option has a short line with its example behind an (i). The search box shows a shorter hint that fits a phone. The JLPT note and the search tips are in the (i) next to the title.
 - **The Text page has two tabs.** "My texts" lists your texts and "Add a text" holds the form, Add many at once and Ask an AI, in the same style as the tabs on Cards. With no texts yet, My texts has an Add a text button, and a typing run still hides the tabs.
