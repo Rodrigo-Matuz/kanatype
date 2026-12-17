@@ -1,11 +1,17 @@
 import { Bot, Copy } from "lucide-react";
 import { useId, useState } from "react";
 import LengthPicker from "@/components/text/LengthPicker";
+import ScriptPicker from "@/components/text/ScriptPicker";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { copyText } from "@/lib/clipboard";
-import { LENGTH_DEFAULT, textPrompt } from "@/lib/textTyping/aiPrompt";
+import {
+	LENGTH_DEFAULT,
+	SCRIPTS_DEFAULT,
+	scriptChoice,
+	textPrompt,
+} from "@/lib/textTyping/aiPrompt";
 
 /**
  * "Ask an AI for a text": say what the text is about and how long it should be, copy a ready
@@ -22,6 +28,7 @@ export default function AskAiText({
 	const id = useId();
 	const [request, setRequest] = useState("");
 	const [length, setLength] = useState(LENGTH_DEFAULT);
+	const [scripts, setScripts] = useState(SCRIPTS_DEFAULT);
 	const characters = length.toLocaleString(language);
 
 	const copy = async () => {
@@ -30,6 +37,7 @@ export default function AskAiText({
 			length: t("text.ai.prompt.length", { count: characters }),
 			rules: [
 				t("text.ai.prompt.rule1"),
+				t(`text.ai.prompt.script.${scriptChoice(scripts)}`),
 				t("text.ai.prompt.rule2"),
 				t("text.ai.prompt.rule3"),
 				t("text.ai.prompt.rule4"),
@@ -69,6 +77,7 @@ export default function AskAiText({
 				{t("text.ai.hint")}
 			</p>
 			<LengthPicker value={length} onChange={setLength} />
+			<ScriptPicker value={scripts} onChange={setScripts} />
 			<div className="text-actions">
 				<Button type="button" variant="default" onClick={() => void copy()}>
 					<Copy aria-hidden="true" size={16} />

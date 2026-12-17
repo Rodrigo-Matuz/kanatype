@@ -103,3 +103,38 @@ export function textPrompt(request: string, text: TextPromptText): string {
 		text.output,
 	].join("\n");
 }
+
+/** Which scripts the text may use. */
+export type Scripts = { hiragana: boolean; katakana: boolean; kanji: boolean };
+export type ScriptName = keyof Scripts;
+export const SCRIPT_NAMES: readonly ScriptName[] = ["hiragana", "katakana", "kanji"];
+
+/** Today's behaviour: Japanese as it is normally written. */
+export const SCRIPTS_DEFAULT: Scripts = { hiragana: true, katakana: true, kanji: true };
+
+/**
+ * Flips one script. The last one picked stays picked: a text has to be written in something, so
+ * pressing it does nothing.
+ */
+export function toggleScript(scripts: Scripts, name: ScriptName): Scripts {
+	const next = { ...scripts, [name]: !scripts[name] };
+	return SCRIPT_NAMES.some((key) => next[key]) ? next : scripts;
+}
+
+/** Whether `name` is the only script picked, so that it cannot be switched off. */
+export function isLastScript(scripts: Scripts, name: ScriptName): boolean {
+	return scripts[name] && SCRIPT_NAMES.filter((key) => scripts[key]).length === 1;
+}
+
+/** The seven non-empty choices, named by their letters: h, k, j (kanji), hk, hj, kj, hkj. */
+export type ScriptChoice = "h" | "k" | "j" | "hk" | "hj" | "kj" | "hkj";
+
+export function scriptChoice(scripts: Scripts): ScriptChoice {
+	const letters = `${scripts.hiragana ? "h" : ""}${scripts.katakana ? "k" : ""}${scripts.kanji ? "j" : ""}`;
+	return (letters === "" ? "hkj" : letters) as ScriptChoice;
+}
+
+/** Kanji alone, or with katakana, still needs the few hiragana that grammar cannot do without. */
+export function needsGrammarKana(scripts: Scripts): boolean {
+	return scripts.kanji && !scripts.hiragana;
+}

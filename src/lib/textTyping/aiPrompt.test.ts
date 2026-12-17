@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+	isLastScript,
 	LENGTH_ASK_SEVERAL,
 	LENGTH_MAX,
 	LENGTH_MAY_FALL_SHORT,
@@ -7,9 +8,14 @@ import {
 	LENGTH_STOPS,
 	lengthWarning,
 	nearestStop,
+	needsGrammarKana,
 	parseLength,
+	SCRIPT_NAMES,
+	SCRIPTS_DEFAULT,
+	scriptChoice,
 	stepLength,
 	textPrompt,
+	toggleScript,
 } from "./aiPrompt";
 
 const text = {
@@ -108,4 +114,35 @@ test("a step stops at the ends, and a value between two steps snaps to the next 
 	// A value already on a step moves to the next one, not nowhere.
 	expect(stepLength(300, 1)).toBe(400);
 	expect(stepLength(300, -1)).toBe(200);
+});
+
+test("every mix of the three scripts has its own choice, and all three is the default", () => {
+	const choices = new Set<string>();
+	for (let mask = 1; mask < 8; mask++)
+		choices.add(
+			scriptChoice({ hiragana: !!(mask & 1), katakana: !!(mask & 2), kanji: !!(mask & 4) }),
+		);
+	expect([...choices].sort()).toEqual(["h", "hj", "hk", "hkj", "j", "k", "kj"]);
+	expect(scriptChoice(SCRIPTS_DEFAULT)).toBe("hkj");
+	expect(SCRIPT_NAMES).toEqual(["hiragana", "katakana", "kanji"]);
+});
+
+test("the last script that is on cannot be turned off, any other can", () => {
+	const only = { hiragana: true, katakana: false, kanji: false };
+	expect(isLastScript(only, "hiragana")).toBe(true);
+	expect(isLastScript(only, "katakana")).toBe(false);
+	expect(toggleScript(only, "hiragana")).toBe(only);
+	expect(toggleScript(only, "kanji")).toEqual({ hiragana: true, katakana: false, kanji: true });
+	expect(toggleScript(SCRIPTS_DEFAULT, "katakana")).toEqual({
+		hiragana: true,
+		katakana: false,
+		kanji: true,
+	});
+});
+
+test("kanji without hiragana is the case that needs the grammar kana", () => {
+	expect(needsGrammarKana({ hiragana: false, katakana: false, kanji: true })).toBe(true);
+	expect(needsGrammarKana({ hiragana: false, katakana: true, kanji: true })).toBe(true);
+	expect(needsGrammarKana({ hiragana: true, katakana: false, kanji: true })).toBe(false);
+	expect(needsGrammarKana(SCRIPTS_DEFAULT)).toBe(false);
 });

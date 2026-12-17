@@ -1,5 +1,7 @@
 ## New
 
+- **Choose the characters when you ask an AI for a text.** Under the length, three buttons, Hiragana, Katakana and Kanji, each on or off. The copied prompt then asks the AI for exactly that mix: hiragana only, katakana only, kanji with the hiragana grammar needs, or any combination. All three are on at first, as Japanese is normally written, and the last one on stays on.
+
 ## Changed
 
 - **Settings: a short line under each title, and the rest behind an (i).** Settings that had a long explanation (history, streak, keyboard hints, window buttons, zoom, Discord status, version and updates, Contact me, and connecting an assistant) now show one short line, with a small (i) before the title that opens the rest. What is stored, what leaves your device and what is on by default stays in the short line. The old "Details" links are gone.

@@ -1064,6 +1064,12 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .present-scrub { display: flex; align-items: center; gap: 10px; }
 .present-jump-button { min-width: 44px; min-height: 44px; }
 .present-slider { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--red); cursor: pointer; }
+.script-picker { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.script-picker legend { padding: 0; margin-bottom: 8px; }
+.script-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.script-options > button { min-height: 44px; }
+.script-options > button[aria-disabled="true"] { cursor: default; }
+@media (max-width: 480px) { .script-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .script-options > button { padding-inline: 6px; } }
 .length-picker { display: flex; flex-direction: column; gap: 8px; }
 /* Three columns, the outer two equal, so the number box sits exactly in the middle whatever the label and the unit say; the unit stays beside it. */
 .length-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px 8px; }

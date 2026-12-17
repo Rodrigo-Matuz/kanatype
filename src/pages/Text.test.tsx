@@ -566,3 +566,66 @@ test("a typing run hides the tabs, and Back returns to My texts", async () => {
 	expect(host.textContent).toContain("Cat");
 	await done();
 });
+
+test("Ask an AI: Hiragana, Katakana and Kanji buttons change the rules in the copied prompt", async () => {
+	const copied: string[] = [];
+	const { host, window, done } = await render({ tauri: false });
+	await openTab(host, "Add a text");
+	Object.defineProperty(window.navigator, "clipboard", {
+		configurable: true,
+		value: { writeText: async (value: string) => copied.push(value) },
+	});
+	const picker = host.querySelector("fieldset.script-picker") as HTMLElement;
+	const buttons = [...picker.querySelectorAll<HTMLButtonElement>("button")];
+	expect(buttons.map((b) => b.textContent?.trim())).toEqual(["Hiragana", "Katakana", "Kanji"]);
+	// All three start on, as Japanese is normally written, and each says so by icon and state.
+	expect(buttons.map((b) => b.getAttribute("aria-pressed"))).toEqual(["true", "true", "true"]);
+	for (const b of buttons) expect(b.querySelector("svg")).not.toBeNull();
+	const copy = async () => {
+		await act(async () => button(host, "Copy the prompt")?.click());
+		await settle();
+		return copied[copied.length - 1];
+	};
+	expect(await copy()).toContain("as Japanese is normally written");
+	// Katakana and Kanji off: hiragana only.
+	await act(async () => buttons[1].click());
+	await act(async () => buttons[2].click());
+	expect(buttons.map((b) => b.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
+	let prompt = await copy();
+	expect(prompt).toContain("Use only hiragana. No katakana and no kanji.");
+	expect(prompt).not.toContain("as Japanese is normally written");
+	expect(prompt).toContain("No romaji, no furigana and no translation");
+	// The last one on stays on.
+	await act(async () => buttons[0].click());
+	expect(buttons[0].getAttribute("aria-pressed")).toBe("true");
+	// Katakana only.
+	await act(async () => buttons[1].click());
+	await act(async () => buttons[0].click());
+	prompt = await copy();
+	expect(prompt).toContain("Use only katakana");
+	expect(prompt).not.toContain("Use only hiragana");
+	// Kanji alone says the grammar kana are still needed, in the prompt and under the buttons.
+	await act(async () => buttons[2].click());
+	await act(async () => buttons[1].click());
+	expect(picker.textContent).toContain("grammar needs");
+	prompt = await copy();
+	expect(prompt).toContain("Use mostly kanji, with only the hiragana that grammar needs");
+	await done();
+});
+
+test("in Portuguese the script rules are in Portuguese", async () => {
+	const copied: string[] = [];
+	const { host, window, done } = await render({ tauri: false, language: "pt-BR" });
+	await openTab(host, "Adicionar um texto");
+	Object.defineProperty(window.navigator, "clipboard", {
+		configurable: true,
+		value: { writeText: async (value: string) => copied.push(value) },
+	});
+	const buttons = [...host.querySelectorAll<HTMLButtonElement>("fieldset.script-picker button")];
+	await act(async () => buttons[1].click());
+	await act(async () => buttons[2].click());
+	await act(async () => button(host, "Copiar o pedido")?.click());
+	await settle();
+	expect(copied[0]).toContain("Use somente hiragana. Sem katakana e sem kanji.");
+	await done();
+});
