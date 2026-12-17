@@ -13,6 +13,8 @@
   /* Red as text: on the dark background the red is too dim to read (2.5:1), so dark mode
      uses the text colour there and keeps red for fills, borders and icons. */
   --red-text: var(--red);
+  --green: #15803d;
+  --green-foreground: #ffffff;
   --background: oklch(0.9079 0 0);
   --foreground: oklch(0.1579 0 0);
   --card: oklch(0.8845 0 0);
@@ -32,7 +34,7 @@
   --border: oklch(0.2156 0 0);
   --input: oklch(0.8610 0 0);
   --ring: var(--red);
-  --chart-1: oklch(65.352% 0.1936 145.213);
+  --chart-1: var(--green);
   --chart-2: oklch(0.3211 0 0);
   --chart-3: oklch(0.5103 0 0);
   --chart-4: var(--red);
@@ -88,7 +90,7 @@
   --border: oklch(0.3705 0 0);
   --input: oklch(0.1930 0 0);
   --ring: var(--foreground);
-  --chart-1: oklch(65.352% 0.1936 145.213);
+  --chart-1: var(--green);
   --chart-2: oklch(0.4649 0 0);
   --chart-3: oklch(0.6409 0 0);
   --chart-4: var(--red);
@@ -208,7 +210,7 @@
 	}
 
 	::-webkit-scrollbar-thumb:hover {
-		background: oklch(65.352% 0.1936 145.213);
+		background: var(--green);
 	}
 }
 
@@ -332,7 +334,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .answer-control { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--border); transition: border-color .2s; }
 .answer-control:focus-within { border-color: var(--primary); }
 .answer-control.answer-wrong { border-color: var(--destructive); }
-.answer-control.answer-correct { border-color: var(--chart-1); }
+.answer-control.answer-correct { border-color: var(--green); }
 .answer-control input { min-width: 0; flex: 1; padding: 9px 2px; background: transparent; outline: none; font-size: 18px; }
 .answer-control input::placeholder, .search-control input::placeholder { color: var(--muted-foreground); opacity: .8; }
 .answer-control button { border-radius: 0; height: 34px; }
@@ -363,7 +365,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .choice-option:disabled { cursor: default; }
 .choice-option.choice-idle:disabled { opacity: .5; }
 .choice-option.choice-wrong { border-color: var(--destructive); background: var(--destructive); color: var(--destructive-foreground); }
-.choice-option.choice-correct { border-color: var(--chart-1); background: var(--chart-1); color: oklch(0.2 0.04 145); }
+.choice-option.choice-correct { border-color: var(--green); background: var(--green); color: var(--green-foreground); }
 .choice-key { position: absolute; top: 5px; left: 8px; color: currentColor; font-size: 10px; font-weight: 700; opacity: .55; }
 @media (hover: hover) and (pointer: fine) { .choice-option.choice-idle:not(:disabled):hover { border-color: var(--foreground); } }
 @media (pointer: coarse) { .choice-key { display: none; } }

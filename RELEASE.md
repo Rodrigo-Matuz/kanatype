@@ -2,6 +2,7 @@
 
 ## Changed
 
+- **A deeper green, with white on it.** The correct-answer green is now `#15803D`, and the text on a green tile is white instead of dark.
 - **Desktop: the header always stays in view, and the window buttons are big.** The header no longer scrolls away, so the window buttons and the menu are always there. Minimize, maximize and close run the full height of the header and reach the corner of the window, so throwing the pointer into the top right corner closes the app. The page scrolls below the header, with its scroll bar starting under it.
 
 ## Fixes
