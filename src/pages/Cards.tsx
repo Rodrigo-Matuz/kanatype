@@ -100,7 +100,10 @@ export default function CardsPage() {
 	return (
 		<div className="app-shell settings-shell friendly">
 			<Header mode="cards" />
-			<main className="settings-main text-main cards-main">
+			<main
+				className="settings-main text-main cards-main"
+				data-reviewing={reviewing || undefined}
+			>
 				{!reviewing && <StartAction kind="type" onClick={() => navigate("/text")} />}
 
 				{!reviewing && (

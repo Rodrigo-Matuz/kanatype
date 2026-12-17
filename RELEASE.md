@@ -3,6 +3,7 @@
 - **Assistants can delete texts.** An assistant connected through AI assistants can now delete texts from your library, with the same care as deleting cards: KanaType names the titles and sizes (never the content), says it cannot be undone, and Decline is the default. "Always allow" covers it.
 ## Changed
 
+- **Phone held sideways: Cards and the other pages use the height.** Presentation puts the card on the left and the controls on the right; revising shows the card and the answer side by side; the page title paragraph and the padding shrink, and the folder list sits on one line. The "Type a text" shortcut on Cards is left to the menu in this view.
 - **Phone held sideways: typing a text with the keyboard up.** The passage takes the left half and the progress, the field and the buttons stack on the right, all above the keyboard.
 - **Phone held sideways: Practice uses two columns.** On a short, wide screen the prompt sits on the left and the controls and answer on the right, so both stay in view (Type, Choose 2x2 and 3x3). With the kanji levels open, the prompt stays in view while the controls scroll.
 - **Phone held sideways: a slim header.** On a short, wide screen the header is a thin bar, and the notch's sides are kept clear.

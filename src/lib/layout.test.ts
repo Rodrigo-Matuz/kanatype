@@ -39,3 +39,11 @@ test("typing a text sideways with the keyboard up: the passage on the left, the 
 		expect(rules).toContain(`.text-run.is-keyboard ${part} { grid-column: 2;`);
 	}
 });
+
+test("Cards held sideways: the presenter is two columns, and revising hides the tabs", () => {
+	const rules = css.split(`@media ${LANDSCAPE_QUERY} {`).join(" ");
+	expect(rules).toContain(".present { display: grid;");
+	expect(rules).toContain(".present > .present-card { grid-column: 1; grid-row: 1 / -1;");
+	expect(rules).toContain(".cards-main[data-reviewing] .cards-modes { display: none; }");
+	expect(rules).toContain(".text-section.review { display: grid;");
+});

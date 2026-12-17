@@ -520,7 +520,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
    add them again. */
 @media (orientation: landscape) and (max-height: 500px) {
   body { padding-inline: var(--safe-left) var(--safe-right); }
-  .app-header, .app-footer { --safe-left: 0px; --safe-right: 0px; }
+  .app-header, .app-footer, .plus-banner, .settings-main, .notfound-main { --safe-left: 0px; --safe-right: 0px; }
   .app-header, .app-header[data-compact="true"] { padding-top: calc(4px + var(--safe-top)); padding-bottom: 4px; }
   .app-header[data-compact="true"][data-wrap="true"] { row-gap: 4px; }
 }
@@ -1030,6 +1030,37 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .present-muted { color: var(--muted-foreground); font-size: 16px; font-weight: 500; }
 .present-nav { display: flex; justify-content: space-between; gap: 12px; }
 .present-nav button { min-height: 48px; min-width: 128px; font-size: 16px; }
+/* A phone held sideways: the page title and its paragraph are for screen readers only (the header
+   already names the page), the banner is a slim bar, and the presenter puts the card on the left
+   and everything that moves through the cards on the right, so both fit above the fold. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .friendly .settings-intro { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .settings-main { padding-top: 12px; padding-bottom: calc(16px + var(--safe-bottom)); }
+  .friendly .text-main { gap: 10px; }
+  .friendly .text-section { gap: 10px; }
+  .present-top { gap: 4px 12px; }
+  /* Revising: the card on the left, the progress and the answer on the right; the tabs wait. */
+  .cards-main[data-reviewing] .cards-modes { display: none; }
+  .text-section.review { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px 14px; align-items: start; }
+  .text-section.review > * { grid-column: 2; min-width: 0; }
+  .text-section.review > .review-front { grid-column: 1; grid-row: 1 / span 6; align-self: stretch; display: flex; align-items: center; justify-content: center; margin: 0; padding: 10px 12px; font-size: max(26px, calc(clamp(40px, 16vh, 84px) * var(--card-scale, 1))); }
+  .revise-row { flex-direction: row; align-items: flex-end; }
+  .revise-row .folder-select { flex: 0 1 420px; max-width: none; }
+  .revise-row .revise-start { width: auto; flex: 1 1 auto; }
+  /* The Cards page keeps to its modes: the shortcut to Type a text is in the header's menu. */
+  .cards-main > .start-actions { display: none; }
+  .folder-select { flex-direction: row; align-items: center; gap: 12px; max-width: none; }
+  .folder-select .text-label { flex: none; margin: 0; }
+  .folder-select .folder-select-field { flex: 0 1 420px; min-width: 0; }
+  .friendly .start-actions .start-action { min-height: 56px; padding: 8px 18px; }
+  .friendly .start-action-title { font-size: 18px; }
+  .friendly .start-action-sub { font-size: 14px; }
+  .present { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 8px 14px; align-items: start; }
+  .present > .present-card { grid-column: 1; grid-row: 1 / -1; min-height: 160px; height: 100%; padding: 10px 18px; gap: 8px; }
+  .present > .present-top, .present > .present-nav, .present > .present-scrub, .present > .present-keys { grid-column: 2; }
+  .present-front { font-size: max(28px, calc(clamp(40px, 16vh, 84px) * var(--card-scale, 1))); }
+  .present-nav button { min-width: 0; flex: 1 1 0; }
+}
 .present-keys { margin: 0; text-align: center; }
 /* More specific than `.friendly .text-section h2`, which would otherwise fix the question at 21px. */
 .friendly .text-section .review-front { margin: 8px 0 4px; font-size: max(26px, calc(clamp(48px, 12vw, 104px) * var(--card-scale, 1))); line-height: 1.2; font-weight: 700; border: 0; background: var(--card); }

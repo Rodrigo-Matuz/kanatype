@@ -965,3 +965,16 @@ test("the three modes and the Revise controls carry icons; the names are unchang
 		expect(tabs[0].getAttribute("aria-pressed")).toBe("true");
 	});
 });
+
+test("while revising, the page says so, so a phone held sideways can give the card the room", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+		await mode(host, "Revise");
+		const main = host.querySelector("main.cards-main") as HTMLElement;
+		expect(main.hasAttribute("data-reviewing")).toBe(false);
+		await click(button(host, "Start revising"));
+		expect(main.hasAttribute("data-reviewing")).toBe(true);
+		await click(button(host, "Stop"));
+		expect(main.hasAttribute("data-reviewing")).toBe(false);
+	});
+});
