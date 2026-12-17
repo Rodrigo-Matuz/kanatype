@@ -18,6 +18,11 @@ const buttonVariants = cva(
 				destructive:
 					"bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
 				link: "text-primary underline-offset-4 hover:underline",
+				// A delete button: quiet until the pointer or the keyboard reaches it, then red with
+				// white text. A phone has no hover, so its border is red from the start.
+				danger: "border-border bg-background hover:border-destructive hover:bg-destructive hover:text-destructive-foreground focus-visible:border-destructive focus-visible:bg-destructive focus-visible:text-destructive-foreground focus-visible:ring-destructive/40 active:border-destructive active:bg-destructive active:text-destructive-foreground dark:border-input dark:bg-input/30 dark:hover:border-destructive dark:hover:bg-destructive dark:focus-visible:border-destructive dark:[@media(hover:none)]:border-destructive [@media(hover:none)]:border-destructive",
+				"danger-ghost":
+					"hover:bg-destructive hover:text-destructive-foreground focus-visible:bg-destructive focus-visible:text-destructive-foreground focus-visible:ring-destructive/40 active:bg-destructive active:text-destructive-foreground [@media(hover:none)]:border-destructive",
 			},
 			size: {
 				default:

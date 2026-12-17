@@ -79,7 +79,7 @@ export default function DeckList({ decks, total, selected, onSelect, onDelete }:
 								<Button
 									type="button"
 									size="sm"
-									variant="ghost"
+									variant="danger-ghost"
 									className="icon-action"
 									title={t("cards.decks.deleteShort")}
 									aria-label={t("cards.decks.delete", { name })}

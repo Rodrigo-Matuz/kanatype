@@ -83,7 +83,7 @@ export default function CardList({ cards, library, onEdit, onChanged }: Props) {
 								<Button
 									type="button"
 									size="sm"
-									variant="outline"
+									variant="danger"
 									className="icon-action"
 									title={t("cards.list.delete")}
 									aria-label={t("cards.list.deleteLabel", { front: card.front })}

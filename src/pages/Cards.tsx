@@ -290,7 +290,7 @@ export default function CardsPage() {
 												<Button
 													type="button"
 													size="sm"
-													variant="outline"
+													variant="danger"
 													onClick={() => setDeletingAll(true)}
 												>
 													{t("cards.all.delete")}

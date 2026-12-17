@@ -279,7 +279,7 @@ export default function McpSettings({
 				>
 					<Button
 						type="button"
-						variant="outline"
+						variant="danger"
 						disabled={log.length === 0}
 						onClick={clearLog}
 					>

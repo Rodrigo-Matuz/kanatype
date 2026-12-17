@@ -923,3 +923,23 @@ test("cards an assistant adds while the page is open appear at once, with no res
 		expect(host.querySelector("#cards-revise")?.textContent).toBe("67 cards ready");
 	});
 });
+
+test("every delete button on the Edition tab looks like danger: card, folder and all cards", async () => {
+	await withCards(async (host) => {
+		await withExamples(host);
+		await mode(host, "Edition");
+		const danger = (element: Element | undefined) =>
+			element?.className.includes("hover:bg-destructive") === true;
+		const cardDelete = host.querySelector('.card-list .icon-action[title="Delete"]');
+		const folderDelete = host.querySelector(".deck-line .icon-action");
+		const deleteAll = exact(host, "Delete all cards");
+		expect(cardDelete, "card").toBeTruthy();
+		expect(folderDelete, "folder").toBeTruthy();
+		expect(deleteAll, "all cards").toBeTruthy();
+		expect(danger(cardDelete ?? undefined)).toBe(true);
+		expect(danger(folderDelete ?? undefined)).toBe(true);
+		expect(danger(deleteAll)).toBe(true);
+		// The buttons that keep things stay neutral.
+		expect(danger(exact(host, "Edit"))).toBe(false);
+	});
+});

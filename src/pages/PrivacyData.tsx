@@ -136,7 +136,7 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 										stats.problem === "failed") && (
 										<Button
 											type="button"
-											variant="outline"
+											variant="danger"
 											aria-haspopup="dialog"
 											onClick={() => setConfirming("reset")}
 										>
@@ -205,7 +205,7 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 						<div className="data-actions">
 							<Button
 								type="button"
-								variant="outline"
+								variant="danger"
 								aria-haspopup="dialog"
 								onClick={() => setConfirming("delete")}
 							>

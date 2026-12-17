@@ -400,3 +400,13 @@ test("a text an assistant adds or deletes while the page is open shows up at onc
 	expect(host.textContent).toContain("No texts yet");
 	await done();
 });
+
+test("Delete in the text library looks like danger, and Rename does not", async () => {
+	const { host, window, done } = await render({ tauri: false });
+	await addText(host, window, "ねこがいます。", "Cat");
+	const named = (label: string) =>
+		[...host.querySelectorAll("button")].find((b) => b.textContent?.trim() === label);
+	expect(named("Delete")?.className).toContain("hover:bg-destructive");
+	expect(named("Rename")?.className ?? "").not.toContain("hover:bg-destructive");
+	await done();
+});

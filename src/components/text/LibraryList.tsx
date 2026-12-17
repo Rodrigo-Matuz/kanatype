@@ -256,7 +256,7 @@ export default function LibraryList({
 												<Button
 													type="button"
 													size="sm"
-													variant="outline"
+													variant="danger"
 													onClick={() => setDeleting(text.id)}
 												>
 													{t("text.library.delete")}
