@@ -13,7 +13,7 @@ const css = rawCss.replace(/\r\n/g, "\n");
 
 test("the wide layout starts at the same width in code and in CSS", () => {
 	expect(WIDE_LAYOUT_QUERY).toBe(`(min-width: ${WIDE_LAYOUT_MIN_WIDTH}px)`);
-	expect(css).toContain(`@media ${WIDE_LAYOUT_QUERY} {\n  .practice-main[data-layout="wide"]`);
+	expect(css).toContain(`@media ${TWO_COLUMN_QUERY} {\n  .practice-main[data-layout="wide"]`);
 });
 
 test("a phone held sideways is told apart by its height, the same in code and in CSS", () => {

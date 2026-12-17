@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { getDataByTypes } from "./data";
 import { LanguageProvider } from "./i18n/LanguageProvider";
-import { WIDE_LAYOUT_QUERY } from "./lib/layout";
+import { TWO_COLUMN_QUERY } from "./lib/layout";
 
 const browserGlobals = [
 	"window",
@@ -20,11 +20,11 @@ const browserGlobals = [
 ] as const;
 
 /** A window whose width can be changed: the wide layout query follows `screen.wide`. */
-function screenWithWidth(wide: boolean) {
-	const screen = { wide, listeners: new Set<() => void>() };
+function screenWithWidth(wide: boolean, sideways = false) {
+	const screen = { wide, sideways, listeners: new Set<() => void>() };
 	const matchMedia = (query: string) => ({
 		get matches() {
-			return query === WIDE_LAYOUT_QUERY && screen.wide;
+			return query === TWO_COLUMN_QUERY && (screen.wide || screen.sideways);
 		},
 		addEventListener: (_: string, listener: () => void) => screen.listeners.add(listener),
 		removeEventListener: (_: string, listener: () => void) => screen.listeners.delete(listener),
@@ -32,11 +32,11 @@ function screenWithWidth(wide: boolean) {
 	return { screen, matchMedia };
 }
 
-async function mount(wide: boolean) {
+async function mount(wide: boolean, sideways = false) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = browserGlobals.map((key) => [key, scope[key]] as const);
 	const window = new Window({ url: "http://localhost/#/" });
-	const { screen, matchMedia } = screenWithWidth(wide);
+	const { screen, matchMedia } = screenWithWidth(wide, sideways);
 	Object.assign(globalThis, {
 		window,
 		document: window.document,
@@ -98,6 +98,22 @@ test("wide: the prompt and the response are two slots, prompt first in the DOM",
 		expect(order[0].compareDocumentPosition(order[1]) & 4).toBeTruthy();
 		expect(order[1].compareDocumentPosition(order[2]) & 4).toBeTruthy();
 		expect(response?.querySelector(".answer-mode-controls")).not.toBeNull();
+	} finally {
+		await ui.cleanup();
+	}
+});
+
+test("a phone held sideways (narrow window, short height) gets the same two slots", async () => {
+	const ui = await mount(false, true);
+	try {
+		expect(ui.host.querySelector(".practice-main")?.getAttribute("data-layout")).toBe("wide");
+		const frame = ui.host.querySelector(".practice-frame");
+		expect([...(frame?.children ?? [])].map((child) => child.className)).toEqual([
+			"practice-card prompt-slot",
+			"practice-card response-slot",
+		]);
+		// The title stays in the page for screen readers; CSS hides it on a short screen.
+		expect(ui.host.querySelector(".practice-intro h1")).not.toBeNull();
 	} finally {
 		await ui.cleanup();
 	}

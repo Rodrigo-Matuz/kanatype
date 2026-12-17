@@ -12,7 +12,7 @@ import type { PracticeSession } from "@/hooks/usePracticeSession";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { JLPTLevel } from "@/lib/jlpt/filter";
 import { KANJI_ANSWERS, type KanjiAnswer } from "@/lib/jlpt/readings";
-import { WIDE_LAYOUT_QUERY } from "@/lib/layout";
+import { TWO_COLUMN_QUERY } from "@/lib/layout";
 
 const jlptLevels: readonly JLPTLevel[] = [5, 4, 3, 2, 1];
 
@@ -28,7 +28,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 	const englishCount =
 		language !== "en" ? getPracticePool(["kanji"], session.selection, "en").length : kanjiCount;
 
-	const wide = useMediaQuery(WIDE_LAYOUT_QUERY);
+	const wide = useMediaQuery(TWO_COLUMN_QUERY);
 
 	const controls = (
 		<>

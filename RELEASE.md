@@ -3,6 +3,7 @@
 - **Assistants can delete texts.** An assistant connected through AI assistants can now delete texts from your library, with the same care as deleting cards: KanaType names the titles and sizes (never the content), says it cannot be undone, and Decline is the default. "Always allow" covers it.
 ## Changed
 
+- **Phone held sideways: Practice uses two columns.** On a short, wide screen the prompt sits on the left and the controls and answer on the right, so both stay in view (Type, Choose 2x2 and 3x3). With the kanji levels open, the prompt stays in view while the controls scroll.
 - **Phone held sideways: a slim header.** On a short, wide screen the header is a thin bar, and the notch's sides are kept clear.
 - **Settings has less to read.** Version and updates, Discord status and Zoom say what they do in one line, with the fine print behind a "Details" link. The same short-line-and-Details pattern is ready for other pages.
 - **Settings > AI assistants is much shorter.** Off, it is the switch and one folded explanation. On, you see Always allow and the message to paste into your assistant; "Set up manually" (for each assistant), "Recent activity" and "What assistants can and cannot do" are folded away until you open them.

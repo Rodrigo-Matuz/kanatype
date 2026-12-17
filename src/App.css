@@ -374,7 +374,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .practice-stats strong { color: var(--foreground); font-size: 16px; }
 /* Wide layout (WIDE_LAYOUT_MIN_WIDTH in lib/layout.ts): the prompt on the left, controls, answer and
    counts on the right. Narrower windows keep the single column above. */
-@media (min-width: 1100px) {
+@media (min-width: 1100px), (orientation: landscape) and (max-height: 500px) {
   .practice-main[data-layout="wide"] { align-items: stretch; width: min(100%, 1240px); margin-inline: auto; padding: 24px 28px; }
   .practice-main[data-layout="wide"] .practice-intro { width: 100%; }
   .practice-frame { --cols: minmax(0, 1.05fr) minmax(0, 1fr); display: grid; grid-template-columns: var(--cols); gap: 18px; width: 100%; min-width: 0; }
@@ -390,6 +390,26 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .response-slot .practice-stats { width: 100%; margin-top: 14px; }
 }
 @media (min-width: 1600px) { .practice-main[data-layout="wide"] { width: min(100%, 1480px); } }
+/* A phone held sideways has about 340 px under the header: the title is for screen readers only,
+   the two columns sit close together, and the prompt and the answer both stay in view. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .practice-main[data-layout="wide"] { justify-content: flex-start; gap: 8px; padding: 8px 16px 12px; }
+  .practice-main[data-layout="wide"] .practice-intro { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .practice-frame { --cols: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 10px; }
+  .practice-frame .practice-card { padding: 12px 16px; }
+  .prompt-slot .character-display { min-height: 0; }
+  .practice-main[data-layout="wide"] .character-glyph { font-size: clamp(64px, 28vh, 120px); }
+  .practice-main[data-layout="wide"] .character-pair { --pair-size: clamp(48px, 18vh, 84px); }
+  .practice-controls { gap: 8px 16px; padding-bottom: 8px; margin-bottom: 8px; }
+  .response-slot .practice-stats { margin-top: 8px; }
+  .response-slot .answer-area { margin: 0; }
+  .choice-grid { gap: 8px; }
+  .choice-option { min-height: 48px; }
+  .choice-grid[data-columns="3"] .choice-option { min-height: 44px; padding-block: 6px; }
+  /* The prompt is as tall as the screen under the header and stays in view while a long list of
+     controls (the kanji levels) scrolls beside it. */
+  .prompt-slot { position: sticky; top: 8px; align-self: start; height: calc(100dvh - 76px); }
+}
 .app-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 12px calc(clamp(20px, 4vw, 48px) + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 11px; }
 .app-footer a { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
 .app-footer a:hover { color: var(--red-text); }
