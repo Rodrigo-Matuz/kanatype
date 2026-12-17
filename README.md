@@ -142,6 +142,9 @@ Download `KanaType_<version>_arm64.apk` from the [latest release](https://github
 > [!NOTE]
 > **"App scan recommended" from Google Play Protect.** Android shows this for apps that don't come from Google Play and that Google hasn't seen yet, which includes every new KanaType version for a while after release. It doesn't mean something was found. Tap **Scan app** and Google checks it, or **Install without scanning**.
 
+> [!WARNING]
+> **"Harmful app blocked" from Google Play Protect.** Some new KanaType builds get this label from Google's automatic checks, which can be wrong for a small app outside Google Play. KanaType asks for only two permissions (internet, and installing its own updates) and the source is public. If you'd rather not tap **Install anyway**, you can [build the app yourself](#build-from-source) (an Android build also needs the [Tauri Android prerequisites](https://tauri.app/start/prerequisites/#android)), or upload the APK to [VirusTotal](https://www.virustotal.com/) and check the result first. A build you make yourself is signed with your own key, so it can't take updates from the official releases (and the in-app update won't work for it): to update, build it again.
+
 > [!TIP]
 > **Updates** happen inside the app: when the notice appears, choose **Check it out**, then **Update** (or look for one in **Settings** → **Check now**). The first time, Android asks you to allow KanaType to install apps; your progress is kept.
 

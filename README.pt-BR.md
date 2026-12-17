@@ -142,6 +142,9 @@ Baixe `KanaType_<versão>_arm64.apk` da [última versão](https://github.com/Rod
 > [!NOTE]
 > **Aviso do Google Play Protect pedindo para verificar o app.** O Android mostra isso para apps que não vêm do Google Play e que o Google ainda não viu, o que inclui cada nova versão do KanaType por um tempo depois do lançamento. Não quer dizer que algo foi encontrado. Escolha verificar o app e o Google o analisa, ou instale sem verificar.
 
+> [!WARNING]
+> **Aviso "App nocivo bloqueado" do Google Play Protect.** Algumas versões novas do KanaType recebem esse rótulo das verificações automáticas do Google, que podem errar com um app pequeno fora do Google Play. O KanaType pede só duas permissões (internet e instalar as próprias atualizações) e o código é público. Se preferir não tocar em **Instalar mesmo assim**, você pode [compilar o app você mesmo](#compilar-a-partir-do-código-fonte) (para Android também são necessários os [pré-requisitos do Tauri para Android](https://tauri.app/start/prerequisites/#android)), ou enviar o APK ao [VirusTotal](https://www.virustotal.com/) e conferir o resultado antes. Uma versão compilada por você é assinada com a sua chave, então não recebe atualizações das versões oficiais (e a atualização dentro do app não funciona nela): para atualizar, compile de novo.
+
 > [!TIP]
 > **As atualizações** acontecem dentro do app: quando o aviso aparecer, escolha **Conferir** e depois **Atualizar** (ou procure em **Configurações** → **Verificar agora**). Na primeira vez, o Android pede que você permita que o KanaType instale apps; seu progresso é mantido.
 
