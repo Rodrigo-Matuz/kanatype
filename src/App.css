@@ -1024,7 +1024,9 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .plus-rows { margin: 0; padding: 0; list-style: none; }
 .plus-row { display: flex; align-items: flex-start; gap: 16px; padding: 18px 0; }
 .plus-row + .plus-row { border-top: 1px solid var(--border); }
-.plus-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); background: var(--muted); color: var(--red-text); }
+.plus-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); background: var(--muted); color: var(--red); }
+/* The icon is a drawing, not text: it stays the app's red in both themes (--red-text turns light in the dark theme, which made these look gray). */
+.dark .plus-icon { background: var(--background); border-color: var(--red); }
 .plus-row-copy { flex: 1; min-width: 0; }
 .plus-row-copy h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
 .plus-row-copy p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.55; }
