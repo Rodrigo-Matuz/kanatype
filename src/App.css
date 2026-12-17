@@ -1076,13 +1076,10 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .plus-pick-row { min-height: 30px; }
   .plus-actions { justify-content: flex-end; }
 }
-.mcp-explainer { padding: 16px 0; font-size: 13px; line-height: 1.55; }
-.mcp-explainer summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.mcp-explainer summary:hover { color: var(--red-text); }
-.mcp-explainer[open] summary { margin-bottom: 4px; }
-.mcp-explainer p { margin: 0 0 12px; color: var(--muted-foreground); max-width: 80ch; }
-.mcp-explainer h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 700; }
-.mcp-explainer ul { margin: 0 0 12px; padding-left: 20px; list-style: disc; color: var(--muted-foreground); max-width: 80ch; }
+.mcp-explainer, .mcp-fold { padding: 4px 0; font-size: 13px; line-height: 1.55; border-top: 1px solid var(--border); }
+.mcp-explainer p, .mcp-fold p { margin: 0; color: var(--muted-foreground); max-width: 80ch; }
+.mcp-explainer h3 { margin: 6px 0 0; font-size: 14px; font-weight: 700; }
+.mcp-explainer ul { margin: 0; padding-left: 20px; list-style: disc; color: var(--muted-foreground); max-width: 80ch; }
 .mcp-explainer li + li { margin-top: 4px; }
 .results-subtitle { margin: 28px 0 4px; font-size: 15px; font-weight: 700; }
 .results-missed { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 24px; margin: 8px 0 0; padding: 0; list-style: none; }

@@ -3,6 +3,7 @@
 - **Assistants can delete texts.** An assistant connected through AI assistants can now delete texts from your library, with the same care as deleting cards: KanaType names the titles and sizes (never the content), says it cannot be undone, and Decline is the default. "Always allow" covers it.
 ## Changed
 
+- **Settings > AI assistants is much shorter.** Off, it is the switch and one folded explanation. On, you see Always allow and the message to paste into your assistant; "Set up manually" (for each assistant), "Recent activity" and "What assistants can and cannot do" are folded away until you open them.
 - **"Ask an AI for a text" has a length bar.** Short, Medium and Long become a bar from 50 to 10,000 characters, with a box for an exact number and buttons and keys (arrows, Page Up and Down, Home and End) like the card presenter. The longer the text, the plainer the note that an AI may not manage it, and from 5,000 it suggests asking for several shorter texts.
 - **"Ask an AI" tells you to copy the prompt.** In Cards and Text, the box now says what to write and that KanaType adds it to a ready-made prompt, with a line under it that stays once you start typing. Copy the prompt is the main button.
 - **Cards: icons on the three modes, the folder list and Start revising.** Revise, Presentation and Edition have icons (on a phone the three share one row, icon above name), the folder list has a folder, and Start revising has a play icon and is the same height as the folder list.

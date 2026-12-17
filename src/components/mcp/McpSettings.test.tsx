@@ -98,6 +98,9 @@ const pick = (host: HTMLElement, value: string) =>
 	});
 const codeBlocks = (host: HTMLElement) =>
 	[...host.querySelectorAll(".mcp-code")].map((el) => el.textContent ?? "");
+/** The code blocks of the "Set up manually" fold, not the message for the assistant. */
+const manualBlocks = (host: HTMLElement) =>
+	[...host.querySelectorAll("details .mcp-code")].map((el) => el.textContent ?? "");
 const titles = (host: HTMLElement) =>
 	[...host.querySelectorAll(".setting h3")].map((h) => h.textContent);
 
@@ -119,14 +122,22 @@ test("switching on shows Always allow (off), how to connect and the log, and sto
 			"Let AI assistants connect",
 			"Always allow changes",
 			"Connect an assistant",
-			"Recent requests",
 		]);
+		// The rest is folded away until asked for.
+		const folds = [...host.querySelectorAll("details.disclosure")];
+		expect(folds.map((d) => d.querySelector("summary")?.textContent)).toEqual([
+			"Set up manually",
+			"Recent activity",
+			"What assistants can and cannot do",
+		]);
+		expect(folds.every((d) => !d.hasAttribute("open"))).toBe(true);
 		expect(sw(host, "Always allow changes").getAttribute("aria-checked")).toBe("false");
-		// Only one set of instructions is shown, not every assistant's at once: by default, the
-		// short message that has the assistant read the guide.
-		expect(codeBlocks(host)).toEqual([
+		// The message that has the assistant read the guide comes first, outside any fold; the manual
+		// steps show one assistant's at a time.
+		expect(codeBlocks(host)[0]).toBe(
 			"Set up KanaType as an MCP server for me, following C:\\Data\\kanatype-assistants.md",
-		]);
+		);
+		expect(host.querySelector(".mcp-snippet")?.closest("details")).toBeNull();
 		expect(host.textContent).toContain("No requests yet.");
 		// Every row keeps a title and a description wired by aria, like the rest of Settings.
 		for (const r of host.querySelectorAll(".setting")) {
@@ -163,7 +174,6 @@ test("an assistant is picked from a list, and each one gets its own instructions
 		await click(sw(host, "Let AI assistants connect"));
 		const select = host.querySelector(".mcp-client select") as HTMLSelectElement;
 		expect([...select.options].map((o) => o.textContent)).toEqual([
-			"Ask your assistant to do it",
 			"Claude Desktop",
 			"Claude Code",
 			"Cursor",
@@ -173,23 +183,22 @@ test("an assistant is picked from a list, and each one gets its own instructions
 			"Another assistant",
 		]);
 		expect(host.querySelector(".mcp-client label")?.textContent).toBe("Assistant");
-		expect(select.value).toBe("ask");
-		await pick(host, "claude-desktop");
+		expect(select.value).toBe("claude-desktop");
 		expect(host.textContent).toContain("Settings, Developer, Edit Config");
 		await pick(host, "claude-code");
-		expect(codeBlocks(host)).toEqual([
+		expect(manualBlocks(host)).toEqual([
 			'claude mcp add --scope user kanatype -- "C:\\KanaType\\kanatype.exe" --mcp',
 		]);
 		expect(host.textContent).toContain("Run this once in a terminal");
 		await pick(host, "vscode");
-		expect(Object.keys(JSON.parse(codeBlocks(host)[0]))).toEqual(["servers"]);
+		expect(Object.keys(JSON.parse(manualBlocks(host)[0]))).toEqual(["servers"]);
 		await pick(host, "codex");
-		expect(codeBlocks(host)).toEqual([
+		expect(manualBlocks(host)).toEqual([
 			'codex mcp add kanatype -- "C:\\KanaType\\kanatype.exe" --mcp',
 			'[mcp_servers.kanatype]\ncommand = "C:\\\\KanaType\\\\kanatype.exe"\nargs = ["--mcp"]',
 		]);
 		await pick(host, "other");
-		expect(codeBlocks(host).slice(0, 2)).toEqual(["C:\\KanaType\\kanatype.exe", "--mcp"]);
+		expect(manualBlocks(host).slice(0, 2)).toEqual(["C:\\KanaType\\kanatype.exe", "--mcp"]);
 		expect(host.textContent).toContain("Command to run");
 	});
 });
@@ -223,10 +232,11 @@ test("if the guide cannot be written, it says so and the manual steps are still 
 		"/usr/bin/kanatype",
 		async (host) => {
 			await click(sw(host, "Let AI assistants connect"));
-			expect(host.querySelector(".mcp-code")).toBeNull();
+			// No message for the assistant, only the manual steps in their fold.
+			expect(codeBlocks(host)).toEqual(manualBlocks(host));
 			expect(host.textContent).toContain("could not write its guide");
 			await pick(host, "claude-code");
-			expect(codeBlocks(host)).toHaveLength(1);
+			expect(manualBlocks(host)).toHaveLength(1);
 		},
 		null,
 	);
@@ -236,14 +246,14 @@ test("the buttons copy exactly what is shown", async () => {
 	await withSettings("/usr/bin/kanatype", async (host, _window, notes, copied) => {
 		await click(sw(host, "Let AI assistants connect"));
 		await pick(host, "codex");
-		const buttons = [...host.querySelectorAll(".mcp-snippet button")];
+		const buttons = [...host.querySelectorAll("details .mcp-snippet button")];
 		expect(buttons.map((b) => b.textContent ?? "")).toEqual([
 			"Copy command",
 			"Copy configuration",
 		]);
 		await click(buttons[0]);
 		await click(buttons[1]);
-		expect(copied).toEqual(codeBlocks(host));
+		expect(copied).toEqual(manualBlocks(host));
 		expect(notes).toEqual(["Copied", "Copied"]);
 	});
 });
@@ -253,6 +263,7 @@ test("if the program path cannot be found, it says so instead of showing a wrong
 		await click(sw(host, "Let AI assistants connect"));
 		expect(host.textContent).toContain("could not find its own program path");
 		expect(host.querySelector(".mcp-code")).toBeNull();
+		expect(host.querySelector(".mcp-client")).toBeNull();
 	});
 });
 
@@ -300,7 +311,9 @@ test("a folded explanation says what this is, even while the switch is off, and 
 				.querySelector('input[role="switch"], [role="switch"]')
 				?.getAttribute("aria-checked"),
 		).toBe("false");
-		expect(explainer.querySelector("summary")?.textContent).toBe("What is this?");
+		expect(explainer.querySelector("summary")?.textContent).toBe(
+			"What assistants can and cannot do",
+		);
 		const text = explainer.textContent ?? "";
 		expect(text).toContain("MCP is a standard way for AI assistants to use other apps");
 		expect(text).toContain("Make 30 cards from this vocabulary list");

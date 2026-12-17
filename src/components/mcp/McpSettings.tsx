@@ -2,6 +2,7 @@ import { Clipboard, Trash2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Group, Setting, SettingSwitch } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
+import { Disclosure } from "@/components/ui/disclosure";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { TranslationKey } from "@/i18n/translation";
 import { copyText } from "@/lib/clipboard";
@@ -19,9 +20,8 @@ type Props = {
 	writeGuide?: (text: string) => Promise<string | null>;
 };
 
-/** The first choice has the assistant do the setup; the others show the steps to do it by hand. */
-type Choice = "ask" | Client;
-const CHOICES: readonly Choice[] = ["ask", ...CLIENTS];
+/** Setting up by hand: the steps differ for each assistant. */
+type Choice = Client;
 
 const PART_LABELS: Record<
 	SetupPart["kind"] | "prompt",
@@ -91,8 +91,7 @@ const CONTROLS = [1, 2, 3, 4] as const;
 function Explainer() {
 	const { t } = useLanguage();
 	return (
-		<details className="mcp-explainer">
-			<summary>{t("settings.mcpExplain.summary")}</summary>
+		<Disclosure className="mcp-explainer" title={t("settings.mcpExplain.summary")}>
 			<p>{t("settings.mcpExplain.intro")}</p>
 			<h3>{t("settings.mcpExplain.examples")}</h3>
 			<ul>
@@ -106,12 +105,15 @@ function Explainer() {
 					<li key={n}>{t(`settings.mcpExplain.control${n}` as TranslationKey)}</li>
 				))}
 			</ul>
-			<p>{t("settings.mcpExplain.setup")}</p>
-		</details>
+		</Disclosure>
 	);
 }
 
-/** Settings > AI assistants: the switch, "Always allow", how to connect, and what was asked lately. */
+/**
+ * Settings > AI assistants. Off, it is the switch and one folded explanation. On, it adds "Always
+ * allow" and the message to paste into an assistant; setting up by hand and the recent activity
+ * are folded away until asked for.
+ */
 export default function McpSettings({
 	notify,
 	loadProgram = mcpProgramPath,
@@ -122,8 +124,8 @@ export default function McpSettings({
 	const [always, setAlways] = usePreference(mcpAlwaysAllow);
 	const log = useMcpLog();
 	const [program, setProgram] = useState<string | null | undefined>(undefined);
-	const [client, setClient] = useState<Choice>("ask");
-	// Where the guide for "ask your assistant" is: undefined while it is being written, null if it could not be.
+	const [client, setClient] = useState<Choice>(CLIENTS[0]);
+	// Where the guide for the message to the assistant is: undefined while it is being written, null if it could not be.
 	const [guidePath, setGuidePath] = useState<string | null | undefined>(undefined);
 	const id = useId();
 	const ids = (name: string) => ({
@@ -143,7 +145,7 @@ export default function McpSettings({
 	}, [enabled, loadProgram]);
 
 	useEffect(() => {
-		if (!enabled || !program || client !== "ask") return;
+		if (!enabled || !program) return;
 		let current = true;
 		void writeGuide(assistantGuide(program)).then((path) => {
 			if (current) setGuidePath(path);
@@ -151,7 +153,7 @@ export default function McpSettings({
 		return () => {
 			current = false;
 		};
-	}, [enabled, program, client, writeGuide]);
+	}, [enabled, program, writeGuide]);
 
 	return (
 		<Group
@@ -159,8 +161,6 @@ export default function McpSettings({
 			title={t("settings.group.ai.title")}
 			description={t("settings.group.ai.description")}
 		>
-			<Explainer />
-
 			<Setting
 				title={t("settings.mcp.title")}
 				description={<p>{t("settings.mcp.description")}</p>}
@@ -198,56 +198,18 @@ export default function McpSettings({
 							<p>{t("settings.mcpConnect.description")}</p>
 							{program === undefined ? null : program === null ? (
 								<p>{t("settings.mcpConnect.unknown")}</p>
+							) : guidePath === undefined ? null : guidePath === null ? (
+								<p>{t("settings.mcpConnect.guideFailed")}</p>
 							) : (
-								<>
-									<div className="mcp-client">
-										<label className="mcp-label" htmlFor={`${id}-client`}>
-											{t("settings.mcpConnect.client")}
-										</label>
-										<select
-											id={`${id}-client`}
-											className="setting-select"
-											value={client}
-											onChange={(event) =>
-												setClient(event.target.value as Choice)
-											}
-										>
-											{CHOICES.map((name) => (
-												<option key={name} value={name}>
-													{t(
-														`settings.mcpConnect.client.${name}` as TranslationKey,
-													)}
-												</option>
-											))}
-										</select>
-									</div>
-									<p>
-										{t(`settings.mcpConnect.where.${client}` as TranslationKey)}
-									</p>
-									{client === "ask" ? (
-										guidePath === undefined ? null : guidePath === null ? (
-											<p>{t("settings.mcpConnect.guideFailed")}</p>
-										) : (
-											<Snippet
-												part={{
-													kind: "prompt",
-													text: t("settings.mcpConnect.promptText", {
-														path: guidePath,
-													}),
-												}}
-												notify={notify}
-											/>
-										)
-									) : (
-										setupFor(client, program).map((part) => (
-											<Snippet
-												key={`${client}-${part.kind}`}
-												part={part}
-												notify={notify}
-											/>
-										))
-									)}
-								</>
+								<Snippet
+									part={{
+										kind: "prompt",
+										text: t("settings.mcpConnect.promptText", {
+											path: guidePath,
+										}),
+									}}
+									notify={notify}
+								/>
 							)}
 						</>
 					}
@@ -257,37 +219,60 @@ export default function McpSettings({
 				</Setting>
 			)}
 
-			{enabled && (
-				<Setting
-					nested
-					title={t("settings.mcpLog.title")}
-					description={
-						<>
-							<p>{t("settings.mcpLog.description")}</p>
-							{log.length === 0 ? (
-								<p>{t("settings.mcpLog.empty")}</p>
-							) : (
-								<ul className="mcp-log">
-									{log.map((entry) => (
-										<LogRow key={entry.id} entry={entry} />
-									))}
-								</ul>
-							)}
-						</>
-					}
-					{...ids("log")}
-				>
-					<Button
-						type="button"
-						variant="danger"
-						disabled={log.length === 0}
-						onClick={clearLog}
-					>
-						<Trash2 aria-hidden="true" size={16} />
-						{t("settings.mcpLog.clear")}
-					</Button>
-				</Setting>
+			{enabled && program && (
+				<Disclosure className="mcp-fold" title={t("settings.mcpConnect.manual")}>
+					<p>{t("settings.mcpConnect.manualIntro")}</p>
+					<div className="mcp-client">
+						<label className="mcp-label" htmlFor={`${id}-client`}>
+							{t("settings.mcpConnect.client")}
+						</label>
+						<select
+							id={`${id}-client`}
+							className="setting-select"
+							value={client}
+							onChange={(event) => setClient(event.target.value as Choice)}
+						>
+							{CLIENTS.map((name) => (
+								<option key={name} value={name}>
+									{t(`settings.mcpConnect.client.${name}` as TranslationKey)}
+								</option>
+							))}
+						</select>
+					</div>
+					<p>{t(`settings.mcpConnect.where.${client}` as TranslationKey)}</p>
+					{setupFor(client, program).map((part) => (
+						<Snippet key={`${client}-${part.kind}`} part={part} notify={notify} />
+					))}
+				</Disclosure>
 			)}
+
+			{enabled && (
+				<Disclosure className="mcp-fold" title={t("settings.mcpLog.title")}>
+					<p>{t("settings.mcpLog.description")}</p>
+					{log.length === 0 ? (
+						<p>{t("settings.mcpLog.empty")}</p>
+					) : (
+						<ul className="mcp-log">
+							{log.map((entry) => (
+								<LogRow key={entry.id} entry={entry} />
+							))}
+						</ul>
+					)}
+					<div>
+						<Button
+							type="button"
+							variant="danger"
+							disabled={log.length === 0}
+							onClick={clearLog}
+						>
+							<Trash2 aria-hidden="true" size={16} />
+							{t("settings.mcpLog.clear")}
+						</Button>
+					</div>
+				</Disclosure>
+			)}
+
+			<Explainer />
 		</Group>
 	);
 }
