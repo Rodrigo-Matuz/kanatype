@@ -913,12 +913,17 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .disclosure > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .disclosure-chevron { flex: none; transition: transform 0.15s; }
 .disclosure[open] > summary .disclosure-chevron { transform: rotate(90deg); }
-.disclosure-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 8px 26px; }
-.disclosure-steps { margin: 0; padding-left: 20px; list-style: decimal; font-size: 13px; line-height: 1.6; color: var(--muted-foreground); }
+.disclosure-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 8px; }
+.disclosure-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; font-size: 13px; line-height: 1.6; color: var(--muted-foreground); }
+.disclosure-steps li { counter-increment: step; }
 .disclosure-steps li + li { margin-top: 2px; }
-.card-format-body { padding-left: 0; }
 .card-format-body { display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.6; }
-.card-format-body ul { margin: 0; padding-left: 20px; }
+.card-format-body ul { margin: 0; padding: 0; list-style: none; }
+/* A list that is the content of a fold starts at the fold's own left edge. Its items hang: the number or bullet at the edge, the text a little in, so a line that wraps goes under its own text and not under the number. */
+.disclosure-steps li, .card-format-body li, .mcp-explainer li { position: relative; padding-left: 1.6em; }
+.disclosure-steps li::before, .card-format-body li::before, .mcp-explainer li::before { position: absolute; left: 0; top: 0; }
+.disclosure-steps li::before { content: counter(step) "."; }
+.card-format-body li::before, .mcp-explainer li::before { content: "\2022"; }
 .card-format-code { margin: 0; padding: 12px 14px; border: 1px solid var(--border); background: var(--muted); font-size: 13px; line-height: 1.6; overflow-x: auto; }
 .import-issues { margin: 4px 0 0; padding-left: 18px; color: var(--muted-foreground); font-size: 12px; width: 100%; }
 .import-results .import-issues li { padding: 0; border: 0; display: list-item; }
@@ -1090,7 +1095,6 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .form-more-body, .add-many-body { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
 .add-many-body { gap: 20px; }
 .friendly .card-examples { padding: 0; border: 0; background: none; }
-.friendly .card-format-body ul { list-style: disc; }
 .friendly .card-format > summary { font-size: 15px; }
 .kbd-plus { color: var(--muted-foreground); font-size: 0.85em; }
 [data-slot="kbd-group"] { vertical-align: baseline; }
@@ -1180,7 +1184,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .mcp-explainer, .mcp-fold { padding: 4px 0; font-size: 13px; line-height: 1.55; border-top: 1px solid var(--border); }
 .mcp-explainer p, .mcp-fold p { margin: 0; color: var(--muted-foreground); max-width: 80ch; }
 .mcp-explainer h3 { margin: 6px 0 0; font-size: 14px; font-weight: 700; }
-.mcp-explainer ul { margin: 0; padding-left: 20px; list-style: disc; color: var(--muted-foreground); max-width: 80ch; }
+.mcp-explainer ul { margin: 0; padding: 0; list-style: none; color: var(--muted-foreground); max-width: 80ch; }
 .mcp-explainer li + li { margin-top: 4px; }
 .results-subtitle { margin: 28px 0 4px; font-size: 15px; font-weight: 700; }
 .results-missed { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 24px; margin: 8px 0 0; padding: 0; list-style: none; }
