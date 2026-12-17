@@ -191,6 +191,14 @@ test("the version, the update status, the switch and Check now are one block in 
 		expect([...(block?.querySelectorAll("button") ?? [])].map((b) => b.textContent)).toContain(
 			"Check now",
 		);
+		// The first line says what it does and who is contacted; the fine print is folded behind Details.
+		const details = block?.querySelector("details.setting-details") as HTMLDetailsElement;
+		expect(details.hasAttribute("open")).toBe(false);
+		expect(details.querySelector("summary")?.textContent).toBe("Details");
+		expect(block?.querySelector(".setting-description > p")).not.toBeNull();
+		expect(block?.textContent).toContain("by contacting GitHub");
+		expect(details.textContent).toContain("can see your IP address");
+		expect(details.textContent).toContain("never sent");
 		// Nothing is left behind as a separate "Update checks" row.
 		expect(
 			[...ui.host.querySelectorAll("h3")].filter((h) => h.textContent === "Update checks"),

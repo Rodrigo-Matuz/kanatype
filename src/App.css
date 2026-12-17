@@ -1076,6 +1076,11 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .plus-pick-row { min-height: 30px; }
   .plus-actions { justify-content: flex-end; }
 }
+.setting-details { margin-top: 2px; }
+.setting-details > summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.setting-details > summary:hover { color: var(--red-text); }
+.setting-details > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.setting-details-body p { margin: 0 0 6px; }
 .mcp-explainer, .mcp-fold { padding: 4px 0; font-size: 13px; line-height: 1.55; border-top: 1px solid var(--border); }
 .mcp-explainer p, .mcp-fold p { margin: 0; color: var(--muted-foreground); max-width: 80ch; }
 .mcp-explainer h3 { margin: 6px 0 0; font-size: 14px; font-weight: 700; }

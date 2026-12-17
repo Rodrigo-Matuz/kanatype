@@ -34,6 +34,25 @@ export function Setting({
 	);
 }
 
+/**
+ * The long part of a setting's description, folded away behind "Details". The first line of the
+ * description says what the setting does; this holds the how and the fine print.
+ */
+export function SettingDetails({
+	summary,
+	children,
+}: {
+	summary: string;
+	children: React.ReactNode;
+}) {
+	return (
+		<details className="setting-details">
+			<summary>{summary}</summary>
+			<div className="setting-details-body">{children}</div>
+		</details>
+	);
+}
+
 /** A titled group of settings. Its heading numbers itself (see `.settings-group-block`). */
 export function Group({
 	id,

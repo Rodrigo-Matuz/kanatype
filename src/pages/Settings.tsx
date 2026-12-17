@@ -8,7 +8,7 @@ import Header from "@/components/Header";
 import McpSettings from "@/components/mcp/McpSettings";
 import PlusBanner from "@/components/plus/PlusBanner";
 import { ScrollToTop } from "@/components/ScrollToTop";
-import { Group, Setting } from "@/components/settings/parts";
+import { Group, Setting, SettingDetails } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -372,10 +372,13 @@ export default function SettingsPage() {
 										title={t("settings.zoom.title")}
 										description={
 											<>
-												<p>{tr("settings.zoom.description")}</p>
-												{import.meta.env.DEV && (
-													<p>{t("settings.zoom.dev")}</p>
-												)}
+												<p>{t("settings.zoom.description")}</p>
+												<SettingDetails summary={t("settings.details")}>
+													<p>{tr("settings.zoom.details")}</p>
+													{import.meta.env.DEV && (
+														<p>{t("settings.zoom.dev")}</p>
+													)}
+												</SettingDetails>
 											</>
 										}
 										{...ids("zoom")}
@@ -445,7 +448,14 @@ export default function SettingsPage() {
 								{capabilities().discord && (
 									<Setting
 										title={t("settings.discord.title")}
-										description={<p>{t("settings.discord.description")}</p>}
+										description={
+											<>
+												<p>{t("settings.discord.description")}</p>
+												<SettingDetails summary={t("settings.details")}>
+													<p>{t("settings.discord.details")}</p>
+												</SettingDetails>
+											</>
+										}
 										{...ids("discord")}
 									>
 										<button
@@ -556,7 +566,14 @@ export default function SettingsPage() {
 										</p>
 										{updateStatus && <p>{updateStatus}</p>}
 										{!isTauri() && <p>{t("settings.version.web")}</p>}
-										{updater && <p>{t("settings.updates.description")}</p>}
+										{updater && (
+											<>
+												<p>{t("settings.updates.description")}</p>
+												<SettingDetails summary={t("settings.details")}>
+													<p>{t("settings.updates.details")}</p>
+												</SettingDetails>
+											</>
+										)}
 									</>
 								}
 								{...ids("version")}
