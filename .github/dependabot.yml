@@ -1,0 +1,24 @@
+# Monthly, because there is one maintainer. Nothing is merged automatically: every update is a pull
+# request that has to pass ci.yml first. The GitHub Actions entry matters most: the actions are pinned
+# to commit SHAs (each with a `# tag` comment), and only a bot keeps those from going stale.
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      dev-dependencies:
+        dependency-type: "development"
+  - package-ecosystem: "cargo"
+    directory: "/src-tauri"
+    schedule:
+      interval: "monthly"
+  - package-ecosystem: "gradle"
+    directory: "/src-tauri/gen/android"
+    schedule:
+      interval: "monthly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
