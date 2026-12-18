@@ -7,7 +7,7 @@ import type { Migration } from "./migrations";
  *
  * Every table and every column has a consumer: Results (practice time, accuracy, hardest and
  * easiest, streaks), the privacy page (counts, size) and export. A new table or column needs an
- * entry in docs/PRIVACY_INVENTORY.md; a test checks that.
+ * entry in docs/PRIVACY_INVENTORY.md; a test checks that. How to add a step: docs/DATABASE.md.
  */
 export const migrations: readonly Migration[] = [
 	{
