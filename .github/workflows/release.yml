@@ -1,8 +1,13 @@
 name: Release
 
 # Pushing a vX.Y.Z tag builds a signed DRAFT release; the developer reviews the notes and
-# publishes it. Publishing triggers release-published.yml (flake bump). Published releases are immutable, so the feeds are final once the draft is published.
-# Secrets: TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD (updater signing).
+# publishes it. Publishing triggers release-published.yml (flake bump). Published releases are
+# immutable, so the feeds are final once the draft is published.
+# Secrets: TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD (updater signing) and the
+# Android keystore.
+#
+# Gate: nothing is created or signed unless the tagged commit is on main and ci.yml succeeded on
+# that exact commit (the `gate` job, which takes seconds). Tag a commit that is already on main.
 #
 # Speed: checks run in parallel with the platform builds (a draft is never published
 # automatically, and the ready job requires both). Rust and Bun caches are restored from
@@ -21,6 +26,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Refuses a tag whose commit is not on main or has no successful ci.yml run. The draft, and so every
+  # signing job, waits for it.
+  gate:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tagged commit is on main and CI passed on it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # No credentials are needed to fetch: the repository is public.
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "Tag $GITHUB_REF_NAME ($GITHUB_SHA) is not on main"; exit 1; }
+          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" \
+            --status success --json databaseId --jq 'length')
+          [ "$runs" -gt 0 ] || { echo "ci.yml has no successful run on $GITHUB_SHA"; exit 1; }
+          echo "$GITHUB_SHA is on main and ci.yml passed on it."
+
   verify:
     runs-on: ubuntu-22.04
     steps:
@@ -83,6 +114,7 @@ jobs:
         working-directory: src-tauri
 
   draft:
+    needs: gate
     # Writes to the draft release (uploads and edits).
     permissions:
       contents: write
