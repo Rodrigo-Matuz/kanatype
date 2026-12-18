@@ -14,7 +14,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref_name }}
@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.2
@@ -57,9 +59,14 @@ jobs:
       - run: bun run build
 
   draft:
+    # Writes to the draft release (uploads and edits).
+    permissions:
+      contents: write
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.2
@@ -72,6 +79,9 @@ jobs:
             --title "${GITHUB_REF_NAME#v}" --notes-file notes.md --draft
 
   build:
+    # Writes to the draft release (uploads and edits).
+    permissions:
+      contents: write
     needs: draft
     strategy:
       fail-fast: false
@@ -84,6 +94,8 @@ jobs:
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         # Azure's Ubuntu mirror sometimes stalls mid-download: time out and retry instead.
@@ -127,10 +139,15 @@ jobs:
           args: --bundles ${{ matrix.bundles }} --ci
 
   android:
+    # Writes to the draft release (uploads and edits).
+    permissions:
+      contents: write
     needs: draft
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
@@ -189,10 +206,15 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" "$OUT" "$OUT.sig" --clobber
 
   ready:
+    # Writes to the draft release (uploads and edits).
+    permissions:
+      contents: write
     needs: [verify, build, android]
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.2
