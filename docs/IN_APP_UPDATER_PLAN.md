@@ -1,6 +1,6 @@
 # In-app updater plan
 
-Status: **plan only, nothing implemented.** KanaType 1.3.0 has no updater plugin, no signing key, no update feed (`uploadUpdaterJson: false`), and the release publishes only a Windows `.msi` and a Linux `.deb`. `flake.nix` is bumped by hand after each release. Every existing install will have to update manually **once**, to the first release that contains the updater.
+Status: **implemented** (first shipped in 1.4.0). This page is the original plan, kept for its reasoning. The code is in `src/lib/update/` and `src-tauri/src/{install_kind,mobile_update}.rs`, and the release side is in `.github/workflows/release.yml`.
 
 Reference design: [wallpaper-picker-ui `docs/in-app-updater.md`](https://github.com/Rodrigo-Matuz/wallpaper-picker-ui/blob/main/docs/in-app-updater.md). We reuse its rules: an update being available does not mean we may install it; nothing installs without consent; fail closed when the install kind is unknown. KanaType is simpler: it has no long-running work or unsaved drafts, only the debounced progress saver, which must be flushed before an install.
 

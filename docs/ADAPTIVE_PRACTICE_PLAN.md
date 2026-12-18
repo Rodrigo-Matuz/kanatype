@@ -154,7 +154,7 @@ Exactly one correct option; no distractor the prompt would also accept (`isCorre
 
 ## Batches (each independently tested)
 
-Status: all five implemented (unreleased).
+Status: all five implemented, released in 1.4.0.
 
 1. **Outcome plumbing + progress store**: keys, event payloads, recognition/recall BKT updates, FSRS decay, persistence and validation. No behaviour change. Tests: a 2×2-only learner never exceeds `recall = 0`; a typed success raises `recall`; corrupt storage; decay.
 2. **Adaptive picker**: replaces the body of `pickNext` behind the same call sites. Tests with a seeded simulated learner:

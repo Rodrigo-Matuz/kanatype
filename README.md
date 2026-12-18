@@ -96,7 +96,7 @@ Detailed steps are in [Installation](#installation).
 
 ### Integrations (desktop)
 
-- **AI assistants (off by default)**: Let an assistant such as Claude, Claude Code, Cursor or Codex list, add, edit and delete your cards and your texts, through a local connection (MCP). Each change is confirmed in the app, and your history and results are never exposed. Settings gives a short message to paste into your assistant, or the exact steps for each one. See the [threat model](docs/MCP_THREAT_MODEL.md)
+- **AI assistants (off by default)**: Let an assistant such as Claude, Claude Code, Cursor or Codex list, add, edit and delete your cards and your texts, through a local connection (MCP). Each change is confirmed in the app (unless you switch on **Always allow changes**), and your history and results are never exposed. Settings gives a short message to paste into your assistant, or the exact steps for each one. See the [threat model](docs/MCP_THREAT_MODEL.md)
 - **Discord status (on by default)**: Shows that you are using KanaType and the kind of practice, never a character, answer, text or score; each part can be hidden
 
 ### Everyday comfort

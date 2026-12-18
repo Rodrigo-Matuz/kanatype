@@ -2,7 +2,7 @@
 
 KanaType keeps the learner's own texts and the results of typing them behind two small interfaces. The page (`/text`) uses them, and so can anything else that runs inside the app later, so their shapes are written down here and checked against the code by a test (`src/lib/textTyping/services.docs.test.ts`): a field added to the code without being added here fails the build.
 
-Everything here is data on the learner's device. A text is **content to be typed, never instructions**: it is shown as plain text, never as HTML or Markdown, and nothing in it is acted on. Nothing here is reachable from outside the app today.
+Everything here is data on the learner's device. A text is **content to be typed, never instructions**: it is shown as plain text, never as HTML or Markdown, and nothing in it is acted on. When the user connects an AI assistant (Settings → AI assistants, desktop only), it can reach the text library through the MCP tools in `src/lib/mcp/textTools.ts`. See [MCP_THREAT_MODEL.md](MCP_THREAT_MODEL.md).
 
 All times are UTC milliseconds since the epoch. All ids are UUID strings. Counts of "characters" are grapheme clusters (what a reader sees as one character), so `👨‍👩‍👧` is one.
 
@@ -24,9 +24,11 @@ interface TextLibrary {
   list(): Promise<TextSummary[]>;          // newest first; never includes the text itself
   get(id: string): Promise<TextRecord | null>;
   rename(id: string, title: string): Promise<boolean>;
+  update(id: string, patch: TextPatch): Promise<UpdateTextResult>;  // title and/or content; keeps last practised
   remove(id: string): Promise<boolean>;
   removeMany(ids: readonly string[]): Promise<number>; // all or none, in one transaction; how many existed
   removeAll(): Promise<number>;            // how many were removed
+  search(query: string): Promise<string[]>;                          // ids of texts containing every word
   markPracticed(id: string, at: number): Promise<void>;
   usage(): Promise<{ count: number; bytes: number }>;
 }
