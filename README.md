@@ -381,7 +381,7 @@ Contributions are welcome! Feel free to [open issues](https://github.com/Rodrigo
 - UI/UX improvements
 - Translations (see [Help translate](#help-translate))
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and conventions.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and conventions, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the code fits together.
 
 ---
 
