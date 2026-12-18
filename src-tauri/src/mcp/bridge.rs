@@ -8,13 +8,13 @@ use std::time::Duration;
 
 use interprocess::local_socket::{
     tokio::{prelude::*, Listener, Stream},
-    GenericNamespaced, ListenerOptions,
+    ListenerOptions,
 };
 use serde_json::{json, Value};
 use tokio::sync::{oneshot, Semaphore};
 
-use super::paths;
 use super::wire::{self, Handler, Token, WireError};
+use super::{endpoint, paths};
 
 /// At most this many requests are handled at once; more wait for a free place.
 const MAX_CONNECTIONS: usize = 8;
@@ -139,12 +139,13 @@ where
 /// microseconds; this only guards against a task that never starts.
 const BIND_WAIT: Duration = Duration::from_secs(2);
 
-/// Binds the local socket `name`. It fails when something else already holds the name, which is
-/// also what a program squatting on it looks like. Must run inside the tokio runtime.
-pub fn bind(name: &str) -> std::io::Result<Listener> {
-    ListenerOptions::new()
-        .name(name.to_ns_name::<GenericNamespaced>()?)
-        .create_tokio()
+/// Binds the local socket `endpoint`, closed to every other user (endpoint.rs). It fails when
+/// something else already holds the name, which is also what a program squatting on it looks like.
+/// Must run inside the tokio runtime.
+pub fn bind(endpoint: &str) -> std::io::Result<Listener> {
+    endpoint::prepare(endpoint)?;
+    let options = ListenerOptions::new().name(endpoint::name_of(endpoint)?);
+    endpoint::secure(options)?.create_tokio()
 }
 
 /// Binds `name` and accepts connections on it until the task is aborted.
@@ -265,6 +266,8 @@ impl McpHandle {
             }
             return Ok(());
         }
+        let endpoint = paths::endpoint()
+            .ok_or("AI assistants cannot listen: the app data folder is not known.")?;
         // A new token each time the integration is switched on (and each time the app starts with
         // it on), so a copy of an old token stops working.
         let value = wire::new_token();
@@ -285,7 +288,7 @@ impl McpHandle {
         // so a failure reaches the page instead of only stderr.
         let (bound, heard) = std::sync::mpsc::sync_channel::<Result<(), String>>(1);
         *task = Some(tauri::async_runtime::spawn(async move {
-            match bind(&paths::socket_name()) {
+            match bind(&endpoint) {
                 Ok(listener) => {
                     let _ = bound.send(Ok(()));
                     if let Err(error) = serve(listener, token, handler).await {
@@ -445,7 +448,7 @@ mod tests {
     /// reported, not swallowed: switching on turns this into an error the learner can read.
     #[tokio::test]
     async fn binding_a_name_that_is_taken_fails() {
-        let name = format!("kanatype-mcp-test-taken-{}", std::process::id());
+        let name = endpoint::unique_endpoint("taken");
         let first = bind(&name).expect("the first bind works");
         let second = bind(&name);
         assert!(
@@ -457,7 +460,7 @@ mod tests {
 
     #[tokio::test]
     async fn the_helper_reaches_the_app_over_a_real_local_socket() {
-        let name = format!("kanatype-mcp-test-{}", std::process::id());
+        let name = endpoint::unique_endpoint("helper");
         let token = Arc::new(Token::new("t0ken".into()));
         let handler = Arc::new(Dispatcher {
             version: "9.9.9",

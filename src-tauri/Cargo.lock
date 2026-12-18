@@ -2229,6 +2229,7 @@ dependencies = [
  "discord-rich-presence",
  "getrandom 0.3.4",
  "interprocess",
+ "libc",
  "minisign-verify 0.2.5",
  "rmcp",
  "serde",
@@ -2245,6 +2246,8 @@ dependencies = [
  "tauri-plugin-updater",
  "tauri-plugin-window-state",
  "tokio",
+ "widestring",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

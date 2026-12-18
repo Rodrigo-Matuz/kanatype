@@ -2,15 +2,12 @@
 
 use std::time::Duration;
 
-use interprocess::local_socket::{
-    tokio::{prelude::*, Stream},
-    GenericNamespaced,
-};
+use interprocess::local_socket::tokio::{prelude::*, Stream};
 use serde_json::{json, Value};
 use tokio::io::{AsyncWriteExt, BufReader};
 
-use super::paths;
 use super::wire::{self, LineError, Response, WireError};
+use super::{endpoint, paths};
 
 #[derive(Debug)]
 pub enum CallError {
@@ -30,7 +27,8 @@ pub async fn call(method: &str, params: Value, wait: Duration) -> Result<Value, 
         .map(|text| text.trim().to_string())
         .filter(|text| !text.is_empty())
         .ok_or(CallError::Unavailable)?;
-    call_on(&paths::socket_name(), &token, method, params, wait).await
+    let endpoint = paths::endpoint().ok_or(CallError::Unavailable)?;
+    call_on(&endpoint, &token, method, params, wait).await
 }
 
 pub async fn call_on(
@@ -40,12 +38,14 @@ pub async fn call_on(
     params: Value,
     wait: Duration,
 ) -> Result<Value, CallError> {
-    let name = name
-        .to_ns_name::<GenericNamespaced>()
-        .map_err(|_| CallError::Unavailable)?;
+    let name = endpoint::name_of(name).map_err(|_| CallError::Unavailable)?;
     let stream = Stream::connect(name)
         .await
         .map_err(|_| CallError::Unavailable)?;
+    // Whoever answered on the name must be KanaType running as this user. The token is only written
+    // after that: a program that merely took the name first never sees it, and its answers are
+    // never read.
+    endpoint::verify_server(&stream).map_err(|_| CallError::Unavailable)?;
     let (reader, mut writer) = tokio::io::split(stream);
     let mut line = serde_json::to_vec(&json!({
         "v": wire::PROTOCOL_VERSION, "token": token, "id": 1, "method": method, "params": params

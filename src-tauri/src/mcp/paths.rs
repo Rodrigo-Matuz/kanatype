@@ -26,9 +26,31 @@ pub fn guide_path() -> Option<PathBuf> {
     data_dir().map(|dir| dir.join("kanatype-assistants.md"))
 }
 
-/// The local socket's name: a Windows named pipe, or an abstract Unix socket on Linux. It carries
-/// the user's name, so two people on one computer do not collide. The token, not the name, is
-/// what keeps other programs out.
+/// Where the app listens and the helper connects, as text (see endpoint.rs): a socket file in a
+/// folder only the user can enter on Unix, a named pipe on Windows. `None` when the folder for it
+/// cannot be worked out.
+pub fn endpoint() -> Option<String> {
+    #[cfg(unix)]
+    return socket_dir().map(|dir| dir.join("mcp.sock").to_string_lossy().into_owned());
+    #[cfg(windows)]
+    return Some(socket_name());
+}
+
+/// The folder of the socket file: the user's runtime folder (`/run/user/<uid>`, which only that
+/// user can enter) when there is one, otherwise the app's data folder. The app makes sure it is
+/// closed to everyone else (mode 0700) before it listens there.
+#[cfg(unix)]
+fn socket_dir() -> Option<PathBuf> {
+    std::env::var_os("XDG_RUNTIME_DIR")
+        .filter(|value| !value.is_empty())
+        .map(|runtime| PathBuf::from(runtime).join("kanatype"))
+        .or_else(data_dir)
+}
+
+/// The named pipe's name on Windows. It carries the user's name, so two people on one computer do
+/// not collide; the pipe itself is limited to the user (endpoint.rs), and the token still has to
+/// match.
+#[cfg(windows)]
 pub fn socket_name() -> String {
     let user = std::env::var("USERNAME")
         .or_else(|_| std::env::var("USER"))
@@ -48,6 +70,7 @@ pub fn socket_name() -> String {
 mod tests {
     use super::*;
 
+    #[cfg(windows)]
     #[test]
     fn the_socket_name_is_plain_and_bounded() {
         let name = socket_name();

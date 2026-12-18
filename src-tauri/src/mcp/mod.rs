@@ -5,6 +5,7 @@
 
 pub mod bridge;
 pub mod client;
+pub mod endpoint;
 pub mod paths;
 pub mod wire;
 
