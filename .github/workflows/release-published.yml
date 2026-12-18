@@ -21,10 +21,10 @@ jobs:
   flake:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
-      - uses: cachix/install-nix-action@v32
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
       - name: Pin flake.nix to the published .deb and build it
         env:
           TAG: ${{ github.event.release.tag_name }}
