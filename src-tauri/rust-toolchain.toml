@@ -1,0 +1,10 @@
+# The Rust version every build and check uses, locally (rustup reads this file) and in CI, where
+# dtolnay/rust-toolchain is given the same number (scripts/ci-config.test.ts fails when they differ).
+# `stable` would let a new release change clippy's lints or the generated code between two runs of the
+# same commit. Raise it on purpose: change this file and the `toolchain:` lines in .github/workflows,
+# run `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked`, then commit.
+# `rustup toolchain install` in this folder installs it with the parts below.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+targets = ["aarch64-linux-android", "x86_64-linux-android"]
