@@ -18,6 +18,7 @@ import { typingTotals } from "@/lib/results/typing";
 import { localDay } from "@/lib/storage/learningStore";
 import CalendarChart from "./CalendarChart";
 import { useFormat } from "./format";
+import { ResultTile } from "./ResultTile";
 
 /**
  * All practice side by side: what was done in the window, the days practised and the streak
@@ -57,44 +58,40 @@ export default function OverviewTab({
 	return (
 		<>
 			<dl className="results-tiles">
-				<div className="results-tile">
-					<dt>{t("results.tile.days")}</dt>
-					<dd className="results-value">{f.number(view.days)}</dd>
-					<dd className="results-sub">{t("results.overview.daysSub")}</dd>
-				</div>
+				<ResultTile
+					label={t("results.tile.days")}
+					value={f.number(view.days)}
+					sub={t("results.overview.daysSub")}
+				/>
 				{streakOn && (
-					<div className="results-tile">
-						<dt>{t("results.tile.streak")}</dt>
-						<dd className="results-value">{f.number(view.streak.current)}</dd>
-						<dd className="results-sub">
-							{t("results.tile.streak.sub", {
-								longest: f.number(view.streak.longest),
-							})}
-						</dd>
-					</div>
+					<ResultTile
+						label={t("results.tile.streak")}
+						value={f.number(view.streak.current)}
+						sub={t("results.tile.streak.sub", {
+							longest: f.number(view.streak.longest),
+						})}
+					/>
 				)}
-				<div className="results-tile">
-					<dt>{t("results.overview.time")}</dt>
-					<dd className="results-value">
-						{f.duration(view.kana.activeMs + view.typingMs)}
-					</dd>
-					<dd className="results-sub">{t("results.overview.timeSub")}</dd>
-				</div>
-				<div className="results-tile">
-					<dt>{t("results.overview.answers")}</dt>
-					<dd className="results-value">{f.number(view.kana.answered)}</dd>
-					<dd className="results-sub">{t("results.overview.answersSub")}</dd>
-				</div>
-				<div className="results-tile">
-					<dt>{t("results.overview.runs")}</dt>
-					<dd className="results-value">{f.number(view.runs)}</dd>
-					<dd className="results-sub">{t("results.overview.runsSub")}</dd>
-				</div>
-				<div className="results-tile">
-					<dt>{t("results.overview.reviews")}</dt>
-					<dd className="results-value">{f.number(view.reviews)}</dd>
-					<dd className="results-sub">{t("results.overview.reviewsSub")}</dd>
-				</div>
+				<ResultTile
+					label={t("results.overview.time")}
+					value={f.duration(view.kana.activeMs + view.typingMs)}
+					sub={t("results.overview.timeSub")}
+				/>
+				<ResultTile
+					label={t("results.overview.answers")}
+					value={f.number(view.kana.answered)}
+					sub={t("results.overview.answersSub")}
+				/>
+				<ResultTile
+					label={t("results.overview.runs")}
+					value={f.number(view.runs)}
+					sub={t("results.overview.runsSub")}
+				/>
+				<ResultTile
+					label={t("results.overview.reviews")}
+					value={f.number(view.reviews)}
+					sub={t("results.overview.reviewsSub")}
+				/>
 			</dl>
 			{nothing && <p className="results-empty">{t("results.state.noneInWindow")}</p>}
 

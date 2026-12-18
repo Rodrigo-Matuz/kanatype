@@ -12,6 +12,7 @@ import {
 import type { ChallengeResult } from "@/lib/storage/challengeLog";
 import { localDay } from "@/lib/storage/learningStore";
 import { useFormat } from "./format";
+import { ResultTile } from "./ResultTile";
 import SeriesChart from "./SeriesChart";
 
 type Props = {
@@ -53,46 +54,38 @@ export default function TypingSummary({ runs, titles, span, today }: Props) {
 	return (
 		<>
 			<dl className="results-tiles">
-				<div className="results-tile">
-					<dt>{t("results.typing.runs")}</dt>
-					<dd className="results-value">{f.number(totals.runs)}</dd>
-					<dd className="results-sub">
-						{t("results.typing.finishedSub", {
-							n: f.number(totals.completed),
-							total: f.number(totals.runs),
-						})}
-					</dd>
-				</div>
-				<div className="results-tile">
-					<dt>{t("results.typing.time")}</dt>
-					<dd className="results-value">{f.duration(totals.activeMs)}</dd>
-					<dd className="results-sub">
-						{t("results.typing.typedSub", { n: f.number(totals.typed) })}
-					</dd>
-				</div>
+				<ResultTile
+					label={t("results.typing.runs")}
+					value={f.number(totals.runs)}
+					sub={t("results.typing.finishedSub", {
+						n: f.number(totals.completed),
+						total: f.number(totals.runs),
+					})}
+				/>
+				<ResultTile
+					label={t("results.typing.time")}
+					value={f.duration(totals.activeMs)}
+					sub={t("results.typing.typedSub", { n: f.number(totals.typed) })}
+				/>
 				{totals.bestCpm !== null && (
-					<div className="results-tile">
-						<dt>{t("results.typing.best")}</dt>
-						<dd className="results-value">{f.decimal(totals.bestCpm)}</dd>
-						<dd className="results-sub">{t("results.typing.bestSub")}</dd>
-					</div>
+					<ResultTile
+						label={t("results.typing.best")}
+						value={f.decimal(totals.bestCpm)}
+						sub={t("results.typing.bestSub")}
+					/>
 				)}
 				{enough && totals.cpm && totals.accuracy && (
 					<>
-						<div className="results-tile">
-							<dt>{t("results.typing.cpm")}</dt>
-							<dd className="results-value">{f.decimal(totals.cpm.value)}</dd>
-							<dd className="results-sub">
-								{t("results.typing.sub", { n: f.number(totals.cpm.n) })}
-							</dd>
-						</div>
-						<div className="results-tile">
-							<dt>{t("results.typing.accuracy")}</dt>
-							<dd className="results-value">{f.percent(totals.accuracy.value)}%</dd>
-							<dd className="results-sub">
-								{t("results.typing.sub", { n: f.number(totals.accuracy.n) })}
-							</dd>
-						</div>
+						<ResultTile
+							label={t("results.typing.cpm")}
+							value={f.decimal(totals.cpm.value)}
+							sub={t("results.typing.sub", { n: f.number(totals.cpm.n) })}
+						/>
+						<ResultTile
+							label={t("results.typing.accuracy")}
+							value={<>{f.percent(totals.accuracy.value)}%</>}
+							sub={t("results.typing.sub", { n: f.number(totals.accuracy.n) })}
+						/>
 					</>
 				)}
 			</dl>

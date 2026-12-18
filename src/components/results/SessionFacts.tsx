@@ -1,6 +1,7 @@
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { SessionStats } from "@/lib/storage/learningStore";
 import { useFormat } from "./format";
+import { ResultTile } from "./ResultTile";
 
 /** Averages over sessions need at least this many sessions. */
 export const MIN_SESSIONS = 3;
@@ -15,36 +16,28 @@ export default function SessionFacts({ stats }: { stats: SessionStats }) {
 			<dl className="results-tiles">
 				{enough && (
 					<>
-						<div className="results-tile">
-							<dt>{t("results.sessions.typical")}</dt>
-							<dd className="results-value">
-								{f.duration(stats.activeMs / stats.count)}
-							</dd>
-							<dd className="results-sub">
-								{t("results.sessions.average", { n: f.number(stats.count) })}
-							</dd>
-						</div>
-						<div className="results-tile">
-							<dt>{t("results.sessions.perSession")}</dt>
-							<dd className="results-value">
-								{f.number(Math.round(stats.answered / stats.count))}
-							</dd>
-							<dd className="results-sub">
-								{t("results.sessions.average", { n: f.number(stats.count) })}
-							</dd>
-						</div>
+						<ResultTile
+							label={t("results.sessions.typical")}
+							value={f.duration(stats.activeMs / stats.count)}
+							sub={t("results.sessions.average", { n: f.number(stats.count) })}
+						/>
+						<ResultTile
+							label={t("results.sessions.perSession")}
+							value={f.number(Math.round(stats.answered / stats.count))}
+							sub={t("results.sessions.average", { n: f.number(stats.count) })}
+						/>
 					</>
 				)}
-				<div className="results-tile">
-					<dt>{t("results.sessions.longest")}</dt>
-					<dd className="results-value">{f.duration(stats.longestMs)}</dd>
-					<dd className="results-sub">{t("results.sessions.longestSub")}</dd>
-				</div>
-				<div className="results-tile">
-					<dt>{t("results.sessions.streak")}</dt>
-					<dd className="results-value">{f.number(stats.bestStreak)}</dd>
-					<dd className="results-sub">{t("results.sessions.streakSub")}</dd>
-				</div>
+				<ResultTile
+					label={t("results.sessions.longest")}
+					value={f.duration(stats.longestMs)}
+					sub={t("results.sessions.longestSub")}
+				/>
+				<ResultTile
+					label={t("results.sessions.streak")}
+					value={f.number(stats.bestStreak)}
+					sub={t("results.sessions.streakSub")}
+				/>
 			</dl>
 			{!enough && (
 				<p className="results-note">

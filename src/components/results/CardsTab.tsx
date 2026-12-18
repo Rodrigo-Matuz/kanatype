@@ -6,6 +6,7 @@ import { cardChanges, cardComparison } from "@/lib/results/insights";
 import { MIN_DAY_POINT, MIN_SAMPLE, type Window, windowStart } from "@/lib/results/stats";
 import { useFormat } from "./format";
 import Insights from "./Insights";
+import { ResultTile } from "./ResultTile";
 import SeriesChart from "./SeriesChart";
 
 /** Card revisions in the window: what was answered, how well, and which cards need work. */
@@ -43,55 +44,45 @@ export default function CardsTab({ ready, span }: { ready: ReadyResults; span: W
 			</section>
 
 			<dl className="results-tiles">
-				<div className="results-tile">
-					<dt>{t("results.cards.reviews")}</dt>
-					<dd className="results-value">{f.number(totals.reviews)}</dd>
-					<dd className="results-sub">
-						{t("results.cards.reviewsSub", {
-							typed: f.number(totals.typed),
-							remembered: f.number(totals.remembered),
-							skipped: f.number(totals.skipped),
-						})}
-					</dd>
-				</div>
-				<div className="results-tile">
-					<dt>{t("results.cards.score")}</dt>
-					{totals.reviews >= MIN_SAMPLE && totals.score ? (
-						<>
-							<dd className="results-value">{f.percent(totals.score.value)}%</dd>
-							<dd className="results-sub">{t("results.cards.scoreSub")}</dd>
-						</>
-					) : (
-						<dd className="results-sub results-thin">{thin(totals.reviews)}</dd>
-					)}
-				</div>
-				<div className="results-tile">
-					<dt>{t("results.cards.hints")}</dt>
-					<dd className="results-value">{f.number(totals.hinted)}</dd>
-					<dd className="results-sub">{t("results.cards.hintsSub")}</dd>
-				</div>
-				<div className="results-tile">
-					<dt>{t("results.cards.recall")}</dt>
-					{totals.recall && totals.recall.n >= MIN_SAMPLE ? (
-						<>
-							<dd className="results-value">
-								{t("results.tile.speed.value", {
+				<ResultTile
+					label={t("results.cards.reviews")}
+					value={f.number(totals.reviews)}
+					sub={t("results.cards.reviewsSub", {
+						typed: f.number(totals.typed),
+						remembered: f.number(totals.remembered),
+						skipped: f.number(totals.skipped),
+					})}
+				/>
+				<ResultTile
+					label={t("results.cards.score")}
+					{...(totals.reviews >= MIN_SAMPLE && totals.score
+						? {
+								value: <>{f.percent(totals.score.value)}%</>,
+								sub: t("results.cards.scoreSub"),
+							}
+						: { thin: thin(totals.reviews) })}
+				/>
+				<ResultTile
+					label={t("results.cards.hints")}
+					value={f.number(totals.hinted)}
+					sub={t("results.cards.hintsSub")}
+				/>
+				<ResultTile
+					label={t("results.cards.recall")}
+					{...(totals.recall && totals.recall.n >= MIN_SAMPLE
+						? {
+								value: t("results.tile.speed.value", {
 									seconds: f.decimal(totals.recall.value / 1000),
-								})}
-							</dd>
-							<dd className="results-sub">
-								{t("results.tile.speed.sub", { n: f.number(totals.recall.n) })}
-							</dd>
-						</>
-					) : (
-						<dd className="results-sub results-thin">{thin(totals.recall?.n ?? 0)}</dd>
-					)}
-				</div>
-				<div className="results-tile">
-					<dt>{t("results.cards.days")}</dt>
-					<dd className="results-value">{f.number(totals.days)}</dd>
-					<dd className="results-sub">{t("results.tile.days.sub")}</dd>
-				</div>
+								}),
+								sub: t("results.tile.speed.sub", { n: f.number(totals.recall.n) }),
+							}
+						: { thin: thin(totals.recall?.n ?? 0) })}
+				/>
+				<ResultTile
+					label={t("results.cards.days")}
+					value={f.number(totals.days)}
+					sub={t("results.tile.days.sub")}
+				/>
 			</dl>
 
 			<section className="results-section" aria-labelledby="results-cards-trend">
