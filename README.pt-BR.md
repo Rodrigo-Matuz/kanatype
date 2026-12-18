@@ -381,6 +381,8 @@ Contribuições são bem-vindas! Fique à vontade para [abrir issues](https://gi
 - Melhorias de UI/UX
 - Traduções (veja [Ajude a traduzir](#ajude-a-traduzir))
 
+Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês) para configuração, verificações e convenções.
+
 ---
 
 ## Créditos
