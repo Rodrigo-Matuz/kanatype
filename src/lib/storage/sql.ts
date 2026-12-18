@@ -30,10 +30,12 @@ export interface SqlDriver {
 export type SqlTransaction = Pick<SqlDriver, "execute" | "select">;
 
 /**
- * Wraps a backend so every call runs strictly one after another. The tauri plugin keeps a pool of
- * connections and does not promise that two calls use the same one; strictly sequential calls
- * reuse the single idle connection, which is what makes BEGIN ... COMMIT across calls safe. This
- * queue is the only way to reach the database, so that stays true.
+ * Wraps a backend so every call runs strictly one after another. BEGIN, each statement and COMMIT
+ * are separate calls, so a transaction is only correct if they all run on the same SQLite
+ * connection. On desktop and Android that holds because the database is opened by the
+ * `open_learning_db` command (src-tauri/src/learning_db.rs) with a pool of exactly one connection
+ * that never expires; tauri-plugin-sql's own default pool does not promise it. This queue is the
+ * only way to reach the database, so calls never overlap either.
  */
 export function createDriver(raw: RawSql): SqlDriver {
 	let tail: Promise<unknown> = Promise.resolve();

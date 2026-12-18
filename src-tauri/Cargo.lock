@@ -2233,6 +2233,7 @@ dependencies = [
  "rmcp",
  "serde",
  "serde_json",
+ "sqlx",
  "subtle",
  "tauri",
  "tauri-build",

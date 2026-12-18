@@ -1,4 +1,5 @@
 mod install_kind;
+mod learning_db;
 mod mobile_update;
 
 #[cfg(desktop)]
@@ -68,7 +69,8 @@ fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // The local learning database (src/lib/storage). Opened by name from the app's data folder.
+    // The local learning database (src/lib/storage). The plugin serves the queries; the pool itself is
+    // opened by `learning_db::open_learning_db` so that it is a single connection.
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_sql::Builder::default().build())
@@ -103,6 +105,7 @@ pub fn run() {
     builder
         .invoke_handler(tauri::generate_handler![
             install_kind::install_kind,
+            learning_db::open_learning_db,
             mobile_update::verify_update,
             discord::discord_set_enabled,
             discord::discord_update,
