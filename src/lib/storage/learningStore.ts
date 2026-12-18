@@ -4,7 +4,7 @@ import { createSqlCardLibrary } from "./cardLibrary";
 import { type CardReviewLog, type CardReviewResult, createCardReviewLog } from "./cardReviewLog";
 import { type ChallengeLog, type ChallengeResult, createChallengeLog } from "./challengeLog";
 import type { SqlDriver, SqlRow, SqlTransaction, SqlValue } from "./sql";
-import { createSqlTextLibrary } from "./textLibrary";
+import { createSqlTextLibrary, listTextRecords } from "./textLibrary";
 
 export type Platform = "desktop" | "android" | "web";
 
@@ -370,15 +370,7 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 		const cardReviewRows = await read<CardReviewResult[]>("cardReviews", [], () =>
 			cardReviews.list({ limit: 1_000_000 }),
 		);
-		const textRecords = await read<TextRecord[]>("texts", [], async () => {
-			const summaries = await texts.list();
-			const out: TextRecord[] = [];
-			for (const summary of summaries) {
-				const record = await texts.get(summary.id);
-				if (record) out.push(record);
-			}
-			return out;
-		});
+		const textRecords = await read<TextRecord[]>("texts", [], () => listTextRecords(driver));
 		const cardRecords = await read<CardRecord[]>("cards", [], () => cards.list());
 		const schemaVersion = await read("schemaVersion", 0, async () =>
 			Number((await driver.select("PRAGMA user_version"))[0]?.user_version ?? 0),

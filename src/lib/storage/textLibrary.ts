@@ -29,6 +29,20 @@ function toSummary(row: SqlRow): TextSummary {
 	};
 }
 
+const RECORD_COLUMNS = `${SUMMARY_COLUMNS}, content`;
+const NEWEST_FIRST = "ORDER BY created_at DESC, rowid DESC";
+
+function toRecord(row: SqlRow): TextRecord {
+	return { ...toSummary(row), content: String(row.content) };
+}
+
+/** Every text with its content, newest first (the order of `list`), in one query. For the export. */
+export async function listTextRecords(driver: Pick<SqlDriver, "select">): Promise<TextRecord[]> {
+	return (await driver.select(`SELECT ${RECORD_COLUMNS} FROM texts ${NEWEST_FIRST}`)).map(
+		toRecord,
+	);
+}
+
 /** The text library in the local database. */
 export function createSqlTextLibrary(
 	driver: SqlDriver,
@@ -89,20 +103,15 @@ export function createSqlTextLibrary(
 
 		async list() {
 			return (
-				await driver.select(
-					`SELECT ${SUMMARY_COLUMNS} FROM texts ORDER BY created_at DESC, rowid DESC`,
-				)
+				await driver.select(`SELECT ${SUMMARY_COLUMNS} FROM texts ${NEWEST_FIRST}`)
 			).map(toSummary);
 		},
 
 		async get(id): Promise<TextRecord | null> {
-			const rows = await driver.select(
-				`SELECT ${SUMMARY_COLUMNS}, content FROM texts WHERE id = ?`,
-				[id],
-			);
-			return rows.length === 0
-				? null
-				: { ...toSummary(rows[0]), content: String(rows[0].content) };
+			const rows = await driver.select(`SELECT ${RECORD_COLUMNS} FROM texts WHERE id = ?`, [
+				id,
+			]);
+			return rows.length === 0 ? null : toRecord(rows[0]);
 		},
 
 		async rename(id, title) {

@@ -319,6 +319,56 @@ test("SQLite: removeMany is one transaction, handles several statements' worth o
 	expect(run.characters).toBe(10);
 });
 
+test("the export reads every text in one query, and the records are exactly what list and get give", async () => {
+	const db = openTestDriver();
+	await migrate(db, migrations);
+	// One fixed time, so the order of texts made at the same moment is decided by the database.
+	const store = createLearningStore(db, { now: () => T0 });
+	for (const [content, fileName] of [
+		["日本語の文章", "a.txt"],
+		["二つ目\n\nの文章", undefined],
+		["third 🎌", "c.md"],
+		["四", undefined],
+	] as const) {
+		await store.texts.add({ content, source: fileName ? "file" : "paste", fileName });
+	}
+	const before: unknown[] = [];
+	for (const summary of await store.texts.list()) before.push(await store.texts.get(summary.id));
+
+	let textQueries = 0;
+	const counting = {
+		...db,
+		select: async (sql: string, params?: readonly (string | number | null)[]) => {
+			if (/FROM texts/.test(sql)) textQueries++;
+			return db.select(sql, params);
+		},
+	} as typeof db;
+	const data = await createLearningStore(counting, { now: () => T0 }).exportAll();
+	expect(textQueries).toBe(1);
+	expect(data.texts).toHaveLength(4);
+	expect(JSON.stringify(data.texts)).toBe(JSON.stringify(before));
+});
+
+test("a damaged texts table is still reported as unreadable, and the rest of the export goes on", async () => {
+	const db = openTestDriver();
+	await migrate(db, migrations);
+	const store = createLearningStore(db, { now: () => T0 });
+	await store.texts.add({ content: "abc", source: "paste" });
+	const broken = {
+		...db,
+		select: async (sql: string, params?: readonly (string | number | null)[]) => {
+			if (/FROM texts/.test(sql)) throw new Error("database disk image is malformed");
+			return db.select(sql, params);
+		},
+	} as typeof db;
+	const { data, unreadable } = await createLearningStore(broken, {
+		now: () => T0,
+	}).exportReadable();
+	expect(unreadable).toEqual(["texts"]);
+	expect(data.texts).toEqual([]);
+	expect(data.schemaVersion).toBe(4);
+});
+
 function sampleMetrics() {
 	return {
 		characters: 10,
