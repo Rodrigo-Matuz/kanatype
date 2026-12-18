@@ -119,37 +119,47 @@ async function download(url: string): Promise<Uint8Array> {
 	}
 }
 
-function output(values: Record<string, string>) {
-	const file = process.env.GITHUB_OUTPUT;
-	for (const [key, value] of Object.entries(values)) {
-		if (file) appendFileSync(file, `${key}=${value}\n`);
-		console.log(`${key}=${value}`);
-	}
-}
+/** Everything the update touches outside this file, so a test can stand in for it. */
+export type Deps = {
+	/** Fetches the archive; throws when the server cannot be reached. */
+	download: (url: string) => Promise<Uint8Array>;
+	/** A text file of the repository, by path relative to its root. */
+	read: (relative: string) => string;
+	write: (relative: string, data: string | Uint8Array) => void;
+	/** Regenerates the app's kanji data from the snapshot (scripts/generate-jlpt.ts); false if it failed. */
+	generate: () => boolean;
+	/** Publishes step outputs (`$GITHUB_OUTPUT` and the log). */
+	output: (values: Record<string, string>) => void;
+	log: (message: string) => void;
+	error: (message: string) => void;
+	/** Inside GitHub Actions an unreachable server is reported, not failed (see the header comment). */
+	inGitHubActions: boolean;
+	/** Keeps the pull request text, if the caller wants it. */
+	saveSummary?: (text: string) => void;
+};
 
-if (import.meta.main) {
-	const root = new URL("../", import.meta.url);
-	const path = (relative: string) => new URL(relative, root);
-	const read = (relative: string) => readFileSync(path(relative), "utf8");
+/** The whole update. Returns the process exit code; throws when the new file must not be used. */
+export async function run(deps: Deps): Promise<number> {
+	const { read, write, output } = deps;
 	const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 	const manifest = JSON.parse(read("data/sources/manifest.json"));
 	const pinned = manifest["kanjidic2.xml.gz"];
 
 	let archive: Uint8Array;
 	try {
-		archive = await download(KANJIDIC_URL);
+		archive = await deps.download(KANJIDIC_URL);
 	} catch (error) {
 		// EDRDG's server refuses some GitHub runner addresses (seen December 2026), so the workflow
 		// reports it and asks for a local run instead of failing.
-		console.error(`Couldn't download ${KANJIDIC_URL}: ${error}`);
+		deps.error(`Couldn't download ${KANJIDIC_URL}: ${error}`);
 		output({ changed: "false", unreachable: "true" });
-		process.exit(process.env.GITHUB_ACTIONS ? 0 : 1);
+		return deps.inGitHubActions ? 0 : 1;
 	}
 	const checksum = sha256(archive);
 	if (checksum === pinned.sha256) {
-		console.log(`KANJIDIC2 ${pinned.databaseVersion} is current`);
+		deps.log(`KANJIDIC2 ${pinned.databaseVersion} is current`);
 		output({ changed: "false" });
-		process.exit(0);
+		return 0;
 	}
 
 	const xml = unpack(archive);
@@ -171,21 +181,17 @@ if (import.meta.main) {
 	if (!sources.includes(pinned.sha256) || !sources.includes(pinnedVersion)) {
 		throw new Error("docs/DATA_SOURCES.md doesn't match data/sources/manifest.json");
 	}
-	writeFileSync(path("data/sources/kanjidic2.xml.gz"), archive);
+	write("data/sources/kanjidic2.xml.gz", archive);
 	manifest["kanjidic2.xml.gz"] = { ...pinned, sha256: checksum, ...header };
-	writeFileSync(path("data/sources/manifest.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
-	writeFileSync(
-		path("docs/DATA_SOURCES.md"),
+	write("data/sources/manifest.json", `${JSON.stringify(manifest, null, "\t")}\n`);
+	write(
+		"docs/DATA_SOURCES.md",
 		sources
 			.replace(pinned.sha256, () => checksum)
 			.replace(pinnedVersion, () => `version \`${header.databaseVersion}\``),
 	);
 
-	const generated = spawnSync("bun", ["scripts/generate-jlpt.ts"], {
-		cwd: root,
-		stdio: "inherit",
-	});
-	if (generated.status !== 0) throw new Error("Regenerating the kanji data failed");
+	if (!deps.generate()) throw new Error("Regenerating the kanji data failed");
 	const changes = summarize(before, {
 		curriculum: JSON.parse(read("src/data/jlpt/curriculum.json")),
 		portuguese: JSON.parse(read("src/data/jlpt/pt-meanings.json")),
@@ -195,10 +201,7 @@ if (import.meta.main) {
 		changes.meanings.length + changes.readings.length > 0 ||
 		Object.values(changes.portuguese).some((kanji) => kanji.length);
 	if (visible) {
-		writeFileSync(
-			path("RELEASE.md"),
-			withReleaseLine(read("RELEASE.md"), header.databaseVersion),
-		);
+		write("RELEASE.md", withReleaseLine(read("RELEASE.md"), header.databaseVersion));
 	}
 	const summary = `Monthly KANJIDIC2 update: version \`${pinned.databaseVersion}\` (${pinned.created}) → \`${header.databaseVersion}\` (${header.created}), from ${KANJIDIC_URL}.
 
@@ -215,8 +218,32 @@ ${visible ? "RELEASE.md gets a line about it." : "None of the app's kanji change
 
 The new file was checked (a KANJIDIC2 file that still has every level-listed kanji), and the checks and tests passed in the workflow. Review the diffs of \`src/data/jlpt/*.json\`, then merge; it ships with the next release.
 `;
-	const summaryPath = process.argv[2];
-	if (summaryPath) writeFileSync(summaryPath, summary);
-	console.log(summary);
+	deps.saveSummary?.(summary);
+	deps.log(summary);
 	output({ changed: "true", version: header.databaseVersion });
+	return 0;
+}
+
+if (import.meta.main) {
+	const root = new URL("../", import.meta.url);
+	const path = (relative: string) => new URL(relative, root);
+	process.exitCode = await run({
+		download,
+		read: (relative) => readFileSync(path(relative), "utf8"),
+		write: (relative, data) => writeFileSync(path(relative), data),
+		generate: () =>
+			spawnSync("bun", ["scripts/generate-jlpt.ts"], { cwd: root, stdio: "inherit" })
+				.status === 0,
+		output(values) {
+			const file = process.env.GITHUB_OUTPUT;
+			for (const [key, value] of Object.entries(values)) {
+				if (file) appendFileSync(file, `${key}=${value}\n`);
+				console.log(`${key}=${value}`);
+			}
+		},
+		log: (message) => console.log(message),
+		error: (message) => console.error(message),
+		inGitHubActions: Boolean(process.env.GITHUB_ACTIONS),
+		saveSummary: process.argv[2] ? (text) => writeFileSync(process.argv[2], text) : undefined,
+	});
 }

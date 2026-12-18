@@ -110,12 +110,13 @@ async function gh(...args: string[]): Promise<string> {
 	return output;
 }
 
-async function publishFeed(tag: string) {
+/** `run` is `gh`; a test passes a stand-in. */
+export async function publishFeed(tag: string, run: typeof gh = gh) {
 	const release = JSON.parse(
-		await gh("release", "view", tag, "--json", "body,publishedAt,createdAt"),
+		await run("release", "view", tag, "--json", "body,publishedAt,createdAt"),
 	);
 	const dir = mkdtempSync(join(tmpdir(), "kanatype-feed-"));
-	await gh("release", "download", tag, "--pattern", "*.sig", "--pattern", "*.apk", "--dir", dir);
+	await run("release", "download", tag, "--pattern", "*.sig", "--pattern", "*.apk", "--dir", dir);
 	const assets = readdirSync(dir)
 		.filter((file) => file.endsWith(".sig"))
 		.map((sig) => ({
@@ -141,7 +142,7 @@ async function publishFeed(tag: string) {
 	});
 	const mobilePath = join(dir, "mobile.json");
 	writeFileSync(mobilePath, `${JSON.stringify(mobile, null, 2)}\n`);
-	await gh("release", "upload", tag, path, mobilePath, "--clobber");
+	await run("release", "upload", tag, path, mobilePath, "--clobber");
 	console.log(`Uploaded latest.json and mobile.json for ${feed.version}`);
 }
 
