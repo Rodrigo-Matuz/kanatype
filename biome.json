@@ -19,6 +19,49 @@
 			}
 		}
 	},
+	"overrides": [
+		{
+			"includes": [
+				"src/lib/cards/**",
+				"src/lib/textTyping/**",
+				"src/lib/jlpt/**",
+				"src/lib/results/**",
+				"src/lib/adaptive/**",
+				"!src/lib/adaptive/storage.ts",
+				"src/lib/choices.ts",
+				"src/lib/practice.ts",
+				"src/lib/similarity.ts",
+				"src/lib/tips.ts",
+				"!**/*.test.ts",
+				"!**/*.test.tsx"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"paths": {
+									"react": "Pure logic modules must not import React.",
+									"react-dom": "Pure logic modules must not import React."
+								},
+								"patterns": [
+									{
+										"group": ["react/**", "react-dom/**"],
+										"message": "Pure logic modules must not import React."
+									},
+									{
+										"group": ["@tauri-apps/**"],
+										"message": "Pure logic modules must not use Tauri."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	],
 	"formatter": {
 		"enabled": true,
 		"indentStyle": "tab",
