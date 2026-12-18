@@ -121,7 +121,6 @@ function Summary({ change }: { change: Change }) {
 				<ul className="mcp-cards">
 					{change.sample.map((text, index) => (
 						// Two texts can share a title.
-						// biome-ignore lint/suspicious/noArrayIndexKey: a fixed preview, never reordered
 						<li key={`${index}-${text.title}`} className="mcp-card">
 							<strong>{text.title}</strong>{" "}
 							<span className="text-hint">
@@ -146,7 +145,6 @@ function Summary({ change }: { change: Change }) {
 			<ul className="mcp-cards">
 				{change.sample.map((card, index) => (
 					// The same card can appear twice in a list the assistant sends.
-					// biome-ignore lint/suspicious/noArrayIndexKey: a fixed preview, never reordered
 					<CardLine key={`${index}-${card.question}`} card={card} />
 				))}
 			</ul>

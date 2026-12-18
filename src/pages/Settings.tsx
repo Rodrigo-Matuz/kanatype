@@ -569,11 +569,7 @@ export default function SettingsPage() {
 										</p>
 										{updateStatus && <p>{updateStatus}</p>}
 										{!isTauri() && <p>{t("settings.version.web")}</p>}
-										{updater && (
-											<>
-												<p>{t("settings.updates.description")}</p>
-											</>
-										)}
+										{updater && <p>{t("settings.updates.description")}</p>}
 									</>
 								}
 								info={updater ? <p>{t("settings.updates.info")}</p> : undefined}

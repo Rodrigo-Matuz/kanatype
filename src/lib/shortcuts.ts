@@ -19,6 +19,7 @@ export type ShortcutOptions = {
 };
 
 /** Return true when the event was handled: lower layers then do not see it. */
+// biome-ignore lint/suspicious/noConfusingVoidType: handlers that do not handle the event return nothing, and callers pass them as they are
 export type ShortcutHandler = (event: KeyboardEvent) => boolean | undefined | void;
 
 type Entry = ShortcutOptions & { handler: ShortcutHandler };

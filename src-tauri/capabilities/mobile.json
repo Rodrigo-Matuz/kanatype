@@ -1,37 +1,32 @@
 {
-  "$schema": "../gen/schemas/mobile-schema.json",
-  "identifier": "mobile",
-  "description": "Mobile main window: no window controls or desktop updater; APK self-update",
-  "windows": [
-    "main"
-  ],
-  "platforms": [
-    "android",
-    "iOS"
-  ],
-  "permissions": [
-    "core:default",
-    "opener:default",
-    "sql:allow-load",
-    "sql:allow-select",
-    "sql:allow-execute",
-    "sql:allow-close",
-    "dialog:allow-save",
-    "fs:allow-write-text-file",
-    {
-      "identifier": "fs:allow-remove",
-      "allow": [{ "path": "$APPCONFIG/kanatype.db*" }]
-    },
-    {
-      "identifier": "fs:allow-exists",
-      "allow": [{ "path": "$APPCONFIG/kanatype.db*" }]
-    },
-    "android-installer:allow-source",
-    "android-installer:allow-allowed",
-    "android-installer:allow-allow",
-    "android-installer:allow-fetch",
-    "android-installer:allow-download",
-    "android-installer:allow-install",
-    "android-system-bars:allow-appearance"
-  ]
+	"$schema": "../gen/schemas/mobile-schema.json",
+	"identifier": "mobile",
+	"description": "Mobile main window: no window controls or desktop updater; APK self-update",
+	"windows": ["main"],
+	"platforms": ["android", "iOS"],
+	"permissions": [
+		"core:default",
+		"opener:default",
+		"sql:allow-load",
+		"sql:allow-select",
+		"sql:allow-execute",
+		"sql:allow-close",
+		"dialog:allow-save",
+		"fs:allow-write-text-file",
+		{
+			"identifier": "fs:allow-remove",
+			"allow": [{ "path": "$APPCONFIG/kanatype.db*" }]
+		},
+		{
+			"identifier": "fs:allow-exists",
+			"allow": [{ "path": "$APPCONFIG/kanatype.db*" }]
+		},
+		"android-installer:allow-source",
+		"android-installer:allow-allowed",
+		"android-installer:allow-allow",
+		"android-installer:allow-fetch",
+		"android-installer:allow-download",
+		"android-installer:allow-install",
+		"android-system-bars:allow-appearance"
+	]
 }

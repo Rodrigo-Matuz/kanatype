@@ -607,6 +607,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .app-footer { padding-top: 8px; padding-bottom: calc(8px + var(--safe-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to win over every component's own transition and animation */
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
@@ -1159,7 +1160,10 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .plus-banner-link:focus-visible, .plus-banner-close:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .plus-banner-close { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; margin-right: var(--safe-right); padding: var(--safe-top) 0 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
 .plus-banner + .app-header { padding-top: 16px; }
-@media (prefers-reduced-motion: reduce) { .plus-banner::after, .plus-shiny::after { display: none; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to win over the animation set on these elements */
+  .plus-banner::after, .plus-shiny::after { display: none; animation: none !important; }
+}
 .plus-pick { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; padding: 0; border: 0; }
 .plus-pick legend { margin-bottom: 6px; padding: 0; font-weight: 700; }
 .plus-pick-row { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }

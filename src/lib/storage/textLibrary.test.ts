@@ -166,7 +166,7 @@ for (const [name, make] of [
 		expect(saved?.createdAt).toBe(a.text.createdAt);
 		expect(await library.usage()).toEqual({
 			count: 2,
-			bytes: saved!.bytes + b.text.bytes,
+			bytes: (saved?.bytes ?? 0) + b.text.bytes,
 		});
 		// A title alone leaves the content; a blank title is ignored.
 		expect(await library.update(a.text.id, { title: "  New   name " })).toMatchObject({

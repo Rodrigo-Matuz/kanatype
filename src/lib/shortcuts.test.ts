@@ -22,7 +22,13 @@ test("higher layers see a key first and can stop it", () => {
 	const seen: string[] = [];
 	keys.register(() => void seen.push("global"), { layer: "global" });
 	keys.register(() => void seen.push("page"), { layer: "page" });
-	keys.register(() => (seen.push("menu"), true), { layer: "menu" });
+	keys.register(
+		() => {
+			seen.push("menu");
+			return true;
+		},
+		{ layer: "menu" },
+	);
 	target.fire("keydown");
 	expect(seen).toEqual(["menu"]);
 	const unregister = keys.register(() => void seen.push("late"), { layer: "page" });

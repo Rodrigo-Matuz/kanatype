@@ -30,12 +30,7 @@
 	},
 	"bundle": {
 		"active": true,
-		"targets": [
-			"nsis",
-			"deb",
-			"rpm",
-			"appimage"
-		],
+		"targets": ["nsis", "deb", "rpm", "appimage"],
 		"category": "Education",
 		"publisher": "Rodrigo Matuz",
 		"copyright": "Copyright (c) 2026 Matuz",

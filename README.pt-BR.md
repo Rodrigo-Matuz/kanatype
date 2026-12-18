@@ -226,7 +226,7 @@ Depois abra http://localhost:1420. As mudanças na interface recarregam na hora.
 Rode as mesmas verificações do CI com:
 
 ```bash
-bunx @biomejs/biome check src scripts
+bunx @biomejs/biome check .
 bun run check:translations
 bun test
 bun run build

@@ -46,7 +46,7 @@ jobs:
       - name: Check and test
         if: steps.update.outputs.changed == 'true'
         run: |
-          bunx @biomejs/biome check src scripts
+          bunx @biomejs/biome check .
           bun run check:translations
           bun test
 
@@ -86,7 +86,7 @@ jobs:
           bun run update:kanjidic
           ```
 
-          If it prints `changed=true`, review `git diff` (the summary lists changed meanings and readings), run the checks (`bunx @biomejs/biome check src scripts`, `bun run check:translations`, `bun test`), then commit and push. Close this issue when done; it is reopened next month if the server is still unreachable.
+          If it prints `changed=true`, review `git diff` (the summary lists changed meanings and readings), run the checks (`bunx @biomejs/biome check .`, `bun run check:translations`, `bun test`), then commit and push. Close this issue when done; it is reopened next month if the server is still unreachable.
           EOF
           )
           NUMBER=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
