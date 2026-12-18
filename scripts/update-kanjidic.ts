@@ -26,12 +26,33 @@ type Glosses = Record<string, string[]>;
 export const KANJIDIC_URL = "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz";
 const RELEASE_LINE = "- **Kanji data updated**";
 
+/** The real file is about 15.6 MB uncompressed; this leaves room to grow and stops a bomb. */
+export const MAX_XML_BYTES = 64 * 1024 * 1024;
+
+/** The XML inside the downloaded archive, refusing one that unpacks to more than `limit` bytes. */
+export function unpack(archive: Uint8Array, limit = MAX_XML_BYTES): string {
+	return gunzipSync(archive, { maxOutputLength: limit }).toString("utf8");
+}
+
+// The formats EDRDG uses (the pinned manifest has "2026-339" and "2026-12-05"). The version ends up in
+// a git branch name, `$GITHUB_OUTPUT`, a pull request title and two documents, so nothing else may pass.
+const VERSION = /^\d{4}-\d{3}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
 /** The version and creation date from a KANJIDIC2 header. */
 export function readHeader(xml: string): { databaseVersion: string; created: string } {
 	if (!/<kanjidic2>/.test(xml)) throw new Error("Not a KANJIDIC2 file");
 	const databaseVersion = /<database_version>([^<]+)<\/database_version>/.exec(xml)?.[1];
 	const created = /<date_of_creation>([^<]+)<\/date_of_creation>/.exec(xml)?.[1];
 	if (!databaseVersion || !created) throw new Error("KANJIDIC2 header is missing its version");
+	if (!VERSION.test(databaseVersion)) {
+		throw new Error(
+			`KANJIDIC2 database_version is not YYYY-DDD: ${JSON.stringify(databaseVersion)}`,
+		);
+	}
+	if (!DATE.test(created)) {
+		throw new Error(`KANJIDIC2 date_of_creation is not YYYY-MM-DD: ${JSON.stringify(created)}`);
+	}
 	return { databaseVersion, created };
 }
 
@@ -76,7 +97,8 @@ export function withReleaseLine(notes: string, databaseVersion: string): string 
 		return lines.join("\n");
 	}
 	if (!/^## Changed$/m.test(text)) throw new Error("RELEASE.md has no ## Changed section");
-	return text.replace(/^## Changed\n\n?/m, `## Changed\n\n${line}\n`);
+	// A function, so `$&` or `$1` in the line is inserted as text, not read as a replacement pattern.
+	return text.replace(/^## Changed\n\n?/m, () => `## Changed\n\n${line}\n`);
 }
 
 const list = (kanji: string[]) =>
@@ -130,7 +152,7 @@ if (import.meta.main) {
 		process.exit(0);
 	}
 
-	const xml = gunzipSync(archive).toString("utf8");
+	const xml = unpack(archive);
 	const header = readHeader(xml);
 	const levels = parseJLPTLevels(read("data/sources/jlpt.tsv"));
 	const found = new Set(buildCurriculum(xml, levels).map((item) => item.kanji));
@@ -155,8 +177,8 @@ if (import.meta.main) {
 	writeFileSync(
 		path("docs/DATA_SOURCES.md"),
 		sources
-			.replace(pinned.sha256, checksum)
-			.replace(pinnedVersion, `version \`${header.databaseVersion}\``),
+			.replace(pinned.sha256, () => checksum)
+			.replace(pinnedVersion, () => `version \`${header.databaseVersion}\``),
 	);
 
 	const generated = spawnSync("bun", ["scripts/generate-jlpt.ts"], {

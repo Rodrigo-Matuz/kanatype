@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { readHeader, summarize, withReleaseLine } from "./update-kanjidic";
+import { gzipSync } from "node:zlib";
+import { readHeader, summarize, unpack, withReleaseLine } from "./update-kanjidic";
 
 test("reads the version from a KANJIDIC2 header and rejects other files", () => {
 	const xml =
@@ -7,6 +8,47 @@ test("reads the version from a KANJIDIC2 header and rejects other files", () => 
 	expect(readHeader(xml)).toEqual({ databaseVersion: "2026-339", created: "2026-12-05" });
 	expect(() => readHeader("<html>Not found</html>")).toThrow();
 	expect(() => readHeader("<kanjidic2><header></header>")).toThrow();
+});
+
+const header = (version: string, created = "2026-12-05") =>
+	`<kanjidic2><header><file_version>4</file_version><database_version>${version}</database_version><date_of_creation>${created}</date_of_creation></header>`;
+
+test("a header whose version or date is not in EDRDG's format is rejected", () => {
+	expect(readHeader(header("2027-001", "2027-01-01"))).toEqual({
+		databaseVersion: "2027-001",
+		created: "2027-01-01",
+	});
+	for (const version of [
+		"2026-339\nversion=evil",
+		"2026-339\n",
+		"$&",
+		"$1-123",
+		"2026-3390",
+		"26-339",
+		"main; rm -rf",
+		" 2026-339",
+		"../2026-339",
+	]) {
+		expect(() => readHeader(header(version))).toThrow("database_version");
+	}
+	for (const created of ["2026-12-05\nx=1", "$&", "2026-1-5", "yesterday", "2026-12-05T00:00"]) {
+		expect(() => readHeader(header("2026-339", created))).toThrow("date_of_creation");
+	}
+});
+
+test("a version with replacement patterns is written into RELEASE.md as plain text", () => {
+	const notes = "# Notes\n\n## Changed\n\n- Something.\n";
+	const out = withReleaseLine(notes, "$&-$1-$`");
+	expect(out).toContain("(version $&-$1-$`)");
+	expect(out).toContain("- Something.");
+	expect(out.match(/## Changed/g)).toHaveLength(1);
+});
+
+test("an archive that unpacks to more than the limit is refused", () => {
+	const archive = gzipSync(Buffer.from("<kanjidic2>".repeat(10_000)));
+	expect(unpack(archive).length).toBe(110_000);
+	expect(unpack(archive, 110_000).length).toBe(110_000);
+	expect(() => unpack(archive, 1_000)).toThrow();
 });
 
 test("summarizes changed meanings, readings and Portuguese glosses", () => {
