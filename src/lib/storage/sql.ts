@@ -7,6 +7,23 @@ export type SqlValue = string | number | null;
 export type SqlRow = Record<string, unknown>;
 export type ExecResult = { rowsAffected: number };
 
+/** Ids per statement when a list goes into `IN (...)`: far below SQLite's limit on parameters. */
+export const IN_CHUNK = 100;
+
+/** The ids cut into runs of at most `IN_CHUNK`. */
+export function inChunks<T>(ids: readonly T[]): T[][] {
+	const chunks: T[][] = [];
+	for (let start = 0; start < ids.length; start += IN_CHUNK) {
+		chunks.push(ids.slice(start, start + IN_CHUNK));
+	}
+	return chunks;
+}
+
+/** `?,?,?` for `count` values. */
+export function inList(count: number): string {
+	return Array.from({ length: count }, () => "?").join(",");
+}
+
 /** What a backend has to provide: single statements, one at a time. */
 export interface RawSql {
 	execute(sql: string, params: readonly SqlValue[]): Promise<ExecResult>;

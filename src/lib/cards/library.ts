@@ -59,9 +59,15 @@ export interface CardLibrary {
 	list(filter?: CardFilter): Promise<CardRecord[]>;
 	decks(): Promise<DeckSummary[]>;
 	tags(): Promise<string[]>;
+	/** How many cards there are, without reading them. */
+	count(): Promise<number>;
+	/** The cards with these ids, each with its memory, in the order asked; unknown ids are skipped. */
+	getMany(ids: readonly string[]): Promise<CardRecord[]>;
 	/** False when there is no such card, or the change would make it a copy of another. */
 	update(id: string, patch: CardPatch): Promise<boolean>;
 	remove(id: string): Promise<boolean>;
+	/** Removes these cards in one step, all or none; returns how many there were. */
+	removeMany(ids: readonly string[]): Promise<number>;
 	/** Removes a deck's cards and its sub-decks' cards; returns how many. */
 	removeDeck(path: readonly string[]): Promise<number>;
 	removeAll(): Promise<number>;
@@ -189,6 +195,16 @@ export function createMemoryCardLibrary(
 				.filter((row) => !filter.tag || row.tags.includes(filter.tag))
 				.map(toRecord);
 		},
+		async count() {
+			return rows.length;
+		},
+		async getMany(ids) {
+			const byId = new Map(rows.map((row) => [row.id, row]));
+			return [...new Set(ids)].flatMap((id) => {
+				const row = byId.get(id);
+				return row ? [toRecord(row)] : [];
+			});
+		},
 		async decks() {
 			const counts = new Map<string, number>();
 			for (const row of rows)
@@ -216,6 +232,12 @@ export function createMemoryCardLibrary(
 			const before = rows.length;
 			rows = rows.filter((row) => row.id !== id);
 			return rows.length < before;
+		},
+		async removeMany(ids) {
+			const doomed = new Set(ids);
+			const before = rows.length;
+			rows = rows.filter((row) => !doomed.has(row.id));
+			return before - rows.length;
 		},
 		async removeDeck(path) {
 			const before = rows.length;

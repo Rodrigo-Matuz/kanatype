@@ -13,7 +13,7 @@ import {
 	type UpdateTextResult,
 } from "@/lib/textTyping/library";
 import { queryTerms, textMatches } from "@/lib/textTyping/search";
-import type { SqlDriver, SqlRow } from "./sql";
+import { inChunks, inList, type SqlDriver, type SqlRow } from "./sql";
 
 const SUMMARY_COLUMNS = "id, title, source, bytes, graphemes, created_at, last_practiced_at";
 
@@ -164,6 +164,27 @@ export function createSqlTextLibrary(
 
 		async remove(id) {
 			return (await driver.execute("DELETE FROM texts WHERE id = ?", [id])).rowsAffected > 0;
+		},
+
+		async removeMany(ids) {
+			const unique = [...new Set(ids)];
+			if (unique.length === 0) return 0;
+			// One transaction: a failure part-way rolls every chunk back. The typing runs of these
+			// texts are unlinked by the foreign key (ON DELETE SET NULL), as with `remove`.
+			return driver.transaction(async (tx) => {
+				let removed = 0;
+				for (const chunk of inChunks(unique)) {
+					const where = `id IN (${inList(chunk.length)})`;
+					// Counted first: `rowsAffected` may include rows changed by foreign-key actions.
+					const [row] = await tx.select(
+						`SELECT COUNT(*) AS n FROM texts WHERE ${where}`,
+						chunk,
+					);
+					await tx.execute(`DELETE FROM texts WHERE ${where}`, chunk);
+					removed += Number(row.n);
+				}
+				return removed;
+			});
 		},
 
 		async search(query) {

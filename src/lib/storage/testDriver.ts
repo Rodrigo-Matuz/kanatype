@@ -30,3 +30,25 @@ export function openTestDriver(path = ":memory:"): SqlDriver & { raw: Database }
 	};
 	return Object.assign(createDriver(raw), { raw: db });
 }
+
+/**
+ * The same driver, except that inside a transaction the `nth` DELETE throws. For proving that a
+ * multi-statement delete is all or nothing.
+ */
+export function failingDelete(db: SqlDriver, nth: number): SqlDriver {
+	return {
+		...db,
+		transaction: (work) =>
+			db.transaction((tx) => {
+				let deletes = 0;
+				return work({
+					select: tx.select,
+					execute: async (sql, params) => {
+						if (/^\s*DELETE/i.test(sql) && ++deletes === nth)
+							throw new Error("disk full");
+						return tx.execute(sql, params);
+					},
+				});
+			}),
+	};
+}

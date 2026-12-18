@@ -182,7 +182,7 @@ export async function runTool(
 		switch (method) {
 			case "list_folders": {
 				const folders = await library.decks();
-				const cards = (await library.list()).length;
+				const cards = await library.count();
 				return done({
 					cards,
 					folders: folders.map((folder) => ({
@@ -248,7 +248,7 @@ export async function runTool(
 			case "update_card": {
 				const id = text(input, "id", 200);
 				if (!id) throw new Problem('"id" is required (read it with list_cards).');
-				const current = (await library.list()).find((card) => card.id === id);
+				const [current] = await library.getMany([id]);
 				if (!current) return fail("not_found", "There is no card with that id.");
 				const next = cardFrom(input, "The card", "");
 				const after: CardView = {
@@ -282,7 +282,7 @@ export async function runTool(
 			case "delete_cards": {
 				const ids = [...new Set(strings(input, "ids", MAX_BATCH))];
 				if (ids.length === 0) throw new Problem('"ids" must list at least one card id.');
-				const byId = new Map((await library.list()).map((card) => [card.id, card]));
+				const byId = new Map((await library.getMany(ids)).map((card) => [card.id, card]));
 				const found = ids.filter((id) => byId.has(id));
 				const missing = ids.filter((id) => !byId.has(id));
 				if (found.length === 0) return fail("not_found", "None of those ids is a card.");
@@ -298,8 +298,7 @@ export async function runTool(
 					alwaysAllow,
 				);
 				if (refused) return refused;
-				let deleted = 0;
-				for (const id of found) if (await library.remove(id)) deleted++;
+				const deleted = await library.removeMany(found);
 				return done({ deleted, notFound: missing });
 			}
 		}

@@ -11,7 +11,7 @@ import {
 } from "@/lib/cards/library";
 import { type CardMemory, NEW_MEMORY } from "@/lib/cards/memory";
 import { newId } from "@/lib/textTyping/library";
-import type { SqlDriver, SqlRow } from "./sql";
+import { inChunks, inList, type SqlDriver, type SqlRow } from "./sql";
 
 const COLUMNS =
 	"c.id, c.deck, c.front, c.answers, c.tags, c.created_at, m.strength, m.seen, m.times";
@@ -134,6 +134,24 @@ export function createSqlCardLibrary(
 				: records;
 		},
 
+		async count() {
+			const [row] = await driver.select("SELECT COUNT(*) AS n FROM cards");
+			return Number(row.n);
+		},
+
+		async getMany(ids) {
+			const unique = [...new Set(ids)];
+			const found = new Map<string, CardRecord>();
+			for (const chunk of inChunks(unique)) {
+				const rows = await driver.select(
+					`SELECT ${COLUMNS} FROM cards c LEFT JOIN card_memory m ON m.card_id = c.id WHERE c.id IN (${inList(chunk.length)})`,
+					chunk,
+				);
+				for (const row of rows) found.set(String(row.id), toRecord(row));
+			}
+			return unique.flatMap((id) => found.get(id) ?? []);
+		},
+
 		async decks() {
 			const rows = await driver.select("SELECT deck, COUNT(*) AS n FROM cards GROUP BY deck");
 			return summarizeDecks(new Map(rows.map((row) => [String(row.deck), Number(row.n)])));
@@ -179,6 +197,26 @@ export function createSqlCardLibrary(
 
 		async remove(id) {
 			return (await driver.execute("DELETE FROM cards WHERE id = ?", [id])).rowsAffected > 0;
+		},
+
+		async removeMany(ids) {
+			const unique = [...new Set(ids)];
+			if (unique.length === 0) return 0;
+			// One transaction: a failure part-way rolls every chunk back.
+			return driver.transaction(async (tx) => {
+				let removed = 0;
+				for (const chunk of inChunks(unique)) {
+					const where = `id IN (${inList(chunk.length)})`;
+					// Counted first: `rowsAffected` may include rows changed by foreign-key actions.
+					const [row] = await tx.select(
+						`SELECT COUNT(*) AS n FROM cards WHERE ${where}`,
+						chunk,
+					);
+					await tx.execute(`DELETE FROM cards WHERE ${where}`, chunk);
+					removed += Number(row.n);
+				}
+				return removed;
+			});
 		},
 
 		async removeDeck(path) {

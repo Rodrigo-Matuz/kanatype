@@ -6,7 +6,7 @@ import { createSqlCardLibrary } from "./cardLibrary";
 import { createLearningStore } from "./learningStore";
 import { migrate } from "./migrations";
 import { migrations } from "./schema";
-import { openTestDriver } from "./testDriver";
+import { failingDelete, openTestDriver } from "./testDriver";
 
 const T0 = 1_700_000_000_000;
 
@@ -212,4 +212,65 @@ test("deleting a card removes its memory", async () => {
 	await library.saveMemory(first.id, { strength: 0.5, seen: 1, times: [] });
 	await library.remove(first.id);
 	expect((await db.select("SELECT COUNT(*) AS n FROM card_memory"))[0].n).toBe(0);
+});
+
+for (const [name, make] of [
+	["SQLite", sqlLibrary],
+	["memory", memoryLibrary],
+] as const) {
+	test(`${name}: count, getMany and removeMany work without listing the library`, async () => {
+		const library = await make();
+		expect(await library.count()).toBe(0);
+		expect(await library.getMany(["x"])).toEqual([]);
+		expect(await library.removeMany([])).toBe(0);
+		await library.addMany([card("a"), card("b", ["y"]), card("c"), card("d")]);
+		const [a, b, c, d] = await library.list();
+		expect(await library.count()).toBe(4);
+
+		// getMany answers in the order asked, once each, with memory, and skips unknown ids.
+		await library.saveMemory(b.id, { strength: 0.5, seen: 2, times: [900] });
+		const got = await library.getMany([d.id, "ghost", b.id, d.id]);
+		expect(got.map((card) => card.id)).toEqual([d.id, b.id]);
+		expect(got[1]).toEqual({ ...b, memory: { strength: 0.5, seen: 2, times: [900] } });
+		expect(got[0]).toEqual(d);
+
+		// removeMany counts what existed, ignores repeats and unknown ids, and keeps the rest.
+		expect(await library.removeMany([a.id, a.id, "ghost", c.id])).toBe(2);
+		expect((await library.list()).map((card) => card.id)).toEqual([b.id, d.id]);
+		expect(await library.count()).toBe(2);
+		expect(await library.removeMany([a.id])).toBe(0);
+	});
+
+	test(`${name}: removeMany takes a card's memory with it and handles more ids than one statement holds`, async () => {
+		const library = await make();
+		await library.addMany(Array.from({ length: 250 }, (_, index) => card(`c${index}`)));
+		const ids = (await library.list()).map((card) => card.id);
+		await library.saveMemory(ids[0], { strength: 0.5, seen: 1, times: [] });
+		expect((await library.getMany(ids)).length).toBe(250);
+		expect(await library.removeMany(ids.slice(0, 249))).toBe(249);
+		expect(await library.count()).toBe(1);
+		expect((await library.list())[0].id).toBe(ids[249]);
+		expect(await library.removeMany(ids)).toBe(1);
+		expect(await library.count()).toBe(0);
+	});
+}
+
+test("SQLite: removeMany is one transaction, so a failure part-way removes nothing", async () => {
+	const db = openTestDriver();
+	await migrate(db, migrations);
+	let n = 0;
+	const library = createSqlCardLibrary(db, { now: () => T0 + n++, uuid: () => `id${n}` });
+	await library.addMany(Array.from({ length: 250 }, (_, index) => card(`c${index}`)));
+	const ids = (await library.list()).map((card) => card.id);
+	await library.saveMemory(ids[0], { strength: 0.5, seen: 1, times: [] });
+
+	// 250 ids are three DELETE statements; the second one fails.
+	const flaky = createSqlCardLibrary(failingDelete(db, 2));
+	await expect(flaky.removeMany(ids)).rejects.toThrow("disk full");
+	expect(await library.count()).toBe(250);
+	expect((await db.select("SELECT COUNT(*) AS n FROM card_memory"))[0].n).toBe(1);
+
+	// Without the failure the same call removes them all.
+	expect(await library.removeMany(ids)).toBe(250);
+	expect(await library.count()).toBe(0);
 });

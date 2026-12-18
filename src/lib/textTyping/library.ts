@@ -62,6 +62,8 @@ export interface TextLibrary {
 	 */
 	update(id: string, patch: TextPatch): Promise<UpdateTextResult>;
 	remove(id: string): Promise<boolean>;
+	/** Removes these texts in one step, all or none (their typing runs stay, unlinked); returns how many. */
+	removeMany(ids: readonly string[]): Promise<number>;
 	removeAll(): Promise<number>;
 	/** The ids of the texts whose title or content has every word of the query (see `search.ts`). */
 	search(query: string): Promise<string[]>;
@@ -191,6 +193,11 @@ export function createMemoryLibrary(
 		},
 		async remove(id) {
 			return records.delete(id);
+		},
+		async removeMany(ids) {
+			let removed = 0;
+			for (const id of new Set(ids)) if (records.delete(id)) removed++;
+			return removed;
 		},
 		async search(query) {
 			const terms = queryTerms(query);

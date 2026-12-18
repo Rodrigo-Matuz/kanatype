@@ -333,3 +333,48 @@ test("if the library itself fails, the assistant gets a plain failure, not an ex
 	expect(outcome.error.code).toBe("failed");
 	expect(outcome.error.message).not.toContain("fire");
 });
+
+test("counting, finding one card and deleting cards never list the whole library", async () => {
+	const lib = library();
+	await seed(lib);
+	lib.list = async () => {
+		throw new Error("the whole library was read");
+	};
+	expect(result((await call(lib, "list_folders", {})).outcome).cards).toBe(4);
+	const edit = await call(lib, "update_card", {
+		id: "id-3",
+		question: "犬",
+		answers: ["dog", "pup"],
+	});
+	expect(result(edit.outcome)).toEqual({ changed: true });
+	expect((await call(lib, "update_card", { id: "ghost", question: "x" })).outcome.ok).toBe(false);
+	const gone = await call(lib, "delete_cards", { ids: ["id-1", "ghost", "id-2"] });
+	expect(result(gone.outcome)).toEqual({ deleted: 2, notFound: ["ghost"] });
+	expect(await lib.count()).toBe(2);
+});
+
+test("deleting cards is one removal: a failure leaves every card, and the assistant is told it failed", async () => {
+	const lib = library();
+	await seed(lib);
+	const removeMany = lib.removeMany;
+	let calls = 0;
+	lib.removeMany = async () => {
+		calls++;
+		throw new Error("disk full");
+	};
+	lib.remove = async () => {
+		throw new Error("one at a time is not how it is done");
+	};
+	const { outcome } = await call(lib, "delete_cards", { ids: ["id-1", "id-2", "id-3"] });
+	if (outcome.ok) throw new Error("expected a failure");
+	expect(outcome.error.code).toBe("failed");
+	expect(calls).toBe(1);
+	expect(await lib.count()).toBe(4);
+	lib.removeMany = removeMany;
+	expect(
+		result((await call(lib, "delete_cards", { ids: ["id-1", "id-2", "id-3"] })).outcome),
+	).toEqual({
+		deleted: 3,
+		notFound: [],
+	});
+});

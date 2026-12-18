@@ -173,8 +173,7 @@ export async function runTextTool(
 					alwaysAllow,
 				);
 				if (refused) return refused;
-				let deleted = 0;
-				for (const id of found) if (await library.remove(id)) deleted++;
+				const deleted = await library.removeMany(found);
 				return done({ deleted, notFound: missing });
 			}
 			case "update_text": {

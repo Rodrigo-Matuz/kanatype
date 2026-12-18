@@ -12,7 +12,7 @@ import { createChallengeLog } from "./challengeLog";
 import { createLearningStore } from "./learningStore";
 import { migrate } from "./migrations";
 import { migrations } from "./schema";
-import { openTestDriver } from "./testDriver";
+import { failingDelete, openTestDriver } from "./testDriver";
 import { createSqlTextLibrary } from "./textLibrary";
 
 const T0 = 1_700_000_000_000;
@@ -267,6 +267,56 @@ test("runs are counted per text, and a deleted text's runs are no longer counted
 	await store.texts.remove(one.text.id);
 	expect(await store.challenges.countsByText()).toEqual({ [two.text.id]: 1 });
 	expect(await store.challenges.count()).toBe(4);
+});
+
+for (const [name, make] of [
+	["SQLite", sqlLibrary],
+	["memory", memoryLibrary],
+] as const) {
+	test(`${name}: removeMany removes the texts it is given, once each, and counts only those that existed`, async () => {
+		const library = await make();
+		expect(await library.removeMany([])).toBe(0);
+		const added = await Promise.all(
+			["one", "two", "three", "four"].map((content) =>
+				library.add({ content, source: "paste" }),
+			),
+		);
+		const [one, two, three, four] = added.map((result) => {
+			if (!result.ok) throw new Error("not added");
+			return result.text.id;
+		});
+		expect(await library.removeMany([one, one, "ghost", three])).toBe(2);
+		expect((await library.list()).map((text) => text.id).sort()).toEqual([two, four].sort());
+		expect(await library.get(one)).toBeNull();
+		expect(await library.removeMany([one])).toBe(0);
+		expect((await library.usage()).count).toBe(2);
+	});
+}
+
+test("SQLite: removeMany is one transaction, handles several statements' worth of ids, and unlinks typing runs", async () => {
+	const db = openTestDriver();
+	await migrate(db, migrations);
+	const store = createLearningStore(db, { now: () => T0 });
+	const ids: string[] = [];
+	for (let index = 0; index < 250; index++) {
+		const added = await store.texts.add({ content: `text ${index}`, source: "paste" });
+		if (!added.ok) throw new Error("not added");
+		ids.push(added.text.id);
+	}
+	await store.challenges.record({ textId: ids[0], at: T0, metrics: sampleMetrics() });
+
+	// 250 ids are three DELETE statements; the second one fails, and nothing is removed.
+	const flaky = createSqlTextLibrary(failingDelete(db, 2));
+	await expect(flaky.removeMany(ids)).rejects.toThrow("disk full");
+	expect((await store.texts.usage()).count).toBe(250);
+	expect((await store.challenges.list())[0].textId).toBe(ids[0]);
+
+	// Without the failure all go, and the run stays without a text.
+	expect(await store.texts.removeMany(ids)).toBe(250);
+	expect((await store.texts.usage()).count).toBe(0);
+	const [run] = await store.challenges.list();
+	expect(run.textId).toBeNull();
+	expect(run.characters).toBe(10);
 });
 
 function sampleMetrics() {

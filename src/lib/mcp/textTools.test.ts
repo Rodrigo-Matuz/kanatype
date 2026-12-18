@@ -433,3 +433,22 @@ test("the confirmation names at most a few titles and counts the rest", async ()
 	expect(change.sample).toHaveLength(SHOWN_DELETIONS);
 	expect(await library.list()).toEqual([]);
 });
+
+test("deleting texts is one removal, not one call per text", async () => {
+	const library = createMemoryLibrary();
+	const a = await one(library, "犬が走る");
+	const b = await one(library, "猫が寝る");
+	library.remove = async () => {
+		throw new Error("one at a time is not how it is done");
+	};
+	let calls = 0;
+	const removeMany = library.removeMany;
+	library.removeMany = async (ids) => {
+		calls++;
+		return removeMany(ids);
+	};
+	const { outcome } = await call(library, "delete_texts", { ids: [a, b, "nope"] });
+	expect(result(outcome)).toEqual({ deleted: 2, notFound: ["nope"] });
+	expect(calls).toBe(1);
+	expect(await library.list()).toEqual([]);
+});
