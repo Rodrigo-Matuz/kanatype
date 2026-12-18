@@ -5,6 +5,11 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
+		"test": "bun test",
+		"lint": "biome check .",
+		"typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json",
+		"check:rust": "cd src-tauri && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked",
+		"check": "bun run lint && bun run typecheck && bun run check:translations && bun run test && bun run build",
 		"check:translations": "bun scripts/check-translations.ts",
 		"build": "bun scripts/locales.ts && tsc && vite build",
 		"locales": "bun scripts/locales.ts",

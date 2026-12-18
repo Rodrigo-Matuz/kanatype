@@ -226,11 +226,12 @@ Then open http://localhost:1420. Changes to the interface reload instantly.
 Run the same checks as CI with:
 
 ```bash
-bunx @biomejs/biome check .
-bun run check:translations
-bun test
-bun run build
+bun run check
+bun run check:rust
 ```
+
+`check` runs Biome, the type checks (app and scripts), the translation check, the tests and the build.
+`check:rust` runs Clippy and the Rust tests; run it after `check`, because the Rust build needs `dist/`.
 
 </details>
 
