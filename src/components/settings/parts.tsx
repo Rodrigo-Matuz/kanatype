@@ -85,18 +85,21 @@ export function Group({
 	);
 }
 
-/** An on/off switch for a setting row; the row's title and description name it. */
+/**
+ * An on/off switch for a setting row. The row's title names it (`titleId`), or `label` does when
+ * the row has no title element of its own; the description is always wired by `descriptionId`.
+ */
 export function SettingSwitch({
 	checked,
 	onChange,
 	titleId,
+	label,
 	descriptionId,
 }: {
 	checked: boolean;
 	onChange: (value: boolean) => void;
-	titleId: string;
 	descriptionId: string;
-}) {
+} & ({ titleId: string; label?: never } | { label: string; titleId?: never })) {
 	const { t } = useLanguage();
 	return (
 		<button
@@ -105,6 +108,7 @@ export function SettingSwitch({
 			className="setting-switch"
 			aria-checked={checked}
 			aria-labelledby={titleId}
+			aria-label={label}
 			aria-describedby={descriptionId}
 			onClick={() => onChange(!checked)}
 		>

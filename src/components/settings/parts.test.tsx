@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
-import { Setting } from "./parts";
+import { Setting, SettingSwitch } from "./parts";
 
 const names = [
 	"window",
@@ -135,6 +135,54 @@ test("two rows open independently", async () => {
 			await act(async () => buttons[0].click());
 			await act(async () => buttons[1].click());
 			expect(buttons.map((b) => b.getAttribute("aria-expanded"))).toEqual(["true", "true"]);
+		},
+	);
+});
+
+test("a switch is named by its row's title, or by a label when the row has no title element", async () => {
+	await withRows(
+		<>
+			<h3 id="t">Hints</h3>
+			<p id="d">Shows hints.</p>
+			<SettingSwitch
+				checked={true}
+				onChange={() => undefined}
+				titleId="t"
+				descriptionId="d"
+			/>
+			<SettingSwitch
+				checked={false}
+				onChange={() => undefined}
+				label="Check"
+				descriptionId="d"
+			/>
+		</>,
+		async (host) => {
+			const [titled, labelled] = [...host.querySelectorAll("[role=switch]")];
+			expect(titled?.getAttribute("aria-labelledby")).toBe("t");
+			expect(titled?.hasAttribute("aria-label")).toBe(false);
+			expect(titled?.getAttribute("aria-checked")).toBe("true");
+			expect(labelled?.getAttribute("aria-label")).toBe("Check");
+			expect(labelled?.hasAttribute("aria-labelledby")).toBe(false);
+			expect(labelled?.getAttribute("aria-describedby")).toBe("d");
+			expect(labelled?.getAttribute("aria-checked")).toBe("false");
+			expect(labelled?.textContent).toBe("Off");
+		},
+	);
+});
+
+test("clicking a switch hands the opposite value to onChange", async () => {
+	const seen: boolean[] = [];
+	await withRows(
+		<SettingSwitch
+			checked={false}
+			onChange={(on) => seen.push(on)}
+			label="Check"
+			descriptionId="d"
+		/>,
+		async (host) => {
+			await act(async () => (host.querySelector("[role=switch]") as HTMLElement).click());
+			expect(seen).toEqual([true]);
 		},
 	);
 });

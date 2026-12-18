@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CharacterSection } from "@/components/CharacterSection";
 import Header from "@/components/Header";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { SettingSwitch } from "@/components/settings/parts";
 import { InfoButton, InfoPanel, useInfo } from "@/components/ui/info";
 import { Toast, useToast } from "@/components/ui/toast";
 import { getDataByTypes } from "@/data";
@@ -152,22 +153,12 @@ export default function TablePage() {
 					/>
 				</div>
 				<div className="reference-option">
-					<button
-						type="button"
-						role="switch"
-						className="setting-switch"
-						aria-checked={copyAll}
-						aria-labelledby="copy-all-title"
-						aria-describedby="copy-all-text"
-						onClick={() => setCopyAll(!copyAll)}
-					>
-						<span className="setting-switch-track" aria-hidden="true">
-							<span className="setting-switch-thumb" />
-						</span>
-						<span aria-hidden="true">
-							{t(copyAll ? "settings.on" : "settings.off")}
-						</span>
-					</button>
+					<SettingSwitch
+						checked={copyAll}
+						onChange={setCopyAll}
+						titleId="copy-all-title"
+						descriptionId="copy-all-text"
+					/>
 					<div className="reference-option-copy">
 						{" "}
 						<div className="reference-option-head">

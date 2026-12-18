@@ -8,7 +8,7 @@ import Header from "@/components/Header";
 import McpSettings from "@/components/mcp/McpSettings";
 import PlusBanner from "@/components/plus/PlusBanner";
 import { ScrollToTop } from "@/components/ScrollToTop";
-import { Group, Setting } from "@/components/settings/parts";
+import { Group, Setting, SettingSwitch } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -250,25 +250,11 @@ export default function SettingsPage() {
 										info={<p>{tr("settings.keyboardHints.info")}</p>}
 										{...ids("hints")}
 									>
-										<button
-											type="button"
-											role="switch"
-											className="setting-switch"
-											aria-checked={hintsWanted}
-											aria-labelledby={`${id}-hints`}
-											aria-describedby={`${id}-hints-text`}
-											onClick={() => setHintsWanted(!hintsWanted)}
-										>
-											<span
-												className="setting-switch-track"
-												aria-hidden="true"
-											>
-												<span className="setting-switch-thumb" />
-											</span>
-											<span aria-hidden="true">
-												{t(hintsWanted ? "settings.on" : "settings.off")}
-											</span>
-										</button>
+										<SettingSwitch
+											checked={hintsWanted}
+											onChange={setHintsWanted}
+											{...ids("hints")}
+										/>
 									</Setting>
 								)}
 							</Group>
@@ -303,22 +289,11 @@ export default function SettingsPage() {
 								{...ids("history")}
 							>
 								{capabilities().history && (
-									<button
-										type="button"
-										role="switch"
-										className="setting-switch"
-										aria-checked={recording}
-										aria-labelledby={`${id}-history`}
-										aria-describedby={`${id}-history-text`}
-										onClick={() => setRecording(!recording)}
-									>
-										<span className="setting-switch-track" aria-hidden="true">
-											<span className="setting-switch-thumb" />
-										</span>
-										<span aria-hidden="true">
-											{t(recording ? "settings.on" : "settings.off")}
-										</span>
-									</button>
+									<SettingSwitch
+										checked={recording}
+										onChange={setRecording}
+										{...ids("history")}
+									/>
 								)}
 							</Setting>
 
@@ -329,22 +304,11 @@ export default function SettingsPage() {
 									info={<p>{t("settings.streak.info")}</p>}
 									{...ids("streak")}
 								>
-									<button
-										type="button"
-										role="switch"
-										className="setting-switch"
-										aria-checked={streak}
-										aria-labelledby={`${id}-streak`}
-										aria-describedby={`${id}-streak-text`}
-										onClick={() => setStreak(!streak)}
-									>
-										<span className="setting-switch-track" aria-hidden="true">
-											<span className="setting-switch-thumb" />
-										</span>
-										<span aria-hidden="true">
-											{t(streak ? "settings.on" : "settings.off")}
-										</span>
-									</button>
+									<SettingSwitch
+										checked={streak}
+										onChange={setStreak}
+										{...ids("streak")}
+									/>
 								</Setting>
 							)}
 
@@ -432,25 +396,11 @@ export default function SettingsPage() {
 										info={<p>{tr("settings.window.info")}</p>}
 										{...ids("window")}
 									>
-										<button
-											type="button"
-											role="switch"
-											className="setting-switch"
-											aria-checked={windowButtons}
-											aria-labelledby={`${id}-window`}
-											aria-describedby={`${id}-window-text`}
-											onClick={() => setWindowButtons(!windowButtons)}
-										>
-											<span
-												className="setting-switch-track"
-												aria-hidden="true"
-											>
-												<span className="setting-switch-thumb" />
-											</span>
-											<span aria-hidden="true">
-												{t(windowButtons ? "settings.on" : "settings.off")}
-											</span>
-										</button>
+										<SettingSwitch
+											checked={windowButtons}
+											onChange={setWindowButtons}
+											{...ids("window")}
+										/>
 									</Setting>
 								)}
 
@@ -461,25 +411,11 @@ export default function SettingsPage() {
 										info={<p>{t("settings.discord.info")}</p>}
 										{...ids("discord")}
 									>
-										<button
-											type="button"
-											role="switch"
-											className="setting-switch"
-											aria-checked={discord}
-											aria-labelledby={`${id}-discord`}
-											aria-describedby={`${id}-discord-text`}
-											onClick={() => setDiscord(!discord)}
-										>
-											<span
-												className="setting-switch-track"
-												aria-hidden="true"
-											>
-												<span className="setting-switch-thumb" />
-											</span>
-											<span aria-hidden="true">
-												{t(discord ? "settings.on" : "settings.off")}
-											</span>
-										</button>
+										<SettingSwitch
+											checked={discord}
+											onChange={setDiscord}
+											{...ids("discord")}
+										/>
 									</Setting>
 								)}
 
@@ -490,29 +426,11 @@ export default function SettingsPage() {
 										description={<p>{t("settings.discordMode.description")}</p>}
 										{...ids("discordmode")}
 									>
-										<button
-											type="button"
-											role="switch"
-											className="setting-switch"
-											aria-checked={discordShowMode}
-											aria-labelledby={`${id}-discordmode`}
-											aria-describedby={`${id}-discordmode-text`}
-											onClick={() => setDiscordShowMode(!discordShowMode)}
-										>
-											<span
-												className="setting-switch-track"
-												aria-hidden="true"
-											>
-												<span className="setting-switch-thumb" />
-											</span>
-											<span aria-hidden="true">
-												{t(
-													discordShowMode
-														? "settings.on"
-														: "settings.off",
-												)}
-											</span>
-										</button>
+										<SettingSwitch
+											checked={discordShowMode}
+											onChange={setDiscordShowMode}
+											{...ids("discordmode")}
+										/>
 									</Setting>
 								)}
 
@@ -525,29 +443,11 @@ export default function SettingsPage() {
 										}
 										{...ids("discordstreak")}
 									>
-										<button
-											type="button"
-											role="switch"
-											className="setting-switch"
-											aria-checked={discordShowStreak}
-											aria-labelledby={`${id}-discordstreak`}
-											aria-describedby={`${id}-discordstreak-text`}
-											onClick={() => setDiscordShowStreak(!discordShowStreak)}
-										>
-											<span
-												className="setting-switch-track"
-												aria-hidden="true"
-											>
-												<span className="setting-switch-thumb" />
-											</span>
-											<span aria-hidden="true">
-												{t(
-													discordShowStreak
-														? "settings.on"
-														: "settings.off",
-												)}
-											</span>
-										</button>
+										<SettingSwitch
+											checked={discordShowStreak}
+											onChange={setDiscordShowStreak}
+											{...ids("discordstreak")}
+										/>
 									</Setting>
 								)}
 							</Group>
@@ -579,25 +479,12 @@ export default function SettingsPage() {
 									<UpdateBanner notify={show} />
 									{updater && (
 										<div className="setting-actions">
-											<button
-												type="button"
-												role="switch"
-												className="setting-switch"
-												aria-checked={autoCheck}
-												aria-label={t("settings.updates.title")}
-												aria-describedby={`${id}-version-text`}
-												onClick={() => setAutoCheck(!autoCheck)}
-											>
-												<span
-													className="setting-switch-track"
-													aria-hidden="true"
-												>
-													<span className="setting-switch-thumb" />
-												</span>
-												<span aria-hidden="true">
-													{t(autoCheck ? "settings.on" : "settings.off")}
-												</span>
-											</button>
+											<SettingSwitch
+												checked={autoCheck}
+												onChange={setAutoCheck}
+												label={t("settings.updates.title")}
+												descriptionId={`${id}-version-text`}
+											/>
 											<Button
 												type="button"
 												variant="outline"
