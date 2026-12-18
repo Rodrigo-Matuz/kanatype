@@ -89,6 +89,7 @@ export function androidUpdateAdapter(): UpdateAdapter {
 			const file = await plugin<{ path: string; size: number; sha256: string }>("download", {
 				url: android.url,
 				name: `KanaType_${version}_arm64.apk`,
+				maxBytes: android.size,
 				onProgress: progress,
 			});
 			if (file.size !== android.size || file.sha256 !== android.sha256) {

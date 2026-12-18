@@ -4,6 +4,7 @@
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use minisign_verify::{PublicKey, Signature};
+use sha2::{Digest, Sha256};
 use std::path::Path;
 
 /// Verifies `data` against a base64 `.sig` (as written by `tauri signer sign`) and the base64
@@ -28,14 +29,67 @@ pub fn in_updates_dir(cache: &Path, file: &Path) -> bool {
     file.parent() == Some(dir.as_path()) && file.extension().is_some_and(|ext| ext == "apk")
 }
 
+/// Lowercase hex SHA-256 of `data`.
+pub fn sha256_hex(data: &[u8]) -> String {
+    Sha256::digest(data)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+/// Reads `file` (which must be a downloaded update, see [`in_updates_dir`]), checks its signature and
+/// returns the SHA-256 of the bytes it checked. Blocking: the whole APK is read into memory, so
+/// callers on the async runtime must run it with `spawn_blocking`.
+pub fn verify_file(
+    cache: &Path,
+    file: &Path,
+    pubkey: &str,
+    signature: &str,
+) -> Result<String, String> {
+    if !in_updates_dir(cache, file) {
+        return Err("Not a downloaded update".into());
+    }
+    let data = std::fs::read(file).map_err(|e| e.to_string())?;
+    verify_signature(pubkey, signature, &data)?;
+    Ok(sha256_hex(&data))
+}
+
+/// The Kotlin plugin, kept so that a verified update can be reported to it (`mark_verified`).
+#[cfg(target_os = "android")]
+struct InstallerHandle<R: tauri::Runtime>(tauri::plugin::PluginHandle<R>);
+
 #[cfg(target_os = "android")]
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    use tauri::Manager;
     tauri::plugin::Builder::new("android-installer")
-        .setup(|_app, api| {
-            api.register_android_plugin("me.matuz.kanatype", "InstallerPlugin")?;
+        .setup(|app, api| {
+            let handle = api.register_android_plugin("me.matuz.kanatype", "InstallerPlugin")?;
+            app.manage(InstallerHandle(handle));
             Ok(())
         })
         .build()
+}
+
+/// Tells the Kotlin installer which file (and bytes) passed verification; its `install` command
+/// refuses anything else. Blocks until Kotlin answers.
+#[cfg(target_os = "android")]
+fn mark_verified(app: &tauri::AppHandle, path: &str, sha256: &str) -> Result<(), String> {
+    use tauri::Manager;
+    let handle = app.state::<InstallerHandle<tauri::Wry>>();
+    handle
+        .0
+        .run_mobile_plugin::<serde_json::Value>(
+            "markVerified",
+            serde_json::json!({ "path": path, "sha256": sha256 }),
+        )
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+/// There is no installer plugin outside Android.
+#[cfg(not(target_os = "android"))]
+fn mark_verified(_app: &tauri::AppHandle, _path: &str, _sha256: &str) -> Result<(), String> {
+    Ok(())
 }
 
 /// Lets the page match the status/navigation bar icon colour to its theme (SystemBarsPlugin.kt).
@@ -57,10 +111,6 @@ pub async fn verify_update(
 ) -> Result<(), String> {
     use tauri::Manager;
     let cache = app.path().app_cache_dir().map_err(|e| e.to_string())?;
-    let file = Path::new(&path);
-    if !in_updates_dir(&cache, file) {
-        return Err("Not a downloaded update".into());
-    }
     let pubkey = app
         .config()
         .plugins
@@ -70,8 +120,13 @@ pub async fn verify_update(
         .and_then(|key| key.as_str())
         .ok_or("No updater public key")?
         .to_string();
-    let data = std::fs::read(file).map_err(|e| e.to_string())?;
-    verify_signature(&pubkey, &signature, &data)
+    // Reading and checking the whole APK is blocking work, so it stays off the async runtime.
+    tauri::async_runtime::spawn_blocking(move || {
+        let sha256 = verify_file(&cache, Path::new(&path), &pubkey, &signature)?;
+        mark_verified(&app, &path, &sha256)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[cfg(test)]
@@ -105,6 +160,41 @@ mod tests {
         assert!(in_updates_dir(&cache, &inside));
         assert!(!in_updates_dir(&cache, &outside));
         assert!(!in_updates_dir(&cache, &updates.join("../KanaType.apk")));
+        std::fs::remove_dir_all(cache).unwrap();
+    }
+
+    #[test]
+    fn sha256_is_lowercase_hex() {
+        assert_eq!(
+            sha256_hex(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+    }
+
+    #[test]
+    fn verify_file_returns_the_hash_of_what_it_verified_and_refuses_the_rest() {
+        let cache = std::env::temp_dir().join("kanatype-verify-test");
+        let updates = cache.join("updates");
+        std::fs::create_dir_all(&updates).unwrap();
+        let good = updates.join("good.apk");
+        let tampered = updates.join("tampered.apk");
+        let outside = cache.join("outside.apk");
+        std::fs::write(&good, b"kanatype test apk").unwrap();
+        std::fs::write(&tampered, b"kanatype test apk!").unwrap();
+        std::fs::write(&outside, b"kanatype test apk").unwrap();
+
+        // Called from a plain thread, as `spawn_blocking` does: it needs no async runtime.
+        let (cache2, good2) = (cache.clone(), good.clone());
+        let hash = std::thread::spawn(move || verify_file(&cache2, &good2, TEST_PUBKEY, TEST_SIG))
+            .join()
+            .unwrap();
+        assert_eq!(hash, Ok(sha256_hex(b"kanatype test apk")));
+
+        assert!(verify_file(&cache, &tampered, TEST_PUBKEY, TEST_SIG).is_err());
+        assert_eq!(
+            verify_file(&cache, &outside, TEST_PUBKEY, TEST_SIG),
+            Err("Not a downloaded update".to_string())
+        );
         std::fs::remove_dir_all(cache).unwrap();
     }
 }
