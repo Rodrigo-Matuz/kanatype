@@ -11,8 +11,34 @@ import {
 } from "@/lib/mcp/client";
 import { recordCall } from "@/lib/mcp/log";
 import { confirmation, createRequestHandler, type Shown } from "@/lib/mcp/session";
+import { setMcpProblem } from "@/lib/mcp/status";
 import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/preferences";
 import { notifyLibraryChanged } from "@/lib/storage/changes";
+
+/**
+ * Keeps the local connection for AI assistants open or closed to match the switch in Settings, and
+ * returns whether the switch is on. If the connection cannot be opened, the switch goes back off
+ * (with "Always allow" withdrawn too) and the reason is kept for Settings to show.
+ */
+export function useMcpSwitch(connect = setMcpEnabled): boolean {
+	const [enabled, setEnabled] = usePreference(mcpEnabled);
+	const [, setAlways] = usePreference(mcpAlwaysAllow);
+	useEffect(() => {
+		let current = true;
+		if (enabled) setMcpProblem(null);
+		void connect(enabled).then((problem) => {
+			// A newer switch change has taken over: its own answer is the one that counts.
+			if (!current || !problem) return;
+			setMcpProblem(problem);
+			setEnabled(false);
+			setAlways(false);
+		});
+		return () => {
+			current = false;
+		};
+	}, [enabled, connect, setEnabled, setAlways]);
+	return enabled;
+}
 
 /**
  * Connects the app to AI assistants while the switch in Settings is on (desktop app only): keeps
@@ -20,10 +46,7 @@ import { notifyLibraryChanged } from "@/lib/storage/changes";
  * requests about the learner's cards. The card database is only opened while the switch is on.
  */
 export default function McpBridge() {
-	const [enabled] = usePreference(mcpEnabled);
-	useEffect(() => {
-		void setMcpEnabled(enabled);
-	}, [enabled]);
+	const enabled = useMcpSwitch();
 	return enabled ? <Active /> : null;
 }
 

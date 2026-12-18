@@ -712,6 +712,7 @@
 	"settings.group.ai.description": "Let an assistant such as Claude read and edit your cards and texts. Only in the desktop app.",
 	"settings.mcp.title": "Let AI assistants connect",
 	"settings.mcp.description": "An assistant you set up can read and, after you confirm, change your cards and texts. What it reads goes to its AI service; your practice history never does.",
+	"settings.mcp.problem": "Could not switch on. {reason}",
 	"settings.mcpAlways.title": "Always allow changes",
 	"settings.mcpAlways.description": "Skip the confirmation: the assistant can add, change and delete cards and texts on its own, and deleted cards and texts and the old wording of a changed text cannot be brought back. Leave this off to approve each change.",
 	"settings.mcpConnect.title": "Connect an assistant",

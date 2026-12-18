@@ -329,6 +329,11 @@ mod tests {
         token.replace("new".into());
         assert!(!token.accepts(&a));
         assert!(token.accepts("new"));
+        // Switched off: the token is emptied, so the old one stops working and an empty one is
+        // not accepted either.
+        token.replace(String::new());
+        assert!(!token.accepts("new"));
+        assert!(!token.accepts(""));
     }
 
     #[tokio::test]

@@ -10,6 +10,7 @@ import { mcpProgramPath, writeAssistantGuide } from "@/lib/mcp/client";
 import { CLIENTS, type Client, type SetupPart, setupFor } from "@/lib/mcp/connect";
 import { assistantGuide } from "@/lib/mcp/guide";
 import { clearLog, type LogEntry, useMcpLog } from "@/lib/mcp/log";
+import { useMcpProblem } from "@/lib/mcp/status";
 import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/preferences";
 
 type Props = {
@@ -123,6 +124,7 @@ export default function McpSettings({
 	const [enabled, setEnabled] = usePreference(mcpEnabled);
 	const [always, setAlways] = usePreference(mcpAlwaysAllow);
 	const log = useMcpLog();
+	const problem = useMcpProblem();
 	const [program, setProgram] = useState<string | null | undefined>(undefined);
 	const [client, setClient] = useState<Choice>(CLIENTS[0]);
 	// Where the guide for the message to the assistant is: undefined while it is being written, null if it could not be.
@@ -163,7 +165,16 @@ export default function McpSettings({
 		>
 			<Setting
 				title={t("settings.mcp.title")}
-				description={<p>{t("settings.mcp.description")}</p>}
+				description={
+					<>
+						<p>{t("settings.mcp.description")}</p>
+						{problem && (
+							<output className="setting-problem">
+								{t("settings.mcp.problem", { reason: problem })}
+							</output>
+						)}
+					</>
+				}
 				{...ids("mcp")}
 			>
 				<SettingSwitch

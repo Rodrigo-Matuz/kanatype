@@ -3,14 +3,18 @@ import { listen } from "@tauri-apps/api/event";
 import type { McpRequest } from "./session";
 import type { ToolOutcome } from "./tools";
 
-/** Switches the local connection for AI assistants on or off in the desktop app. Never throws. */
-export async function setMcpEnabled(enabled: boolean): Promise<boolean> {
-	if (!isTauri()) return false;
+/**
+ * Switches the local connection for AI assistants on or off in the desktop app. Never throws.
+ * Returns null when it worked, or the reason it did not (switching on fails when the local
+ * connection cannot be opened).
+ */
+export async function setMcpEnabled(enabled: boolean): Promise<string | null> {
+	if (!isTauri()) return null;
 	try {
 		await invoke("mcp_set_enabled", { enabled });
-		return true;
-	} catch {
-		return false;
+		return null;
+	} catch (error) {
+		return typeof error === "string" && error ? error : "unknown error";
 	}
 }
 

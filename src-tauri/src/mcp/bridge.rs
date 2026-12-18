@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use interprocess::local_socket::{
-    tokio::{prelude::*, Stream},
+    tokio::{prelude::*, Listener, Stream},
     GenericNamespaced, ListenerOptions,
 };
 use serde_json::{json, Value};
@@ -135,8 +135,20 @@ where
     }
 }
 
-/// Accepts connections on `name` until the task is aborted. Dropping the listener closes the
-/// socket, so a switched-off integration leaves nothing listening.
+/// How long switching on waits to hear whether the socket could be bound. Binding takes
+/// microseconds; this only guards against a task that never starts.
+const BIND_WAIT: Duration = Duration::from_secs(2);
+
+/// Binds the local socket `name`. It fails when something else already holds the name, which is
+/// also what a program squatting on it looks like. Must run inside the tokio runtime.
+pub fn bind(name: &str) -> std::io::Result<Listener> {
+    ListenerOptions::new()
+        .name(name.to_ns_name::<GenericNamespaced>()?)
+        .create_tokio()
+}
+
+/// Binds `name` and accepts connections on it until the task is aborted.
+#[cfg(test)]
 pub async fn run_listener<H>(
     name: String,
     token: Arc<Token>,
@@ -145,9 +157,15 @@ pub async fn run_listener<H>(
 where
     H: Handler + Send + Sync + 'static,
 {
-    let listener = ListenerOptions::new()
-        .name(name.to_ns_name::<GenericNamespaced>()?)
-        .create_tokio()?;
+    serve(bind(&name)?, token, handler).await
+}
+
+/// Accepts connections on `listener` until the task is aborted. Dropping the listener closes the
+/// socket, so a switched-off integration leaves nothing listening.
+pub async fn serve<H>(listener: Listener, token: Arc<Token>, handler: Arc<H>) -> std::io::Result<()>
+where
+    H: Handler + Send + Sync + 'static,
+{
     let places = Arc::new(Semaphore::new(MAX_CONNECTIONS));
     loop {
         let stream: Stream = listener.accept().await?;
@@ -182,8 +200,19 @@ impl Default for McpHandle {
     }
 }
 
+/// Deletes the token file, if there is one. With no file the helper answers "AI assistants are
+/// off" without opening any socket, so nothing can be handed a token while the feature is off or
+/// the app is closed.
+fn remove_token_file(path: &std::path::Path) {
+    let _ = std::fs::remove_file(path);
+}
+
 fn write_token_file(token: &str) -> Result<(), String> {
     let path = paths::token_path().ok_or("The app data folder is not known.")?;
+    write_token_file_at(&path, token)
+}
+
+fn write_token_file_at(path: &std::path::Path, token: &str) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
@@ -196,16 +225,30 @@ fn write_token_file(token: &str) -> Result<(), String> {
             .create(true)
             .truncate(true)
             .mode(0o600)
-            .open(&path)
+            .open(path)
             .map_err(|e| e.to_string())?;
         file.write_all(token.as_bytes()).map_err(|e| e.to_string())
     }
     #[cfg(not(unix))]
-    std::fs::write(&path, token).map_err(|e| e.to_string())
+    std::fs::write(path, token).map_err(|e| e.to_string())
 }
 
 impl McpHandle {
-    /// Starts or stops listening. Switching on makes a new token.
+    /// Forgets the token: nothing is accepted, and the file the helper reads is deleted.
+    fn forget_token(&self) {
+        self.token.replace(String::new());
+        if let Some(path) = paths::token_path() {
+            remove_token_file(&path);
+        }
+    }
+
+    /// Called when the app quits, so a closed app leaves no token behind.
+    pub fn shutdown(&self) {
+        self.forget_token();
+    }
+
+    /// Starts or stops listening. Switching on makes a new token, and fails (leaving everything
+    /// off) when the socket cannot be bound.
     pub fn set_enabled(&self, app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
         let mut task = self.task.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(running) = task.take() {
@@ -215,6 +258,7 @@ impl McpHandle {
         self.pending.clear();
         if !enabled {
             self.ready.store(false, Ordering::SeqCst);
+            self.forget_token();
             // The guide is only for setting an assistant up, and only while this is on.
             if let Some(path) = paths::guide_path() {
                 let _ = std::fs::remove_file(path);
@@ -237,12 +281,33 @@ impl McpHandle {
             },
             wait: WEBVIEW_WAIT,
         });
+        // The socket is bound inside the task (it needs the runtime); the result comes back here
+        // so a failure reaches the page instead of only stderr.
+        let (bound, heard) = std::sync::mpsc::sync_channel::<Result<(), String>>(1);
         *task = Some(tauri::async_runtime::spawn(async move {
-            if let Err(error) = run_listener(paths::socket_name(), token, handler).await {
-                eprintln!("AI assistants: cannot listen: {error}");
+            match bind(&paths::socket_name()) {
+                Ok(listener) => {
+                    let _ = bound.send(Ok(()));
+                    if let Err(error) = serve(listener, token, handler).await {
+                        eprintln!("AI assistants: stopped listening: {error}");
+                    }
+                }
+                Err(error) => {
+                    let _ = bound.send(Err(error.to_string()));
+                }
             }
         }));
-        Ok(())
+        let failure = match heard.recv_timeout(BIND_WAIT) {
+            Ok(Ok(())) => return Ok(()),
+            Ok(Err(reason)) => reason,
+            Err(_) => "the connection did not start in time".to_string(),
+        };
+        if let Some(running) = task.take() {
+            running.abort();
+        }
+        self.ready.store(false, Ordering::SeqCst);
+        self.forget_token();
+        Err(format!("AI assistants cannot listen: {failure}"))
     }
 }
 
@@ -360,6 +425,34 @@ mod tests {
         assert!(write_guide_file(&path, &huge).is_err());
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "# two");
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_token_file_is_deleted_and_a_missing_one_is_fine() {
+        let dir = std::env::temp_dir().join(format!("kanatype-token-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("mcp-token");
+        write_token_file_at(&path, "t0ken").unwrap();
+        assert!(path.exists());
+        remove_token_file(&path);
+        assert!(!path.exists());
+        // Already gone: nothing happens, nothing panics.
+        remove_token_file(&path);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Something else holding the name (another instance, or a program squatting on it) must be
+    /// reported, not swallowed: switching on turns this into an error the learner can read.
+    #[tokio::test]
+    async fn binding_a_name_that_is_taken_fails() {
+        let name = format!("kanatype-mcp-test-taken-{}", std::process::id());
+        let first = bind(&name).expect("the first bind works");
+        let second = bind(&name);
+        assert!(
+            second.is_err(),
+            "a second listener on the same name must fail"
+        );
+        drop(first);
     }
 
     #[tokio::test]

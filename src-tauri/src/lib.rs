@@ -124,6 +124,7 @@ pub fn run() {
             if let tauri::RunEvent::Exit = event {
                 use tauri::Manager;
                 app.state::<discord::DiscordHandle>().shutdown();
+                app.state::<mcp::bridge::McpHandle>().shutdown();
             }
             #[cfg(not(desktop))]
             let _ = (app, event);
