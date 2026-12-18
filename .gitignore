@@ -30,3 +30,8 @@ graphify-out/
 # Updater signing keys must never be committed
 .tauri/
 *.key
+
+# This project uses bun (bun.lock). Another package manager's lock file would only go stale.
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
