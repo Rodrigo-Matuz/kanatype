@@ -2,7 +2,7 @@ import McpBridge from "@/components/mcp/McpBridge";
 import { capabilities } from "@/lib/platform";
 import "@/App.css";
 
-import { useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useCloseFlush } from "@/hooks/useCloseFlush";
 import { useDiscordPresence } from "@/hooks/useDiscordPresence";
@@ -13,15 +13,17 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import type { PresenceActivity } from "@/lib/discord/payload";
 import { readPreference, startPage } from "@/lib/preferences";
 import { startRedirect } from "@/lib/startPage";
-import CardsPage from "@/pages/Cards";
-import NotFoundPage from "@/pages/NotFound";
-import PlusPage from "@/pages/Plus";
+import {
+	CardsPage,
+	NotFoundPage,
+	PlusPage,
+	PrivacyDataPage,
+	ResultsPage,
+	SettingsPage,
+	TablePage,
+	TextPage,
+} from "@/pages/lazyPages";
 import PracticePage from "@/pages/Practice";
-import PrivacyDataPage from "@/pages/PrivacyData";
-import ResultsPage from "@/pages/Results";
-import SettingsPage from "@/pages/Settings";
-import TablePage from "@/pages/Table";
-import TextPage from "@/pages/Text";
 
 export default function App() {
 	const { t } = useLanguage();
@@ -67,20 +69,22 @@ export default function App() {
 	return (
 		<>
 			{capabilities().mcp && <McpBridge />}
-			<Routes>
-				<Route path="/" element={<PracticePage session={session} />} />
-				<Route path="/results" element={<ResultsPage />} />
-				<Route path="/table" element={<TablePage />} />
-				<Route path="/text" element={<TextPage />} />
-				<Route path="/cards" element={<CardsPage />} />
-				<Route path="/settings" element={<SettingsPage />} />
-				<Route
-					path="/settings/data"
-					element={<PrivacyDataPage onResetProgress={() => tracker.reset()} />}
-				/>
-				<Route path="/settings/plus" element={<PlusPage />} />
-				<Route path="*" element={<NotFoundPage />} />
-			</Routes>
+			<Suspense fallback={null}>
+				<Routes>
+					<Route path="/" element={<PracticePage session={session} />} />
+					<Route path="/results" element={<ResultsPage />} />
+					<Route path="/table" element={<TablePage />} />
+					<Route path="/text" element={<TextPage />} />
+					<Route path="/cards" element={<CardsPage />} />
+					<Route path="/settings" element={<SettingsPage />} />
+					<Route
+						path="/settings/data"
+						element={<PrivacyDataPage onResetProgress={() => tracker.reset()} />}
+					/>
+					<Route path="/settings/plus" element={<PlusPage />} />
+					<Route path="*" element={<NotFoundPage />} />
+				</Routes>
+			</Suspense>
 		</>
 	);
 }
