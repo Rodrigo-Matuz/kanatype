@@ -85,6 +85,8 @@ jobs:
           bun scripts/release.ts notes > /dev/null
       - run: bun install --frozen-lockfile
       - run: bunx @biomejs/biome check src scripts
+      # scripts/ is not part of the Vite build, so bun would run a type error there unchecked.
+      - run: bunx tsc -p tsconfig.scripts.json
       - run: bun run check:translations
       - run: bun test
       - run: bun run build
