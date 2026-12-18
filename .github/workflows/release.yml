@@ -264,9 +264,11 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" "$OUT" "$OUT.sig" --clobber
 
   ready:
-    # Writes to the draft release (uploads and edits).
+    # Writes to the draft release (uploads and edits), and signs the build provenance.
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     needs: [verify, build, android]
     runs-on: ubuntu-22.04
     steps:
@@ -276,13 +278,35 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.2
-      - name: Require every installer, then write the update feed
+      - name: Require every installer and every signature
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' > assets.txt
-          for suffix in -setup.exe -setup.exe.sig .deb .rpm .AppImage .AppImage.sig _arm64.apk _arm64.apk.sig; do
+          for suffix in -setup.exe -setup.exe.sig .deb .deb.sig .rpm .rpm.sig .AppImage .AppImage.sig _arm64.apk _arm64.apk.sig; do
             grep -q -- "$suffix\$" assets.txt || { echo "Missing *$suffix"; exit 1; }
           done
+      # Everything below must happen while the release is a draft: a published release is immutable.
+      # Users check a download with `sha256sum -c SHA256SUMS --ignore-missing` and
+      # `gh attestation verify <file> --repo Rodrigo-Matuz/kanatype`.
+      - name: Write SHA256SUMS for the installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --dir dist-assets \
+            --pattern '*.exe' --pattern '*.deb' --pattern '*.rpm' --pattern '*.AppImage' --pattern '*.apk'
+          cd dist-assets
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+          cd ..
+          gh release upload "$GITHUB_REF_NAME" dist-assets/SHA256SUMS --clobber
+      - name: Attest the build provenance of the installers and SHA256SUMS
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist-assets/*
+      - name: Write the update feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           bun scripts/release.ts feed "$GITHUB_REF_NAME"
           echo "Draft ready: review the notes and publish it."
