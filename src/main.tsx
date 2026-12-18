@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { HashRouter } from "react-router-dom";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { UpdateProvider } from "@/components/update/UpdateProvider";
 import ZoomController from "@/components/ZoomController";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
