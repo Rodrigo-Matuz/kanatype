@@ -1,4 +1,5 @@
 import AskAiPanel from "@/components/ai/AskAiPanel";
+import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cardsPrompt } from "@/lib/cards/aiPrompt";
 import { FORMAT_EXAMPLE, FORMAT_RULE_KEYS } from "@/lib/cards/formatHelp";
@@ -9,11 +10,7 @@ import { FORMAT_EXAMPLE, FORMAT_RULE_KEYS } from "@/lib/cards/formatHelp";
  * or saved as a .txt file and added with the file button. The prompt is only copied; KanaType
  * sends nothing.
  */
-export default function AskAi({
-	notify,
-}: {
-	notify: (message: string, tone?: "success" | "error") => void;
-}) {
+export default function AskAi({ notify }: { notify: Notify }) {
 	const { t } = useLanguage();
 	return (
 		<AskAiPanel

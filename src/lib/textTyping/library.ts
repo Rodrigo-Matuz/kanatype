@@ -1,3 +1,4 @@
+import { newId } from "@/lib/id";
 import { MAX_FILE_BYTES } from "./decode";
 import { normalizeText } from "./normalize";
 import { queryTerms, textMatches } from "./search";
@@ -104,14 +105,6 @@ export function prepareText(
 		bytes,
 		graphemes: graphemes(content).length,
 	};
-}
-
-export function newId(): string {
-	if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
-	return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-		const r = Math.floor(Math.random() * 16);
-		return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-	});
 }
 
 /** A library that lives in memory: the browser demo, and tests of the screens. */

@@ -1,6 +1,7 @@
 import { Dices, FilePlus, Keyboard, Pencil, Search, Trash2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ChallengeLog } from "@/lib/storage/challengeLog";
 import {
@@ -38,7 +39,7 @@ type Props = {
 	onAdd: () => void;
 	onChanged: () => void;
 	/** A short message for the toast. */
-	notify: (message: string, tone?: "success" | "error") => void;
+	notify: Notify;
 };
 
 /** The learner's texts: practise, rename, delete, and how much of the library is used. */

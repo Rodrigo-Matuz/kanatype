@@ -1,6 +1,7 @@
 import { Plus, Save, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { CardLibrary } from "@/lib/cards/library";
 import { type CardRecord, deckKey } from "@/lib/cards/library";
@@ -18,7 +19,7 @@ type Props = {
 	onDone: () => void;
 	/** Shows a button that leaves without saving (Cancel when changing a card, Done when adding). */
 	onCancel?: () => void;
-	notify: (message: string, tone?: "success" | "error") => void;
+	notify: Notify;
 };
 
 const issueKey = (code: IssueCode) => `cards.form.issue.${code}` as "cards.form.issue.emptyFront";

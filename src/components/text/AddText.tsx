@@ -2,6 +2,7 @@ import { Check, FileText, ListPlus, Plus } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Dialog from "@/components/Dialog";
 import { Button } from "@/components/ui/button";
+import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { ENCODINGS, type Encoding } from "@/lib/textTyping/decode";
 import { hasExampleTexts } from "@/lib/textTyping/examples";
@@ -20,7 +21,7 @@ type Props = {
 	/** Told about every change to the library, so the list reloads. */
 	onChanged: () => void;
 	/** A short message for the toast. */
-	notify: (message: string, tone?: "success" | "error") => void;
+	notify: Notify;
 };
 
 /** Pasting or typing a text, and importing .txt files, with the result of each file. */

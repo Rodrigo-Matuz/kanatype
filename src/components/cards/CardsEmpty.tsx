@@ -1,6 +1,7 @@
 import { Plus, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { exampleCards } from "@/lib/cards/examples";
 import { importCardText } from "@/lib/cards/importFile";
@@ -10,7 +11,7 @@ type Props = {
 	library: CardLibrary;
 	onAddOwn: () => void;
 	onChanged: () => void;
-	notify: (message: string, tone?: "success" | "error") => void;
+	notify: Notify;
 };
 
 /** What the Cards page shows before there is a card: a friendly nudge, with the examples first. */

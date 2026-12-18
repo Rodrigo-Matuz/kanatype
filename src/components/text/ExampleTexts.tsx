@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { addExampleTexts } from "@/lib/textTyping/examples";
 import type { TextLibrary } from "@/lib/textTyping/library";
@@ -8,7 +9,7 @@ import type { TextLibrary } from "@/lib/textTyping/library";
 type Props = {
 	library: TextLibrary;
 	onChanged: () => void;
-	notify: (message: string, tone?: "success" | "error") => void;
+	notify: Notify;
 	/** Show the short explanation above the button. */
 	hint?: boolean;
 	/** Only the button, so the caller can put it in a row with others. */

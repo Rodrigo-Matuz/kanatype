@@ -1,4 +1,4 @@
-import { newId } from "@/lib/textTyping/library";
+import { newId } from "@/lib/id";
 import { type CardMemory, NEW_MEMORY } from "./memory";
 import type { ParsedCard } from "./parse";
 

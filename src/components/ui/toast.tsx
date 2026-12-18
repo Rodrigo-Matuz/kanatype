@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type ToastState = { id: number; message: string; tone: "success" | "error" } | null;
 
+/** Shows a short message (see `useToast`); a page hands this to the components that need to say something. */
+export type Notify = (message: string, tone?: "success" | "error") => void;
+
 /** One short-lived message at a time; a new message replaces the current one. */
 export function useToast(duration = 1800) {
 	const [toast, setToast] = useState<ToastState>(null);

@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from "react";
 import { Group, Setting, SettingSwitch } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
+import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { TranslationKey } from "@/i18n/translation";
 import { copyText } from "@/lib/clipboard";
@@ -14,7 +15,7 @@ import { useMcpProblem } from "@/lib/mcp/status";
 import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/preferences";
 
 type Props = {
-	notify: (message: string, tone?: "success" | "error") => void;
+	notify: Notify;
 	/** Where the program to start is found; replaceable for tests. */
 	loadProgram?: () => Promise<string | null>;
 	/** Writes the guide for "ask your assistant"; returns where it is. Replaceable for tests. */

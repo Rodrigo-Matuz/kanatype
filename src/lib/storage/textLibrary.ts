@@ -1,10 +1,10 @@
+import { newId } from "@/lib/id";
 import {
 	type AddTextInput,
 	type AddTextResult,
 	deriveTitle,
 	MAX_LIBRARY_BYTES,
 	MAX_TEXTS,
-	newId,
 	prepareText,
 	type TextLibrary,
 	type TextRecord,

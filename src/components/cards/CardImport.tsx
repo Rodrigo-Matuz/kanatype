@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Dialog from "@/components/Dialog";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
+import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { exampleCards, hasExampleCards } from "@/lib/cards/examples";
 import { FORMAT_EXAMPLE, FORMAT_RULE_KEYS } from "@/lib/cards/formatHelp";
@@ -27,7 +28,7 @@ type Props = {
 	library: CardLibrary;
 	onChanged: () => void;
 	onClose: () => void;
-	notify: (message: string, tone?: "success" | "error") => void;
+	notify: Notify;
 };
 
 /** Adding cards from files, pasted text or the built-in examples, with how to write them. */

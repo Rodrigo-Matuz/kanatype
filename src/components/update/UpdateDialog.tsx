@@ -1,6 +1,7 @@
 import { Copy, Download, ExternalLink, ShieldCheck, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { copyText } from "@/lib/clipboard";
 import { openExternal } from "@/lib/openExternal";
@@ -11,7 +12,7 @@ import { useUpdate } from "./UpdateProvider";
 
 type Props = {
 	onClose: () => void;
-	notify: (message: string, tone?: "success" | "error") => void;
+	notify: Notify;
 };
 
 /**

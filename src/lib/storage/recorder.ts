@@ -1,4 +1,5 @@
 import type { QuestionResult } from "@/lib/adaptive/model";
+import { newId } from "@/lib/id";
 import type { AttemptRecord, LearningStore, Platform, SessionRecord } from "./learningStore";
 
 /** What practice was set to when a session started. */
@@ -42,21 +43,13 @@ export const MAX_ACTIVE_MS = 120_000;
 export const SESSION_GAP_MS = 5 * 60_000;
 const MAX_FAILURES = 3;
 
-function randomId(): string {
-	if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
-	return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-		const r = Math.floor(Math.random() * 16);
-		return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-	});
-}
-
 /**
  * Turns finished questions into attempt records and sessions and writes them in batches, so
  * typing never waits for the database. A failed write is retried with the next batch; after
  * three failures in a row recording stops and `onFailure` is told, while practice carries on.
  */
 export function createRecorder(options: RecorderOptions): Recorder {
-	const uuid = options.uuid ?? randomId;
+	const uuid = options.uuid ?? newId;
 	const flushDelay = options.flushDelayMs ?? 3000;
 	const maxBuffered = options.maxBuffered ?? 20;
 	const gap = options.sessionGapMs ?? SESSION_GAP_MS;

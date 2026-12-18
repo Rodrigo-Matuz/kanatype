@@ -2,6 +2,7 @@ import { Bot, Copy } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
+import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { copyText } from "@/lib/clipboard";
 
@@ -19,7 +20,7 @@ export default function AskAiPanel({
 }: {
 	keys: "cards.ai" | "text.ai";
 	buildPrompt: (request: string) => string;
-	notify: (message: string, tone?: "success" | "error") => void;
+	notify: Notify;
 	children?: ReactNode;
 }) {
 	const { t } = useLanguage();

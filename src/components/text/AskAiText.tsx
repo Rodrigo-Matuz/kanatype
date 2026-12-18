@@ -2,6 +2,7 @@ import { useState } from "react";
 import AskAiPanel from "@/components/ai/AskAiPanel";
 import LengthPicker from "@/components/text/LengthPicker";
 import ScriptPicker from "@/components/text/ScriptPicker";
+import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import {
 	LENGTH_DEFAULT,
@@ -16,11 +17,7 @@ import {
  * as a .txt file and added with "Add many at once". The prompt is only copied; KanaType sends
  * nothing.
  */
-export default function AskAiText({
-	notify,
-}: {
-	notify: (message: string, tone?: "success" | "error") => void;
-}) {
+export default function AskAiText({ notify }: { notify: Notify }) {
 	const { language, t } = useLanguage();
 	const [length, setLength] = useState(LENGTH_DEFAULT);
 	const [scripts, setScripts] = useState(SCRIPTS_DEFAULT);
