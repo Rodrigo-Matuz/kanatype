@@ -25,7 +25,7 @@ Available for **Windows**, **Linux** and **Android**, in **English** and **Brazi
 
 </div>
 
-Built with **Tauri 2**. Practice, your texts and cards, and your progress work offline and stay on your device: no accounts, analytics or tracking.
+Built with **Tauri 2**. Practice, your texts and cards, and your progress work offline and stay on your device: no accounts, analytics or tracking. The optional Discord status (desktop only, off until you switch it on in Settings) tells your Discord contacts that you are practising, and never shares characters, answers, texts or scores.
 
 ---
 

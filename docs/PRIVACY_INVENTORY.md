@@ -48,7 +48,7 @@ The list of recent assistant requests in Settings is kept in memory only and is 
 
 ## Stored on the device (SQLite database `kanatype.db`)
 
-Only the desktop and Android apps have this database, and it records nothing unless **Record practice history** is on in Settings (off by default). It lives in the app's own data folder: `%APPDATA%\me.matuz.kanatype\` on Windows, the app's private storage on Android (removed with the app). The code is in `src/lib/storage/`; each table and every column is listed here, and `src/lib/storage/inventory.test.ts` fails when one is missing.
+Only the desktop and Android apps have this database. Your texts and cards are always kept there. Practice history (sessions, answers, daily totals, typing runs and card reviews) is written only while **Record practice history** is on in Settings (off by default). It lives in the app's own data folder: `%APPDATA%\me.matuz.kanatype\` on Windows, `~/.config/me.matuz.kanatype/` on Linux, and the app's private storage on Android. When you uninstall from Android's Settings (Android 10 and later), Android asks whether to keep the app's data. **Backups:** Android's cloud backup and device-to-device transfer are switched off for KanaType, so this data is not copied to your Google account or to a new phone. The code is in `src/lib/storage/`; each table and every column is listed here, and `src/lib/storage/inventory.test.ts` fails when one is missing.
 
 | Table | Columns | Purpose |
 |---|---|---|

@@ -25,7 +25,7 @@ Disponível para **Windows**, **Linux** e **Android**, em **inglês** e **portug
 
 </div>
 
-Feito com **Tauri 2**. A prática, seus textos e cartões e seu progresso funcionam offline e ficam no seu dispositivo: sem contas, sem análises e sem rastreamento.
+Feito com **Tauri 2**. A prática, seus textos e cartões e seu progresso funcionam offline e ficam no seu dispositivo: sem contas, sem análises e sem rastreamento. O status opcional no Discord (só no desktop, desligado até você ligar nas Configurações) mostra aos seus contatos do Discord que você está praticando, e nunca compartilha caracteres, respostas, textos ou pontuações.
 
 ---
 
