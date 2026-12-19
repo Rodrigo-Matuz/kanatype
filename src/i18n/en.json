@@ -501,7 +501,7 @@
 	"results.defs.insights.term": "What stands out",
 	"results.defs.insights.text": "Remarks appear only when the data is clear, and none is a prediction. A repeated wrong answer needs 3 occurrences. A kana row needs 30 answers and a likely range clearly below the other kana. A comparison with the period before needs 50 answers on each side and ranges that do not overlap; for speed, 50 timed answers on each side and a change of at least 20%. Typing speed and accuracy need 5 runs on each side, and card scores 30 reviews on each side: the difference must be more than twice what day-to-day variation explains, and at least 20% for speed, 3 points for typing accuracy and 5 points for card scores. A character is called out when you missed it in at least 3 runs and in half of the runs. A card is called out when you reviewed it at least 3 times in both periods and its average moved from below 50% to 80% or more, or the other way round.",
 	"settings.discord.title": "Discord status",
-	"settings.discord.description": "Shows on your Discord profile that you are using KanaType, and what kind of practice. On by default.",
+	"settings.discord.description": "Shows on your Discord profile that you are using KanaType, and what kind of practice. Off by default.",
 	"settings.discordMode.title": "Show scripts and mode",
 	"settings.discordMode.description": "Adds which scripts and answer mode you are practising. When off, Discord only says \"Practising Japanese\".",
 	"settings.discordStreak.title": "Show streak",

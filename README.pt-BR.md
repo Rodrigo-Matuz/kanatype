@@ -97,7 +97,7 @@ Os passos detalhados estão em [Instalação](#instalação).
 ### Integrações (computador)
 
 - **Assistentes de IA (desligado por padrão)**: Deixe um assistente como Claude, Claude Code, Cursor ou Codex listar, adicionar, editar e apagar seus cartões e seus textos, por uma conexão local (MCP). Cada alteração é confirmada no app (a menos que você ative **Sempre permitir alterações**), e seu histórico e seus resultados nunca são expostos. As Configurações trazem uma mensagem curta para colar no seu assistente ou os passos exatos para cada um. Veja o [modelo de ameaças](docs/MCP_THREAT_MODEL.md) (em inglês)
-- **Status no Discord (ligado por padrão)**: Mostra que você está usando o KanaType e o tipo de prática, nunca um caractere, resposta, texto ou pontuação; cada parte pode ser ocultada
+- **Status no Discord (desligado por padrão)**: Mostra que você está usando o KanaType e o tipo de prática, nunca um caractere, resposta, texto ou pontuação; cada parte pode ser ocultada
 
 ### Conforto no dia a dia
 

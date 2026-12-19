@@ -501,7 +501,7 @@
 	"results.defs.insights.term": "O que se destaca",
 	"results.defs.insights.text": "Observações só aparecem quando os dados são claros, e nenhuma é uma previsão. Uma resposta errada repetida precisa de 3 ocorrências. Uma linha de kana precisa de 30 respostas e de uma faixa provável claramente abaixo dos outros kana. Uma comparação com o período anterior precisa de 50 respostas de cada lado e faixas que não se sobrepõem; para velocidade, 50 respostas cronometradas de cada lado e uma mudança de pelo menos 20%. Velocidade e precisão de digitação precisam de 5 tentativas de cada lado, e as notas dos cartões de 30 revisões de cada lado: a diferença deve ser maior que o dobro do que a variação do dia a dia explica, e de pelo menos 20% na velocidade, 3 pontos na precisão de digitação e 5 pontos nas notas dos cartões. Um caractere é destacado quando você o errou em pelo menos 3 tentativas e na metade delas. Um cartão é destacado quando você o revisou pelo menos 3 vezes nos dois períodos e a média dele passou de abaixo de 50% para 80% ou mais, ou o contrário.",
 	"settings.discord.title": "Status no Discord",
-	"settings.discord.description": "Mostra no seu perfil do Discord que você está usando o KanaType e que tipo de prática. Ligado por padrão.",
+	"settings.discord.description": "Mostra no seu perfil do Discord que você está usando o KanaType e que tipo de prática. Desligado por padrão.",
 	"settings.discordMode.title": "Mostrar escritas e modo",
 	"settings.discordMode.description": "Acrescenta quais escritas e qual modo de resposta você pratica. Desligado, o Discord só diz \"Practising Japanese\".",
 	"settings.discordStreak.title": "Mostrar sequência",

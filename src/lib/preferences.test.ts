@@ -36,13 +36,17 @@ test("window buttons are shown unless the user hid them", () => {
 
 test("the Discord status is on until the user turns it off", () => {
 	const storage = memoryStorage();
-	expect(readPreference(discordStatus, storage)).toBe(true);
-	writePreference(discordStatus, false, storage);
-	expect(storage.values.get("kanatype-discord")).toBe("off");
+	// Off until the user turns it on: nothing stored means no.
 	expect(readPreference(discordStatus, storage)).toBe(false);
 	writePreference(discordStatus, true, storage);
-	expect(storage.values.has("kanatype-discord")).toBe(false);
+	expect(storage.values.get("kanatype-discord")).toBe("on");
 	expect(readPreference(discordStatus, storage)).toBe(true);
+	writePreference(discordStatus, false, storage);
+	expect(storage.values.has("kanatype-discord")).toBe(false);
+	expect(readPreference(discordStatus, storage)).toBe(false);
+	// The value an earlier version stored for "off" still means off.
+	storage.values.set("kanatype-discord", "off");
+	expect(readPreference(discordStatus, storage)).toBe(false);
 });
 
 test("a throwing parser or broken storage falls back to the default", () => {

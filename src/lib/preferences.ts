@@ -219,12 +219,16 @@ export const cardTextSize: Preference<CardSize> = {
 	serialize: (size) => (size === DEFAULT_CARD_SIZE ? null : String(size)),
 };
 
-/** Whether the Discord status is shown on the user's Discord profile (desktop only; on by default, absent means yes). */
+/**
+ * Whether the Discord status is shown on the user's Discord profile (desktop only). Off by default:
+ * absent means no, and only an explicit "on" turns it on. (Before 2.3 it was on by default and the
+ * stored value was "off"; that old value still reads as off.)
+ */
 export const discordStatus: Preference<boolean> = {
 	key: "kanatype-discord",
-	defaultValue: true,
-	parse: (raw) => raw !== "off",
-	serialize: (on) => (on ? null : "off"),
+	defaultValue: false,
+	parse: (raw) => raw === "on",
+	serialize: (on) => (on ? "on" : null),
 };
 
 /** Whether the Discord status names the scripts and the answer mode (absent means yes). */
