@@ -239,7 +239,7 @@ bun run check:rust
 
 ## Permissions & Security
 
-KanaType follows **Tauri 2**'s capability-based permission model and only requests what it needs: window controls and zoom, opening links in your browser, its own database and exporting it, and installing its own updates. You can inspect the permissions in [`src-tauri/capabilities/default.json`](src-tauri/capabilities/default.json) (desktop) and [`src-tauri/capabilities/mobile.json`](src-tauri/capabilities/mobile.json) (Android). The app also runs under a strict content security policy: it loads and runs nothing from outside itself.
+KanaType follows **Tauri 2**'s capability-based permission model and only requests what it needs: window controls and zoom, opening links in your browser, its own database and exporting it, and installing its own updates. You can inspect the permissions in [`src-tauri/capabilities/default.json`](src-tauri/capabilities/default.json) (desktop) and [`src-tauri/capabilities/mobile.json`](src-tauri/capabilities/mobile.json) (Android). The app also runs under a strict content security policy: it loads and runs nothing from outside itself. To report a vulnerability privately, see [SECURITY.md](SECURITY.md).
 
 Updates are signed, and the app checks the signature (and, on Android, the file's size and SHA-256 hash) before installing. The only network request KanaType makes is the update check to GitHub, which sends no learning data and can be switched off in Settings. Discord status and the AI assistant connection talk only to programs on your own computer, and both are described in the [privacy inventory](docs/PRIVACY_INVENTORY.md). Practice, the dictionary, your texts and cards, and your progress all work offline.
 
