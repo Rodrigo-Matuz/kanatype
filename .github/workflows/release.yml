@@ -4,7 +4,9 @@ name: Release
 # publishes it. Publishing triggers release-published.yml (flake bump). Published releases are
 # immutable, so the feeds are final once the draft is published.
 # Secrets: TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD (updater signing) and the
-# Android keystore.
+# Android keystore (ANDROID_KEYSTORE_BASE64, _PASSWORD, ANDROID_KEY_ALIAS). They are secrets of the
+# `release` environment (Settings > Environments), not of the repository: only the `build` and `android`
+# jobs use that environment, it accepts only `v*` tags, and it waits for the owner's approval.
 #
 # Gate: nothing is created or signed unless the tagged commit is on main and ci.yml succeeded on
 # that exact commit (the `gate` job, which takes seconds). Tag a commit that is already on main.
@@ -140,6 +142,8 @@ jobs:
             --title "${GITHUB_REF_NAME#v}" --notes-file notes.md --draft
 
   build:
+    # Reads the updater signing key, so it runs in the protected `release` environment.
+    environment: release
     # Writes to the draft release (uploads and edits).
     permissions:
       contents: write
@@ -201,6 +205,8 @@ jobs:
           args: --bundles ${{ matrix.bundles }} --ci
 
   android:
+    # Reads the Android keystore and the updater signing key, so it runs in the `release` environment.
+    environment: release
     # Writes to the draft release (uploads and edits).
     permissions:
       contents: write
