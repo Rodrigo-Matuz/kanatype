@@ -3,6 +3,7 @@ import type { TextLibrary, TextRecord } from "@/lib/textTyping/library";
 import { createSqlCardLibrary } from "./cardLibrary";
 import { type CardReviewLog, type CardReviewResult, createCardReviewLog } from "./cardReviewLog";
 import { type ChallengeLog, type ChallengeResult, createChallengeLog } from "./challengeLog";
+import { type BackupData, type RestoreResult, restoreRows } from "./restore";
 import type { SqlDriver, SqlRow, SqlTransaction, SqlValue } from "./sql";
 import { createSqlTextLibrary, listTextRecords } from "./textLibrary";
 
@@ -180,6 +181,12 @@ export interface LearningStore {
 	exportReadable(): Promise<{ data: LearningExport; unreadable: string[] }>;
 	/** Deletes sessions, attempts, day totals, baselines, typing runs, card reviews and meta. Not the texts, not settings. */
 	deleteAll(): Promise<void>;
+	/**
+	 * Replaces what is stored with what a backup (an export, read by `parseBackup`) holds: the texts,
+	 * the cards with their memory, and the history. All or nothing. Parts that the backup's version
+	 * did not have yet are left as they are.
+	 */
+	restoreAll(data: BackupData): Promise<RestoreResult>;
 }
 
 export type StoreOptions = {
@@ -629,6 +636,14 @@ export function createLearningStore(driver: SqlDriver, options: StoreOptions = {
 			});
 			// Hand the space back to the file, so the size shown afterwards is true. Best effort.
 			await driver.execute("VACUUM").catch(() => undefined);
+		},
+		async restoreAll(data) {
+			const stamp = now();
+			const result = await driver.transaction((tx) =>
+				restoreRows(tx, data, stamp, insertAttempts),
+			);
+			await driver.execute("VACUUM").catch(() => undefined);
+			return result;
 		},
 	};
 }
