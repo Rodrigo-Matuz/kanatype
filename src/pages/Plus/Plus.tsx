@@ -19,6 +19,7 @@ import { type ReactNode, useId, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { PageMain } from "@/components/motion/PageMain";
 import InterestDialog from "@/components/plus/InterestDialog";
 import { Group, Setting } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
@@ -72,7 +73,7 @@ export default function PlusPage() {
 	return (
 		<div className="app-shell settings-shell">
 			<Header mode="settings" />
-			<main className="settings-main plus-main">
+			<PageMain className="settings-main plus-main">
 				<p className="plus-back">
 					<Link to="/settings">{t("plus.back")}</Link>
 				</p>
@@ -187,7 +188,7 @@ export default function PlusPage() {
 						</Group>
 					</div>
 				)}
-			</main>
+			</PageMain>
 			<ScrollToTop />
 			{asking && <InterestDialog onClose={() => setAsking(false)} />}
 		</div>

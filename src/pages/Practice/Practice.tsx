@@ -1,6 +1,7 @@
 import { Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { PageMain } from "@/components/motion/PageMain";
 import ChoiceAnswer from "@/components/practice/ChoiceAnswer";
 import Display from "@/components/practice/Display";
 import FooterTips from "@/components/practice/FooterTips";
@@ -258,7 +259,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 				onToggle={session.toggleScript}
 				onSelectAll={session.selectAllScripts}
 			/>
-			<main
+			<PageMain
 				className="practice-main"
 				data-layout={wide ? "wide" : "narrow"}
 				data-keyboard={keyboard ? "" : undefined}
@@ -302,7 +303,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 						{stats}
 					</>
 				)}
-			</main>
+			</PageMain>
 			<ScrollToTop />
 			<FooterTips />
 		</div>

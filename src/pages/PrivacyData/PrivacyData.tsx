@@ -11,6 +11,7 @@ import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { PageMain } from "@/components/motion/PageMain";
 import AutoBackupBlock from "@/components/privacy/AutoBackupBlock";
 import DeleteLearningDataDialog from "@/components/privacy/DeleteLearningDataDialog";
 import RestoreBackupDialog from "@/components/privacy/RestoreBackupDialog";
@@ -87,7 +88,7 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 	return (
 		<div className="app-shell settings-shell">
 			<Header mode="settings" />
-			<main className="settings-main">
+			<PageMain className="settings-main">
 				<div className="settings-intro">
 					<p className="eyebrow">{t("data.eyebrow")}</p>
 					<h1>{t("data.title")}</h1>
@@ -396,7 +397,7 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 						</Group>
 					</div>
 				</div>
-			</main>
+			</PageMain>
 			<Toast toast={toast} />
 			<ScrollToTop />
 			{backup && (

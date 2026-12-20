@@ -7,6 +7,7 @@ import ContactDialog from "@/components/contact/ContactDialog";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import McpSettings from "@/components/mcp/McpSettings";
+import { PageMain } from "@/components/motion/PageMain";
 import PlusBanner from "@/components/plus/PlusBanner";
 import { Group, SectionNav, Setting, SettingSwitch, section } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
@@ -132,7 +133,7 @@ export default function SettingsPage() {
 		<div className="app-shell settings-shell">
 			<PlusBanner />
 			<Header mode="settings" />
-			<main className="settings-main">
+			<PageMain className="settings-main">
 				<div className="settings-intro">
 					<p className="eyebrow">{t("settings.eyebrow")}</p>
 					<h1>{t("settings.title")}</h1>
@@ -559,7 +560,7 @@ export default function SettingsPage() {
 						</Group>
 					</div>
 				</div>
-			</main>
+			</PageMain>
 			{contact && <ContactDialog initialTopic={contact} onClose={() => setContact(null)} />}
 			<Toast toast={toast} />
 			<ScrollToTop />

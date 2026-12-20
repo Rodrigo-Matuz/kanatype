@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
+import { PageMain } from "@/components/motion/PageMain";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
@@ -22,7 +23,7 @@ export default function NotFoundPage() {
 	return (
 		<div className="app-shell notfound-shell">
 			<Header mode="notfound" />
-			<main className="notfound-main">
+			<PageMain className="notfound-main">
 				<p className="eyebrow">{t("notFound.eyebrow")}</p>
 				<div className="notfound-mark" aria-hidden="true">
 					<span>4</span>
@@ -50,7 +51,7 @@ export default function NotFoundPage() {
 						{t("notFound.back")}
 					</Button>
 				</div>
-			</main>
+			</PageMain>
 		</div>
 	);
 }

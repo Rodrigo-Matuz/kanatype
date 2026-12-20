@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Leaving, Presence } from "@/components/motion/Reveal";
 
 /**
  * What `Toast` shows: the current message and its tone, or null when none is showing. `id` is
@@ -40,16 +41,19 @@ export function useToast(duration = 1800) {
 
 /**
  * The live region is always mounted so screen readers announce each message; the visual
- * toast sits above the bottom safe area on phones and never blocks taps underneath.
+ * toast sits above the bottom safe area on phones and never blocks taps underneath. A message
+ * rises in and fades out again (a main animation: it is how the app answers an action).
  */
 export function Toast({ toast }: { toast: ToastState }) {
 	return (
 		<output className="toast-region" aria-live="polite">
-			{toast && (
-				<span key={toast.id} className="toast" data-tone={toast.tone}>
-					{toast.message}
-				</span>
-			)}
+			<Presence mode="popLayout">
+				{toast && (
+					<Leaving key={toast.id} as="span" className="toast" data-tone={toast.tone}>
+						{toast.message}
+					</Leaving>
+				)}
+			</Presence>
 		</output>
 	);
 }

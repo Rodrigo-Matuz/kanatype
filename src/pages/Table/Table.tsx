@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { PageMain } from "@/components/motion/PageMain";
 import { CharacterSection } from "@/components/practice/CharacterSection";
 import { SettingSwitch } from "@/components/settings/parts";
 import { InfoButton, InfoPanel, useInfo } from "@/components/ui/info";
@@ -112,7 +113,7 @@ export default function TablePage() {
 	return (
 		<div className="app-shell reference-shell">
 			<Header mode="table" />
-			<main className="reference-main">
+			<PageMain className="reference-main">
 				<div className="reference-intro">
 					<div>
 						{" "}
@@ -307,7 +308,7 @@ export default function TablePage() {
 						.
 					</p>
 				</details>
-			</main>
+			</PageMain>
 			<Toast toast={toast} />
 			<ScrollToTop />
 		</div>

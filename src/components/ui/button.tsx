@@ -1,6 +1,9 @@
 import * as Slot from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+import * as m from "motion/react-m";
 import type * as React from "react";
+
+import { useAllowed } from "@/components/motion/context";
 
 import { cn } from "@/lib/utils";
 
@@ -52,7 +55,8 @@ const buttonVariants = cva(
 
 /**
  * A button styled by `variant` and `size`. With `asChild` it passes those styles and props to its
- * child element (for example a link) instead of rendering a `<button>`.
+ * child element (for example a link) instead of rendering a `<button>`. At full motion it lifts a
+ * little under the pointer and gives under a press.
  */
 function Button({
 	className,
@@ -65,6 +69,26 @@ function Button({
 		asChild?: boolean;
 	}) {
 	const Comp = asChild ? Slot.Root : "button";
+	// At full motion a button lifts a little under the pointer and gives under a press. A button
+	// that renders as a link (`asChild`) keeps the plain element, so its child stays in charge.
+	const lively = useAllowed("extra");
+
+	if (lively && !asChild) {
+		// Motion types its drag and animation callbacks differently from React's; buttons never use them.
+		const rest = props as unknown as React.ComponentProps<typeof m.button>;
+		return (
+			<m.button
+				data-slot="button"
+				data-variant={variant}
+				data-size={size}
+				className={cn(buttonVariants({ variant, size, className }))}
+				whileHover={props.disabled ? undefined : { y: -1 }}
+				whileTap={props.disabled ? undefined : { scale: 0.96 }}
+				transition={{ type: "spring", stiffness: 600, damping: 30 }}
+				{...rest}
+			/>
+		);
+	}
 
 	return (
 		<Comp

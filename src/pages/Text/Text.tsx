@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { PageMain } from "@/components/motion/PageMain";
 import StartAction from "@/components/practice/StartActions";
 import AddText from "@/components/text/AddText";
 import LibraryList from "@/components/text/LibraryList";
@@ -155,7 +156,7 @@ export default function TextPage() {
 	return (
 		<div className="app-shell settings-shell friendly">
 			<Header mode="text" />
-			<main className="settings-main text-main">
+			<PageMain className="settings-main text-main">
 				{!run && (
 					<StartAction
 						kind="revise"
@@ -352,7 +353,7 @@ export default function TextPage() {
 						)}
 					</section>
 				)}
-			</main>
+			</PageMain>
 			<Toast toast={toast} />
 			<ScrollToTop />
 		</div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { PageMain } from "@/components/motion/PageMain";
 import PlusBanner from "@/components/plus/PlusBanner";
 import CardsTab from "@/components/results/CardsTab";
 import Definitions from "@/components/results/Definitions";
@@ -45,7 +46,7 @@ export default function ResultsPage() {
 		<div className="app-shell settings-shell">
 			<PlusBanner />
 			<Header mode="results" />
-			<main className="settings-main results-main">
+			<PageMain className="settings-main results-main">
 				<div className="settings-intro">
 					<p className="eyebrow">{t("results.eyebrow")}</p>
 					<h1>{t("results.title")}</h1>
@@ -112,7 +113,7 @@ export default function ResultsPage() {
 						<Definitions />
 					</>
 				)}
-			</main>
+			</PageMain>
 			<ScrollToTop />
 		</div>
 	);

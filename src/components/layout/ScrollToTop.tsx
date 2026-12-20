@@ -1,8 +1,12 @@
 import { ArrowUp } from "lucide-react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useState } from "react";
+import { useMotionLevel } from "@/components/motion/context";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { initialScrollTop, nextScrollTop } from "@/lib/layout/scrollTop";
-import { currentMotionLevel, scrollBehaviorFor } from "@/lib/motion/level";
+import { allows, currentMotionLevel, scrollBehaviorFor } from "@/lib/motion/level";
+import { exitTransition } from "@/lib/motion/presets";
 
 /** In the desktop app the page scrolls inside `.app-shell`, under the fixed header; elsewhere it is the window. */
 function scrollArea(): HTMLElement | null {
@@ -14,6 +18,7 @@ function scrollArea(): HTMLElement | null {
 /** Floating "back to top" button, offered when the reader starts scrolling back up. */
 export function ScrollToTop() {
 	const { t } = useLanguage();
+	const level = useMotionLevel();
 	const [visible, setVisible] = useState(false);
 
 	useEffect(() => {
@@ -31,9 +36,20 @@ export function ScrollToTop() {
 		return () => target.removeEventListener("scroll", onScroll);
 	}, []);
 
-	if (!visible) return null;
-	return (
-		<button
+	const lively = allows(level, "extra");
+	const button = visible && (
+		<m.button
+			key="scroll-top"
+			initial={lively ? { opacity: 0, y: 12, scale: 0.9 } : false}
+			animate={lively ? { opacity: 1, y: 0, scale: 1 } : undefined}
+			exit={
+				lively
+					? { opacity: 0, y: 12, scale: 0.9, transition: exitTransition(level) }
+					: undefined
+			}
+			whileHover={lively ? { y: -3 } : undefined}
+			whileTap={lively ? { scale: 0.92 } : undefined}
+			transition={{ type: "spring", stiffness: 480, damping: 28 }}
 			type="button"
 			className="scroll-top"
 			aria-label={t("app.scrollTop")}
@@ -47,6 +63,7 @@ export function ScrollToTop() {
 			}}
 		>
 			<ArrowUp aria-hidden="true" size={20} />
-		</button>
+		</m.button>
 	);
+	return lively ? <AnimatePresence>{button}</AnimatePresence> : button || null;
 }

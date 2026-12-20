@@ -11,6 +11,7 @@ import DeckList from "@/components/cards/DeckList";
 import FolderSelect from "@/components/cards/FolderSelect";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { PageMain } from "@/components/motion/PageMain";
 import StartAction from "@/components/practice/StartActions";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
@@ -100,7 +101,7 @@ export default function CardsPage() {
 	return (
 		<div className="app-shell settings-shell friendly">
 			<Header mode="cards" />
-			<main
+			<PageMain
 				className="settings-main text-main cards-main"
 				data-reviewing={reviewing || undefined}
 			>
@@ -374,7 +375,7 @@ export default function CardsPage() {
 						)}
 					</>
 				)}
-			</main>
+			</PageMain>
 			<Toast toast={toast} />
 			<ScrollToTop />
 		</div>

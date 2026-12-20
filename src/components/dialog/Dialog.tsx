@@ -1,8 +1,11 @@
 import { X } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import * as m from "motion/react-m";
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { useAllowed, useMotionLevel } from "@/components/motion/context";
 import { useKeyboardArea } from "@/hooks/ui/useKeyboardArea";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { useModalShield } from "@/lib/core/shortcuts";
+import { AT_REST, enterFrom, exitTransition, transitionFor } from "@/lib/motion/presets";
 import { touchFirst } from "@/lib/platform/platform";
 
 type Props = {
@@ -24,13 +27,36 @@ const FOCUSABLE =
 /**
  * A window in front of the page for one job (changing a card, adding many at once). Escape or a
  * click outside closes it; Tab stays inside until it closes, and focus then goes back to the
- * button that opened it.
+ * button that opened it. It fades in with the page behind it and pops up; closing it fades it out
+ * first, and `onClose` runs when that is done (at once where the motion level allows no motion).
  */
 export default function Dialog({ title, onClose, children, className, closeLabel }: Props) {
 	const { t } = useLanguage();
 	useModalShield();
 	const titleId = useId();
 	const dialog = useRef<HTMLDivElement>(null);
+	const level = useMotionLevel();
+	const animated = useAllowed("main");
+	const [leaving, setLeaving] = useState(false);
+	// Asking to close plays the exit first; the parent is told when it has finished.
+	const closed = useRef(false);
+	const onCloseNow = useRef(onClose);
+	onCloseNow.current = onClose;
+	const finish = useCallback(() => {
+		if (closed.current) return;
+		closed.current = true;
+		onCloseNow.current();
+	}, []);
+	const close = () => {
+		if (!animated) finish();
+		else setLeaving(true);
+	};
+	// If the exit never reports back (Motion not loaded yet), the window still closes.
+	useEffect(() => {
+		if (!leaving) return;
+		const timer = setTimeout(finish, 500);
+		return () => clearTimeout(timer);
+	}, [leaving, finish]);
 	// With the phone keyboard up, the window fits what is left above it, so a field being typed in
 	// is not under the keyboard.
 	const keyboard = useKeyboardArea(touchFirst());
@@ -49,9 +75,15 @@ export default function Dialog({ title, onClose, children, className, closeLabel
 	}, []);
 
 	return (
-		<div
+		<m.div
 			className="dialog-backdrop"
 			data-keyboard={keyboard ? "" : undefined}
+			initial={animated ? { opacity: 0 } : false}
+			animate={{ opacity: leaving ? 0 : 1 }}
+			transition={leaving ? exitTransition(level) : { duration: 0.18 }}
+			onAnimationComplete={() => {
+				if (leaving) finish();
+			}}
 			style={
 				keyboard
 					? ({
@@ -61,11 +93,14 @@ export default function Dialog({ title, onClose, children, className, closeLabel
 					: undefined
 			}
 			onPointerDown={(event) => {
-				if (event.target === event.currentTarget) onClose();
+				if (event.target === event.currentTarget) close();
 			}}
 		>
-			<div
+			<m.div
 				ref={dialog}
+				initial={animated ? enterFrom("pop", level) : false}
+				animate={leaving ? { ...enterFrom("scale", level), y: 6 } : AT_REST}
+				transition={leaving ? exitTransition(level) : transitionFor(level, "pop")}
 				className={
 					className
 						? `dialog-card dialog-wide dialog-x ${className}`
@@ -77,7 +112,7 @@ export default function Dialog({ title, onClose, children, className, closeLabel
 				onKeyDown={(event) => {
 					if (event.key === "Escape") {
 						event.stopPropagation();
-						onClose();
+						close();
 						return;
 					}
 					if (event.key !== "Tab") return;
@@ -103,13 +138,13 @@ export default function Dialog({ title, onClose, children, className, closeLabel
 					className="dialog-close"
 					aria-label={closeLabel ?? t("dialog.close")}
 					title={closeLabel ?? t("dialog.close")}
-					onClick={onClose}
+					onClick={close}
 				>
 					<X aria-hidden="true" size={22} />
 				</button>
 				<h2 id={titleId}>{title}</h2>
 				{children}
-			</div>
-		</div>
+			</m.div>
+		</m.div>
 	);
 }
