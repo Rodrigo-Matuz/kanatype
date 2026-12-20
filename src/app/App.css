@@ -823,20 +823,28 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .text-field { font-size: 16px; }
   .text-check { min-height: 44px; }
 }
-.data-list { border: 1px solid var(--border); background: var(--card); }
-.data-block { padding: 18px 20px; }
-.data-block + .data-block { border-top: 1px solid var(--border); }
-.data-block h2 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
-.data-body { display: flex; flex-direction: column; gap: 8px; }
-.data-body p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
-.data-body a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+/* Privacy and your data: three facts up top, then the same numbered groups as Settings. */
+.data-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 clamp(32px, 5vw, 48px); border-top: 1px solid var(--foreground); border-bottom: 1px solid var(--border); }
+.data-fact { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-content: center; padding: 18px 20px 18px 0; }
+.data-fact + .data-fact { padding-left: 20px; border-left: 1px solid var(--border); }
+.data-fact-icon { grid-row: 1 / span 2; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); color: var(--red-text); }
+.data-fact dt { color: var(--muted-foreground); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.data-fact dd { margin: 2px 0 0; font-size: clamp(15px, 1.8vw, 18px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
 .data-reason code { font-size: 12px; overflow-wrap: anywhere; color: var(--foreground); }
-.data-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 0; }
-.data-counts div { padding: 10px 12px; border: 1px solid var(--border); background: var(--background); }
-.data-counts dt { color: var(--muted-foreground); font-size: 12px; }
-.data-counts dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.data-counts dd.data-path { font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
-.data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.data-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; width: 100%; margin: 0; }
+.data-counts div { padding: 14px 16px; border: 1px solid var(--border); border-top-color: var(--foreground); background: var(--card); }
+.data-counts dt { color: var(--muted-foreground); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.data-counts dd { margin: 4px 0 0; font-size: clamp(20px, 2.6vw, 26px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.data-counts dd.data-path, .data-counts dd.data-when { font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.data-count-line { margin: 0; color: var(--muted-foreground); font-size: 13px; }
+.data-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* A setting whose control is a block of its own (counts, a folder and its buttons) under the text. */
+.setting[data-stacked] { flex-direction: column; align-items: stretch; }
+.setting[data-stacked] .setting-copy { flex: none; }
+.setting[data-stacked] .setting-control { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 14px; }
+.setting-control .data-actions { justify-content: flex-end; }
+.setting[data-stacked] .data-actions { justify-content: flex-start; }
+@media (max-width: 760px) { .data-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .data-counts div { padding: 12px; } .data-facts { grid-template-columns: minmax(0, 1fr); } .data-fact, .data-fact + .data-fact { padding: 14px 0; border-left: 0; } .data-fact + .data-fact { border-top: 1px solid var(--border); } }
 .setting-copy { flex: 1 1 280px; min-width: 0; display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; align-items: center; }
 .setting-copy > :not(.setting-info-slot, h3) { grid-column: 2; }
 /* The (i): a 20px column at the start of the title line, kept empty in rows with nothing more to say so every title lines up. The button is 44px square and overlaps its neighbours so the row does not grow. */
@@ -868,7 +876,6 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .setting-switch[aria-checked="true"] .setting-switch-thumb { background: var(--primary-foreground); transform: translateX(20px); }
 @media (max-width: 760px), (pointer: coarse) {
   .settings-main { padding-top: 24px; }
-  .data-block { padding: 16px; }
   .data-actions button { width: 100%; min-height: 44px; }
   .setting { flex-direction: column; align-items: stretch; padding: 16px; }
   .setting-copy { flex: none; }

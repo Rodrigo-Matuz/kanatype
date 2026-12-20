@@ -139,6 +139,41 @@ const button = (host: HTMLElement, label: string) =>
 		b.textContent?.includes(label),
 	);
 
+test("it opens like Settings: three facts, a side navigation, and numbered groups", async () => {
+	const { host, done } = await render({ tauri: true, prefs: ON, seed: true });
+	const facts = [...host.querySelectorAll(".data-fact")].map((fact) => [
+		fact.querySelector("dt")?.textContent,
+		fact.querySelector("dd")?.textContent,
+	]);
+	expect(facts).toEqual([
+		["Practice history", "On"],
+		["Stored", "On this device only"],
+		["Practice data uploaded", "Never"],
+	]);
+	const groups = [...host.querySelectorAll(".settings-group-block h2")].map((h) => h.textContent);
+	expect(groups).toEqual([
+		"What is kept",
+		"History and export",
+		"Backup and restore",
+		"Start over",
+	]);
+	const nav = [...host.querySelectorAll(".settings-nav button")].map((b) => b.textContent);
+	expect(nav).toEqual(groups);
+	// Every nav entry points at a group that exists.
+	for (const id of ["data-kept", "data-history", "data-backup", "data-delete"]) {
+		expect(host.querySelector(`#${id}`)).not.toBeNull();
+	}
+	await done();
+});
+
+test("in the browser the facts say history is desktop and Android only, and there is no backup group", async () => {
+	const { host, done } = await render({ tauri: false });
+	expect(host.querySelector(".data-fact dd")?.textContent).toBe("Desktop and Android only");
+	const nav = [...host.querySelectorAll(".settings-nav button")].map((b) => b.textContent);
+	expect(nav).toEqual(["What is kept", "History and export", "Start over"]);
+	await done();
+});
+
 test("formatBytes", () => {
 	expect(formatBytes(512)).toBe("512 B");
 	expect(formatBytes(4096)).toBe("4.0 KB");
@@ -232,8 +267,8 @@ test("with history on it shows the counts, then deletes history and progress tog
 
 const ON = { "kanatype-record-history": "on" };
 const labels = (host: HTMLElement) => {
-	const history = [...host.querySelectorAll(".data-block")].find(
-		(block) => block.querySelector("h2")?.textContent === "Your history",
+	const history = [...host.querySelectorAll(".setting")].find(
+		(row) => row.querySelector("h3")?.textContent === "Your history",
 	);
 	return [...(history?.querySelectorAll<HTMLButtonElement>(".data-actions button") ?? [])].map(
 		(b) => b.textContent?.trim(),

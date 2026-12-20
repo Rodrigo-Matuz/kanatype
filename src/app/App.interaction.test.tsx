@@ -585,7 +585,7 @@ test("delete all learning data, on the data page, explains itself in a dialog, t
 	globalThis.document.body.append(host);
 	const root = createRoot(host);
 	const buttonByName = (name: string) =>
-		[...host.querySelectorAll<HTMLButtonElement>(".data-list button")].find(
+		[...host.querySelectorAll<HTMLButtonElement>(".settings-content button")].find(
 			(button) =>
 				button.getAttribute("aria-label") === name || button.textContent?.trim() === name,
 		);

@@ -1,4 +1,6 @@
 import { ArchiveRestore, FolderOpen, HardDriveDownload, X } from "lucide-react";
+import { useId } from "react";
+import { Setting } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { useAutoBackup } from "@/hooks/storage/useAutoBackup";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -17,14 +19,15 @@ type Props = {
 };
 
 /**
- * The "Automatic backup" section of Privacy and data (desktop and Android apps): what it does and what it
- * costs in privacy, the chosen folder with its latest backup, and the buttons to choose or change
- * the folder, back up now, restore the newest backup and stop. The page decides where it goes; this
- * renders its own block.
+ * The "Automatic backup" row of Privacy and data (desktop and Android apps), a `Setting` for the
+ * page's backup group: what it does and what it costs in privacy, the chosen folder with its latest
+ * backup and how many copies there are, and the buttons to choose or change the folder, back up
+ * now, restore the newest backup and stop. Renders nothing where the app cannot back up.
  */
 export default function AutoBackupBlock({ onMessage, onRestore }: Props) {
 	const { t, language } = useLanguage();
 	const { state, choose, backUpNow, stop } = useAutoBackup();
+	const id = useId();
 	if (state.kind === "unsupported") return null;
 
 	const when = (at: number) =>
@@ -48,98 +51,92 @@ export default function AutoBackupBlock({ onMessage, onRestore }: Props) {
 	const latest =
 		state.kind === "on" ? newestBackupAt(state.backups.map((file) => file.name)) : null;
 
+	const on = state.kind === "on";
+	const pick = () => void choose(t("data.autobackup.picker")).then(picked);
+
 	return (
-		<section className="data-block">
-			<h2>{t("data.autobackup.title")}</h2>
-			<div className="data-body">
-				<p>{t("data.autobackup.description")}</p>
-				<p>{t("data.autobackup.privacy")}</p>
-				{state.kind === "on" && (
-					<>
-						<dl className="data-counts">
-							<div>
-								<dt>{t("data.autobackup.folder")}</dt>
-								<dd className="data-path">{state.folder}</dd>
-							</div>
-							<div>
-								<dt>{t("data.autobackup.last")}</dt>
-								<dd>
-									{latest === null ? t("data.autobackup.none") : when(latest)}
-								</dd>
-							</div>
-						</dl>
-						<p>{t("data.autobackup.count", { count: state.backups.length })}</p>
-						{state.problem && (
-							<p role="alert">{t(`data.autobackup.problem.${state.problem}`)}</p>
-						)}
-						<p>{t("data.autobackup.restore")}</p>
-					</>
-				)}
-				<div className="data-actions">
-					{state.kind === "on" ? (
-						<>
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() =>
-									void backUpNow().then((outcome) => say(outcome, false))
-								}
-							>
-								<HardDriveDownload aria-hidden="true" size={16} />
-								{t("data.autobackup.now")}
-							</Button>
-							<Button
-								type="button"
-								variant="outline"
-								aria-haspopup="dialog"
-								disabled={state.backups.length === 0}
-								onClick={() => {
-									const name = newestBackupName(
-										state.backups.map((file) => file.name),
-									);
-									if (name) onRestore(name);
-								}}
-							>
-								<ArchiveRestore aria-hidden="true" size={16} />
-								{t("data.autobackup.restoreNewest")}
-							</Button>
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() =>
-									void choose(t("data.autobackup.picker")).then(picked)
-								}
-							>
-								<FolderOpen aria-hidden="true" size={16} />
-								{t("data.autobackup.change")}
-							</Button>
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() =>
-									void stop().then(() => onMessage(t("data.autobackup.stopped")))
-								}
-							>
-								<X aria-hidden="true" size={16} />
-								{t("data.autobackup.stop")}
-							</Button>
-						</>
-					) : (
-						state.kind === "off" && (
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() =>
-									void choose(t("data.autobackup.picker")).then(picked)
-								}
-							>
-								<FolderOpen aria-hidden="true" size={16} />
-								{t("data.autobackup.choose")}
-							</Button>
-						)
+		<Setting
+			title={t("data.autobackup.title")}
+			stacked={on}
+			titleId={`${id}-title`}
+			descriptionId={`${id}-text`}
+			description={
+				<>
+					<p>{t("data.autobackup.description")}</p>
+					<p>{t("data.autobackup.privacy")}</p>
+					{state.kind === "on" && state.problem && (
+						<p className="setting-problem" role="alert">
+							{t(`data.autobackup.problem.${state.problem}`)}
+						</p>
 					)}
-				</div>
-			</div>
-		</section>
+					{state.kind === "on" && <p>{t("data.autobackup.restore")}</p>}
+				</>
+			}
+		>
+			{state.kind === "on" && (
+				<>
+					<dl className="data-counts">
+						<div>
+							<dt>{t("data.autobackup.folder")}</dt>
+							<dd className="data-path">{state.folder}</dd>
+						</div>
+						<div>
+							<dt>{t("data.autobackup.last")}</dt>
+							<dd className="data-when">
+								{latest === null ? t("data.autobackup.none") : when(latest)}
+							</dd>
+						</div>
+					</dl>
+					<p className="data-count-line">
+						{t("data.autobackup.count", { count: state.backups.length })}
+					</p>
+					<div className="data-actions">
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => void backUpNow().then((outcome) => say(outcome, false))}
+						>
+							<HardDriveDownload aria-hidden="true" size={16} />
+							{t("data.autobackup.now")}
+						</Button>
+						<Button
+							type="button"
+							variant="outline"
+							aria-haspopup="dialog"
+							disabled={state.backups.length === 0}
+							onClick={() => {
+								const name = newestBackupName(
+									state.backups.map((file) => file.name),
+								);
+								if (name) onRestore(name);
+							}}
+						>
+							<ArchiveRestore aria-hidden="true" size={16} />
+							{t("data.autobackup.restoreNewest")}
+						</Button>
+						<Button type="button" variant="outline" onClick={pick}>
+							<FolderOpen aria-hidden="true" size={16} />
+							{t("data.autobackup.change")}
+						</Button>
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() =>
+								void stop().then(() => onMessage(t("data.autobackup.stopped")))
+							}
+						>
+							<X aria-hidden="true" size={16} />
+							{t("data.autobackup.stop")}
+						</Button>
+					</div>
+				</>
+			)}
+			{state.kind === "off" && (
+				<Button type="button" variant="outline" onClick={pick}>
+					<FolderOpen aria-hidden="true" size={16} />
+					{t("data.autobackup.choose")}
+				</Button>
+			)}
+		</Setting>
 	);
 }

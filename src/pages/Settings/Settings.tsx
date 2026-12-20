@@ -8,7 +8,7 @@ import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import McpSettings from "@/components/mcp/McpSettings";
 import PlusBanner from "@/components/plus/PlusBanner";
-import { Group, Setting, SettingSwitch } from "@/components/settings/parts";
+import { Group, SectionNav, Setting, SettingSwitch, section } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -17,7 +17,7 @@ import UpdateBanner from "@/components/update/UpdateBanner";
 import { useUpdate } from "@/components/update/UpdateProvider";
 import { useZoomRequest } from "@/hooks/ui/useZoom";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { type Language, languageName, languages, type TranslationKey } from "@/i18n/translation";
+import { type Language, languageName, languages } from "@/i18n/translation";
 import type { ContactTopic } from "@/lib/contact/message";
 import {
 	autoUpdateCheck,
@@ -38,19 +38,6 @@ import { openExternal } from "@/lib/platform/openExternal";
 import { capabilities, touchFirst } from "@/lib/platform/platform";
 import { useDatabaseStatus } from "@/lib/storage/database";
 import packageJson from "../../../package.json";
-
-/** An entry of the settings navigation: the id of a group and its title key. */
-function section(id: string, title: TranslationKey) {
-	return { id, title };
-}
-
-/** Scrolls to a group. A link with a hash would change the route (the app uses hash routing). */
-function jumpTo(id: string) {
-	const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-	document
-		.getElementById(id)
-		?.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
-}
 
 const REPO = "https://github.com/Rodrigo-Matuz/kanatype";
 const aboutLinks = [
@@ -151,17 +138,7 @@ export default function SettingsPage() {
 				</div>
 
 				<div className="settings-layout">
-					<nav className="settings-nav" aria-label={t("settings.nav.label")}>
-						<ul>
-							{sections.map((section) => (
-								<li key={section.id}>
-									<button type="button" onClick={() => jumpTo(section.id)}>
-										{t(section.title)}
-									</button>
-								</li>
-							))}
-						</ul>
-					</nav>
+					<SectionNav sections={sections} />
 					<div className="settings-content">
 						<Group
 							id="settings-general"

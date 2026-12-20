@@ -1,5 +1,43 @@
 import { InfoButton, InfoPanel, useInfo } from "@/components/ui/info";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import type { TranslationKey } from "@/i18n/translation";
+
+/** An entry of a page's side navigation: the id of a group and its title key. */
+export type NavSection = { id: string; title: TranslationKey };
+
+/** A navigation entry for the group `id`, named by the translation key `title`. */
+export function section(id: string, title: TranslationKey): NavSection {
+	return { id, title };
+}
+
+/** Scrolls to a group. A link with a hash would change the route (the app uses hash routing). */
+export function jumpTo(id: string) {
+	const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+	document
+		.getElementById(id)
+		?.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
+
+/**
+ * The list of groups on the side of a wide settings-style page (hidden below 1000 px). Each entry
+ * scrolls to its group.
+ */
+export function SectionNav({ sections }: { sections: readonly NavSection[] }) {
+	const { t } = useLanguage();
+	return (
+		<nav className="settings-nav" aria-label={t("settings.nav.label")}>
+			<ul>
+				{sections.map((entry) => (
+					<li key={entry.id}>
+						<button type="button" onClick={() => jumpTo(entry.id)}>
+							{t(entry.title)}
+						</button>
+					</li>
+				))}
+			</ul>
+		</nav>
+	);
+}
 
 /**
  * One setting: a title and a short description, with its control beside or below them. A setting
@@ -16,6 +54,7 @@ export function Setting({
 	titleId,
 	descriptionId,
 	nested,
+	stacked,
 }: {
 	title: string;
 	description: React.ReactNode;
@@ -26,6 +65,8 @@ export function Setting({
 	descriptionId: string;
 	/** A setting that only matters while the one above it is on. */
 	nested?: boolean;
+	/** The control is a block of its own (counts, a folder and its buttons) under the text, not beside it. */
+	stacked?: boolean;
 }) {
 	const { t } = useLanguage();
 	const detail = useInfo();
@@ -33,6 +74,7 @@ export function Setting({
 		<section
 			className="setting"
 			data-nested={nested ? "" : undefined}
+			data-stacked={stacked ? "" : undefined}
 			aria-labelledby={titleId}
 		>
 			<div className="setting-copy">
