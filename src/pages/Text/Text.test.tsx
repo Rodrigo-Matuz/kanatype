@@ -2,7 +2,10 @@ import { afterEach, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
-import { memoryTextLibraryForTests, resetMemoryLibraryForTests } from "@/hooks/storage/useTextServices";
+import {
+	memoryTextLibraryForTests,
+	resetMemoryLibraryForTests,
+} from "@/hooks/storage/useTextServices";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { notifyLibraryChanged } from "@/lib/storage/changes";
 import { openLearningStore, resetDatabaseForTests } from "@/lib/storage/database";

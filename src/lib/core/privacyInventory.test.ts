@@ -12,7 +12,8 @@ test("every storage key in the code is listed in docs/PRIVACY_INVENTORY.md", asy
 	for await (const path of new Glob("src/**/*.{ts,tsx}").scan(".")) {
 		if (/\.test\.tsx?$/.test(path)) continue;
 		const text = await Bun.file(path).text();
-		for (const match of text.matchAll(/["'`](kanatype-[a-z0-9-]*[a-z0-9])["'`]/g)) used.add(match[1]);
+		for (const match of text.matchAll(/["'`](kanatype-[a-z0-9-]*[a-z0-9])["'`]/g))
+			used.add(match[1]);
 	}
 	expect(used.size).toBeGreaterThan(5);
 	expect([...used].filter((key) => !listed.has(key))).toEqual([]);

@@ -28,11 +28,17 @@
 		},
 		{
 			"identifier": "fs:allow-remove",
-			"allow": [{ "path": "$APPCONFIG/kanatype.db*" }, { "path": "$APPCONFIG/before-restore.json" }]
+			"allow": [
+				{ "path": "$APPCONFIG/kanatype.db*" },
+				{ "path": "$APPCONFIG/before-restore.json" }
+			]
 		},
 		{
 			"identifier": "fs:allow-exists",
-			"allow": [{ "path": "$APPCONFIG/kanatype.db*" }, { "path": "$APPCONFIG/before-restore.json" }]
+			"allow": [
+				{ "path": "$APPCONFIG/kanatype.db*" },
+				{ "path": "$APPCONFIG/before-restore.json" }
+			]
 		},
 		"updater:allow-check",
 		"updater:allow-download-and-install",
