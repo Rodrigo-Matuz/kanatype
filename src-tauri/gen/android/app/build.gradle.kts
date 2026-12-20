@@ -92,7 +92,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-process:2.10.0")
     // The backup folder the learner picks is read and written through the Storage Access Framework
     // (BackupFolderPlugin.kt). It must be declared here: without it the class is missing at run time.
-    implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("androidx.documentfile:documentfile:1.1.0")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.4")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.0")
