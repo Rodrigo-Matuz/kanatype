@@ -37,6 +37,10 @@ const PART_LABELS: Record<
 	arguments: { label: "settings.mcpConnect.arguments", copy: "settings.mcpConnect.copy" },
 };
 
+/**
+ * One piece of the connection instructions in a code block, with a button that copies it and
+ * reports success or failure through `notify`.
+ */
 function Snippet({
 	part,
 	notify,
@@ -69,6 +73,10 @@ function Snippet({
 	);
 }
 
+/**
+ * One line of the assistant's activity log: the time, the tool (with its item count when it has
+ * one) and the outcome.
+ */
 function LogRow({ entry }: { entry: LogEntry }) {
 	const { language, t } = useLanguage();
 	const tool = t(`mcp.log.tool.${entry.tool}` as TranslationKey);

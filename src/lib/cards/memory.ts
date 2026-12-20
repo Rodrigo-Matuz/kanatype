@@ -34,6 +34,10 @@ export const SLOW_RATIO = 2;
 /** The score of a slow "I remember": better than a miss, far from knowing it. */
 export const SLOW_SCORE = 0.5;
 
+/**
+ * The middle value, or the mean of the two middle ones for an even count. The list is not changed.
+ * An empty list gives NaN, so callers check the length first.
+ */
 function median(values: readonly number[]): number {
 	const sorted = [...values].sort((a, b) => a - b);
 	const middle = Math.floor(sorted.length / 2);

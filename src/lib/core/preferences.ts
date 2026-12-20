@@ -25,9 +25,14 @@ export type Preference<T> = {
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 const listeners = new Map<string, Set<() => void>>();
+/** Runs the listeners subscribed to `key`, so components reading that preference update. */
 const notify = (key: string) => {
 	for (const listener of listeners.get(key) ?? []) listener();
 };
+/**
+ * A subscribe function for one key, in the shape `useSyncExternalStore` takes; the function it
+ * returns unsubscribes.
+ */
 const subscribeTo = (key: string) => (listener: () => void) => {
 	const set = listeners.get(key) ?? new Set();
 	set.add(listener);
@@ -37,6 +42,9 @@ const subscribeTo = (key: string) => (listener: () => void) => {
 	};
 };
 
+/**
+ * The stored text for `key`, or null when it is absent, there is no storage or reading it throws.
+ */
 function rawValue(key: string, storage: StorageLike | undefined): string | null {
 	try {
 		return storage?.getItem(key) ?? null;
@@ -45,6 +53,10 @@ function rawValue(key: string, storage: StorageLike | undefined): string | null 
 	}
 }
 
+/**
+ * The current value of a preference, or its default when nothing is stored or the text cannot be
+ * parsed. Never throws; `storage` defaults to localStorage.
+ */
 export function readPreference<T>(
 	preference: Preference<T>,
 	storage: StorageLike | undefined = globalThis.localStorage,
@@ -56,6 +68,11 @@ export function readPreference<T>(
 	}
 }
 
+/**
+ * Saves a value (removing the key when `serialize` gives null) and notifies subscribers of the
+ * key. Storage errors are ignored, so the value may then not be saved; subscribers are notified
+ * either way.
+ */
 export function writePreference<T>(
 	preference: Preference<T>,
 	value: T,
@@ -111,6 +128,7 @@ export const windowButtons: Preference<boolean> = {
 	serialize: (shown) => (shown ? null : "hidden"),
 };
 
+/** Parses stored JSON text; a missing or damaged value gives null instead of throwing. */
 function parseJson(raw: string | null): unknown {
 	try {
 		return JSON.parse(raw ?? "null");

@@ -257,8 +257,10 @@ export function readingsText(readings: {
 
 // ---- Showing a reading in a chosen script (for the options of a multiple-choice question) ----
 
+/** Katakana ァ to ヶ in the text as the matching hiragana; other characters are unchanged. */
 const toHiragana = (text: string) =>
 	text.replace(KATAKANA, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
+/** Hiragana ぁ to ゖ in the text as the matching katakana; other characters are unchanged. */
 const toKatakana = (text: string) =>
 	text.replace(/[\u3041-\u3096]/g, (char) => String.fromCharCode(char.charCodeAt(0) + 0x60));
 

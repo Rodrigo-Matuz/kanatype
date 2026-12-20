@@ -11,6 +11,7 @@ import AskAiText from "./AskAiText";
 import ExampleTexts from "./ExampleTexts";
 import { type ImportItem, importFiles, reimport } from "./importFiles";
 
+/** The translation key for why a file could not be imported (`too-large` has its own key). */
 const failureKey = (reason: string) =>
 	(reason === "too-large"
 		? "text.import.tooLarge"
@@ -252,6 +253,11 @@ export default function AddText({ library, onChanged, notify }: Props) {
 	);
 }
 
+/**
+ * A select and button to read a file again as another text encoding. It starts from the file's
+ * current encoding, or windows-1252 if the file failed to decode, and shows the "looks garbled"
+ * label only when the file did decode.
+ */
 function EncodingPicker({
 	item,
 	onApply,

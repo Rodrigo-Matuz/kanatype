@@ -20,6 +20,10 @@ export type InstallKind =
 /** What the update card offers. Only "install" replaces files, and only files we own. */
 export type UpdateAction = "install" | "nix" | "package" | "store" | "reinstall" | "manual";
 
+/**
+ * What the update card offers for an install kind; `manual` for kinds with no case of their own
+ * (`appimage-readonly`, `unknown`).
+ */
 export function actionFor(kind: InstallKind): UpdateAction {
 	switch (kind) {
 		case "nsis":
@@ -61,6 +65,7 @@ export function checkTarget(kind: InstallKind): string | null {
 
 export const RELEASES_URL = "https://github.com/Rodrigo-Matuz/kanatype/releases";
 export const NIX_UPDATE_COMMAND = "nix flake update kanatype";
+/** The GitHub release page of a version, given without the leading `v`. */
 export const releaseUrl = (version: string) => `${RELEASES_URL}/tag/v${version}`;
 
 export type Candidate = { version: string; currentVersion: string; notes: string };
@@ -92,6 +97,11 @@ export type Updater = {
 	permission: UpdateAdapter["installPermission"] | null;
 };
 
+/**
+ * An updater over `adapter` that notifies subscribers on every state change. `beforeInstall` runs
+ * before the download starts. It does not throw: a failed check ends as `unreachable` and a failed
+ * install as `failed`.
+ */
 export function createUpdater(
 	adapter: UpdateAdapter,
 	beforeInstall: () => void | Promise<void> = () => {},
@@ -184,6 +194,7 @@ export function shouldAnnounce(version: string, storage: Pick<Storage, "getItem"
 	}
 }
 
+/** Remembers that the toast for `version` was shown; storage errors are ignored. */
 export function markAnnounced(version: string, storage: Pick<Storage, "setItem"> | undefined) {
 	try {
 		storage?.setItem(SEEN_KEY, version);
@@ -194,12 +205,14 @@ export function markAnnounced(version: string, storage: Pick<Storage, "setItem">
 
 /** Work that must finish before an installer may close the app (e.g. saving progress). */
 const beforeUpdate = new Set<() => void>();
+/** Registers a task for `runBeforeUpdate`. Returns a function that removes it. */
 export function onBeforeUpdate(task: () => void) {
 	beforeUpdate.add(task);
 	return () => {
 		beforeUpdate.delete(task);
 	};
 }
+/** Runs the registered tasks in the order they were added; a task that throws stops the rest. */
 export function runBeforeUpdate() {
 	for (const task of beforeUpdate) task();
 }

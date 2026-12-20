@@ -5,6 +5,7 @@ import type { Mean } from "./typing";
 /** A card needs this many reviews in the window before it can be listed as one to work on. */
 export const CARD_MIN_REVIEWS = 3;
 
+/** The mean and the count of `values`, or null for an empty list. */
 const meanOf = (values: readonly number[]): Mean | null =>
 	values.length === 0
 		? null
@@ -25,6 +26,11 @@ export type CardTotals = {
 	days: number;
 };
 
+/**
+ * Counts and averages over card reviews. `dayOf` turns a review time (epoch ms) into a day, to
+ * count the different days; the default is the device-local day. The recall mean uses only the
+ * reviews that have a time.
+ */
 export function cardTotals(
 	reviews: readonly CardReviewResult[],
 	dayOf: (at: number) => string = localDay,

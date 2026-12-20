@@ -28,6 +28,10 @@ export const UNSEEN_STRENGTH = 0.2;
 /** Even a well-known card keeps a little chance, so nothing is forgotten forever. */
 export const MIN_WEIGHT = 0.05;
 
+/**
+ * How likely a card is to be drawn: higher the weaker it is, and never 0 because `MIN_WEIGHT` is
+ * always added. A card never seen counts as `UNSEEN_STRENGTH`. The weights are not normalised.
+ */
 export function weightOf(memory: CardMemory): number {
 	const strength = memory.seen === 0 ? UNSEEN_STRENGTH : memory.strength;
 	return (1 - strength) ** 2 + MIN_WEIGHT;

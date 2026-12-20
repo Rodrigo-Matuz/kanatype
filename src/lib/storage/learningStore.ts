@@ -195,12 +195,14 @@ export type StoreOptions = {
 	dayOf?: (at: number) => string;
 };
 
+/** The calendar day of `at` (epoch ms) in the device's time zone, as YYYY-MM-DD. */
 export function localDay(at: number): string {
 	const date = new Date(at);
 	const pad = (value: number) => String(value).padStart(2, "0");
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Usage totals with every count at 0. */
 const emptyUsage = (): UsageTotals => ({
 	answered: 0,
 	firstTryCorrect: 0,
@@ -212,13 +214,23 @@ const emptyUsage = (): UsageTotals => ({
 });
 
 const CHUNK = 100;
+/** A boolean as 1 or 0 for SQL, keeping null as null. */
 const flag = (value: boolean | null): number | null => (value === null ? null : value ? 1 : 0);
 
+/**
+ * SQL placeholders for a multi-row insert: `rows` groups of `columns` question marks, as
+ * `(?,?),(?,?)`.
+ */
 function placeholders(rows: number, columns: number): string {
 	const row = `(${Array.from({ length: columns }, () => "?").join(",")})`;
 	return Array.from({ length: rows }, () => row).join(",");
 }
 
+/**
+ * Inserts attempts through `tx`, 100 rows per statement, with `now` as `updated_at`. Times are
+ * rounded to whole milliseconds, and only the first 3 wrong labels are kept, each cut to 32
+ * characters. Shared with the restore.
+ */
 async function insertAttempts(tx: SqlTransaction, attempts: readonly AttemptRecord[], now: number) {
 	for (let start = 0; start < attempts.length; start += CHUNK) {
 		const chunk = attempts.slice(start, start + CHUNK);
@@ -245,6 +257,10 @@ async function insertAttempts(tx: SqlTransaction, attempts: readonly AttemptReco
 	}
 }
 
+/**
+ * Groups attempts into day totals, one per local day (from `dayOf`), script shown and answer
+ * format. Response time counts only for attempts that have one.
+ */
 function rollUp(attempts: readonly AttemptRecord[], dayOf: (at: number) => string) {
 	const groups = new Map<
 		string,
@@ -284,6 +300,11 @@ function rollUp(attempts: readonly AttemptRecord[], dayOf: (at: number) => strin
 	return [...groups.values()];
 }
 
+/**
+ * The learning history in the local database: sessions, attempts, day totals and baselines,
+ * together with the texts, cards, typing runs and card reviews on the same driver. `options.now`
+ * (epoch ms) and `options.dayOf` default to the real clock and the device-local day.
+ */
 export function createLearningStore(driver: SqlDriver, options: StoreOptions = {}): LearningStore {
 	const now = options.now ?? Date.now;
 	const texts = createSqlTextLibrary(driver, { now });

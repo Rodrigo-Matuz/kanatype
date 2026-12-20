@@ -10,6 +10,10 @@ export interface ProgressStore {
 
 export const PROGRESS_STORAGE_KEY = "kanatype-progress-v1";
 
+/**
+ * A `ProgressStore` on localStorage under `key`. `load` gives empty progress when nothing valid
+ * is stored or storage is unavailable; `save` and `clear` ignore storage errors.
+ */
 export function localProgressStore(key = PROGRESS_STORAGE_KEY): ProgressStore {
 	return {
 		load() {

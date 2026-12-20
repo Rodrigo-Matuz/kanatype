@@ -60,19 +60,29 @@ export type ParsedBackup =
 	| { ok: false; problem: BackupProblem; detail?: string };
 
 type Check = (value: unknown) => boolean;
+/** Check for a string. */
 const text = (v: unknown): v is string => typeof v === "string";
+/** Check for a finite number (not NaN or infinite). */
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+/** Check for a boolean. */
 const flag = (v: unknown): v is boolean => typeof v === "boolean";
+/** A check that also accepts null. */
 const orNull =
 	(check: Check): Check =>
 	(v) =>
 		v === null || check(v);
+/** A check for an array whose every item passes `check`. */
 const list =
 	(check: Check): Check =>
 	(v) =>
 		Array.isArray(v) && v.every(check);
+/** Whether `v` is an object that is not null and not an array. */
 const isObject = (v: unknown): v is Record<string, unknown> =>
 	typeof v === "object" && v !== null && !Array.isArray(v);
+/**
+ * A check for an object whose listed fields each pass their check; other fields are not looked
+ * at.
+ */
 const shape =
 	(fields: Record<string, Check>): Check =>
 	(v) =>

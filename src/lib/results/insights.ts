@@ -29,6 +29,7 @@ export type Insight =
 	| { kind: "cardImproved"; front: string; before: number; after: number }
 	| { kind: "cardSlipping"; front: string; before: number; after: number };
 
+/** Ascending string comparison (by UTF-16 code unit, not locale) for breaking ties when sorting. */
 const bykey = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** The wrong answer given at least `MIN_CONFUSION` times for the same prompt ("for め you answered nu"). */
@@ -188,6 +189,7 @@ export const MIN_CARD_REVIEWS = 3;
 export const CARD_WEAK = 0.5;
 export const CARD_STRONG = 0.8;
 
+/** The arithmetic mean; NaN for an empty list. */
 const mean = (values: readonly number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 
 /**
@@ -211,8 +213,10 @@ export function clearShift(
 	return gap > 2 * error && gap >= minGap(a) ? { before: a, after: b } : null;
 }
 
+/** The speeds (characters per minute) of the runs that have one; runs without are left out. */
 const cpmOf = (runs: readonly ChallengeResult[]) =>
 	runs.flatMap((run) => (run.cpm === null ? [] : [run.cpm]));
+/** The accuracies of the runs that have one; runs without are left out. */
 const accuracyOfRuns = (runs: readonly ChallengeResult[]) =>
 	runs.flatMap((run) => (run.accuracy === null ? [] : [run.accuracy]));
 

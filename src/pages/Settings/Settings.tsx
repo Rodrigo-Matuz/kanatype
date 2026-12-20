@@ -39,6 +39,7 @@ import { capabilities, touchFirst } from "@/lib/platform/platform";
 import { useDatabaseStatus } from "@/lib/storage/database";
 import packageJson from "../../../package.json";
 
+/** An entry of the settings navigation: the id of a group and its title key. */
 function section(id: string, title: TranslationKey) {
 	return { id, title };
 }
@@ -87,6 +88,11 @@ function LinkButton({
 	);
 }
 
+/**
+ * The settings page: groups for general, practice (not on touch-first devices), data, AI
+ * assistants, desktop and about, with the last three shown only where the build supports them, and
+ * a navigation list that scrolls to each group.
+ */
 export default function SettingsPage() {
 	const { language, setLanguage, t, tr } = useLanguage();
 	const { theme, setTheme } = useTheme();

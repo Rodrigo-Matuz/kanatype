@@ -9,6 +9,10 @@ type SegmenterConstructor = new (
 
 let segmenter: GraphemeSegmenter | null | undefined;
 
+/**
+ * The grapheme `Intl.Segmenter`, created on first use and kept; null when the runtime has none or
+ * cannot make one.
+ */
 function intlSegmenter(): GraphemeSegmenter | null {
 	if (segmenter === undefined) {
 		try {

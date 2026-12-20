@@ -18,6 +18,10 @@ const LanguageContext = createContext<LanguageContextValue>({
 	tr: (key, values) => renderKeys(translate("en", key, values)),
 });
 
+/**
+ * The language saved in localStorage; English when there is none, it is not a known language or
+ * storage cannot be read.
+ */
 function savedLanguage(): Language {
 	try {
 		return resolveLanguage(localStorage.getItem("kanatype-language"));
@@ -26,6 +30,11 @@ function savedLanguage(): Language {
 	}
 }
 
+/**
+ * Provides the current language, its setter and the `t`/`tr` translators. A change is saved to
+ * localStorage and set as the document's `lang`. `initialLanguage` takes the place of the saved
+ * language.
+ */
 export function LanguageProvider({
 	children,
 	initialLanguage,
@@ -60,6 +69,7 @@ export function LanguageProvider({
 	);
 }
 
+/** The language context. Outside a provider it gives English and a setter that does nothing. */
 export function useLanguage(): LanguageContextValue {
 	return useContext(LanguageContext);
 }

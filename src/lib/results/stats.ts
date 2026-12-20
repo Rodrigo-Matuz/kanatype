@@ -24,6 +24,7 @@ export const CALENDAR_STEPS = [1, 10, 30, 80] as const;
 export type Window = 7 | 30 | 90 | "all";
 export const WINDOWS: readonly Window[] = [7, 30, 90, "all"];
 
+/** Usage totals with every count at 0. */
 export const emptyTotals = (): UsageTotals => ({
 	answered: 0,
 	firstTryCorrect: 0,
@@ -34,6 +35,7 @@ export const emptyTotals = (): UsageTotals => ({
 	responseCount: 0,
 });
 
+/** The field-by-field sum of `rows` as a new object; all zeros for an empty list. */
 export function sumTotals(rows: readonly UsageTotals[]): UsageTotals {
 	const total = emptyTotals();
 	for (const row of rows) {
@@ -108,6 +110,10 @@ function dayNumber(day: string): number {
 /** Days from `from` to `to` (negative when `to` is earlier). */
 export const daysBetween = (from: string, to: string): number => dayNumber(to) - dayNumber(from);
 
+/**
+ * The YYYY-MM-DD day `days` calendar days after `day` (before it when negative). No time zone or
+ * DST is involved.
+ */
 export function addDays(day: string, days: number): string {
 	const date = new Date((dayNumber(day) + days) * DAY_MS);
 	const pad = (value: number) => String(value).padStart(2, "0");
@@ -137,6 +143,10 @@ export function previousRange(window: Window, today: string): { from: string; to
 	return { from: addDays(start, -window), to: addDays(start, -1) };
 }
 
+/**
+ * Whether `day` is inside the window ending `today`: days after today are outside, and "all" has
+ * no start.
+ */
 export function inWindow(day: string, window: Window, today: string): boolean {
 	const start = windowStart(window, today);
 	return day <= today && (start === null || day >= start);
@@ -181,6 +191,9 @@ export function streaks(
 
 export type Activity = { answers: number; runs: number; reviews: number };
 
+/**
+ * Everything done in a day: kana and kanji answers, typing runs and card reviews added together.
+ */
 export const activityTotal = (activity: Activity): number =>
 	activity.answers + activity.runs + activity.reviews;
 
@@ -329,6 +342,10 @@ export function groupBy(
 
 export type CalendarCell = { day: string; answered: number; level: 0 | 1 | 2 | 3 | 4 };
 
+/**
+ * The calendar shade, 0 (no answers) to 4, for a day with `answered` answers, using
+ * `CALENDAR_STEPS`.
+ */
 export const calendarLevel = (answered: number): CalendarCell["level"] =>
 	CALENDAR_STEPS.filter((step) => answered >= step).length as CalendarCell["level"];
 

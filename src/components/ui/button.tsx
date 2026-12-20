@@ -50,6 +50,10 @@ const buttonVariants = cva(
 	},
 );
 
+/**
+ * A button styled by `variant` and `size`. With `asChild` it passes those styles and props to its
+ * child element (for example a link) instead of rendering a `<button>`.
+ */
 function Button({
 	className,
 	variant = "default",

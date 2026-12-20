@@ -20,6 +20,10 @@ export type Decoded =
 	| { ok: true; text: string; encoding: Encoding; bytes: number }
 	| { ok: false; reason: DecodeFailure; bytes: number };
 
+/**
+ * The bytes decoded as `encoding`, or null when decoding fails: invalid bytes with `fatal` set, or
+ * an encoding the runtime does not know.
+ */
 function tryDecode(bytes: Uint8Array, encoding: Encoding, fatal: boolean): string | null {
 	try {
 		return new TextDecoder(encoding, { fatal }).decode(bytes);
@@ -48,6 +52,10 @@ export function japaneseScore(text: string): number {
 	return score;
 }
 
+/**
+ * Wraps decoded text as a result after normalizing it; text that is empty after that is a `blank`
+ * failure.
+ */
 function finish(text: string, encoding: Encoding, bytes: number): Decoded {
 	const clean = normalizeText(text);
 	if (clean === "") return { ok: false, reason: "blank", bytes };

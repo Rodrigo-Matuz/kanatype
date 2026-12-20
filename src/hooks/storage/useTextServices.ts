@@ -25,7 +25,9 @@ export function resetMemoryLibraryForTests() {
 	memoryLibrary = null;
 }
 
+/** The browser demo's text services: a library kept in memory and no challenge log. */
 const inMemory = (): Texts => ({ library: memoryTextLibraryForTests(), challenges: null });
+/** The text services backed by the local database. */
 const fromStore = (store: LearningStore): Texts => ({
 	library: store.texts,
 	challenges: store.challenges,

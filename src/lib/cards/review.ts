@@ -18,10 +18,18 @@ export type ReviewState = {
 	length: number;
 };
 
+/**
+ * How many answers a session lasts: `SESSION_SIZE`, or two per card when that is fewer (so 0 for
+ * no cards).
+ */
 export function sessionLength(cardCount: number): number {
 	return Math.min(SESSION_SIZE, cardCount * 2);
 }
 
+/**
+ * Starts a session over `cards`, using each card's stored memory. `random` picks the first card;
+ * `currentId` is null when there are no cards.
+ */
 export function startReview(cards: readonly CardRecord[], random: () => number): ReviewState {
 	const memories: Record<string, CardMemory> = {};
 	for (const card of cards) memories[card.id] = card.memory;
@@ -67,6 +75,10 @@ export type ReviewSummary = {
 	toPractise: string[];
 };
 
+/**
+ * The number of answers, their mean result (0 when there are none) and the cards to practise:
+ * those whose latest result in this session is below `RETURN_BELOW`, weakest first.
+ */
 export function summarize(state: ReviewState): ReviewSummary {
 	const answered = state.answers.length;
 	const average =

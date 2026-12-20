@@ -18,6 +18,11 @@ import { touchFirst } from "@/lib/platform/platform";
 
 const jlptLevels: readonly JLPTLevel[] = [5, 4, 3, 2, 1];
 
+/**
+ * The practice page, drawn from a session owned by the app so it continues while other pages are
+ * open. Wide screens put the prompt and the answer side by side; narrow ones stack them. With a
+ * phone held sideways and its keyboard open, the page shrinks to the visible area.
+ */
 export default function PracticePage({ session }: { session: PracticeSession }) {
 	const { language, t } = useLanguage();
 	const kanjiKind = session.answerSettings.kanji;

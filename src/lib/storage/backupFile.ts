@@ -46,6 +46,10 @@ export const tauriBackupFiles: BackupFiles = {
 };
 
 let files: BackupFiles = tauriBackupFiles;
+/**
+ * The file access used to pick a backup and save the safety copy: the Tauri plugins unless
+ * replaced for tests.
+ */
 export const backupFiles = (): BackupFiles => files;
 
 /** Replaces how backups are picked and saved (tests). */

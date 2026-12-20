@@ -21,6 +21,7 @@ type Props = {
 	onBack: () => void;
 };
 
+/** A 0-1 ratio as a percentage with one decimal, or null when there is none. */
 const percent = (value: number | null) => (value === null ? null : Math.round(value * 1000) / 10);
 
 /** What the run measured, plainly, with how each number is worked out. */

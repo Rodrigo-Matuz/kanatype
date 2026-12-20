@@ -17,22 +17,19 @@ type Props = {
 	columns?: 1 | 2;
 };
 
-/**
- * CharacterSection
- *
- * Renders a grouped section of Japanese characters (Hiragana, Katakana, or Kanji).
- * Used on the TablePage to separate different character types.
- *
- * - Skips rendering if no items are provided
- * - Compact tiles: as many columns as fit (5 on a phone, more on wider screens)
- * - Generates stable React keys for each card
- */
 /** A row's identity: its first character (rows never share one). */
 function rowKey(row: KanaCell[]): string {
 	const first = row.find(Boolean);
 	return first ? promptText(first) : "empty";
 }
 
+/**
+ * A grouped section of Japanese characters (Hiragana, Katakana or Kanji) on the Table page.
+ * Renders nothing for an empty list. With `table` set, lays the kana out as the table (one
+ * consonant per row, empty cells kept, `columns` rows side by side); otherwise shows a plain grid
+ * of compact tiles (5 columns on a phone, more on wider screens), larger for kanji. Each card gets
+ * a stable React key.
+ */
 export function CharacterSection({ title, items, onCopy, table, columns = 1 }: Props) {
 	if (items.length === 0) return null;
 

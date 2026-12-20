@@ -5,6 +5,11 @@ import { catalogs, type Language, languages } from "./locales.generated";
 export { type Language, languages };
 export type TranslationKey = keyof typeof en;
 
+/**
+ * Throws if `target` does not match `source`: keys that are not dot-separated and starting with a
+ * lower-case letter, missing or extra keys, a plural without an `other` branch, or different
+ * placeholders for the same key.
+ */
 export function validateCatalog(source: Record<string, string>, target: Record<string, string>) {
 	const sourceKeys = Object.keys(source);
 	if (sourceKeys.some((key) => !/^[a-z][\w-]*(?:\.[a-z][\w-]*)+$/.test(key))) {
@@ -29,10 +34,18 @@ export function validateCatalog(source: Record<string, string>, target: Record<s
 	}
 }
 
+/**
+ * The language for a stored or untrusted value; anything that is not a known language gives
+ * English.
+ */
 export function resolveLanguage(value: unknown): Language {
 	return languages.find((code) => code === value) ?? "en";
 }
 
+/**
+ * The message for `key` in `language` with `values` filled in; falls back to the English text when
+ * that language has no entry.
+ */
 export function translate(
 	language: Language,
 	key: TranslationKey,
@@ -63,6 +76,10 @@ function closing(text: string, start: number): number {
 	return -1;
 }
 
+/**
+ * Splits a message into text, `{name}` placeholders and `{name, plural, …}` blocks with their
+ * branches. An unclosed or unrecognised brace stays as plain text.
+ */
 function parseMessage(text: string): Part[] {
 	const parts: Part[] = [];
 	let literal = "";
@@ -108,6 +125,10 @@ function parseMessage(text: string): Part[] {
 	return parts;
 }
 
+/**
+ * Adds every placeholder in `parts` to `into`, including the counts of plurals and the
+ * placeholders inside their branches.
+ */
 function namesIn(parts: readonly Part[], into: Set<string>) {
 	for (const part of parts) {
 		if (part.kind === "name") into.add(part.name);
@@ -125,6 +146,10 @@ export function placeholderNames(message: string): Set<string> {
 	return names;
 }
 
+/**
+ * The message itself when any of its plurals, at any depth, has no `other` branch; null when all
+ * are fine.
+ */
 function badPlural(message: string): string | null {
 	const check = (parts: readonly Part[]): boolean =>
 		parts.every(
@@ -142,6 +167,11 @@ function countOf(value: string | number | undefined): number {
 	return digits === "" ? Number.NaN : Number(digits);
 }
 
+/**
+ * Fills `parts` with `values`. A missing value leaves `{name}` in the text. For a plural the
+ * branch is `=N` first, then the language's plural category, then `other`; zero always takes
+ * `other`. `#` in text becomes `hash`, the count as shown.
+ */
 function render(
 	language: Language,
 	parts: readonly Part[],
@@ -177,6 +207,10 @@ function render(
 	return out;
 }
 
+/**
+ * Fills a message's placeholders and plurals with `values` for `language`; a number is shown in
+ * that language's format.
+ */
 export function formatMessage(
 	language: Language,
 	message: string,

@@ -22,6 +22,7 @@ type Props = {
 	notify: Notify;
 };
 
+/** The translation key for the message that explains why a card could not be built. */
 const issueKey = (code: IssueCode) => `cards.form.issue.${code}` as "cards.form.issue.emptyFront";
 
 /** Adding a card by hand, or changing one: front, accepted answers, deck and tags. */

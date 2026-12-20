@@ -79,10 +79,12 @@ export interface CardLibrary {
 
 export const DECK_SEPARATOR = "::";
 
+/** A deck path as one string, its parts joined with `::`; the empty path gives "". */
 export function deckKey(path: readonly string[]): string {
 	return path.join(DECK_SEPARATOR);
 }
 
+/** The parts of a deck key, split on `::`; "" gives the empty path. */
 export function deckPath(key: string): string[] {
 	return key === "" ? [] : key.split(DECK_SEPARATOR);
 }
@@ -104,6 +106,10 @@ export function contentKey(
 
 const encoder = new TextEncoder();
 
+/**
+ * How many UTF-8 bytes a card takes: its front plus its answers written as a JSON list. Used to
+ * add up the size of the library.
+ */
 export function cardBytes(front: string, answers: readonly string[]): number {
 	return encoder.encode(front + JSON.stringify(answers)).length;
 }

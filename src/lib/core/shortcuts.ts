@@ -39,6 +39,10 @@ export function isComposing(event: Pick<KeyboardEvent, "isComposing" | "keyCode"
 	return event.isComposing || event.keyCode === 229;
 }
 
+/**
+ * Whether Ctrl, Meta or Alt is held (the key is then a command, not typing). Shift counts only
+ * when `shift` is true.
+ */
 export function hasModifier(
 	event: Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "altKey">,
 	{ shift = false }: { shift?: boolean } = {},
@@ -51,6 +55,11 @@ export function hasModifier(
 	);
 }
 
+/**
+ * Creates a keyboard layer. `resolveTarget` is called when the first handler registers, to find
+ * what to listen on; the listeners come off again when the last handler unregisters. `register`
+ * returns the function that unregisters its handler.
+ */
 export function createShortcuts(resolveTarget: () => EventTargetLike | undefined) {
 	const entries = new Set<Entry>();
 	let modals = 0;

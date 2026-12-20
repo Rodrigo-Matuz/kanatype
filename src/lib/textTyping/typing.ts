@@ -35,6 +35,10 @@ export type TypingState = {
 	finishedAt: number | null;
 };
 
+/**
+ * A new run for `passage`, split into characters by `segment` (graphemes by default): nothing
+ * typed and the clock not started.
+ */
 export function createTyping(passage: string, segment: Segment = graphemes): TypingState {
 	return {
 		target: segment(passage),
@@ -70,6 +74,7 @@ export function beginTyping(state: TypingState, at: number): TypingState {
 	return state.finishedAt !== null || state.startedAt !== null ? state : tick(state, at);
 }
 
+/** Whether the whole passage is typed with no mistake left. An empty passage is never exact. */
 export const isExact = (state: TypingState) =>
 	state.target.length > 0 &&
 	state.typed.length === state.target.length &&
@@ -120,6 +125,10 @@ export function finishTyping(state: TypingState, at: number): TypingState {
 	return { ...ticked, finishedAt: at };
 }
 
+/**
+ * How the character at `index` is shown: `pending` if not typed yet, `incorrect` if it differs
+ * from the target, `corrected` if right now but wrong the first time, else `correct`.
+ */
 export function cellStatus(state: TypingState, index: number): CellStatus {
 	if (index >= state.typed.length) return "pending";
 	if (state.typed[index] !== state.target[index]) return "incorrect";
@@ -169,8 +178,15 @@ export type TypingMetrics = {
 	errorGraphemes: { grapheme: string; count: number }[];
 };
 
+/** Rounds to one decimal place. */
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
+/**
+ * The results of a run, which can be asked for mid-run. `cpm` and `wpm5` are null until
+ * MIN_RATE_MS of typing time has passed (`wpm5` also for texts without word spaces), and
+ * `accuracy` is null before anything is typed. `errorGraphemes` has at most TOP_ERRORS entries,
+ * most missed first.
+ */
 export function metrics(state: TypingState): TypingMetrics {
 	let correct = 0;
 	let corrected = 0;

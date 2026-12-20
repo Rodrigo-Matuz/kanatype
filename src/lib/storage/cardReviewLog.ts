@@ -36,6 +36,10 @@ export interface CardReviewLog {
 
 const MODES: readonly ReviewMode[] = ["typed", "remembered", "skipped"];
 
+/**
+ * A review from a `card_reviews` row. An unknown mode is read as `typed`, and `cardId` is null
+ * when the card was deleted.
+ */
 export function toReviewRow(row: SqlRow): CardReviewResult {
 	const mode = String(row.mode) as ReviewMode;
 	return {
@@ -50,6 +54,11 @@ export function toReviewRow(row: SqlRow): CardReviewResult {
 	};
 }
 
+/**
+ * The card review log in the local database. `record` clamps the result to 0..1, rounds `at` and
+ * `timeMs` to whole milliseconds and keeps a time only for "remembered" answers; `now` stamps
+ * `updated_at` and `uuid` makes the ids (both replaceable for tests).
+ */
 export function createCardReviewLog(
 	driver: SqlDriver,
 	options: { now?: () => number; uuid?: () => string } = {},

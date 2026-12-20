@@ -25,8 +25,10 @@ export type Shown = {
 	decide: (verdict: "allow" | "deny") => void;
 };
 
+/** True when the method is one of the card tools. */
 const isMethod = (method: string): method is McpMethod =>
 	(MCP_METHODS as readonly string[]).includes(method);
+/** True when the method is one of the text tools. */
 const isTextMethod = (method: string): method is TextMethod =>
 	(TEXT_METHODS as readonly string[]).includes(method);
 

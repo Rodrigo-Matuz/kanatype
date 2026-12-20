@@ -3,6 +3,7 @@ import type { KanaScript } from "@/types";
 
 const DAKUTEN = /[\u3099\u309A]/g;
 
+/** The characters of `kana` with voicing marks removed, so が gives か. */
 function baseGlyphs(kana: string): string[] {
 	return [...kana.normalize("NFD").replace(DAKUTEN, "")];
 }
@@ -39,6 +40,7 @@ export function kanaLookalike(a: string, b: string, script: KanaScript): boolean
 	return differs;
 }
 
+/** The glyphs that look like `glyph` in `script`; an empty set when it has none. */
 export function lookalikePeers(glyph: string, script: KanaScript): ReadonlySet<string> {
 	return lookalikeGroups[script].get(glyph) ?? new Set();
 }

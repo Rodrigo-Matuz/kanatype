@@ -79,6 +79,11 @@ export type SessionStart = {
 	at: number;
 };
 
+/**
+ * The first state of a session: draws the first prompt for `start` with no previous item.
+ * `kanaMode` defaults to mixed, the counters start at 0, and `start.at` (epoch ms) is both the
+ * session start and when the first prompt was shown.
+ */
 export function startSession(start: SessionStart, deps: SessionDeps): SessionState {
 	const { item, review } = deps.pick(
 		deps.pool(start.scripts, start.selection, start.language, start.kanaMode ?? "mixed"),
@@ -129,6 +134,10 @@ function showNext(
 	};
 }
 
+/**
+ * Whether two items are the same question: same type and prompt text and, for kanji, the same kind
+ * of question.
+ */
 const sameItem = (a: JapaneseItem, b: JapaneseItem): boolean =>
 	a.type === b.type &&
 	promptText(a) === promptText(b) &&
@@ -140,6 +149,10 @@ function firstAnswer(state: SessionState, at: number | undefined): number | null
 	return activeMs(state, at);
 }
 
+/**
+ * The state after an event, without changing `state`. Events that change nothing return the same
+ * object, and anything that draws a new prompt goes through `deps`. `at` on events is epoch ms.
+ */
 export function reduceSession(
 	state: SessionState,
 	event: SessionEvent,
@@ -228,6 +241,10 @@ export type PracticeActivity = {
 	startedAt: number;
 };
 
+/**
+ * A snapshot of the session for display: scripts, the script of the current prompt, format,
+ * correct answers so far, streak and start time.
+ */
 export function activityOf(state: SessionState): PracticeActivity {
 	return {
 		scripts: state.scripts,

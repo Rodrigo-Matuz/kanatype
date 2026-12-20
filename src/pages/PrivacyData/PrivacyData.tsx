@@ -20,6 +20,7 @@ export function formatBytes(bytes: number): string {
 	return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+/** A titled section of the page. */
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
 	return (
 		<section className="data-block">
@@ -34,6 +35,11 @@ type Props = {
 	onResetProgress: () => void;
 };
 
+/**
+ * Explains what the app collects and stores, and manages the learning history: its state, retry or
+ * export when the database is unusable, restore from a backup, and deleting it or starting a new
+ * one, each after a confirmation. `onResetProgress` is called when everything is deleted.
+ */
 export default function PrivacyDataPage({ onResetProgress }: Props) {
 	const { t, language } = useLanguage();
 	const caps = capabilities();

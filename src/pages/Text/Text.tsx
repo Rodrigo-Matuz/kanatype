@@ -29,6 +29,7 @@ import { metrics as measure, type TypingMetrics, type TypingState } from "@/lib/
 
 const CHARS_TARGET = 300;
 
+/** The passage length for a chosen option; `chars` stands for a target of 300 characters. */
 function lengthSpec(length: TextLength): PassageLength {
 	return length === "chars" ? { kind: "chars", target: CHARS_TARGET } : { kind: length };
 }

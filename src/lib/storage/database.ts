@@ -25,6 +25,11 @@ export type DatabaseStatus =
 const CORRUPT =
 	/malformed|not a database|disk image|corrupt|database is damaged|SQLITE_NOTADB|SQLITE_CORRUPT/i;
 
+/**
+ * Sorts an error into a `DatabaseProblem`: a migration error of kind `newer` is `newer`; a
+ * message that looks like file damage is `corrupt`; any other migration error is `failed`;
+ * everything else is `unreachable`.
+ */
 export function classifyDatabaseError(error: unknown): DatabaseProblem {
 	if (error instanceof MigrationError && error.kind === "newer") return "newer";
 	const message = error instanceof Error ? error.message : String(error);
@@ -33,11 +38,16 @@ export function classifyDatabaseError(error: unknown): DatabaseProblem {
 	return "unreachable";
 }
 
+/** The `unavailable` status for an error, with its message cut to 300 characters. */
 function unavailable(error: unknown): DatabaseStatus {
 	const reason = (error instanceof Error ? error.message : String(error)).slice(0, 300);
 	return { state: "unavailable", problem: classifyDatabaseError(error), reason };
 }
 
+/**
+ * Remembers in the preferences that the history database exists. A failure to write the
+ * preference is ignored.
+ */
 function markCreated() {
 	try {
 		writePreference(historyCreated, true);
@@ -57,6 +67,7 @@ let connection: SqlDriver | null = null;
 let opener: () => Promise<SqlDriver> = openTauriSql;
 let databaseFiles: DatabaseFiles = tauriDatabaseFiles;
 
+/** Replaces the status and calls every subscribed listener. */
 function setStatus(next: DatabaseStatus) {
 	status = next;
 	for (const listener of listeners) listener();
@@ -142,8 +153,16 @@ export async function resetDatabase(files: DatabaseFiles = databaseFiles): Promi
 	return (await openLearningStore()) !== null;
 }
 
+/**
+ * The current status, read when called; use `useDatabaseStatus` to follow changes in a
+ * component.
+ */
 export const databaseStatus = () => status;
 
+/**
+ * The current status as React state, re-rendering when it changes. The server-side snapshot is
+ * `idle`.
+ */
 export function useDatabaseStatus(): DatabaseStatus {
 	return useSyncExternalStore(
 		(notify) => {

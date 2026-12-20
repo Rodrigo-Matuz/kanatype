@@ -6,13 +6,16 @@ export const TYPING_MIN_RUNS = 3;
 
 export type Mean = { value: number; n: number };
 
+/** The mean and the count of `values`, or null for an empty list. */
 function meanOf(values: readonly number[]): Mean | null {
 	if (values.length === 0) return null;
 	return { value: values.reduce((a, b) => a + b, 0) / values.length, n: values.length };
 }
 
+/** The speeds (characters per minute) of the runs that have one; runs without are left out. */
 const speedsOf = (runs: readonly ChallengeResult[]) =>
 	runs.flatMap((run) => (run.cpm === null ? [] : [run.cpm]));
+/** The accuracies of the runs that have one; runs without are left out. */
 const accuraciesOf = (runs: readonly ChallengeResult[]) =>
 	runs.flatMap((run) => (run.accuracy === null ? [] : [run.accuracy]));
 
@@ -29,6 +32,10 @@ export type TypingTotals = {
 	accuracy: Mean | null;
 };
 
+/**
+ * Totals over typing runs. Speed and accuracy come only from the runs that have them, so
+ * `bestCpm`, `cpm` and `accuracy` are null when none does.
+ */
 export function typingTotals(runs: readonly ChallengeResult[]): TypingTotals {
 	const speeds = speedsOf(runs);
 	return {

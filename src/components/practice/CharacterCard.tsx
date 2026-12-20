@@ -10,6 +10,11 @@ type Props = { item: JapaneseItem; onCopy?: (character: string, item: JapaneseIt
 /** How long a tapped card flashes red. */
 const FLASH_MS = 450;
 
+/**
+ * A tile showing one kana or kanji; a tap flashes it briefly and calls `onCopy` with the glyph. A
+ * kanji tile also shows its JLPT level, readings and meaning; the tile cuts long text short, so
+ * the full text is in the tooltip and the accessible name.
+ */
 export function CharacterCard({ item, onCopy }: Props) {
 	const { language, t } = useLanguage();
 	const character = promptText(item);

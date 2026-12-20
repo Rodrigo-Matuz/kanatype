@@ -52,6 +52,11 @@ function previewAdapter(kind: InstallKind): UpdateAdapter {
 	};
 }
 
+/**
+ * The update adapter for this build, or null when it cannot update. Development builds get only
+ * the preview adapter, and only when its localStorage key is set; browsers get none; the Android
+ * app uses its own adapter and other desktops the native one.
+ */
 async function defaultAdapter(): Promise<UpdateAdapter | null> {
 	if (import.meta.env.DEV) {
 		const kind = globalThis.localStorage?.getItem(PREVIEW_KEY);
@@ -127,6 +132,10 @@ export function UpdateProvider({
 	);
 }
 
+/**
+ * The notice that a new version exists, with a button that opens Settings at the update section
+ * and a dismiss button. It is announced politely to screen readers.
+ */
 function UpdateNotice({ version, onClose }: { version: string; onClose: () => void }) {
 	const { t } = useLanguage();
 	const navigate = useNavigate();
@@ -157,6 +166,7 @@ function UpdateNotice({ version, onClose }: { version: string; onClose: () => vo
 }
 
 const idle: UpdateState = { status: "idle" };
+/** A subscribe function that never notifies, used when there is no updater. */
 const noop = () => () => {};
 
 /** The updater (null when this build can't check) and its current state. */

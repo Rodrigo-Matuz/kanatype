@@ -4,6 +4,7 @@
  */
 const listeners = new Set<() => void>();
 
+/** Calls `listener` on every `notifyLearningDataChanged`. Returns the function that removes it. */
 export function onLearningDataChanged(listener: () => void): () => void {
 	listeners.add(listener);
 	return () => {
@@ -11,6 +12,10 @@ export function onLearningDataChanged(listener: () => void): () => void {
 	};
 }
 
+/**
+ * Calls every listener, on a copy of the list so one may unsubscribe while it runs. Called after
+ * the history is deleted, restored or started anew.
+ */
 export function notifyLearningDataChanged() {
 	for (const listener of [...listeners]) listener();
 }
@@ -22,6 +27,7 @@ export function notifyLearningDataChanged() {
  */
 const libraryListeners = new Set<() => void>();
 
+/** Calls `listener` on every `notifyLibraryChanged`. Returns the function that removes it. */
 export function onLibraryChanged(listener: () => void): () => void {
 	libraryListeners.add(listener);
 	return () => {
@@ -29,6 +35,10 @@ export function onLibraryChanged(listener: () => void): () => void {
 	};
 }
 
+/**
+ * Calls every listener, on a copy of the list so one may unsubscribe while it runs. Called when
+ * the MCP bridge changes cards or texts, and after a restore.
+ */
 export function notifyLibraryChanged() {
 	for (const listener of [...libraryListeners]) listener();
 }

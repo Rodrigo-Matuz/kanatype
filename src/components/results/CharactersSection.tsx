@@ -23,6 +23,10 @@ function Glyphs({ promptKey }: { promptKey: string }) {
 	));
 }
 
+/**
+ * One character row in the results list: its glyphs and, when its accuracy is known, the
+ * percentage, the number of answers and the confidence range.
+ */
 function Entry({ stat }: { stat: CharacterStat }) {
 	const { t } = useLanguage();
 	const f = useFormat();

@@ -25,6 +25,10 @@ export type ChallengeResult = {
 
 export type ChallengeInput = { textId: string | null; at: number; metrics: TypingMetrics };
 
+/**
+ * A run result from typing metrics and the given `id`: active and idle time are rounded to whole
+ * milliseconds and only the first 20 missed characters are kept.
+ */
 export function toChallengeResult(input: ChallengeInput, id: string): ChallengeResult {
 	const m = input.metrics;
 	return {
@@ -58,6 +62,10 @@ export interface ChallengeLog {
 	countsByText(): Promise<Record<string, number>>;
 }
 
+/**
+ * The missed characters from their JSON text; entries of the wrong shape are dropped, and
+ * anything that is not a JSON array gives an empty list.
+ */
 function parseErrors(value: unknown): ChallengeResult["errorGraphemes"] {
 	try {
 		const parsed = JSON.parse(String(value));
@@ -71,8 +79,10 @@ function parseErrors(value: unknown): ChallengeResult["errorGraphemes"] {
 	}
 }
 
+/** A database value as a number, keeping null as null. */
 const num = (value: unknown) => (value === null ? null : Number(value));
 
+/** A run from a `text_challenges` row; `textId` is null when the text was deleted. */
 export function toResultRow(row: SqlRow): ChallengeResult {
 	return {
 		id: String(row.id),
@@ -94,6 +104,10 @@ export function toResultRow(row: SqlRow): ChallengeResult {
 	};
 }
 
+/**
+ * The typing run log in the local database. `now` stamps `updated_at` and `uuid` makes the ids
+ * (both replaceable for tests); `list` gives the newest first, 50 by default.
+ */
 export function createChallengeLog(
 	driver: SqlDriver,
 	options: { now?: () => number; uuid?: () => string } = {},

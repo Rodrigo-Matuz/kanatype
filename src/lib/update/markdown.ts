@@ -29,6 +29,10 @@ export function safeLink(href: string): string | null {
 	}
 }
 
+/**
+ * Splits one run of text into inline parts: `https:` links, code, bold, italic and plain text.
+ * Images and other links keep only their label.
+ */
 export function parseInline(source: string): Inline[] {
 	// Images and links that may not open keep only their text, so emphasis around them still works.
 	const text = source.replace(LINK, (link, image: string, label: string, target: string) =>
@@ -46,6 +50,7 @@ export function parseInline(source: string): Inline[] {
 	return result;
 }
 
+/** Splits text that has no links into plain, code, bold and italic parts. */
 function parseEmphasis(text: string): Inline[] {
 	const result: Inline[] = [];
 	let last = 0;
@@ -62,6 +67,10 @@ function parseEmphasis(text: string): Inline[] {
 	return result;
 }
 
+/**
+ * Turns release notes into blocks. Only the first 20,000 characters are read, and a blank line
+ * ends a paragraph or list.
+ */
 export function parseNotes(markdown: string): Block[] {
 	const blocks: Block[] = [];
 	let paragraph: string[] = [];

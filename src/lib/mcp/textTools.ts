@@ -47,6 +47,10 @@ export const SHOWN_EDITS = 8;
 export const SHOWN_DELETIONS = 8;
 export const MAX_DELETIONS = 200;
 
+/**
+ * The text cut to `max` characters as the learner counts them (graphemes), with "…" added when it
+ * was cut; shorter text is returned as it is.
+ */
 const clip = (value: string, max: number) => {
 	const parts = graphemes(value);
 	return parts.length > max ? `${parts.slice(0, max).join("")}…` : value;
@@ -61,12 +65,24 @@ function occurrences(whole: string, part: string): number {
 	return count;
 }
 
+/**
+ * What an assistant reads of a text in the list: its id, title and length in characters, never the
+ * content.
+ */
 const listed = (summary: TextSummary) => ({
 	id: summary.id,
 	title: summary.title,
 	characters: summary.graphemes,
 });
 
+/**
+ * Runs one text tool request and returns its outcome. Never throws: bad parameters give
+ * `bad_params` and any other error gives `failed`. `add_text`, `update_text` and `delete_texts` go
+ * through `ask` first unless `alwaysAllow` is set, and nothing is changed when the learner does
+ * not allow it. `get_text` reads a page of characters from `offset`; `update_text` takes either
+ * the whole new `content` or `replacements` (each `find` must occur exactly once) and `append`,
+ * and gives `changed: false` without asking when nothing would differ.
+ */
 export async function runTextTool(
 	library: TextLibrary,
 	method: TextMethod,

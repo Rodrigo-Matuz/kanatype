@@ -20,6 +20,11 @@ export type ImportItem = {
 	bytes?: Uint8Array;
 };
 
+/**
+ * Saves one decoded file to the library and describes the result. Failures (undecodable, too
+ * large, library full, blank) and duplicates come back as outcomes, not exceptions. The file's
+ * bytes are kept only when the encoding was guessed, so the learner can pick another one.
+ */
 async function store(
 	library: TextLibrary,
 	key: number,

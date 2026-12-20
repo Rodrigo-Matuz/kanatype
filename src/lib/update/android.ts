@@ -21,6 +21,10 @@ const STORES = new Set([
 	"org.fdroid.fdroid",
 ]);
 
+/**
+ * `android-store` when the installer package is a known app store, otherwise `android-apk` (also
+ * when the installer is unknown).
+ */
 export function androidKind(installer: string | null | undefined): InstallKind {
 	return installer && STORES.has(installer) ? "android-store" : "android-apk";
 }
@@ -31,6 +35,11 @@ export type MobileFeed = {
 	android: { url: string; sha256: string; size: number; signature: string };
 };
 
+/**
+ * Parses and checks the text of mobile.json. Throws on text that is not JSON, and throws `Invalid
+ * mobile.json` when the version is not x.y.z, the URL is not a download from this project's GitHub
+ * releases, or the sha256, size or signature is malformed. `notes` is empty when absent.
+ */
 export function parseMobileFeed(text: string): MobileFeed {
 	const feed = JSON.parse(text);
 	const apk = feed?.android;
@@ -63,9 +72,15 @@ export function isNewer(next: string, current: string): boolean {
 	return false;
 }
 
+/** Calls a command of the Android installer plugin. */
 const plugin = <T>(command: string, args?: Record<string, unknown>) =>
 	invoke<T>(`plugin:android-installer|${command}`, args);
 
+/**
+ * The update adapter for Android. `check` remembers the newer feed it found, and `install` throws
+ * if nothing was checked, if the download's size or sha256 differs from the feed, or if the
+ * signature check fails, all before the install prompt.
+ */
 export function androidUpdateAdapter(): UpdateAdapter {
 	let pending: MobileFeed | null = null;
 	return {

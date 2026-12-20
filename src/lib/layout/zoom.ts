@@ -11,6 +11,7 @@ export const DEFAULT_ZOOM_FACTORS: readonly number[] = [0.9, 1, 1.15, 1.3, 1.5];
 export const MIN_CSS_WIDTH = 360;
 export const MIN_CSS_HEIGHT = 480;
 
+/** Rounds to a whole level and limits it to 1 to 5; a value that is not a finite number gives 2. */
 export function clampLevel(level: number): ZoomLevel {
 	const rounded = Math.round(level);
 	return Math.min(5, Math.max(1, Number.isFinite(rounded) ? rounded : 2)) as ZoomLevel;
@@ -25,6 +26,7 @@ export function parseFactors(value: unknown): number[] | null {
 	return sane && increasing ? numbers : null;
 }
 
+/** The scale factor for a level (1 means no scaling); 1 when `factors` has no entry for it. */
 export function scaleFor(
 	level: ZoomLevel,
 	factors: readonly number[] = DEFAULT_ZOOM_FACTORS,
@@ -32,6 +34,7 @@ export function scaleFor(
 	return factors[level - 1] ?? 1;
 }
 
+/** The level's factor as a rounded percentage, such as `100%`. */
 export function percentLabel(
 	level: ZoomLevel,
 	factors: readonly number[] = DEFAULT_ZOOM_FACTORS,

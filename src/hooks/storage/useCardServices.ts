@@ -25,7 +25,9 @@ export function resetMemoryCardLibraryForTests() {
 	memoryLibrary = null;
 }
 
+/** The browser demo's card services: a library kept in memory and no review log. */
 const inMemory = (): Cards => ({ library: memoryCardLibraryForTests(), reviews: null });
+/** The card services backed by the local database. */
 const fromStore = (store: LearningStore): Cards => ({
 	library: store.cards,
 	reviews: store.cardReviews,

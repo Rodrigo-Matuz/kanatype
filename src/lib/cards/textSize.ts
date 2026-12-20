@@ -4,11 +4,13 @@ export const DEFAULT_CARD_SIZE = 2;
 
 export type CardSize = 0 | 1 | 2 | 3 | 4;
 
+/** Reads a stored size, a single digit 0 to 4. null or anything else gives `DEFAULT_CARD_SIZE`. */
 export function parseCardSize(raw: string | null): CardSize {
 	const level = raw === null || !/^[0-4]$/.test(raw) ? DEFAULT_CARD_SIZE : Number(raw);
 	return level as CardSize;
 }
 
+/** The factor to multiply the card text size by for this size (1 is normal). */
 export const cardScale = (size: CardSize): number => CARD_SIZES[size];
 
 /** One step larger (+1) or smaller (-1), stopping at the ends. */

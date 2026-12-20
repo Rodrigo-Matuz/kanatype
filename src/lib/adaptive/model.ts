@@ -91,10 +91,18 @@ const DAY = 86_400_000;
 /** Typed successes this far apart count as spaced retrieval (grow stability). */
 const SPACED_MS = 8 * 3_600_000;
 
+/**
+ * Progress with no history: question counter 0 and no prompts, contrast partners or recent
+ * questions.
+ */
 export function emptyProgress(): Progress {
 	return { version: 1, counter: 0, prompts: {}, contrast: [], recent: [] };
 }
 
+/**
+ * Stats for a prompt that was never asked: the prior estimates, no stability, `lastSeen` of -1
+ * and no relearning step due.
+ */
 export function newStats(): PromptStats {
 	return {
 		recognize: PRIOR_RECOGNIZE,
@@ -304,14 +312,20 @@ function partialStats(
 	};
 }
 
+/**
+ * A whole number from -2 to 2 drawn with `random` (a function returning [0, 1)), added to a
+ * relearning gap.
+ */
 function jitter(random: () => number): number {
 	return Math.floor(random() * 5) - 2;
 }
 
+/** `value` limited to the range 0 to 1. */
 function clamp01(value: number): number {
 	return Math.min(1, Math.max(0, value));
 }
 
+/** Type guard for a number that is not NaN or infinite. */
 const isFiniteNumber = (value: unknown): value is number =>
 	typeof value === "number" && Number.isFinite(value);
 
@@ -347,6 +361,11 @@ export function parseProgress(value: unknown): Progress {
 	return progress;
 }
 
+/**
+ * One persisted prompt entry checked: null if a numeric field is missing or not finite, or if
+ * `dueAt` is neither a number nor null. Knowledge values are clamped to 0..1, stability to 0 or
+ * more, and confusion counts that are not positive numbers are dropped.
+ */
 function parseStats(value: unknown): PromptStats | null {
 	if (typeof value !== "object" || value === null) return null;
 	const raw = value as Record<string, unknown>;

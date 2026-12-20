@@ -12,6 +12,10 @@ export type DraggableWindow = {
 const THRESHOLD = 4;
 const INTERACTIVE = "button, a, input, select, textarea, label, [role='button'], [role='menu']";
 
+/**
+ * Adds the drag and double-click listeners to `area`. `window` is the native window to move, not
+ * the DOM window. Returns a function that removes the listeners.
+ */
 export function attachWindowDrag(area: HTMLElement, window: DraggableWindow): () => void {
 	const view = area.ownerDocument.defaultView;
 	let start: { x: number; y: number } | null = null;

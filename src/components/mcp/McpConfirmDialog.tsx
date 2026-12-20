@@ -5,6 +5,10 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Shown } from "@/lib/mcp/session";
 import type { CardView, Change } from "@/lib/mcp/tools";
 
+/**
+ * One card in the confirmation list: its question, its answers (or a "no answer" note), and its
+ * folder and labels. The folder separator `::` is shown as ›.
+ */
 function CardLine({ card }: { card: CardView }) {
 	const { t } = useLanguage();
 	return (
@@ -26,6 +30,11 @@ function CardLine({ card }: { card: CardView }) {
 	);
 }
 
+/**
+ * What the dialog shows for a pending change: before and after for a card update, the edits (and
+ * how many are not shown) for a text update, a preview for a new text, and otherwise a sample of
+ * the affected cards or texts with how many more there are.
+ */
 function Summary({ change }: { change: Change }) {
 	const { language, t } = useLanguage();
 	const count = (n: number) => n.toLocaleString(language);
@@ -157,6 +166,10 @@ function Summary({ change }: { change: Change }) {
 	);
 }
 
+/**
+ * The dialog title for a change; the count appears in it when more than one card or text is
+ * affected.
+ */
 function title(
 	change: Change,
 	t: ReturnType<typeof useLanguage>["t"],

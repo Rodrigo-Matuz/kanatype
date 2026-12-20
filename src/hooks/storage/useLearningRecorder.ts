@@ -19,6 +19,7 @@ export type HistorySink = {
 	setContext(context: SessionContext): void;
 };
 
+/** The kind of build running: the Android app, the desktop app or the web. */
 function platform(): Platform {
 	const caps = capabilities();
 	return caps.androidApp ? "android" : caps.desktopApp ? "desktop" : "web";

@@ -25,6 +25,12 @@ import {
 } from "@/pages/lazyPages";
 import PracticePage from "@/pages/Practice/Practice";
 
+/**
+ * The app shell: opens the start page chosen in Settings, owns the learning history, progress
+ * tracker and practice session above the routes (so they survive a visit to Settings), keeps
+ * Discord presence and the page title in step with the current page, and renders the routes. The
+ * MCP bridge is mounted only where the build supports it.
+ */
 export default function App() {
 	const { t } = useLanguage();
 	const location = useLocation();

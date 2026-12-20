@@ -1,6 +1,11 @@
 export type JLPTLevel = 1 | 2 | 3 | 4 | 5;
 export type JLPTScope = "through" | "exact";
 
+/**
+ * The items of a JLPT level, in their order. With scope "exact" only that level; with "through"
+ * that level and the easier ones (a higher number is easier, so level 3 keeps 3, 4 and 5). Items
+ * with no level are dropped.
+ */
 export function filterKanjiByLevel<T extends { jlptLevel: JLPTLevel | null }>(
 	items: readonly T[],
 	level: JLPTLevel,

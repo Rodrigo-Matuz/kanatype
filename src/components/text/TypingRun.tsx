@@ -16,6 +16,7 @@ import {
 	type TypingState,
 } from "@/lib/textTyping/typing";
 
+/** Milliseconds as `m:ss`, rounded to the nearest second; a negative value gives 0:00. */
 export function formatDuration(ms: number): string {
 	const total = Math.max(0, Math.round(ms / 1000));
 	const minutes = Math.floor(total / 60);

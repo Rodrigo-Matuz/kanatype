@@ -75,6 +75,13 @@ const SCRIPT_NAMES: Record<ScriptType, string> = {
 };
 const SCRIPT_ORDER: ScriptType[] = ["hiragana", "katakana", "kanji"];
 
+/**
+ * The Discord status for an activity. Reads only the allowed fields of `activity` and `options`.
+ * Idle gives "Using KanaType"; with `showMode` off only "Practising Japanese" is shown; otherwise
+ * it names the mode, and for practice also the scripts and the answer format. A streak is added
+ * only for practice, when `showStreak` is on and it reaches `MIN_STREAK`. Text that varies is cut
+ * to 128 bytes, and `startMs` is `startedAt` rounded, at least 1.
+ */
 export function buildPresence(
 	activity: PresenceActivity,
 	options: PresenceOptions,

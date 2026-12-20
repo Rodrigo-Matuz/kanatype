@@ -14,6 +14,10 @@ export type CardsPromptText = {
 	output: string;
 };
 
+/**
+ * Builds the prompt: the request (trimmed, or `emptyRequest` while it is blank), the format rules
+ * as a list, the example inside a code fence, then how to answer. Lines are joined with `\n`.
+ */
 export function cardsPrompt(request: string, text: CardsPromptText): string {
 	return [
 		request.trim() === "" ? text.emptyRequest : request.trim(),

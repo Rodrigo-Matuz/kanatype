@@ -70,10 +70,12 @@ export type Change =
 export type Verdict = "allow" | "deny" | "timeout";
 export type Ask = (change: Change) => Promise<Verdict>;
 
+/** A failed outcome with this error code and message. */
 export const fail = (code: ToolErrorCode, message: string): ToolOutcome => ({
 	ok: false,
 	error: { code, message },
 });
+/** A successful outcome carrying `result`. */
 export const done = (result: unknown): ToolOutcome => ({ ok: true, result });
 
 const REMIND =
@@ -90,6 +92,10 @@ const ISSUES: Record<IssueCode, string> = {
 	notCards: "the text holds no cards",
 };
 
+/**
+ * A card as the learner sees it in a confirmation: question, answers, folder key and labels,
+ * without its id or memory.
+ */
 const view = (card: CardRecord): CardView => ({
 	question: card.front,
 	answers: card.answers,
@@ -100,6 +106,7 @@ const view = (card: CardRecord): CardView => ({
 /** Exactly what an assistant may read of a card, plus the id it uses to edit or delete it. */
 const listed = (card: CardRecord) => ({ id: card.id, ...view(card) });
 
+/** True for an object that is not null and not an array. */
 export const isObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -114,6 +121,10 @@ export function text(source: Record<string, unknown>, name: string, max: number)
 	return value;
 }
 
+/**
+ * The list of text at `name`, or an empty list when it is absent or null. Throws a `Problem` when
+ * it is not a list of text or has more than `max` entries.
+ */
 export function strings(source: Record<string, unknown>, name: string, max: number): string[] {
 	const value = source[name];
 	if (value === undefined || value === null) return [];
@@ -124,6 +135,10 @@ export function strings(source: Record<string, unknown>, name: string, max: numb
 	return value as string[];
 }
 
+/**
+ * The whole number (zero or more) at `name`, or `fallback` when it is absent or null. Throws a
+ * `Problem` for anything else.
+ */
 export function whole(source: Record<string, unknown>, name: string, fallback: number): number {
 	const value = source[name];
 	if (value === undefined || value === null) return fallback;
@@ -133,6 +148,12 @@ export function whole(source: Record<string, unknown>, name: string, fallback: n
 	return value;
 }
 
+/**
+ * Builds a card from one entry of an assistant's request; `where` names the entry in error
+ * messages and `defaultFolder` is used when the entry has no folder. Throws a `Problem` when a
+ * field has the wrong type or is too long, or when the card fails the same checks as any other
+ * card.
+ */
 function cardFrom(input: unknown, where: string, defaultFolder: string) {
 	if (!isObject(input)) throw new Problem(`${where} must be an object.`);
 	const answers = strings(input, "answers", 100);
@@ -169,6 +190,13 @@ export async function confirmed(
 			);
 }
 
+/**
+ * Runs one card tool request and returns its outcome. Never throws: bad parameters give
+ * `bad_params` and any other error gives `failed`. `add_cards`, `update_card` and `delete_cards`
+ * go through `ask` first unless `alwaysAllow` is set, and nothing is changed when the learner does
+ * not allow it. `update_card` gives `changed: false` without asking when the card would stay the
+ * same.
+ */
 export async function runTool(
 	library: CardLibrary,
 	method: McpMethod,

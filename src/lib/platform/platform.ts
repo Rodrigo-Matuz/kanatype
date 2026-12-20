@@ -41,6 +41,10 @@ export function touchFirst(): boolean {
  */
 export type Distribution = "direct" | "play" | "appstore";
 
+/**
+ * Reads the build setting; anything other than `play` or `appstore`, including a missing value, is
+ * `direct`.
+ */
 export function parseDistribution(raw: unknown): Distribution {
 	return raw === "play" || raw === "appstore" ? raw : "direct";
 }
@@ -73,6 +77,10 @@ export type Capabilities = {
 
 export type PlatformEnv = { tauri: boolean; userAgent: string; distribution?: Distribution };
 
+/**
+ * Reads the running environment: whether it is Tauri, the user agent (empty without `navigator`)
+ * and the build's VITE_DISTRIBUTION.
+ */
 export function detectEnv(): PlatformEnv {
 	return {
 		tauri: isTauri(),
@@ -81,6 +89,10 @@ export function detectEnv(): PlatformEnv {
 	};
 }
 
+/**
+ * What this environment can do, worked out from Tauri and the user agent. Pass an `env` to ask
+ * about another platform; it defaults to the real one.
+ */
 export function capabilities(env: PlatformEnv = detectEnv()): Capabilities {
 	const mobile = /Android|iPhone|iPad|iPod/i.test(env.userAgent);
 	const desktopApp = env.tauri && !mobile;

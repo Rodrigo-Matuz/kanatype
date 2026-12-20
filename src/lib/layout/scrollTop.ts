@@ -14,6 +14,10 @@ export type ScrollTopState = {
 /** Pixels of continuous upward (or downward) scrolling that count as intent. */
 export const INTENT = 48;
 
+/**
+ * The state at scroll position `y` (pixels from the top, 0 by default): button hidden, last
+ * direction down.
+ */
 export const initialScrollTop = (y = 0): ScrollTopState => ({
 	visible: false,
 	lastY: y,
@@ -21,6 +25,11 @@ export const initialScrollTop = (y = 0): ScrollTopState => ({
 	down: true,
 });
 
+/**
+ * The state after the page scrolled to `y`. Within half a viewport of the top it resets; more than
+ * a viewport down, INTENT pixels of upward scrolling show the button and INTENT pixels of downward
+ * scrolling hide it.
+ */
 export function nextScrollTop(
 	state: ScrollTopState,
 	y: number,

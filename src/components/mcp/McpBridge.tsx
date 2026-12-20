@@ -50,6 +50,12 @@ export default function McpBridge() {
 	return enabled ? <Active /> : null;
 }
 
+/**
+ * Runs while the AI assistant connection is on and both libraries are ready: passes each request
+ * to the request handler, which asks the learner through the confirmation dialog unless "always
+ * allow" is set, and reports when it is listening. Switching it off, or leaving, declines a
+ * question that is still open.
+ */
 function Active() {
 	const services = useCardServices();
 	const textServices = useTextServices();

@@ -47,6 +47,10 @@ const ROWS: readonly (readonly string[])[] = [
 /** Katakana only: the small vowels used for foreign sounds (ファ, ティ), right under the vowels. */
 const KATAKANA_SMALL_VOWELS = ["ァ", "ィ", "ゥ", "ェ", "ォ"];
 
+/**
+ * Hiragana ぁ to ゖ in the text as the matching katakana; other characters are unchanged. Used to
+ * get a katakana row from the hiragana table.
+ */
 function toKatakana(hiragana: string): string {
 	return [...hiragana]
 		.map((char) =>
@@ -83,6 +87,12 @@ const TWO_UP: readonly (readonly string[])[] = [
 	["ぴゃ"],
 ];
 
+/**
+ * The table rows for these items, each keyed so rows can be paired. Follows `ROWS` in order (for
+ * katakana also the small vowels after the first row); a glyph with no item is an empty cell and a
+ * row with no item at all is left out. Items the table has no place for follow in rows of
+ * `KANA_COLUMNS`, padded with empty cells.
+ */
 function buildRows(items: readonly KanaItem[], script: "hiragana" | "katakana"): KeyedRow[] {
 	const byGlyph = new Map(items.map((item) => [promptText(item), item]));
 	const used = new Set<string>();

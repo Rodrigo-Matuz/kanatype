@@ -23,6 +23,12 @@ type Props = {
 	onWrong: (answer: string) => void;
 };
 
+/**
+ * The multiple-choice answer area. The options are drawn once per mount, so the parent keys it by
+ * question and grid size; a wrong option is disabled and the correct one ends the question. Keys
+ * 1-9 pick an option on desktop (ignored while typing in a field, composing text or holding a
+ * modifier); on touch the options are tapped.
+ */
 export default function ChoiceAnswer({
 	currentItem,
 	pool,

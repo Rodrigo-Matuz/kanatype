@@ -16,6 +16,7 @@ type Character = {
 	reading_meaning?: { rmgroup: { reading?: Reading[]; meaning?: Meaning[] }[] };
 };
 
+/** Parses a KANJIDIC2 XML file into its character entries, by literal. */
 function parseCharacters(xml: string): Map<string, Character> {
 	const parser = new XMLParser({
 		ignoreAttributes: false,
@@ -26,6 +27,10 @@ function parseCharacters(xml: string): Map<string, Character> {
 	return new Map((document.kanjidic2?.character ?? []).map((entry) => [entry.literal, entry]));
 }
 
+/**
+ * The Portuguese meanings of each kanji in `levels`, by kanji. A kanji with none is left out; one
+ * missing from the dictionary throws.
+ */
 export function buildPortugueseMeanings(
 	xml: string,
 	levels: Map<string, JLPTLevel>,
@@ -47,6 +52,11 @@ export function buildPortugueseMeanings(
 	return result;
 }
 
+/**
+ * The curriculum entry for each kanji in `levels` (in that order): English meanings and on/kun
+ * readings from KANJIDIC2. Throws for a kanji missing from the dictionary or without an English
+ * meaning.
+ */
 export function buildCurriculum(xml: string, levels: Map<string, JLPTLevel>): CurriculumKanji[] {
 	const characters = parseCharacters(xml);
 	return [...levels].map(([kanji, jlptLevel]) => {
@@ -74,6 +84,10 @@ export function buildCurriculum(xml: string, levels: Map<string, JLPTLevel>): Cu
 	});
 }
 
+/**
+ * Parses the JLPT list, one `level<TAB>kanji…` row per line, into a level for each kanji. Throws
+ * on a malformed row (level not 1-5, empty or extra columns) or a kanji listed twice.
+ */
 export function parseJLPTLevels(tsv: string): Map<string, JLPTLevel> {
 	const levels = new Map<string, JLPTLevel>();
 	for (const line of tsv.trim().split(/\r?\n/)) {

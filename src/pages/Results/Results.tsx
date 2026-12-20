@@ -24,6 +24,10 @@ const windowLabels = {
 
 type TabId = "overview" | "kana" | "text" | "cards";
 
+/**
+ * The results page: shows why there is nothing to show (browser, recording off, loading,
+ * unavailable, empty), or the overview, kana, text and cards tabs for the chosen time window.
+ */
 export default function ResultsPage() {
 	const { t } = useLanguage();
 	const [span, setSpan] = useState<Window>(30);

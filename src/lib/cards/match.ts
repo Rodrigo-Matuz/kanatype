@@ -136,6 +136,11 @@ function correctSlips(
 	return { tokens, slips };
 }
 
+/**
+ * How well one typed text matches one accepted answer, from 0 to 1. 0 when either is empty after
+ * normalizing, 1 for the same text, 0.95 when only accents differ; otherwise a word-overlap score
+ * (F1) that gives less credit to misplaced words and is lowered for each word fixed as a slip.
+ */
 function scoreOne(typedText: string, expectedText: string): number {
 	const typed = normalize(typedText);
 	const expected = normalize(expectedText);
@@ -155,6 +160,10 @@ function scoreOne(typedText: string, expectedText: string): number {
 	return f1 * TYPO_FACTOR ** slips;
 }
 
+/**
+ * The verdict for a score: "exact" from `EXACT`, "close" from `CLOSE`, "partial" from `PARTIAL`,
+ * otherwise "wrong".
+ */
 export function verdictFor(score: number): Verdict {
 	if (score >= EXACT) return "exact";
 	if (score >= CLOSE) return "close";

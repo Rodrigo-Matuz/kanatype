@@ -8,12 +8,14 @@ import { useSyncExternalStore } from "react";
 let problem: string | null = null;
 const listeners = new Set<() => void>();
 
+/** Sets the message, or clears it with null. Subscribers are told only when the value changed. */
 export function setMcpProblem(message: string | null) {
 	if (problem === message) return;
 	problem = message;
 	for (const listener of listeners) listener();
 }
 
+/** The current message, or null; the component renders again when it changes. */
 export function useMcpProblem(): string | null {
 	return useSyncExternalStore(
 		(listener) => {

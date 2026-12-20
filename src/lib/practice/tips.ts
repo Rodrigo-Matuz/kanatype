@@ -17,6 +17,7 @@ export type Tip = {
 	pointer?: "fine" | "touch";
 };
 
+/** A catalogue entry whose text key is `tips.<id>`; `extra` sets `needs` or `pointer`. */
 const tip = (id: string, kind: TipKind, extra: Partial<Tip> = {}): Tip => ({
 	id,
 	kind,
@@ -51,13 +52,19 @@ export type TipContext = { capabilities: Capabilities; touch: boolean };
 /** What was shown so far this session. */
 export type TipHistory = { recent: string[]; promoShown: boolean };
 
+/** An empty history: no tip shown yet, no support or contribute message shown. */
 export const newTipHistory = (): TipHistory => ({ recent: [], promoShown: false });
 
+/** Support and contribute tips are the ones `pickTip` shows rarely. */
 const isPromo = (tip: Tip) => tip.kind === "support" || tip.kind === "contribute";
 /** Chance that a pick is a support or contribute message, when one is still allowed. */
 export const PROMO_CHANCE = 0.1;
 const RECENT_LIMIT = 4;
 
+/**
+ * The tips that suit this device: every capability in `needs` is present and, when `pointer` is
+ * set, it matches `context.touch`. Keeps the catalogue order.
+ */
 export function eligibleTips(catalogue: readonly Tip[], context: TipContext): Tip[] {
 	return catalogue.filter(
 		(tip) =>

@@ -27,8 +27,15 @@ type Props = {
 
 // Tapping these buttons must not take focus from the answer field: on phones that would close
 // the on-screen keyboard between questions.
+/** Stops a mouse press on a button from moving focus out of the answer field. */
 const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 
+/**
+ * The typed answer area. One `<input>` stays mounted across questions (a new `questionKey` resets
+ * it) so a phone's keyboard stays open. Enter checks the answer, Shift+Enter skips, and holding
+ * Tab shows the hint for as long as it is held; Shift+Tab is left alone so focus can leave the
+ * field. The field is focused automatically only on devices that are not touch-first.
+ */
 export default function Input({
 	currentItem,
 	questionKey,

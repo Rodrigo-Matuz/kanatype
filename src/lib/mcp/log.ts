@@ -30,7 +30,9 @@ const TOOLS = [
 	"delete_texts",
 ];
 
+/** The value when it is a number, otherwise null. */
 const number = (value: unknown) => (typeof value === "number" ? value : null);
+/** 1 when the value is exactly `true`, otherwise 0. */
 const flag = (value: unknown) => (value === true ? 1 : 0);
 
 /** The one number worth showing for a finished request; never any of the content. */
@@ -58,6 +60,12 @@ function countOf(tool: string, result: Record<string, unknown>): number | null {
 	}
 }
 
+/**
+ * The log line for a finished request; `at` is in milliseconds since 1970. A method that is not a
+ * known tool is logged as "unknown". A failure is "declined" for the code `denied`, "timed_out"
+ * for `timeout` and "failed" otherwise, with no count; a success is "done" with the count from
+ * `countOf`.
+ */
 export function logEntry(method: string, outcome: ToolOutcome, at: number): LogEntry {
 	const tool = TOOLS.includes(method) ? method : "unknown";
 	if (!outcome.ok) {
@@ -83,15 +91,21 @@ export type Logged = LogEntry & { id: number };
 let counter = 0;
 let entries: readonly Logged[] = [];
 const listeners = new Set<() => void>();
+/** Tells every subscriber that the log changed. */
 const emit = () => {
 	for (const listener of listeners) listener();
 };
 
+/**
+ * Puts the entry first in the log with a new id, keeps only the newest `MAX_LOG` entries and
+ * notifies subscribers.
+ */
 export function recordCall(entry: LogEntry) {
 	entries = [{ ...entry, id: ++counter }, ...entries].slice(0, MAX_LOG);
 	emit();
 }
 
+/** Empties the log and notifies subscribers. */
 export function clearLog() {
 	entries = [];
 	emit();

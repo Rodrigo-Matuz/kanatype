@@ -16,6 +16,10 @@ import { inChunks, inList, type SqlDriver, type SqlRow } from "./sql";
 const COLUMNS =
 	"c.id, c.deck, c.front, c.answers, c.tags, c.created_at, m.strength, m.seen, m.times";
 
+/**
+ * The strings in a JSON text array; non-string items are dropped, and anything that is not a
+ * JSON array gives an empty list.
+ */
 function parseList(text: unknown): string[] {
 	try {
 		const value = JSON.parse(String(text));
@@ -27,6 +31,10 @@ function parseList(text: unknown): string[] {
 	}
 }
 
+/**
+ * The numbers in a JSON text array; non-number items are dropped, and anything that is not a
+ * JSON array gives an empty list.
+ */
 function parseTimes(text: unknown): number[] {
 	try {
 		const value = JSON.parse(String(text));
@@ -36,6 +44,10 @@ function parseTimes(text: unknown): number[] {
 	}
 }
 
+/**
+ * A card from a `cards` row joined with its `card_memory` row. A card with no memory row gets
+ * `NEW_MEMORY` with an empty `times`.
+ */
 function toRecord(row: SqlRow): CardRecord {
 	const memory: CardMemory =
 		row.strength === null || row.strength === undefined

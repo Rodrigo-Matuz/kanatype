@@ -18,6 +18,10 @@ export function isEditable(target: EventTarget | null): boolean {
 
 const BLOCKED_WITH_MODIFIER = new Set(["s", "p", "u", "r"]);
 
+/**
+ * Whether the key press is a browser shortcut that means nothing in the app: F5, or Ctrl or Cmd
+ * (without Alt) with S, P, U or R.
+ */
 export function blocksBrowserShortcut(
 	event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey">,
 ): boolean {
@@ -29,6 +33,10 @@ export function blocksBrowserShortcut(
 	);
 }
 
+/**
+ * Blocks the webview's right-click menu (except in text fields) and the shortcuts of
+ * `blocksBrowserShortcut`, the latter even under a dialog. Returns a function that removes both.
+ */
 export function installDesktopGuards(
 	target: Pick<Document, "addEventListener" | "removeEventListener">,
 ) {

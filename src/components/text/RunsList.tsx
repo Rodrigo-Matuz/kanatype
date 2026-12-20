@@ -1,6 +1,7 @@
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ChallengeResult } from "@/lib/storage/challengeLog";
 
+/** A 0-1 ratio as a percentage with one decimal, or null when there is none. */
 const percent = (value: number | null) => (value === null ? null : Math.round(value * 1000) / 10);
 
 /** Earlier runs of one text, newest first: date, characters per minute, accuracy at first try. */

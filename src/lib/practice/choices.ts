@@ -45,10 +45,12 @@ export function parseAnswerSettings(value: unknown): AnswerSettings {
 	};
 }
 
+/** The number of columns of the option grid: 3 for nine options, 2 for four. */
 export function choiceColumns(count: ChoiceCount): 2 | 3 {
 	return count === 9 ? 3 : 2;
 }
 
+/** A kanji item whose question asks for the meaning rather than a reading. */
 const isMeaningQuestion = (item: JapaneseItem) =>
 	item.type === "kanji" && item.question === "meaning";
 
@@ -72,6 +74,10 @@ export function choiceLabel(
 	return readingLabel(item.romaji, language);
 }
 
+/**
+ * A shuffled copy (Fisher-Yates) using `random`, which returns numbers from 0 up to 1; the input
+ * is not changed.
+ */
 function shuffled<T>(items: readonly T[], random: () => number): T[] {
 	const result = [...items];
 	for (let index = result.length - 1; index > 0; index--) {
@@ -127,6 +133,11 @@ const MIX: Record<ChoiceCount, Record<Difficulty, { hard: number; medium: number
 const HARD = 2.5;
 const MEDIUM = 0.9;
 
+/**
+ * How hard the wrong options should be. Normal without progress; hard for a prompt with four or
+ * more lapses; otherwise by `need` (how likely the learner is to fail it): above 0.6 easy, below
+ * 0.3 hard, else normal.
+ */
 function difficultyOf(item: JapaneseItem, options: ChoiceOptions): Difficulty {
 	if (!options.progress) return "normal";
 	const stats = options.progress.prompts[promptKey(item)];

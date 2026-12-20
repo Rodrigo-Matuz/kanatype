@@ -77,6 +77,10 @@ export const LENGTH_ASK_SEVERAL = 5000;
 
 export type LengthWarning = "none" | "short" | "several";
 
+/**
+ * How strongly to warn about a requested length: `several` above LENGTH_ASK_SEVERAL, `short` (the
+ * AI may fall short) above LENGTH_MAY_FALL_SHORT, otherwise `none`.
+ */
 export function lengthWarning(length: number): LengthWarning {
 	if (length > LENGTH_ASK_SEVERAL) return "several";
 	if (length > LENGTH_MAY_FALL_SHORT) return "short";
@@ -93,6 +97,10 @@ export type TextPromptText = {
 	output: string;
 };
 
+/**
+ * The prompt text: the trimmed request (or `text.emptyRequest` when blank), a blank line, the
+ * length line, the rules as `- ` lines, a blank line, then the output line, joined with newlines.
+ */
 export function textPrompt(request: string, text: TextPromptText): string {
 	return [
 		request.trim() === "" ? text.emptyRequest : request.trim(),
@@ -129,6 +137,7 @@ export function isLastScript(scripts: Scripts, name: ScriptName): boolean {
 /** The seven non-empty choices, named by their letters: h, k, j (kanji), hk, hj, kj, hkj. */
 export type ScriptChoice = "h" | "k" | "j" | "hk" | "hj" | "kj" | "hkj";
 
+/** The letters naming the picked scripts; with none picked it gives `hkj`, all three. */
 export function scriptChoice(scripts: Scripts): ScriptChoice {
 	const letters = `${scripts.hiragana ? "h" : ""}${scripts.katakana ? "k" : ""}${scripts.kanji ? "j" : ""}`;
 	return (letters === "" ? "hkj" : letters) as ScriptChoice;

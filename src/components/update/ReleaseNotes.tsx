@@ -2,6 +2,10 @@ import { Fragment } from "react";
 import { openExternal } from "@/lib/platform/openExternal";
 import { type Inline, parseNotes } from "@/lib/update/markdown";
 
+/**
+ * Renders parsed release-note text: bold, italic, code and links. A link opens in the system
+ * browser and shows its address on hover.
+ */
 function InlineText({ content }: { content: Inline[] }) {
 	return content.map((part, index) => {
 		const key = `${index}-${part.kind}`;

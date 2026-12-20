@@ -1,3 +1,4 @@
+/** A section's `h2` title with a thin rule filling the rest of the line. */
 export function SectionHeader({ title }: { title: string }) {
 	return (
 		<div className="flex items-center gap-5 mb-5">

@@ -26,6 +26,11 @@ const meaningQuestions: MeaningKanjiItem[] = curriculum.map((item) => ({
 const translatedMeanings = (item: MeaningKanjiItem): boolean =>
 	item.kanji in ptMeanings && ptMeanings[item.kanji as keyof typeof ptMeanings]?.length > 0;
 
+/**
+ * The items to practise: kana of the chosen scripts (hiragana/katakana pairs when `kanaMode` is
+ * `paired` and both are on), plus kanji of the selected level and scope. In languages other than
+ * English, only kanji that have a translated meaning are included.
+ */
 export function getPracticePool(
 	types: ScriptType[],
 	selection: PracticeSelection,

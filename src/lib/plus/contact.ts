@@ -8,6 +8,7 @@
  */
 const PARTS = ["kanatype", "matuz", "me"] as const;
 
+/** The address of the interest email, joined from `PARTS`. */
 export function contactAddress(): string {
 	const [name, domain, ending] = PARTS;
 	return `${name}@${domain}.${ending}`;

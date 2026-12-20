@@ -11,6 +11,10 @@ const MOVED_PX = 0.5;
 
 type Frames = (callback: () => void) => void;
 
+/**
+ * Runs a callback on the next animation frame of the element's window, or after 16 ms when there
+ * is no `requestAnimationFrame`.
+ */
 function framesOf(el: Element): Frames {
 	const view = el.ownerDocument.defaultView;
 	return (callback) => {

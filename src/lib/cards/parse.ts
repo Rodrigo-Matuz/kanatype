@@ -52,6 +52,10 @@ export const MAX_TAG_LENGTH = 30;
 export const MAX_DECK_DEPTH = 5;
 export const MAX_DECK_PART = 60;
 
+/**
+ * The parts of a deck name written as `Japanese::Food`: trimmed, each cut to `MAX_DECK_PART`
+ * characters, empty parts dropped, at most `MAX_DECK_DEPTH` parts.
+ */
 export function parseDeckName(text: string): string[] {
 	return text
 		.split("::")
@@ -60,6 +64,10 @@ export function parseDeckName(text: string): string[] {
 		.slice(0, MAX_DECK_DEPTH);
 }
 
+/**
+ * Tags from text separated by spaces or commas: lowercased, each cut to `MAX_TAG_LENGTH`
+ * characters, without repeats, at most `MAX_TAGS`.
+ */
 export function parseTags(text: string): string[] {
 	const seen = new Set<string>();
 	for (const raw of text.split(/[\s,]+/)) {
@@ -89,6 +97,10 @@ export function splitAnswers(text: string): string[] {
 	return parts.map((part) => part.trim()).filter(Boolean);
 }
 
+/**
+ * Builds one card with its front trimmed. Returns null and adds an issue for `line` when the front
+ * is empty or too long, there are too many answers or an answer is too long.
+ */
 function makeCard(
 	deck: string[],
 	tags: string[],
@@ -156,6 +168,12 @@ export function buildCardParts(input: {
 	return card ? { card } : { issue: issues[0].code };
 }
 
+/**
+ * Reads the text format described at the top of this file. Never throws. A text over
+ * `MAX_FILE_CHARS` gives no cards and one `fileTooLarge` issue (line 0); reading stops at
+ * `MAX_CARDS` with a `tooManyCards` issue. `#deck:` and `#tags:` lines apply to the cards below
+ * them, and a leading byte order mark is ignored.
+ */
 export function parseCardText(text: string): ParseResult {
 	const cards: ParsedCard[] = [];
 	const issues: ParseIssue[] = [];
@@ -195,10 +213,15 @@ type JsonCard = {
 	tags?: unknown;
 };
 
+/** True for an object that is not null and not an array. */
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/**
+ * Tags from a JSON value: a string, or a list whose non-text entries are dropped. Anything else
+ * gives no tags.
+ */
 function tagsFrom(value: unknown): string[] {
 	if (typeof value === "string") return parseTags(value);
 	if (Array.isArray(value))
@@ -206,6 +229,10 @@ function tagsFrom(value: unknown): string[] {
 	return [];
 }
 
+/**
+ * Answers from a JSON `back` value: a string is split on `|` like the text format; a list keeps
+ * its non-empty strings, trimmed, without splitting them. Anything else gives no answers.
+ */
 function answersFrom(value: unknown): string[] {
 	if (typeof value === "string") return splitAnswers(value);
 	if (Array.isArray(value)) {
@@ -217,6 +244,12 @@ function answersFrom(value: unknown): string[] {
 	return [];
 }
 
+/**
+ * Reads the JSON format described at the top of this file. Never throws. Invalid JSON gives a
+ * `badJson` issue and JSON that is neither a list nor an object with a `cards` list gives
+ * `notCards` (both line 0); an entry without a text `front` is an `emptyFront` issue numbered from
+ * 1. A card's own `deck` and `tags` replace the file's, and reading stops at `MAX_CARDS`.
+ */
 export function parseCardJson(text: string): ParseResult {
 	const cards: ParsedCard[] = [];
 	const issues: ParseIssue[] = [];

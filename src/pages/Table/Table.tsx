@@ -26,6 +26,10 @@ const TWO_COLUMN_MIN_WIDTH = 900;
 
 const allItems: JapaneseItem[] = [...getDataByTypes(["hiragana", "katakana"]), ...curriculumKanji];
 
+/**
+ * The items that match a search: for kanji the character, a meaning in `language`, a reading or a
+ * level such as `n3`; for kana the character or a romaji reading. A blank query returns all items.
+ */
 export function filterReferenceItems(
 	items: JapaneseItem[],
 	query: string,
@@ -57,6 +61,12 @@ export function filterReferenceItems(
 	});
 }
 
+/**
+ * The reference page: kana as tables, kanji as a list that grows 120 at a time, a search field,
+ * and a tap on a character copies it. The search is focused on open except on touch-first devices,
+ * where that would open the keyboard. While searching, kana are listed plainly instead of as
+ * tables.
+ */
 export default function TablePage() {
 	const { language, t } = useLanguage();
 	const [search, setSearch] = useState("");

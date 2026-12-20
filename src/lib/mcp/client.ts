@@ -28,6 +28,11 @@ export async function setMcpReady(ready: boolean): Promise<void> {
 	}
 }
 
+/**
+ * Sends the outcome of request `id` to the app, which hands it to the assistant that asked: the
+ * result when it worked, otherwise the error code and message. Does nothing outside the desktop
+ * app. A failure of the call is not caught here, so it can reject.
+ */
 export async function replyMcp(id: number, outcome: ToolOutcome): Promise<void> {
 	if (!isTauri()) return;
 	await invoke(

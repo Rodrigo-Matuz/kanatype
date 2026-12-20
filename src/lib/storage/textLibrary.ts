@@ -17,6 +17,10 @@ import { inChunks, inList, type SqlDriver, type SqlRow } from "./sql";
 
 const SUMMARY_COLUMNS = "id, title, source, bytes, graphemes, created_at, last_practiced_at";
 
+/**
+ * A text summary (without the content) from a `texts` row; `lastPracticedAt` is null when the
+ * column is null.
+ */
 function toSummary(row: SqlRow): TextSummary {
 	return {
 		id: String(row.id),
@@ -32,6 +36,7 @@ function toSummary(row: SqlRow): TextSummary {
 const RECORD_COLUMNS = `${SUMMARY_COLUMNS}, content`;
 const NEWEST_FIRST = "ORDER BY created_at DESC, rowid DESC";
 
+/** A text with its content: the summary plus the `content` column. */
 function toRecord(row: SqlRow): TextRecord {
 	return { ...toSummary(row), content: String(row.content) };
 }
