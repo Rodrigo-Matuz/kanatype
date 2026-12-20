@@ -1,5 +1,6 @@
 import { SkipForward } from "lucide-react";
 import { type CSSProperties, useRef, useState } from "react";
+import { VerdictButton } from "@/components/motion/Verdict";
 import { Button } from "@/components/ui/button";
 import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -109,9 +110,16 @@ export default function ChoiceAnswer({
 									? "wrong"
 									: "idle";
 						return (
-							<button
+							<VerdictButton
 								key={choice.label}
 								type="button"
+								verdict={
+									state === "wrong"
+										? "wrong"
+										: state === "correct"
+											? "right"
+											: undefined
+								}
 								className={`choice-option choice-${state}`}
 								data-state={state}
 								disabled={solved || state === "wrong"}
@@ -121,7 +129,7 @@ export default function ChoiceAnswer({
 									{index + 1}
 								</span>
 								<span className="choice-text">{choice.label}</span>
-							</button>
+							</VerdictButton>
 						);
 					})}
 				</div>

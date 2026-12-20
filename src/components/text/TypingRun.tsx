@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import TypeCaret from "@/components/text/TypeCaret";
 import { Button } from "@/components/ui/button";
 import { useKeyboardArea } from "@/hooks/ui/useKeyboardArea";
 import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
@@ -173,6 +174,7 @@ export default function TypingRun({ passage, onFinish, onRestart, onBack }: Prop
 				</div>
 			)}
 			<div className="text-target" ref={target}>
+				<TypeCaret box={target} typed={state.typed.length} />
 				{state.target.map((char, index) => (
 					<span
 						// The passage never changes inside one run, so the index is the identity.

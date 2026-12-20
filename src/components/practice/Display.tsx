@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { Reveal } from "@/components/motion/Reveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { KanjiAnswer } from "@/lib/jlpt/readings";
 import { promptGlyphs } from "@/lib/practice/prompt";
@@ -6,7 +7,10 @@ import type { JapaneseItem } from "@/types";
 
 type Props = { item: JapaneseItem; kanji?: KanjiAnswer };
 
-/** The character and its question; how to answer is in the answer area's label. */
+/**
+ * The character and its question; how to answer is in the answer area's label. Each new character
+ * pops in (a main animation: it is what the learner is looking at).
+ */
 export default function Display({ item, kanji = "meaning" }: Props) {
 	const { t } = useLanguage();
 	const pair = item.type === "pair";
@@ -14,7 +18,14 @@ export default function Display({ item, kanji = "meaning" }: Props) {
 	return (
 		<div className="character-display">
 			{item.type === "pair" ? (
-				<span className="character-glyph character-pair" lang="ja">
+				<Reveal
+					as="span"
+					key={promptGlyphs(item).join("")}
+					kind="pop"
+					tier="main"
+					className="character-glyph character-pair"
+					lang="ja"
+				>
 					{promptGlyphs(item).map((glyph, index) => {
 						const script = index === 0 ? "hiragana" : "katakana";
 						return (
@@ -28,11 +39,18 @@ export default function Display({ item, kanji = "meaning" }: Props) {
 							</Fragment>
 						);
 					})}
-				</span>
+				</Reveal>
 			) : (
-				<span className="character-glyph" lang="ja">
+				<Reveal
+					as="span"
+					key={promptGlyphs(item)[0]}
+					kind="pop"
+					tier="main"
+					className="character-glyph"
+					lang="ja"
+				>
 					{promptGlyphs(item)[0]}
-				</span>
+				</Reveal>
 			)}
 			<p className="character-caption">
 				{item.type === "kanji" && item.question === "meaning"

@@ -1,5 +1,14 @@
 import { expect, test } from "bun:test";
-import { AT_REST, enterFrom, exitTransition, staggerGap, transitionFor, travel } from "./presets";
+import {
+	AT_REST,
+	enterFrom,
+	exitTransition,
+	staggerGap,
+	transitionFor,
+	travel,
+	verdictKeyframes,
+	verdictTransition,
+} from "./presets";
 
 test("with no motion everything starts at rest and takes no time", () => {
 	for (const kind of ["fade", "up", "down", "left", "right", "scale", "pop"] as const) {
@@ -34,4 +43,19 @@ test("leaving is quick, and a list staggers only at full motion", () => {
 	expect(staggerGap("full")).toBeGreaterThan(0);
 	expect(staggerGap("reduced")).toBe(0);
 	expect(staggerGap("none")).toBe(0);
+});
+
+test("a verdict animates only where motion is allowed, and a repeated shake goes the other way", () => {
+	expect(verdictKeyframes("wrong", "none")).toBeUndefined();
+	expect(verdictKeyframes("right", "none")).toBeUndefined();
+	const full = verdictKeyframes("wrong", "full", 0) as { x: number[] };
+	const again = verdictKeyframes("wrong", "full", 1) as { x: number[] };
+	expect(full.x[0]).toBe(0);
+	expect(full.x[full.x.length - 1]).toBe(0);
+	expect(again.x[1]).toBe(-full.x[1] as number);
+	const reduced = verdictKeyframes("wrong", "reduced") as { x: number[] };
+	expect(Math.max(...reduced.x.map(Math.abs))).toBeLessThan(Math.max(...full.x.map(Math.abs)));
+	expect(verdictKeyframes("right", "full")).toEqual({ scale: [1, 1.06, 1] });
+	expect(verdictKeyframes("right", "reduced")).toEqual({ scale: [1, 1.02, 1] });
+	expect(verdictTransition("reduced")).toMatchObject({ duration: 0.22 });
 });

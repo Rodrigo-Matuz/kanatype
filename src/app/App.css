@@ -701,6 +701,9 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .text-cell.is-corrected { color: var(--foreground); text-decoration: underline dotted; text-underline-offset: 4px; }
 .text-cell.is-incorrect { background: var(--red); color: var(--primary-foreground); text-decoration: underline wavy; text-underline-offset: 4px; }
 .text-cell.is-current { box-shadow: inset 2px 0 0 var(--foreground); }
+/* With motion the caret slides (TypeCaret); without it the bar sits on the cell. */
+:is([data-motion="reduced"], [data-motion="full"]) .text-cell.is-current { box-shadow: none; }
+.text-caret { position: absolute; top: 0; left: 0; z-index: 1; width: 2px; background: var(--foreground); pointer-events: none; }
 .text-field { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 0; background: var(--background); color: var(--foreground); font-family: "JetBrains Mono", "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", "Meiryo", monospace; font-size: 18px; line-height: 1.6; resize: vertical; min-height: 96px; }
 /* A phone with the keyboard up: the run fills what is left of the window, so the passage and the
    field are both in sight. --vv-top and --vv-h come from the visual viewport. */

@@ -57,3 +57,29 @@ export function exitTransition(level: MotionLevel): Transition {
 export function staggerGap(level: MotionLevel): number {
 	return level === "full" ? 0.045 : 0;
 }
+
+/** How a thing answers the learner: a shake for a wrong answer, a small pop for a right one. */
+export type Verdict = "wrong" | "right";
+
+/**
+ * Keyframes for the verdict, or nothing where the level allows no motion. A wrong answer shakes the
+ * element sideways (a third as far at reduced motion). `turn` is how many times the element has
+ * been shaken: Motion only plays an animation again when its values change, so every other shake
+ * goes the other way round.
+ */
+export function verdictKeyframes(
+	verdict: Verdict,
+	level: MotionLevel,
+	turn = 0,
+): { x: number[] } | { scale: number[] } | undefined {
+	if (level === "none") return undefined;
+	const reach = level === "full" ? 8 : 3;
+	if (verdict === "right") return { scale: [1, level === "full" ? 1.06 : 1.02, 1] };
+	const sign = turn % 2 === 0 ? 1 : -1;
+	return { x: [0, -reach * sign, reach * sign, -reach * 0.6 * sign, reach * 0.6 * sign, 0] };
+}
+
+/** How long a verdict animation takes. */
+export function verdictTransition(level: MotionLevel): Transition {
+	return { duration: level === "full" ? 0.36 : 0.22, ease: "easeOut" };
+}

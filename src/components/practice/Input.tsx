@@ -1,5 +1,6 @@
 import { ArrowRight, Eye, SkipForward } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Verdict } from "@/components/motion/Verdict";
 import { Button } from "@/components/ui/button";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
@@ -62,6 +63,8 @@ export default function Input({
 			: t("answer.hint.reading", { reading: readingLabel(currentItem.romaji, language) });
 	const [answer, setAnswer] = useState("");
 	const [feedback, setFeedback] = useState<"idle" | "correct" | "wrong">("idle");
+	// How many wrong answers there have been: the shake alternates direction so it plays each time.
+	const [wrongs, setWrongs] = useState(0);
 	const [showHint, setShowHint] = useState(false);
 	/** Tab is held: the hint is shown only for as long as it is. */
 	const [peeking, setPeeking] = useState(false);
@@ -146,6 +149,7 @@ export default function Input({
 			onCorrect();
 		} else {
 			setFeedback("wrong");
+			setWrongs((count) => count + 1);
 			onWrong(answer);
 			setAnswer("");
 		}
@@ -163,8 +167,16 @@ export default function Input({
 							: t("answer.romaji")}
 					</span>
 				</label>
-				<div
+				<Verdict
 					className={`answer-control ${feedback === "wrong" ? "answer-wrong" : ""} ${feedback === "correct" ? "answer-correct" : ""}`}
+					verdict={
+						feedback === "wrong"
+							? "wrong"
+							: feedback === "correct"
+								? "right"
+								: undefined
+					}
+					turn={wrongs}
 				>
 					<input
 						id="romaji-answer"
@@ -197,7 +209,7 @@ export default function Input({
 						<span className="answer-check-text">{t("answer.check")}</span>
 						<ArrowRight aria-hidden="true" size={16} />
 					</Button>
-				</div>
+				</Verdict>
 			</form>
 			{hints && <p className="answer-shortcuts">{tr("answer.shortcuts")}</p>}
 			<div className="answer-meta">
