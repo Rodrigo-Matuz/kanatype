@@ -243,7 +243,7 @@
 .update-banner { position: relative; overflow: hidden; }
 .update-banner[data-landed]::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: linear-gradient(100deg, transparent, color-mix(in oklab, var(--primary) 40%, transparent), transparent); transform: skewX(-20deg); animation: landed-shine 0.9s ease-out 1; pointer-events: none; }
 @keyframes landed-shine { from { left: -40%; } to { left: 110%; } }
-@media (prefers-reduced-motion: reduce) { .update-banner[data-landed]::after { display: none; animation: none; } .update-banner[data-landed] { outline: 2px solid var(--primary); outline-offset: 2px; } }
+:is([data-motion="none"], [data-motion="reduced"]) { .update-banner[data-landed]::after { display: none; animation: none; } .update-banner[data-landed] { outline: 2px solid var(--primary); outline-offset: 2px; } }
 .update-banner:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .update-banner svg { flex: none; color: var(--primary); }
 .update-banner strong { flex: 1; min-width: 0; }
@@ -606,9 +606,12 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .character-glyph { font-size: clamp(80px, 15vh, 120px); }
   .app-footer { padding-top: 8px; padding-bottom: calc(8px + var(--safe-bottom)); }
 }
-@media (prefers-reduced-motion: reduce) {
-  /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to win over every component's own transition and animation */
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+/* Motion level (Settings > Motion, set on <html> by MotionProvider). Components that animate with the
+   Motion library decide for themselves; this switches off every CSS transition and animation at "none"
+   and "reduced", because those are hover and decoration, and reduced keeps only the main things. */
+:is([data-motion="none"], [data-motion="reduced"]) {
+  /* biome-ignore lint/complexity/noImportantStyles: the motion level has to win over every component's own transition and animation */
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; transition-delay: 0s !important; animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
 }
 
 /* Settings page: one card-like list, each row a title, a short description and its control. */
@@ -1168,8 +1171,8 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .plus-banner-link:focus-visible, .plus-banner-close:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .plus-banner-close { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; margin-right: var(--safe-right); padding: var(--safe-top) 0 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
 .plus-banner + .app-header { padding-top: 16px; }
-@media (prefers-reduced-motion: reduce) {
-  /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to win over the animation set on these elements */
+:is([data-motion="none"], [data-motion="reduced"]) {
+  /* biome-ignore lint/complexity/noImportantStyles: the motion level has to win over the animation set on these elements */
   .plus-banner::after, .plus-shiny::after { display: none; animation: none !important; }
 }
 .plus-pick { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; padding: 0; border: 0; }

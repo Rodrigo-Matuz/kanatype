@@ -5,6 +5,8 @@
  * settles.
  */
 
+import { currentMotionLevel } from "@/lib/motion/level";
+
 const STILL_FRAMES = 6;
 const MAX_WAIT_MS = 1500;
 const MOVED_PX = 0.5;
@@ -23,13 +25,14 @@ function framesOf(el: Element): Frames {
 	};
 }
 
-/** Whether the person asked their system for less motion. */
-export function prefersReducedMotion(): boolean {
-	return globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-}
-
-/** Scrolls `el` to the middle of its scroll area and resolves once it has stopped moving. */
-export async function landOn(el: HTMLElement, smooth = !prefersReducedMotion()): Promise<void> {
+/**
+ * Scrolls `el` to the middle of its scroll area and resolves once it has stopped moving. It scrolls
+ * smoothly only at full motion (see `MotionLevel`); otherwise it jumps and resolves at once.
+ */
+export async function landOn(
+	el: HTMLElement,
+	smooth = currentMotionLevel() === "full",
+): Promise<void> {
 	el.scrollIntoView?.({ behavior: smooth ? "smooth" : "auto", block: "center" });
 	if (!smooth) return;
 	const frame = framesOf(el);

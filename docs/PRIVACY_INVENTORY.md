@@ -20,6 +20,7 @@ There are no accounts, no analytics and no tracking.
 | `kanatype-history-created` | Whether the history database has been created on this device (absent means no) | `src/lib/core/preferences.ts` |
 | `kanatype-results-streak` | Whether Results shows the daily streak (absent means no) | `src/lib/core/preferences.ts` |
 | `kanatype-start-page` | The page the app opens on (absent means Practice) | `src/lib/core/preferences.ts` |
+| `kanatype-motion` | How much the app animates: `none`, `reduced` or `full` (absent means follow the system's reduced-motion setting) | `src/lib/core/preferences.ts` |
 | `kanatype-reference-copy-all` | Whether tapping a reference card copies the whole card (absent means no) | `src/lib/core/preferences.ts` |
 | `kanatype-card-size` | How large card text is shown when looking through or revising cards (absent means normal) | `src/lib/core/preferences.ts` |
 | `kanatype-mcp` | Whether AI assistants may connect to the app (absent means no; desktop app only) | `src/lib/core/preferences.ts` |

@@ -2,6 +2,7 @@ import { ArrowUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { initialScrollTop, nextScrollTop } from "@/lib/layout/scrollTop";
+import { currentMotionLevel, scrollBehaviorFor } from "@/lib/motion/level";
 
 /** In the desktop app the page scrolls inside `.app-shell`, under the fixed header; elsewhere it is the window. */
 function scrollArea(): HTMLElement | null {
@@ -38,8 +39,10 @@ export function ScrollToTop() {
 			aria-label={t("app.scrollTop")}
 			title={t("app.scrollTop")}
 			onClick={() => {
-				const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-				const options: ScrollToOptions = { top: 0, behavior: reduce ? "auto" : "smooth" };
+				const options: ScrollToOptions = {
+					top: 0,
+					behavior: scrollBehaviorFor(currentMotionLevel()),
+				};
 				(scrollArea() ?? globalThis).scrollTo(options);
 			}}
 		>

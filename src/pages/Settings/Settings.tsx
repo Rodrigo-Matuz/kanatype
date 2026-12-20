@@ -25,6 +25,7 @@ import {
 	discordStatus,
 	discordStreak,
 	keyboardHints,
+	motionLevel,
 	recordHistory,
 	showStreak,
 	startPage,
@@ -90,6 +91,7 @@ export default function SettingsPage() {
 	const [recording, setRecording] = usePreference(recordHistory);
 	const [streak, setStreak] = usePreference(showStreak);
 	const [start, setStart] = usePreference(startPage);
+	const [motion, setMotion] = usePreference(motionLevel);
 	const [discord, setDiscord] = usePreference(discordStatus);
 	const [discordShowMode, setDiscordShowMode] = usePreference(discordMode);
 	const [discordShowStreak, setDiscordShowStreak] = usePreference(discordStreak);
@@ -213,6 +215,25 @@ export default function SettingsPage() {
 										{ value: "light", label: t("settings.theme.light") },
 										{ value: "dark", label: t("settings.theme.dark") },
 										{ value: "system", label: t("settings.theme.system") },
+									]}
+								/>
+							</Setting>
+
+							<Setting
+								title={t("settings.motion.title")}
+								description={<p>{t("settings.motion.description")}</p>}
+								{...ids("motion")}
+							>
+								<SegmentedControl
+									className="setting-segmented"
+									legend={t("settings.motion.title")}
+									legendClassName="sr-only"
+									value={motion}
+									onChange={setMotion}
+									options={[
+										{ value: "none", label: t("settings.motion.none") },
+										{ value: "reduced", label: t("settings.motion.reduced") },
+										{ value: "full", label: t("settings.motion.full") },
 									]}
 								/>
 							</Setting>

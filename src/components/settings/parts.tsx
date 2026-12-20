@@ -1,6 +1,7 @@
 import { InfoButton, InfoPanel, useInfo } from "@/components/ui/info";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { TranslationKey } from "@/i18n/translation";
+import { currentMotionLevel, scrollBehaviorFor } from "@/lib/motion/level";
 
 /** An entry of a page's side navigation: the id of a group and its title key. */
 export type NavSection = { id: string; title: TranslationKey };
@@ -12,10 +13,9 @@ export function section(id: string, title: TranslationKey): NavSection {
 
 /** Scrolls to a group. A link with a hash would change the route (the app uses hash routing). */
 export function jumpTo(id: string) {
-	const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 	document
 		.getElementById(id)
-		?.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
+		?.scrollIntoView?.({ behavior: scrollBehaviorFor(currentMotionLevel()), block: "start" });
 }
 
 /**

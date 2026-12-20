@@ -3,6 +3,7 @@ import type { PracticeSelection } from "@/data/practice-pool";
 import { type CardSize, DEFAULT_CARD_SIZE, parseCardSize } from "@/lib/cards/textSize";
 import { parseStartPage, type StartPage } from "@/lib/core/startPage";
 import { clampLevel, DEFAULT_ZOOM_LEVEL, parseFactors, type ZoomLevel } from "@/lib/layout/zoom";
+import { type MotionLevel, parseMotionLevel, systemWantsLessMotion } from "@/lib/motion/level";
 import { type AnswerSettings, parseAnswerSettings } from "@/lib/practice/choices";
 import { type KanaMode, kanaModes } from "@/lib/practice/modes";
 
@@ -328,6 +329,17 @@ export const textLinesAsSpaces: Preference<boolean> = {
 	defaultValue: false,
 	parse: (raw) => raw === "on",
 	serialize: (on) => (on ? "on" : null),
+};
+
+/**
+ * How much the app animates: `none`, `reduced` or `full` (see `MotionLevel`). Nothing stored means
+ * the system's setting: `reduced` when the system asks for less motion, `full` otherwise.
+ */
+export const motionLevel: Preference<MotionLevel> = {
+	key: "kanatype-motion",
+	defaultValue: "full",
+	parse: (raw) => parseMotionLevel(raw, systemWantsLessMotion()),
+	serialize: (value) => value,
 };
 
 /**

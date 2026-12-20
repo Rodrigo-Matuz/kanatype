@@ -72,7 +72,7 @@ test("settings are grouped, and the section list matches the groups", async () =
 		const general = host.querySelector("#settings-general");
 		expect(
 			[...(general?.querySelectorAll(".setting h3") ?? [])].map((h) => h.textContent),
-		).toEqual(["Language", "Start page", "Theme"]);
+		).toEqual(["Language", "Start page", "Theme", "Motion"]);
 		// Every setting row keeps a title and a description wired by aria.
 		for (const row of host.querySelectorAll(".setting")) {
 			const title = row.getAttribute("aria-labelledby");
