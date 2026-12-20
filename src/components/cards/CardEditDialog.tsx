@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import CardForm from "@/components/cards/CardForm";
-import Dialog from "@/components/Dialog";
+import Dialog from "@/components/dialog/Dialog";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { CardRecord } from "@/lib/cards/library";
 

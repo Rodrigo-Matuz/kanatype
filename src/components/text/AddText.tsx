@@ -1,6 +1,6 @@
 import { Check, FileText, ListPlus, Plus } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import Dialog from "@/components/Dialog";
+import Dialog from "@/components/dialog/Dialog";
 import { Button } from "@/components/ui/button";
 import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";

@@ -1,6 +1,6 @@
 import { Check, ClipboardPaste, FileText, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import Dialog from "@/components/Dialog";
+import Dialog from "@/components/dialog/Dialog";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import type { Notify } from "@/components/ui/toast";

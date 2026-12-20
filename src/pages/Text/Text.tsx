@@ -1,9 +1,9 @@
 import { ArrowLeft, FilePlus, Library } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Header from "@/components/Header";
-import { ScrollToTop } from "@/components/ScrollToTop";
-import StartAction from "@/components/StartActions";
+import Header from "@/components/layout/Header";
+import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import StartAction from "@/components/practice/StartActions";
 import AddText from "@/components/text/AddText";
 import LibraryList from "@/components/text/LibraryList";
 import ResultView, { type SaveState } from "@/components/text/ResultView";

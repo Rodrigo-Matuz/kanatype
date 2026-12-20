@@ -1,10 +1,10 @@
 import { ArchiveRestore, Download, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import DeleteLearningDataDialog from "@/components/DeleteLearningDataDialog";
-import Header from "@/components/Header";
-import RestoreBackupDialog from "@/components/RestoreBackupDialog";
-import { ScrollToTop } from "@/components/ScrollToTop";
+import Header from "@/components/layout/Header";
+import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import DeleteLearningDataDialog from "@/components/privacy/DeleteLearningDataDialog";
+import RestoreBackupDialog from "@/components/privacy/RestoreBackupDialog";
 import { Button } from "@/components/ui/button";
 import { Toast, useToast } from "@/components/ui/toast";
 import { useHistoryStats } from "@/hooks/useHistoryStats";

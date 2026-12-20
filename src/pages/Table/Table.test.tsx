@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { CharacterCard } from "@/components/CharacterCard";
+import { CharacterCard } from "@/components/practice/CharacterCard";
 import { curriculumKanji } from "@/data/practice-pool";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import type { JapaneseItem } from "@/types";

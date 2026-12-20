@@ -1,9 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { HashRouter } from "react-router-dom";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeProvider } from "@/components/system/ThemeProvider";
+import ZoomController from "@/components/system/ZoomController";
 import { UpdateProvider } from "@/components/update/UpdateProvider";
-import ZoomController from "@/components/ZoomController";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { installDesktopGuards } from "@/lib/desktopGuards";
 import { capabilities } from "@/lib/platform";

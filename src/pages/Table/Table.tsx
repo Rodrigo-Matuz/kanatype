@@ -1,8 +1,8 @@
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CharacterSection } from "@/components/CharacterSection";
-import Header from "@/components/Header";
-import { ScrollToTop } from "@/components/ScrollToTop";
+import Header from "@/components/layout/Header";
+import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { CharacterSection } from "@/components/practice/CharacterSection";
 import { SettingSwitch } from "@/components/settings/parts";
 import { InfoButton, InfoPanel, useInfo } from "@/components/ui/info";
 import { Toast, useToast } from "@/components/ui/toast";

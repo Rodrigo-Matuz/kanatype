@@ -1,10 +1,10 @@
 import { Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
-import ChoiceAnswer from "@/components/ChoiceAnswer";
-import Display from "@/components/Display";
-import FooterTips from "@/components/FooterTips";
-import Header from "@/components/Header";
-import Input from "@/components/Input";
-import { ScrollToTop } from "@/components/ScrollToTop";
+import Header from "@/components/layout/Header";
+import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import ChoiceAnswer from "@/components/practice/ChoiceAnswer";
+import Display from "@/components/practice/Display";
+import FooterTips from "@/components/practice/FooterTips";
+import Input from "@/components/practice/Input";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { getPracticePool } from "@/data/practice-pool";
 import { useKeyboardArea } from "@/hooks/useKeyboardArea";

@@ -1,5 +1,5 @@
-import { CharacterCard } from "@/components/CharacterCard";
-import { SectionHeader } from "@/components/SectionHeader";
+import { SectionHeader } from "@/components/layout/SectionHeader";
+import { CharacterCard } from "@/components/practice/CharacterCard";
 import { promptText } from "@/lib/prompt";
 import { type KanaCell, kanaLines } from "@/lib/reference/kanaLayout";
 import type { JapaneseItem, KanaItem } from "@/types";

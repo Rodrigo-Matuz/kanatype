@@ -17,9 +17,9 @@ import {
 } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { Link } from "react-router-dom";
-import Header from "@/components/Header";
+import Header from "@/components/layout/Header";
+import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import InterestDialog from "@/components/plus/InterestDialog";
-import { ScrollToTop } from "@/components/ScrollToTop";
 import { Group, Setting } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";

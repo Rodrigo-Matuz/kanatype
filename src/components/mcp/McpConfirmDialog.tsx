@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import Dialog from "@/components/Dialog";
+import Dialog from "@/components/dialog/Dialog";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Shown } from "@/lib/mcp/session";

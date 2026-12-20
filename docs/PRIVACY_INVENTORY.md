@@ -12,7 +12,7 @@ There are no accounts, no analytics and no tracking.
 | `kanatype-practice-selection` | JLPT level and scope for kanji practice | `src/lib/preferences.ts` |
 | `kanatype-answer-settings` | Typing or multiple choice, the number of choices, and what a kanji question asks for (meaning, or the reading in romaji, hiragana or katakana) | `src/lib/preferences.ts` |
 | `kanatype-language` | The chosen language | `src/i18n/LanguageProvider.tsx` |
-| `theme` | Light, dark or system | `next-themes` (`src/components/ThemeProvider.tsx`) |
+| `theme` | Light, dark or system | `next-themes` (`src/components/system/ThemeProvider.tsx`) |
 | `kanatype-window-buttons` | Whether the desktop window buttons are shown | `src/lib/preferences.ts` |
 | `kanatype-auto-update` | Whether the app checks for updates by itself (absent means yes) | `src/lib/preferences.ts` |
 | `kanatype-record-history` | Whether practice is recorded in the history database (absent means no; see the database section below) | `src/lib/preferences.ts` |

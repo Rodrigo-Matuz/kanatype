@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import Display from "@/components/Display";
+import Display from "@/components/practice/Display";
 import { getPairs, kanaPairs } from "@/data/pairs";
 import { getPracticePool } from "@/data/practice-pool";
 import { LanguageProvider } from "@/i18n/LanguageProvider";

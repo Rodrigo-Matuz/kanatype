@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from "react";
-import Dialog from "@/components/Dialog";
+import Dialog from "@/components/dialog/Dialog";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import {
 	CONTACT_TOPICS,
