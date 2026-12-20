@@ -13,6 +13,7 @@
 		"check:translations": "bun scripts/check-translations.ts",
 		"build": "bun scripts/locales.ts && tsc && vite build",
 		"locales": "bun scripts/locales.ts",
+		"locales:sort": "bun scripts/sort-locales.ts",
 		"version": "bun scripts/release.ts version",
 		"preview": "vite preview",
 		"tauri": "tauri",

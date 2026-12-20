@@ -16,6 +16,13 @@ You don't need to be a programmer. If any of this is confusing, [open an
 issue](https://github.com/Rodrigo-Matuz/kanatype/issues) with your translations pasted in and they will be put
 in place for you.
 
+## Order
+
+The lines of every file are sorted by key, so a new line has one obvious place. You don't have to do this
+by hand: after adding or changing lines, run `bun run locales:sort` and it puts them in order (the check that
+runs before a release fails on a file that is out of order). If you can't run it, send the file as it is and it
+will be sorted for you.
+
 ## How a line works
 
 ```json
