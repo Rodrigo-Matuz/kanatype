@@ -38,10 +38,12 @@ fn explain(error: CallError) -> String {
     }
 }
 
+/// A successful tool result holding `message` as its one text block.
 fn text(message: String) -> CallToolResult {
     CallToolResult::success(vec![ContentBlock::text(message)])
 }
 
+/// A tool result marked as an error, holding `message` as its one text block.
 fn failure(message: String) -> CallToolResult {
     CallToolResult::error(vec![ContentBlock::text(message)])
 }
@@ -55,6 +57,10 @@ async fn forward(method: &str, params: impl Serialize) -> CallToolResult {
     }
 }
 
+// NOTE: the notes on the argument structs and the tool methods below are plain `//` comments, not
+// `///` doc comments, on purpose. schemars and rmcp send doc comments to the assistant as the
+// description of a tool and of its arguments, so a `///` here would change what an assistant is told.
+// Arguments of the `ping` tool.
 #[derive(Debug, serde::Deserialize, schemars::JsonSchema)]
 struct PingParams {
     /// Anything; it is sent back unchanged. Plain strings, not `Option`: a nullable type makes the
@@ -63,6 +69,7 @@ struct PingParams {
     message: String,
 }
 
+// Arguments of the `list_cards` tool; sent to the app as its params.
 #[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
 struct ListCardsParams {
     /// Only cards in this folder and the folders inside it, such as "Japanese::Food". Empty for all.
@@ -79,6 +86,7 @@ struct ListCardsParams {
     offset: u32,
 }
 
+// One card in `add_cards`.
 #[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
 struct NewCard {
     /// What the learner is asked: usually Japanese text.
@@ -96,6 +104,7 @@ struct NewCard {
     labels: Vec<String>,
 }
 
+// Arguments of the `add_cards` tool; sent to the app as its params.
 #[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
 struct AddCardsParams {
     /// The cards to add, at most 200 per call.
@@ -105,6 +114,7 @@ struct AddCardsParams {
     folder: String,
 }
 
+// Arguments of the `update_card` tool; sent to the app as its params.
 #[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
 struct UpdateCardParams {
     /// The card's id, from list_cards.
@@ -122,18 +132,21 @@ struct UpdateCardParams {
     labels: Vec<String>,
 }
 
+// Arguments of the `delete_cards` tool; sent to the app as its params.
 #[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
 struct DeleteCardsParams {
     /// The ids of the cards to delete, from list_cards. At most 200.
     ids: Vec<String>,
 }
 
+// Arguments of the `delete_texts` tool; sent to the app as its params.
 #[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
 struct DeleteTextsParams {
     /// The ids of the texts to delete, from list_texts. At most 200.
     ids: Vec<String>,
 }
 
+// Arguments of the `get_text` tool; sent to the app as its params.
 #[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
 struct GetTextParams {
     /// The text's id, from list_texts.
@@ -147,6 +160,7 @@ struct GetTextParams {
     limit: u32,
 }
 
+// Arguments of the `add_text` tool; sent to the app as its params.
 #[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
 struct AddTextParams {
     /// The text to add, such as a passage, a song or a dialogue the learner wants to type. At most
@@ -157,6 +171,7 @@ struct AddTextParams {
     title: String,
 }
 
+// One find-and-replace in `update_text`.
 #[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
 struct Replacement {
     /// The exact words to find in the text, with the same spaces and line breaks. They must appear
@@ -166,6 +181,7 @@ struct Replacement {
     replace: String,
 }
 
+// Arguments of the `update_text` tool; sent to the app as its params.
 #[derive(Debug, Serialize, serde::Deserialize, schemars::JsonSchema)]
 struct UpdateTextParams {
     /// The text's id, from list_texts.
@@ -185,11 +201,16 @@ struct UpdateTextParams {
     content: String,
 }
 
+/// The MCP server the helper runs. Each of its methods is one tool the assistant can call.
 #[derive(Clone)]
 struct KanaType;
 
 #[tool_router]
 impl KanaType {
+    // Tool `ping`: asks the app for its version. Returns "pong from the running KanaType
+    // <version>" with the `message` appended when it is not empty (the helper adds it; the app
+    // does not echo it). When the app cannot be reached, returns an error result with a plain
+    // sentence.
     #[tool(
         description = "Checks that the connection to the running KanaType app works. Returns the app version."
     )]
@@ -214,6 +235,9 @@ impl KanaType {
         )
     }
 
+    // Tool `list_folders`: forwards the request to the app and returns its JSON answer as text.
+    // The page answers it without asking the user. An error result with a plain sentence, never
+    // `Err`, when the app cannot be reached or refuses.
     #[tool(
         description = "Lists the folders the learner has put their flashcards in, with how many cards each holds, and the total number of cards. Read only."
     )]
@@ -221,6 +245,9 @@ impl KanaType {
         Ok(forward("list_folders", json!({})).await)
     }
 
+    // Tool `list_cards`: forwards the request to the app and returns its JSON answer as text. The
+    // page answers it without asking the user. An error result with a plain sentence, never `Err`,
+    // when the app cannot be reached or refuses.
     #[tool(
         description = "Lists the learner's flashcards: id, question, accepted answers, folder and labels. It never includes how well a card is known or any practice history. Use the ids with update_card and delete_cards. Read only."
     )]
@@ -231,6 +258,9 @@ impl KanaType {
         Ok(forward("list_cards", params).await)
     }
 
+    // Tool `list_texts`: forwards the request to the app and returns its JSON answer as text. The
+    // page answers it without asking the user. An error result with a plain sentence, never `Err`,
+    // when the app cannot be reached or refuses.
     #[tool(
         description = "Lists the texts the learner keeps for typing practice: id, title and length in characters. It never includes when a text was practised or any results. Read only."
     )]
@@ -238,6 +268,9 @@ impl KanaType {
         Ok(forward("list_texts", json!({})).await)
     }
 
+    // Tool `get_text`: forwards the request to the app and returns its JSON answer as text. The
+    // page answers it without asking the user. An error result with a plain sentence, never `Err`,
+    // when the app cannot be reached or refuses.
     #[tool(
         description = "Reads one of the learner's texts by id (from list_texts). A long text comes in parts: when the answer has a nextOffset, call again with it as offset. Read only."
     )]
@@ -248,6 +281,10 @@ impl KanaType {
         Ok(forward("get_text", params).await)
     }
 
+    // Tool `add_text`: forwards the request to the app, which asks the user to confirm in its
+    // window unless "Always allow" is on. Waits up to 65 s for the answer and returns it as text.
+    // An error result with a plain sentence, never `Err`, when the app cannot be reached or the
+    // user declines.
     #[tool(
         description = "Adds a text to the learner's text library for typing practice. A text that is already there is not added twice. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
     )]
@@ -258,6 +295,10 @@ impl KanaType {
         Ok(forward("add_text", params).await)
     }
 
+    // Tool `update_text`: forwards the request to the app, which asks the user to confirm in its
+    // window unless "Always allow" is on. Waits up to 65 s for the answer and returns it as text.
+    // An error result with a plain sentence, never `Err`, when the app cannot be reached or the
+    // user declines.
     #[tool(
         description = "Changes one of the learner's texts, by id (from list_texts). To change part of it, send `replacements` (exact words to find and what to put instead; each must appear once) and/or `append` (words added at the end); read the text with get_text first so the words match exactly. To rewrite all of it, send `content`. You can also send a new `title`. Fields you leave empty stay as they are. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
     )]
@@ -268,6 +309,10 @@ impl KanaType {
         Ok(forward("update_text", params).await)
     }
 
+    // Tool `add_cards`: forwards the request to the app, which asks the user to confirm in its
+    // window unless "Always allow" is on. Waits up to 65 s for the answer and returns it as text.
+    // An error result with a plain sentence, never `Err`, when the app cannot be reached or the
+    // user declines.
     #[tool(
         description = "Adds flashcards for the learner. Cards that already exist in the same folder with the same question and answers are skipped. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
     )]
@@ -278,6 +323,10 @@ impl KanaType {
         Ok(forward("add_cards", params).await)
     }
 
+    // Tool `update_card`: forwards the request to the app, which asks the user to confirm in its
+    // window unless "Always allow" is on. Waits up to 65 s for the answer and returns it as text.
+    // An error result with a plain sentence, never `Err`, when the app cannot be reached or the
+    // user declines.
     #[tool(
         description = "Changes one flashcard. Pass every field: the question, answers, folder and labels all replace the old values, so read the card with list_cards first and send back what should stay. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
     )]
@@ -288,6 +337,10 @@ impl KanaType {
         Ok(forward("update_card", params).await)
     }
 
+    // Tool `delete_cards`: forwards the request to the app, which asks the user to confirm in its
+    // window unless "Always allow" is on. Waits up to 65 s for the answer and returns it as text.
+    // An error result with a plain sentence, never `Err`, when the app cannot be reached or the
+    // user declines.
     #[tool(
         description = "Deletes flashcards by id. This cannot be undone. KanaType asks the user to confirm this in the app before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
     )]
@@ -298,6 +351,10 @@ impl KanaType {
         Ok(forward("delete_cards", params).await)
     }
 
+    // Tool `delete_texts`: forwards the request to the app, which asks the user to confirm in its
+    // window unless "Always allow" is on. Waits up to 65 s for the answer and returns it as text.
+    // An error result with a plain sentence, never `Err`, when the app cannot be reached or the
+    // user declines.
     #[tool(
         description = "Deletes texts from the learner's text library by id (from list_texts). This cannot be undone. Their practice results stay, without the text. KanaType asks the user to confirm this in the app, naming the titles, before anything changes, unless they turned on \"Always allow\" in KanaType's Settings > AI assistants. The call waits up to about a minute for their answer. If they decline or do not answer, nothing is changed: do not retry without asking them, and you may suggest they turn on \"Always allow\" if they trust you with changes."
     )]

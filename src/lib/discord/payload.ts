@@ -20,6 +20,10 @@ export type PresenceActivity =
 	| { kind: "cards" }
 	| { kind: "idle" };
 
+/**
+ * The user's Discord settings and the start time that shape the status text. `buildPresence` takes
+ * them as its second argument.
+ */
 export type PresenceOptions = {
 	/** Say which scripts and which answer mode; otherwise only "Practising Japanese". */
 	showMode: boolean;
@@ -28,6 +32,11 @@ export type PresenceOptions = {
 	startedAt: number;
 };
 
+/**
+ * The Discord status `buildPresence` returns and `updateDiscord` passes to the desktop app's
+ * `discord_update` command. `largeImage` and `smallImage` are art-asset names, not URLs, and
+ * `startMs` is epoch ms.
+ */
 export type DiscordPayload = {
 	details: string;
 	state?: string;
@@ -39,6 +48,7 @@ export type DiscordPayload = {
 	button: { label: string; url: string };
 };
 
+/** The address the status button, "View on GitHub", points to. */
 export const REPOSITORY_URL = "https://github.com/Rodrigo-Matuz/kanatype";
 /** Discord's limits: text 128 bytes, image keys 32 bytes, button labels 32 characters. */
 export const TEXT_LIMIT_BYTES = 128;

@@ -17,14 +17,26 @@ export const MCP_METHODS = [
 	"update_card",
 	"delete_cards",
 ] as const;
+/** The names of the card tools, from `MCP_METHODS`. */
 export type McpMethod = (typeof MCP_METHODS)[number];
 
+/**
+ * The most cards one `add_cards` call may carry, and the most ids one `delete_cards` call may list;
+ * more is refused as `bad_params`.
+ */
 export const MAX_BATCH = 200;
+/** How many cards `list_cards` returns when `limit` is absent or 0. */
 export const DEFAULT_LIST = 100;
+/** The most cards one `list_cards` call returns; a larger `limit` is cut to this. */
 export const MAX_LIST = 500;
 /** How many cards a confirmation spells out; the rest are counted. */
 export const PREVIEW_CARDS = 8;
 
+/**
+ * Why a tool request failed, as reported to the assistant: invalid parameters, the learner declined
+ * (`denied`) or did not answer in time (`timeout`), an id matched nothing, a duplicate would result
+ * (`conflict`), or any other error (`failed`).
+ */
 export type ToolErrorCode =
 	| "bad_params"
 	| "denied"
@@ -32,7 +44,12 @@ export type ToolErrorCode =
 	| "not_found"
 	| "conflict"
 	| "failed";
+/** A failed outcome: a `ToolErrorCode` and a message that is sent back to the assistant. */
 export type ToolError = { code: ToolErrorCode; message: string };
+/**
+ * What a tool request ends in, either `ok` with a `result` for the assistant, or not `ok` with a
+ * `ToolError`.
+ */
 export type ToolOutcome = { ok: true; result: unknown } | { ok: false; error: ToolError };
 
 /** A card as the learner sees it in a confirmation, and as the assistant reads it. */
@@ -47,6 +64,11 @@ export type TextEdit =
 	| { kind: "append"; text: string }
 	| { kind: "rewrite"; preview: string };
 
+/**
+ * A change an assistant asks for, in the shortened form the confirmation shows the learner; `kind`
+ * says which change. It holds counts and a limited sample or clipped preview, not the whole
+ * request.
+ */
 export type Change =
 	| {
 			kind: "update_text";
@@ -68,6 +90,10 @@ export type Change =
 
 /** The learner's answer to a confirmation. */
 export type Verdict = "allow" | "deny" | "timeout";
+/**
+ * Shows a `Change` to the learner and resolves with their verdict. `runTool` and `runTextTool` call
+ * it before changing anything unless "Always allow" is on; `confirmation` builds the real one.
+ */
 export type Ask = (change: Change) => Promise<Verdict>;
 
 /** A failed outcome with this error code and message. */
@@ -110,6 +136,11 @@ const listed = (card: CardRecord) => ({ id: card.id, ...view(card) });
 export const isObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
+/**
+ * An error for a request that is not valid. Its message is sent back to the assistant, and
+ * `runTool` and `runTextTool` report it as `bad_params`; any other error is reported as `failed`
+ * with a fixed message.
+ */
 export class Problem extends Error {}
 
 /** A string, or "" when absent. Anything else is a mistake worth telling the assistant about. */

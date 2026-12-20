@@ -7,6 +7,11 @@ import { filterKanjiByLevel, type JLPTLevel, type JLPTScope } from "@/lib/jlpt/f
 import type { KanaMode } from "@/lib/practice/modes";
 import type { JapaneseItem, KanaScript, MeaningKanjiItem, ScriptType } from "@/types";
 
+/**
+ * The kanji part of the practice settings: the JLPT `level` (5 is the easiest) and whether
+ * `scope` is that level only (`exact`) or that level and the easier ones (`through`). It is
+ * stored as a preference and read by `getPracticePool`.
+ */
 export type PracticeSelection = { level: JLPTLevel; scope: JLPTScope };
 
 // The dictionary supplies meanings for recognition prompts, NOT context-free romaji readings.
@@ -48,4 +53,9 @@ export function getPracticePool(
 	return [...pool, ...filterKanjiByLevel(eligible, selection.level, selection.scope)];
 }
 
+/**
+ * Every curriculum kanji of every JLPT level as a meaning-question item, with no filtering by
+ * level or language. The reference table and tests use it; practice goes through
+ * `getPracticePool`.
+ */
 export const curriculumKanji = meaningQuestions;

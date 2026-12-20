@@ -37,6 +37,7 @@ pub const WEBVIEW_METHODS: [&str; 10] = [
 /// "timeout" answer the assistant can read; most assistants stop waiting for a tool at 60 s.
 pub const WEBVIEW_WAIT: Duration = Duration::from_secs(60);
 
+/// The page's answer to a request: the result it produced, or the error it reports.
 type Outcome = Result<Value, WireError>;
 
 /// Requests sent to the page that have not been answered yet.
@@ -47,6 +48,8 @@ pub struct Pending {
 }
 
 impl Pending {
+    /// Starts waiting for an answer: returns a new request id (1, 2, 3 ...) and the receiver that
+    /// gets the page's outcome once `resolve` is called with that id.
     pub fn register(&self) -> (u64, oneshot::Receiver<Outcome>) {
         let id = self.next.fetch_add(1, Ordering::SeqCst) + 1;
         let (sender, receiver) = oneshot::channel();
@@ -65,12 +68,15 @@ impl Pending {
             .remove(&id);
         sender.is_some_and(|sender| sender.send(outcome).is_ok())
     }
+    /// Stops waiting for `id` (it timed out or could not be sent). Does nothing for an unknown id.
     pub fn forget(&self, id: u64) {
         self.waiting
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .remove(&id);
     }
+    /// Stops waiting for every request. Their receivers then report a closed channel, which
+    /// `Dispatcher` answers with a "failed" error.
     pub fn clear(&self) {
         self.waiting
             .lock()
@@ -94,6 +100,10 @@ impl<E> Handler for Dispatcher<E>
 where
     E: Fn(Value) -> Result<(), String> + Send + Sync,
 {
+    /// Answers `ping` itself with the app name and version. Any other method must be one of
+    /// `WEBVIEW_METHODS` and the page must be ready; it is then sent to the page and waits up to
+    /// `wait` for the answer. Errors: "unknown_method", "not_ready", "failed" (could not be sent,
+    /// or the app closed first) and "timeout"; otherwise the page's own result or error.
     async fn handle(&self, method: &str, params: Value) -> Result<Value, WireError> {
         if method == "ping" {
             return Ok(json!({ "app": "KanaType", "version": self.version }));
@@ -191,6 +201,7 @@ pub struct McpHandle {
 }
 
 impl Default for McpHandle {
+    /// A handle that is off: an empty token (nothing is accepted), no listener, page not ready.
     fn default() -> Self {
         McpHandle {
             token: Arc::new(Token::new(String::new())),
@@ -208,11 +219,16 @@ fn remove_token_file(path: &std::path::Path) {
     let _ = std::fs::remove_file(path);
 }
 
+/// Writes `token` to the token file in the app data folder. Errs when that folder is not known
+/// or the file cannot be written.
 fn write_token_file(token: &str) -> Result<(), String> {
     let path = paths::token_path().ok_or("The app data folder is not known.")?;
     write_token_file_at(&path, token)
 }
 
+/// Writes `token` to `path`, creating its folder first and replacing any content. On Unix a new
+/// file is created with mode 0600 (an existing file keeps its mode); elsewhere no mode is set.
+/// Errs with the I/O error's text.
 fn write_token_file_at(path: &std::path::Path, token: &str) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -314,6 +330,10 @@ impl McpHandle {
     }
 }
 
+/// Switches the local socket on or off; `invoke`d by the page (`setMcpEnabled`). On: makes a new
+/// token, writes it to the token file and binds the socket. If that fails it returns the reason
+/// as `Err` and everything stays off. Off: stops listening and deletes the token and guide files.
+/// Not async: it blocks the caller for up to 2 s while the socket is being bound.
 #[tauri::command]
 pub fn mcp_set_enabled(
     app: tauri::AppHandle,
@@ -326,6 +346,8 @@ pub fn mcp_set_enabled(
 /// The most the guide may hold. It is a page of text, not a place to store things.
 const GUIDE_MAX_BYTES: usize = 64 * 1024;
 
+/// Writes `text` to `path`, creating its folder and replacing any content. Errs when `text` is
+/// longer than 64 KiB (counted in bytes) or the file cannot be written.
 fn write_guide_file(path: &std::path::Path, text: &str) -> Result<(), String> {
     if text.len() > GUIDE_MAX_BYTES {
         return Err("The guide is too long.".into());
@@ -407,6 +429,9 @@ fn program_path(
     )
 }
 
+/// Returns the program an assistant should start as the helper (see `program_path`), or `None`
+/// when the path of the running program cannot be read. `invoke`d by the page
+/// (`mcpProgramPath`). It does not touch the socket or the token.
 #[tauri::command]
 pub fn mcp_info() -> Option<String> {
     program_path(std::env::var_os("APPIMAGE"), std::env::current_exe().ok())

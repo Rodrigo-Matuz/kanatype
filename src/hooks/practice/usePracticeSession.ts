@@ -213,4 +213,9 @@ export function usePracticeSession(
 	};
 }
 
+/**
+ * What `usePracticeSession` returns: the current item and the pool it comes from, the chosen
+ * scripts and settings, the counters, and the handlers (`onCorrect`, `onSkip`, `onWrong`,
+ * `onHint`, `choose...`) that the Practice page and its inputs call.
+ */
 export type PracticeSession = ReturnType<typeof usePracticeSession>;

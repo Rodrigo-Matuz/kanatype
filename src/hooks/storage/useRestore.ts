@@ -9,6 +9,10 @@ import {
 	parseBackup,
 } from "@/lib/storage/restore";
 
+/**
+ * The outcome of picking a backup file: `cancelled` (no file chosen), `refused` (with why), or
+ * `ready` with the parsed data and a summary to show before replacing anything.
+ */
 export type ChosenBackup =
 	| { status: "cancelled" }
 	| { status: "refused"; problem: BackupProblem | "unreadable" }

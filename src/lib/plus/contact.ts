@@ -25,8 +25,16 @@ export const PLUS_FEATURES = [
 	"tutor",
 	"language",
 ] as const;
+/**
+ * One of the planned KanaType Plus ideas a learner can tick in the interest message;
+ * `PLUS_FEATURES` lists them.
+ */
 export type PlusFeature = (typeof PLUS_FEATURES)[number];
 
+/**
+ * The already-translated pieces of the interest email that `interestMessage` joins. `ideasLabel`
+ * and `ideas` are left out of the body when no idea was chosen.
+ */
 export type InterestText = {
 	subject: string;
 	hello: string;

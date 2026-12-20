@@ -1,6 +1,10 @@
 import { type KeyboardEvent, type ReactNode, useId, useRef } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * One tab of `ResultsTabs`: `id` identifies it (and is what `onChange` receives), `label` is
+ * what the tab button shows.
+ */
 export type TabItem<T extends string> = { id: T; label: ReactNode };
 
 /**

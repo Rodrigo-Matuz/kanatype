@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+/**
+ * What `Toast` shows: the current message and its tone, or null when none is showing. `id` is
+ * new for every message, so a repeated message appears again.
+ */
 export type ToastState = { id: number; message: string; tone: "success" | "error" } | null;
 
 /** Shows a short message (see `useToast`); a page hands this to the components that need to say something. */

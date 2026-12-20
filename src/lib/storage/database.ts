@@ -16,6 +16,11 @@ import { openTauriSql } from "./tauriSql";
  */
 export type DatabaseProblem = "newer" | "corrupt" | "failed" | "unreachable";
 
+/**
+ * Where the history database stands, read with `databaseStatus` or `useDatabaseStatus`: not opened
+ * yet, opening, ready, or unavailable with its `DatabaseProblem` and the error's message (cut to
+ * 300 characters).
+ */
 export type DatabaseStatus =
 	| { state: "idle" }
 	| { state: "opening" }

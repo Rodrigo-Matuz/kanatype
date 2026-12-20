@@ -31,6 +31,11 @@ type Question = {
 /** How long the question took, with the time the page was hidden left out. */
 export type Timing = { responseMs: number | null; activeMs: number };
 
+/**
+ * Records one question at a time for `useProgress`: `begin` when it is shown, `wrong` and `hint`
+ * while it is answered, `end` when it is finished. Calls for a question that is already
+ * finished, or for none, are ignored; `reset` deletes all stored progress.
+ */
 export type ProgressTracker = {
 	/** Current progress snapshot (read by the adaptive picker and distractor builder). */
 	progress(): Progress;

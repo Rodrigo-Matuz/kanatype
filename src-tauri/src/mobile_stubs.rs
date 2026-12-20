@@ -4,20 +4,26 @@
 //! keeps each `invoke` call valid on a phone, where AI assistants and the Discord status do not
 //! exist. The real ones are in `mcp::bridge` and `discord`.
 
+/// Stand-in for the desktop command: does nothing and returns `Ok(())`. Built when not on desktop.
 #[tauri::command]
 pub fn mcp_set_enabled(_enabled: bool) -> Result<(), String> {
     Ok(())
 }
+/// Stand-in for the desktop command: always `None`, as there is no helper program to point to.
 #[tauri::command]
 pub fn mcp_info() -> Option<String> {
     None
 }
+/// Stand-in for the desktop command: writes nothing and always returns `Err` saying AI assistants
+/// exist on desktop only.
 #[tauri::command]
 pub fn mcp_write_guide(_text: String) -> Result<String, String> {
     Err("AI assistants exist on desktop only.".into())
 }
+/// Stand-in for the desktop command: ignores the value.
 #[tauri::command]
 pub fn mcp_ready(_ready: bool) {}
+/// Stand-in for the desktop command: ignores the reply and returns `false`, as nothing is waiting.
 #[tauri::command]
 pub fn mcp_reply(
     _id: u64,
@@ -28,13 +34,16 @@ pub fn mcp_reply(
 ) -> bool {
     false
 }
+/// Stand-in for the desktop command: does nothing.
 #[tauri::command]
 pub fn mcp_attention() {}
 
 /// Discord status exists on desktop only; these keep the command names valid elsewhere.
 pub mod discord {
+    /// Stand-in for the desktop command: does nothing.
     #[tauri::command]
     pub fn discord_set_enabled(_enabled: bool) {}
+    /// Stand-in for the desktop command: ignores the payload.
     #[tauri::command]
     pub fn discord_update(_payload: Option<serde_json::Value>) {}
 }

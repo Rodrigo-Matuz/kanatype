@@ -41,6 +41,8 @@ pub fn unique_endpoint(tag: &str) -> String {
 // Unix: a socket file in a folder that only the user can enter.
 // ---------------------------------------------------------------------------------------------
 
+/// The effective user id of this process, which the folder owner and the server's credentials
+/// are compared with.
 #[cfg(unix)]
 fn current_uid() -> u32 {
     // SAFETY: geteuid has no preconditions and cannot fail.
@@ -143,6 +145,9 @@ pub fn verify_server(stream: &Stream) -> io::Result<()> {
     windows::verify_process(pid)
 }
 
+/// Windows only: reads the user SID of a process, compares it with this program's own, and
+/// builds the security descriptor that limits the pipe to this user. Used by `secure` and
+/// `verify_server`.
 #[cfg(windows)]
 pub(crate) mod windows {
     use std::io;
@@ -162,6 +167,7 @@ pub(crate) mod windows {
     struct Handle(HANDLE);
 
     impl Drop for Handle {
+        /// Closes the handle unless it is null.
         fn drop(&mut self) {
             if !self.0.is_null() {
                 // SAFETY: the handle was opened by this module and is closed once.

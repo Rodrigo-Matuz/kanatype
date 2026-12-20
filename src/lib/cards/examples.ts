@@ -84,6 +84,9 @@ export const EXAMPLE_CARDS = `#deck: Examples::Hiragana words
 /** How many cards the examples hold. */
 export const EXAMPLE_COUNT = parseCardText(EXAMPLE_CARDS).cards.length;
 
+/**
+ * The names of the decks inside the "Examples" folder of the English example cards, in file order.
+ */
 export const EXAMPLE_DECK_NAMES = [
 	"Hiragana words",
 	"Katakana words",
@@ -170,6 +173,10 @@ export const EXAMPLE_CARDS_PT = `#deck: Exemplos::Palavras em hiragana
 お願いします
 `;
 
+/**
+ * The names of the decks inside the "Exemplos" folder of the Portuguese example cards, in file
+ * order.
+ */
 export const EXAMPLE_DECK_NAMES_PT = [
 	"Palavras em hiragana",
 	"Palavras em katakana",
@@ -177,6 +184,10 @@ export const EXAMPLE_DECK_NAMES_PT = [
 	"Sem resposta",
 ] as const;
 
+/**
+ * One language's example cards, as returned by `exampleCards`: the file text to import and what it
+ * contains.
+ */
 export type ExampleSet = {
 	text: string;
 	/** How many cards the set holds. */

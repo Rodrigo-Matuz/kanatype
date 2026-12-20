@@ -14,6 +14,10 @@
 
 export type Verdict = "exact" | "close" | "partial" | "wrong";
 
+/**
+ * The result of comparing a typed answer with a card's accepted answers; computed on the fly and
+ * not stored.
+ */
 export type Match = {
 	/** 0 to 1. */
 	score: number;
@@ -30,7 +34,9 @@ export const TYPO_FACTOR = 0.95;
 export const TYPO_MIN_LENGTH = 5;
 /** An answer from this score up is "close", from `CLOSE` on up to `EXACT` below it. */
 export const EXACT = 0.995;
+/** The lowest score that is still a "close" verdict. */
 export const CLOSE = 0.85;
+/** The lowest score that is still a "partial" verdict; anything below counts as wrong. */
 export const PARTIAL = 0.4;
 /** A hint or a peek at the answer caps the score here, so it never counts as knowing the card. */
 export const HINT_CAP = 0.5;

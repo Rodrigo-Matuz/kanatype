@@ -63,13 +63,23 @@ export function checkTarget(kind: InstallKind): string | null {
 	}
 }
 
+/** The project's GitHub releases page; `releaseUrl` builds on it. */
 export const RELEASES_URL = "https://github.com/Rodrigo-Matuz/kanatype/releases";
+/** The command the update dialog shows to people who installed with Nix. */
 export const NIX_UPDATE_COMMAND = "nix flake update kanatype";
 /** The GitHub release page of a version, given without the leading `v`. */
 export const releaseUrl = (version: string) => `${RELEASES_URL}/tag/v${version}`;
 
+/**
+ * A newer release found by `UpdateAdapter.check`: its version, the version now running and its
+ * release notes as Markdown text.
+ */
 export type Candidate = { version: string; currentVersion: string; notes: string };
 
+/**
+ * The native part of updating, which `createUpdater` works through. `androidUpdateAdapter` is one;
+ * tests supply their own.
+ */
 export interface UpdateAdapter {
 	installKind(): Promise<InstallKind>;
 	/** Newer release metadata for this target, or null when up to date. */
@@ -81,11 +91,20 @@ export interface UpdateAdapter {
 }
 
 type Found = { candidate: Candidate; action: UpdateAction; kind: InstallKind };
+/**
+ * Where an update check or install stands, as `Updater.state` reports it. Statuses that carry a
+ * release also carry the action to offer and the install kind. "unreachable" means the check failed
+ * and "unsupported" means this install kind has no feed to check.
+ */
 export type UpdateState =
 	| { status: "idle" | "checking" | "current" | "unreachable" | "unsupported" }
 	| ({ status: "available" | "installing" | "failed" } & Found)
 	| ({ status: "downloading"; progress: number | null } & Found);
 
+/**
+ * The update state machine `createUpdater` returns. `subscribe` returns a function that stops the
+ * listener.
+ */
 export type Updater = {
 	state(): UpdateState;
 	subscribe(listener: () => void): () => void;

@@ -5,6 +5,8 @@
 #[cfg(any(target_os = "linux", test))]
 use std::path::Path;
 
+/// True when `marker` (the `KANATYPE_INSTALL_KIND` value) is "nix" or the executable is under
+/// `/nix/store`. Built on Linux and in tests only.
 #[cfg(any(target_os = "linux", test))]
 fn is_nix(marker: Option<&str>, exe: Option<&Path>) -> bool {
     marker == Some("nix") || exe.is_some_and(|path| path.starts_with("/nix/store"))
@@ -24,6 +26,10 @@ fn appimage_kind(path: Option<&Path>) -> &'static str {
     }
 }
 
+/// How this copy was installed: "nsis", "msi", "deb", "rpm", "appimage", "appimage-readonly", "nix"
+/// or "unknown". Debug builds and unrecognised bundles give "unknown"; on Linux it reads the
+/// `KANATYPE_INSTALL_KIND` and `APPIMAGE` variables and checks file permissions, and writes
+/// nothing.
 #[tauri::command]
 pub fn install_kind() -> &'static str {
     // Development builds never update themselves.

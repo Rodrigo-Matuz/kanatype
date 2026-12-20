@@ -3,6 +3,10 @@ import { catalogs, type Language, languages } from "./locales.generated";
 
 // Languages are discovered from the src/i18n/locales/<code>.json files (see scripts/locales.ts).
 export { type Language, languages };
+/**
+ * A key of the English catalog (`en.json`), so a misspelled key fails to compile. Every other
+ * language has the same keys (see `validateCatalog`).
+ */
 export type TranslationKey = keyof typeof en;
 
 /**

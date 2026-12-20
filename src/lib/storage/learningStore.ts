@@ -7,8 +7,14 @@ import { type BackupData, type RestoreResult, restoreRows } from "./restore";
 import type { SqlDriver, SqlRow, SqlTransaction, SqlValue } from "./sql";
 import { createSqlTextLibrary, listTextRecords } from "./textLibrary";
 
+/** The kind of build a session was recorded on, stored in `sessions.platform`. */
 export type Platform = "desktop" | "android" | "web";
 
+/**
+ * One practice session in the history (the `sessions` table): a run of answers with no pause longer
+ * than `SESSION_GAP_MS`. Times are epoch ms. `scripts`, `kanaMode`, `format`, `jlptLevel`,
+ * `jlptScope` and `language` are the practice settings when it started.
+ */
 export type SessionRecord = {
 	id: string;
 	kind: "practice";
@@ -27,6 +33,11 @@ export type SessionRecord = {
 	bestStreak: number;
 };
 
+/**
+ * One answered question in the history (the `attempts` table). `at` is epoch ms, `sessionId` names
+ * its `SessionRecord` and `promptKey` is the adaptive model's prompt key. Attempts older than
+ * `RAW_RETENTION_MS` are deleted when the database opens.
+ */
 export type AttemptRecord = {
 	id: string;
 	sessionId: string;
@@ -47,6 +58,11 @@ export type AttemptRecord = {
 	activeMs: number;
 };
 
+/**
+ * What the adaptive model already knew about one prompt before history was first switched on: how
+ * often it was asked, how often it was failed and which wrong answers came up. `baselinesFrom`
+ * makes it from the model's progress.
+ */
 export type Baseline = {
 	promptKey: string;
 	seen: number;
@@ -71,6 +87,12 @@ export type DailyTotals = UsageTotals & { day: string; shownAs: string; format: 
 /** Totals for one character (prompt key) over a stretch of time, from the raw attempts. */
 export type CharacterTotals = UsageTotals & { promptKey: string };
 
+/**
+ * What the insights need beyond `ResultsData`, from `readInsightData`. `previous` holds only
+ * `answered` and `firstTryCorrect` per character for the period before the window (the other sums
+ * are 0). `mistakes` lists the wrong answers of up to the 5000 newest attempts inside the window
+ * that had one.
+ */
 export type InsightData = {
 	previous: CharacterTotals[];
 	mistakes: { promptKey: string; labels: string[] }[];
@@ -88,6 +110,10 @@ export type ResultsData = {
 	sessionStats: SessionStats;
 };
 
+/**
+ * Totals over the practice sessions that started inside the Results window and had at least one
+ * answer. `longestMs` is the greatest active time of any one session.
+ */
 export type SessionStats = {
 	/** Sessions with at least one answer. */
 	count: number;
@@ -98,6 +124,10 @@ export type SessionStats = {
 	bestStreak: number;
 };
 
+/**
+ * How many rows of each kind the history holds, from `LearningStore.counts`. `days` counts distinct
+ * days in the daily totals.
+ */
 export type LearningCounts = {
 	sessions: number;
 	attempts: number;
@@ -118,6 +148,11 @@ function parseJson<T>(text: unknown, fallback: T): T {
 	}
 }
 
+/**
+ * The content of an export file: the history, texts and cards as `exportAll` and `exportReadable`
+ * read them, written by `serializeExport` and read back by `parseBackup`. `exportedAt` is epoch ms
+ * and `schemaVersion` is the database version at that time.
+ */
 export type LearningExport = {
 	app: "KanaType";
 	kind: "learning-data";
@@ -189,6 +224,10 @@ export interface LearningStore {
 	restoreAll(data: BackupData): Promise<RestoreResult>;
 }
 
+/**
+ * Options of `createLearningStore`. `now` returns epoch ms and defaults to the real clock; `dayOf`
+ * defaults to the device-local day (`localDay`).
+ */
 export type StoreOptions = {
 	now?: () => number;
 	/** The local calendar day of a time, as YYYY-MM-DD. */

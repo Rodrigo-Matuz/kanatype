@@ -8,6 +8,7 @@ export interface ProgressStore {
 	clear(): void;
 }
 
+/** The localStorage key `localProgressStore` uses when it is not given another. */
 export const PROGRESS_STORAGE_KEY = "kanatype-progress-v1";
 
 /**

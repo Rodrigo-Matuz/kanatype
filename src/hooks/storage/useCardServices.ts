@@ -9,6 +9,10 @@ type Cards = {
 	reviews: CardReviewLog | null;
 };
 
+/**
+ * What the Cards page gets: still `loading`, `unavailable` with the problem, or `ready` with the
+ * card `library` and the review log (`reviews`, null in the browser demo).
+ */
 export type CardServices = StoreServices<Cards>;
 
 /** The browser demo's library lives for the page's lifetime, across visits to this page. */

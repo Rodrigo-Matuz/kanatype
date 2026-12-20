@@ -7,11 +7,20 @@ export function isSimple(card: Pick<CardRecord, "answers">): boolean {
 	return card.answers.length === 0;
 }
 
+/**
+ * What the learner did with a card: typed an answer (`hinted` when a hint or a peek was used),
+ * said whether they remembered a simple card (`timeMs` is how long that took, in milliseconds), or
+ * skipped it.
+ */
 export type AnswerInput =
 	| { kind: "typed"; typed: string; hinted: boolean }
 	| { kind: "remembered"; remembered: boolean; timeMs: number }
 	| { kind: "skipped" };
 
+/**
+ * The outcome of one answer, as returned by `gradeCard`: not stored as such, but its `memory` is
+ * what gets saved for the card.
+ */
 export type Graded = {
 	/** 0 to 1: how well the card was known this time. */
 	result: number;

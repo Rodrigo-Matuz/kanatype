@@ -67,6 +67,10 @@ export function answerCurrent(
 	};
 }
 
+/**
+ * The totals shown at the end of a review session, from `summarize`; computed from the answers and
+ * not stored.
+ */
 export type ReviewSummary = {
 	answered: number;
 	/** Mean result, 0 to 1. */

@@ -2,6 +2,10 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+/**
+ * One button of a `SegmentedControl`: `value` is what `onChange` receives and `label` is what
+ * the button shows. `lang` is set as the button's language attribute.
+ */
 export type SegmentedOption<T extends string | number> = {
 	value: T;
 	label: ReactNode;

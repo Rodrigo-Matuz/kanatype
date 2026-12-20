@@ -3,12 +3,24 @@
  * provisional until every page has been checked at every level in the real app.
  */
 export const ZOOM_LEVELS = [1, 2, 3, 4, 5] as const;
+/**
+ * One of the five zoom steps, 1 to 5; 2 is the normal size. Stored by the `zoomLevel` preference.
+ */
 export type ZoomLevel = (typeof ZOOM_LEVELS)[number];
+/** The zoom level used when nothing usable is stored: the normal size. */
 export const DEFAULT_ZOOM_LEVEL: ZoomLevel = 2;
+/**
+ * The scale factor of each level, level 1 first. Development builds can replace them with
+ * `kanatype-zoom-factors`.
+ */
 export const DEFAULT_ZOOM_FACTORS: readonly number[] = [0.9, 1, 1.15, 1.3, 1.5];
 
 /** The smallest page, in CSS pixels, the layouts are designed for (a small phone). */
 export const MIN_CSS_WIDTH = 360;
+/**
+ * The smallest page height, in CSS pixels, the layouts are designed for; `fitLevel` refuses a zoom
+ * that would leave less.
+ */
 export const MIN_CSS_HEIGHT = 480;
 
 /** Rounds to a whole level and limits it to 1 to 5; a value that is not a finite number gives 2. */

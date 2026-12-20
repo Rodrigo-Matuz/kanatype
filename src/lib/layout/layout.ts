@@ -4,6 +4,7 @@
  * App.css repeats the number in its wide-layout media query; layout.test.ts keeps them equal.
  */
 export const WIDE_LAYOUT_MIN_WIDTH = 1100;
+/** The media query for `WIDE_LAYOUT_MIN_WIDTH` and wider; one half of `TWO_COLUMN_QUERY`. */
 export const WIDE_LAYOUT_QUERY = `(min-width: ${WIDE_LAYOUT_MIN_WIDTH}px)`;
 
 /**
@@ -13,6 +14,9 @@ export const WIDE_LAYOUT_QUERY = `(min-width: ${WIDE_LAYOUT_MIN_WIDTH}px)`;
  * App.css repeats the query in its landscape blocks; layout.test.ts keeps them equal.
  */
 export const LANDSCAPE_MAX_HEIGHT = 500;
+/**
+ * The media query for a phone held sideways: landscape and at most `LANDSCAPE_MAX_HEIGHT` px tall.
+ */
 export const LANDSCAPE_QUERY = `(orientation: landscape) and (max-height: ${LANDSCAPE_MAX_HEIGHT}px)`;
 /** The practice page's two columns: a wide window, or a phone held sideways. */
 export const TWO_COLUMN_QUERY = `${WIDE_LAYOUT_QUERY}, ${LANDSCAPE_QUERY}`;

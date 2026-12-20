@@ -1,6 +1,12 @@
 import { XMLParser } from "fast-xml-parser";
 import type { JLPTLevel } from "../../lib/jlpt/filter";
 
+/**
+ * One kanji of the curriculum, in the shape `buildCurriculum` returns and
+ * `scripts/generate-jlpt.ts` writes to `curriculum.json`: its JLPT level and its English
+ * meanings and readings from KANJIDIC2. A reading list is empty when the kanji has none of that
+ * kind.
+ */
 export interface CurriculumKanji {
 	kanji: string;
 	jlptLevel: JLPTLevel;

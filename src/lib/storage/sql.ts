@@ -4,7 +4,12 @@
  * is platform neutral and holds no SQL of its own.
  */
 export type SqlValue = string | number | null;
+/**
+ * One row of a query result, by column name. Values are whatever the backend returns, so callers
+ * convert them (`Number`, `String`).
+ */
 export type SqlRow = Record<string, unknown>;
+/** What `execute` returns: how many rows the statement changed. */
 export type ExecResult = { rowsAffected: number };
 
 /** Ids per statement when a list goes into `IN (...)`: far below SQLite's limit on parameters. */
@@ -31,6 +36,10 @@ export interface RawSql {
 	close(): Promise<void>;
 }
 
+/**
+ * The SQL connection the storage code is written against. The app implements it over
+ * tauri-plugin-sql and the tests over bun:sqlite.
+ */
 export interface SqlDriver {
 	execute(sql: string, params?: readonly SqlValue[]): Promise<ExecResult>;
 	select<T extends SqlRow = SqlRow>(sql: string, params?: readonly SqlValue[]): Promise<T[]>;

@@ -58,6 +58,8 @@ pub fn verify_file(
 #[cfg(target_os = "android")]
 struct InstallerHandle<R: tauri::Runtime>(tauri::plugin::PluginHandle<R>);
 
+/// Registers the Kotlin `InstallerPlugin` as the "android-installer" plugin and keeps its handle
+/// for `mark_verified`. Android only.
 #[cfg(target_os = "android")]
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     use tauri::Manager;
@@ -103,6 +105,10 @@ pub fn system_bars<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .build()
 }
 
+/// Checks the downloaded APK at `path`: it must be a `.apk` directly inside the app's `updates`
+/// cache folder and match `signature` (base64 `.sig`) under the public key in the updater config.
+/// Then it tells the Kotlin installer the file is verified; off Android that step does nothing.
+/// `Err` holds a message. The file is read on a blocking thread, not on the async runtime.
 #[tauri::command]
 pub async fn verify_update(
     app: tauri::AppHandle,

@@ -15,6 +15,10 @@ export const FORMAT_RULE_KEYS = [
 	"cards.import.format.limits",
 ] as const satisfies readonly TranslationKey[];
 
+/**
+ * A short sample card file in the text format, shown in the file-format help and put in the prompt
+ * copied for an AI.
+ */
 export const FORMAT_EXAMPLE = `#deck: Japanese::Food
 #tags: n5 food
 すし::sushi

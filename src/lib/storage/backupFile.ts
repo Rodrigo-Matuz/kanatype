@@ -5,6 +5,10 @@ import type { LearningExport } from "./learningStore";
 /** The copy of the data that a restore saves before it replaces anything, in the app's folder. */
 export const SAFETY_COPY_NAME = "before-restore.json";
 
+/**
+ * How the restore flow reaches files: picking the backup to restore and keeping the safety copy.
+ * `tauriBackupFiles` is the real one; tests replace it with `setBackupFilesForTests`.
+ */
 export interface BackupFiles {
 	/** Asks which backup file to restore, and returns its text; null if the user cancels. */
 	pick(): Promise<string | null>;

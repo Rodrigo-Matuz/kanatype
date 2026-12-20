@@ -4,8 +4,17 @@ import { normalizeText } from "./normalize";
 import { queryTerms, textMatches } from "./search";
 import { graphemes } from "./segment";
 
+/**
+ * How a text got into the library: pasted, read from a file, or added by an assistant through MCP.
+ * Stored with the text.
+ */
 export type TextSource = "paste" | "file" | "mcp";
 
+/**
+ * A saved text without its content, as listed in the library. `createdAt` and `lastPracticedAt`
+ * are epoch milliseconds (`lastPracticedAt` is null until it is first practised); `bytes` is the
+ * UTF-8 size of the cleaned content and `graphemes` its length in characters.
+ */
 export type TextSummary = {
 	id: string;
 	title: string;
@@ -16,8 +25,10 @@ export type TextSummary = {
 	lastPracticedAt: number | null;
 };
 
+/** A saved text with its content. */
 export type TextRecord = TextSummary & { content: string };
 
+/** A text to save; `add` cleans the content and fills in what is missing. */
 export type AddTextInput = {
 	content: string;
 	source: TextSource;
@@ -26,6 +37,10 @@ export type AddTextInput = {
 	fileName?: string;
 };
 
+/**
+ * What `add` gives: the saved text (`duplicate` when the same content was already there, and that
+ * text is returned), or why nothing was saved.
+ */
 export type AddTextResult =
 	| { ok: true; text: TextSummary; duplicate: boolean }
 	| { ok: false; reason: "blank" | "too-large" | "library-full" };
@@ -33,6 +48,7 @@ export type AddTextResult =
 /** What may change in a saved text. A missing field stays as it is. */
 export type TextPatch = { title?: string; content?: string };
 
+/** What `update` gives: the changed text, or why it was not changed. */
 export type UpdateTextResult =
 	| { ok: true; text: TextSummary }
 	| {
@@ -40,11 +56,17 @@ export type UpdateTextResult =
 			reason: "not-found" | "blank" | "too-large" | "duplicate" | "library-full";
 	  };
 
+/**
+ * How many texts the library holds and their total size in bytes, to compare with `MAX_TEXTS` and
+ * `MAX_LIBRARY_BYTES`.
+ */
 export type LibraryUsage = { count: number; bytes: number };
 
 /** The library holds at most this many texts and bytes, shown to the learner as a usage meter. */
 export const MAX_TEXTS = 500;
+/** The most the texts may add up to, in bytes (50 MiB of UTF-8). */
 export const MAX_LIBRARY_BYTES = 50 * 1024 * 1024;
+/** The longest title, in characters (graphemes); a longer one is cut and ends with "…". */
 export const TITLE_MAX = 60;
 
 /**

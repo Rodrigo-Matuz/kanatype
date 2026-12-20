@@ -8,8 +8,10 @@ export const START_PAGES = [
 	{ path: "/settings", label: "app.navigation.settings" },
 ] as const;
 
+/** The route path of one of `START_PAGES`. */
 export type StartPage = (typeof START_PAGES)[number]["path"];
 
+/** The start page used when nothing valid is stored: the practice page. */
 export const DEFAULT_START_PAGE: StartPage = "/";
 
 /** A stored value is used only if it names one of the pages. */

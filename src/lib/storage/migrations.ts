@@ -3,6 +3,11 @@ import type { SqlDriver, SqlRow } from "./sql";
 /** One step of the schema: plain statements, run together in one transaction. */
 export type Migration = { version: number; statements: readonly string[] };
 
+/**
+ * Thrown by `migrate` when the database cannot be brought up to date. `kind` "newer" means the
+ * file's version is higher than any known migration, and `version` is that file version. `kind`
+ * "failed" means a step failed and was rolled back, and `version` is that step's version.
+ */
 export class MigrationError extends Error {
 	constructor(
 		message: string,

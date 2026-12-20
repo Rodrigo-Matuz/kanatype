@@ -7,6 +7,10 @@ import type { ToolOutcome } from "./tools";
  * how many cards it touched.
  */
 export type LogResult = "done" | "declined" | "timed_out" | "failed";
+/**
+ * One line of the activity log shown in Settings. `at` is in milliseconds since 1970 and `tool` is
+ * the method name, or "unknown" for one that is not a tool. It holds no card or text content.
+ */
 export type LogEntry = {
 	at: number;
 	tool: string;
@@ -15,6 +19,7 @@ export type LogEntry = {
 	count: number | null;
 };
 
+/** How many entries the log keeps; `recordCall` drops the oldest beyond this. */
 export const MAX_LOG = 25;
 
 const TOOLS = [

@@ -21,8 +21,15 @@ export type CardReviewResult = {
 	timeMs: number | null;
 };
 
+/**
+ * What `CardReviewLog.record` takes: a `CardReviewResult` without its `id`, which the log makes.
+ */
 export type CardReviewInput = Omit<CardReviewResult, "id">;
 
+/**
+ * The history of answers to cards, in the `card_reviews` table. It keeps no card wording or typed
+ * text. `createCardReviewLog` is the SQL implementation.
+ */
 export interface CardReviewLog {
 	record(input: CardReviewInput): Promise<CardReviewResult>;
 	/** Newest first, for one card or for all. */

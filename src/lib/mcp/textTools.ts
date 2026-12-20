@@ -32,19 +32,28 @@ export const TEXT_METHODS = [
 	"update_text",
 	"delete_texts",
 ] as const;
+/** The names of the text tools, from `TEXT_METHODS`. */
 export type TextMethod = (typeof TEXT_METHODS)[number];
 
 /** How much of a text one `get_text` call returns, in characters as the learner counts them. */
 export const DEFAULT_READ = 20_000;
+/** The most characters one `get_text` call returns; a larger `limit` is cut to this. */
 export const MAX_READ = 100_000;
 /** How much of an added text the confirmation spells out. */
 export const PREVIEW_CHARS = 300;
 /** How much of one edit's old and new wording the confirmation shows, and how many edits. */
 export const EDIT_CHARS = 200;
+/**
+ * The most replacements one `update_text` call may carry; a longer list is refused as `bad_params`.
+ */
 export const MAX_REPLACEMENTS = 50;
+/**
+ * How many edits the `update_text` confirmation lists; the rest are only counted in `moreEdits`.
+ */
 export const SHOWN_EDITS = 8;
 /** How many titles a deletion's confirmation names, and how many ids one call may carry. */
 export const SHOWN_DELETIONS = 8;
+/** The most ids a `delete_texts` call may list; a longer list is refused as `bad_params`. */
 export const MAX_DELETIONS = 200;
 
 /**

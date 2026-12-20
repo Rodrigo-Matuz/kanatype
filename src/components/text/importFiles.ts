@@ -8,6 +8,11 @@ import {
 } from "@/lib/textTyping/decode";
 import type { TextLibrary } from "@/lib/textTyping/library";
 
+/**
+ * The result for one file of a text import, as listed to the learner: `name` is the file's name
+ * and `outcome` says whether it was added to the library, was already there (`duplicate`), or
+ * failed and why.
+ */
 export type ImportItem = {
 	/** Position in this import, so the list keeps its order when an item is retried. */
 	key: number;

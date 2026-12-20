@@ -11,8 +11,10 @@ export type ItemKind = JapaneseItem["type"];
 
 /** With both kana scripts on: practise them mixed in one pool, or as hiragana/katakana pairs. */
 export type KanaMode = "mixed" | "paired";
+/** Every `KanaMode`, used by the `kanaMode` preference to check a stored value. */
 export const kanaModes: readonly KanaMode[] = ["mixed", "paired"];
 
+/** The translation key of the label of each `ItemKind`. */
 export const itemKinds: Record<ItemKind, { labelKey: `app.scripts.${ItemKind}` }> = {
 	hiragana: { labelKey: "app.scripts.hiragana" },
 	katakana: { labelKey: "app.scripts.katakana" },
@@ -30,6 +32,10 @@ type FormatInfo = {
 /** The part of the answer settings that decides the format (not what a kanji asks for). */
 export type FormatSettings = Pick<AnswerSettings, "style" | "choices">;
 
+/**
+ * For each `AnswerFormat`, the answer-mode setting that selects it and the card tagline key;
+ * `formatOf` goes the other way.
+ */
 export const answerFormats: Record<AnswerFormat, FormatInfo> = {
 	type: { settings: { style: "type", choices: 4 }, taglineKey: "practice.card.tagline" },
 	"choice-4": {

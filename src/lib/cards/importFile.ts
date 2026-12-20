@@ -2,6 +2,11 @@ import { decodeText, MAX_FILE_BYTES, MAX_FILES_PER_IMPORT } from "@/lib/textTypi
 import type { AddCardsResult, CardLibrary } from "./library";
 import { type ParseIssue, parseCardFile } from "./parse";
 
+/**
+ * The outcome of importing one file or one piece of text: the counts of `AddCardsResult` plus the
+ * file name, why it failed outright (if it did) and the lines that were skipped. UI-only; nothing
+ * here is stored.
+ */
 export type CardImportItem = {
 	name: string;
 	/** Why nothing was read from the file at all. */

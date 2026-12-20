@@ -1,3 +1,7 @@
+/**
+ * Splits a text into the characters a person sees (graphemes), in order; joining the result gives
+ * the text back.
+ */
 export type Segment = (text: string) => string[];
 
 /** The part of `Intl.Segmenter` used here (the project's TypeScript lib predates it). */

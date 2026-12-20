@@ -4,6 +4,7 @@ import { localDay } from "@/lib/storage/learningStore";
 /** Averages over typing runs need at least this many runs, as for answers elsewhere in Results. */
 export const TYPING_MIN_RUNS = 3;
 
+/** An average `value` and the number `n` of values it was taken from. */
 export type Mean = { value: number; n: number };
 
 /** The mean and the count of `values`, or null for an empty list. */
@@ -19,6 +20,10 @@ const speedsOf = (runs: readonly ChallengeResult[]) =>
 const accuraciesOf = (runs: readonly ChallengeResult[]) =>
 	runs.flatMap((run) => (run.accuracy === null ? [] : [run.accuracy]));
 
+/**
+ * Totals over a set of typing runs, as returned by `typingTotals`; computed for display and not
+ * stored.
+ */
 export type TypingTotals = {
 	runs: number;
 	/** Runs that reached the end of the passage with no mistake left. */
@@ -49,6 +54,7 @@ export function typingTotals(runs: readonly ChallengeResult[]): TypingTotals {
 	};
 }
 
+/** One day of typing runs, from `typingByDay`; `day` is a YYYY-MM-DD string. */
 export type TypingDay = {
 	day: string;
 	runs: number;
@@ -77,6 +83,7 @@ export function typingByDay(
 		}));
 }
 
+/** A character missed on the first try: how many times in total and in how many runs. */
 export type MissedCharacter = { grapheme: string; count: number; runs: number };
 
 /**
@@ -98,6 +105,10 @@ export function missedCharacters(runs: readonly ChallengeResult[], limit = 10): 
 		.slice(0, limit);
 }
 
+/**
+ * One line of the per-text table: the runs of one text, from `byText`. `lastAt` is the time of the
+ * latest run, epoch ms; `cpm` is characters per minute.
+ */
 export type TextRow = {
 	/** Null for runs of texts that have since been deleted (all grouped together). */
 	textId: string | null;

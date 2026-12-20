@@ -5,8 +5,15 @@
  */
 
 export const CONTACT_TOPICS = ["question", "problem", "compliment", "language"] as const;
+/**
+ * Why the learner is writing, as chosen in the contact window; `CONTACT_TOPICS` lists the values.
+ */
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 
+/**
+ * The already-translated pieces of the email that `contactMessage` joins into a subject and body.
+ * `language` and `details` are left out of the body when absent.
+ */
 export type ContactText = {
 	subject: string;
 	hello: string;
@@ -36,6 +43,10 @@ export function contactMessage(text: ContactText): { subject: string; body: stri
 	return { subject: text.subject, body: parts.join("\n\n") };
 }
 
+/**
+ * The coarse kind of system `systemKind` reports. "web" also stands for a system it does not
+ * recognise.
+ */
 export type SystemKind = "android" | "windows" | "linux" | "mac" | "web";
 
 /** The kind of system, nothing finer: the app, not a browser, is what the learner is writing about. */

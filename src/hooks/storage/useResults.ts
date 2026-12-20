@@ -14,6 +14,11 @@ import {
 } from "@/lib/storage/database";
 import { type InsightData, localDay, type ResultsData } from "@/lib/storage/learningStore";
 
+/**
+ * What the Results page has to show: `unsupported` (browser), `off` (no history), `loading`,
+ * `unavailable` (with the problem), or `ready` with everything read for the chosen window and
+ * the period before it.
+ */
 export type ResultsState =
 	/** The browser version keeps no history. */
 	| { state: "unsupported" }
@@ -43,6 +48,10 @@ export type ResultsState =
 			recording: boolean;
 	  };
 
+/**
+ * The `ready` case of `ResultsState`, for components that are only rendered once the data is
+ * there.
+ */
 export type ReadyResults = Extract<ResultsState, { state: "ready" }>;
 
 /**

@@ -1,5 +1,8 @@
 import type { LearningExport } from "./learningStore";
 
+/**
+ * Whether `saveExport` wrote the file or the learner closed the save dialog without choosing one.
+ */
 export type SaveResult = "saved" | "cancelled";
 
 /** `kanatype-history-2026-12-10.json`, from the local date. */

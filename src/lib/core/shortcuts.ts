@@ -10,6 +10,10 @@ export type Layer = "menu" | "page" | "global";
 
 const PRIORITY: Record<Layer, number> = { menu: 2, page: 1, global: 0 };
 
+/**
+ * How a shortcut handler registers: its layer, which key event it listens to, and whether it still
+ * runs while a dialog is open.
+ */
 export type ShortcutOptions = {
 	layer: Layer;
 	/** Default "keydown". */

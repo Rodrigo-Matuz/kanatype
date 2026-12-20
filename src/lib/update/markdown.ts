@@ -8,6 +8,10 @@
 export type Inline =
 	| { kind: "text" | "bold" | "italic" | "code"; text: string }
 	| { kind: "link"; text: string; href: string };
+/**
+ * A block of release notes: a heading of level 1 to 3, a list of items, or a paragraph, each
+ * holding `Inline` parts.
+ */
 export type Block =
 	| { kind: "heading"; level: 1 | 2 | 3; content: Inline[] }
 	| { kind: "list"; items: Inline[][] }

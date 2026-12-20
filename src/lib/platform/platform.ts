@@ -75,6 +75,10 @@ export type Capabilities = {
 	plusPreview: boolean;
 };
 
+/**
+ * What `capabilities` is worked out from: whether this is the Tauri app, the user agent, and the
+ * build's distribution ("direct" when absent).
+ */
 export type PlatformEnv = { tauri: boolean; userAgent: string; distribution?: Distribution };
 
 /**

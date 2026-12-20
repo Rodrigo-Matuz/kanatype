@@ -18,16 +18,30 @@ import { readingLabel } from "@/lib/practice/readingLabel";
 import { kanaLookalike, soundSimilarity } from "@/lib/practice/similarity";
 import type { JapaneseItem, KanaItem, PairItem } from "@/types";
 
+/** How a question is answered: typed, or picked from a grid of options. */
 export type AnswerStyle = "type" | "choice";
+/** How many options the choice grid shows: 4 (two columns) or 9 (three columns). */
 export type ChoiceCount = 4 | 9;
+/**
+ * The learner's answer-mode setting, saved as the `kanatype-answer-settings` preference and checked
+ * by `parseAnswerSettings`. `choices` only matters when `style` is "choice".
+ */
 export type AnswerSettings = {
 	style: AnswerStyle;
 	choices: ChoiceCount;
 	/** For kanji: whether the question asks for the meaning or the reading in a script. */
 	kanji: KanjiAnswer;
 };
+/**
+ * One option of the choice grid: the text shown and whether it is the right answer. `buildChoices`
+ * makes exactly one option correct.
+ */
 export type Choice = { label: string; correct: boolean };
 
+/**
+ * The setting used when nothing valid is stored: typed answers, a 4-option grid if the learner
+ * switches to choice, and kanji questions that ask for the meaning.
+ */
 export const defaultAnswerSettings: AnswerSettings = {
 	style: "type",
 	choices: 4,
@@ -105,6 +119,10 @@ function distractorTiers(item: JapaneseItem, pool: readonly JapaneseItem[]): Jap
 	];
 }
 
+/**
+ * Optional inputs of `buildChoices`. `random` defaults to `Math.random`. `now` (epoch ms, default
+ * the current time) and `progress` set how hard the distractors are.
+ */
 export type ChoiceOptions = {
 	random?: () => number;
 	/** Background progress: personal confusions and how well the prompt is known. */

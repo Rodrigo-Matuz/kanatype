@@ -14,6 +14,7 @@ use serde_json::Value;
 use subtle::ConstantTimeEq;
 use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
 
+/// The value a request's `v` must have; any other is refused as a bad request.
 pub const PROTOCOL_VERSION: u32 = 1;
 /// The most the app reads from the helper before giving up on a request.
 pub const MAX_REQUEST_BYTES: usize = 1 << 20;
@@ -22,6 +23,7 @@ pub const MAX_RESPONSE_BYTES: usize = 4 << 20;
 /// How long a client may take to send its request line.
 pub const READ_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// One request line from the helper: protocol version, token, id, method and its params.
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct Request {
     pub v: u32,
@@ -32,6 +34,8 @@ pub struct Request {
     pub params: Value,
 }
 
+/// An error sent back to the helper: a short `code` (such as "unauthorized") and a `message` that
+/// the assistant may read.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct WireError {
     pub code: String,
@@ -39,6 +43,7 @@ pub struct WireError {
 }
 
 impl WireError {
+    /// Builds an error from a code and a message.
     pub fn new(code: &str, message: &str) -> Self {
         WireError {
             code: code.into(),
@@ -47,6 +52,8 @@ impl WireError {
     }
 }
 
+/// One response line: the request's `id` and `ok`, with `result` when it worked or `error` when
+/// not. The field that does not apply is left out of the JSON.
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct Response {
     pub id: u64,
@@ -58,6 +65,7 @@ pub struct Response {
 }
 
 impl Response {
+    /// An `ok` response for request `id` carrying `result`.
     pub fn success(id: u64, result: Value) -> Self {
         Response {
             id,
@@ -66,6 +74,7 @@ impl Response {
             error: None,
         }
     }
+    /// A not-`ok` response for request `id` carrying `error`.
     pub fn failure(id: u64, error: WireError) -> Self {
         Response {
             id,
@@ -76,6 +85,7 @@ impl Response {
     }
 }
 
+/// Why `read_line` returned no line.
 #[derive(Debug)]
 pub enum LineError {
     /// More than the limit arrived before a line ended.
@@ -125,6 +135,9 @@ fn valid_method(method: &str) -> bool {
         && method.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
 }
 
+/// Reads a request from one line of JSON. Errs with "bad_request" when it is not valid JSON of the
+/// right shape, has another protocol version, or has a method name that is not 1 to 48 characters
+/// of a-z and `_`. It does not look at the token.
 pub fn parse_request(line: &[u8]) -> Result<Request, WireError> {
     let request: Request = serde_json::from_slice(line)
         .map_err(|_| WireError::new("bad_request", "The request is not valid."))?;
@@ -151,9 +164,11 @@ pub fn new_token() -> String {
 pub struct Token(RwLock<String>);
 
 impl Token {
+    /// A token holding `value`. An empty one accepts nothing.
     pub fn new(value: String) -> Self {
         Token(RwLock::new(value))
     }
+    /// Makes `value` the accepted token from now on; the old one is no longer accepted.
     pub fn replace(&self, value: String) {
         *self.0.write().unwrap_or_else(|e| e.into_inner()) = value;
     }
@@ -166,6 +181,8 @@ impl Token {
 
 /// What the app does with a request that passed the checks.
 pub trait Handler {
+    /// Does `method` with `params` and returns the result or an error. Called only for a request
+    /// with a valid shape and the accepted token.
     fn handle(
         &self,
         method: &str,

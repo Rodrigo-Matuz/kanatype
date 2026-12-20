@@ -27,6 +27,10 @@ export type SessionDeps = {
 	): { item: JapaneseItem; review: boolean };
 };
 
+/**
+ * The practice session's state, changed only through `reduceSession`: the settings in force, the
+ * prompt on screen and the counters. Times are epoch ms.
+ */
 export type SessionState = {
 	scripts: ScriptType[];
 	selection: PracticeSelection;
@@ -54,6 +58,10 @@ export type SessionState = {
 	hiddenSince: number | null;
 };
 
+/**
+ * Something that happens in a practice session, applied by `reduceSession`. `at` is epoch ms; a
+ * `correct` or `wrong` event without it leaves the response time unrecorded.
+ */
 export type SessionEvent =
 	| { type: "correct"; at?: number }
 	| { type: "wrong"; at?: number }
@@ -70,6 +78,10 @@ export type SessionEvent =
 	| { type: "hidden"; at: number }
 	| { type: "visible"; at: number };
 
+/**
+ * What `startSession` needs: the settings to begin with and `at`, the start time in epoch ms.
+ * `kanaMode` defaults to mixed.
+ */
 export type SessionStart = {
 	scripts: ScriptType[];
 	selection: PracticeSelection;

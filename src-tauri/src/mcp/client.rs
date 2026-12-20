@@ -9,6 +9,7 @@ use tokio::io::{AsyncWriteExt, BufReader};
 use super::wire::{self, LineError, Response, WireError};
 use super::{endpoint, paths};
 
+/// Why `call` or `call_on` did not return a result.
 #[derive(Debug)]
 pub enum CallError {
     /// KanaType is closed, or AI assistants is switched off in its settings: there is nothing to
@@ -31,6 +32,10 @@ pub async fn call(method: &str, params: Value, wait: Duration) -> Result<Value, 
     call_on(&endpoint, &token, method, params, wait).await
 }
 
+/// Connects to the local socket `name`, checks that its server runs as this user, and only then
+/// sends one request line carrying `token` (id 1) and reads one answer line (at most 4 MiB).
+/// `wait` limits only the wait for the answer. Connecting or the user check failing gives
+/// `Unavailable`, and in that case the token is never sent.
 pub async fn call_on(
     name: &str,
     token: &str,

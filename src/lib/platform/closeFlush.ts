@@ -5,6 +5,10 @@
  */
 const tasks = new Set<() => Promise<void> | void>();
 
+/**
+ * The longest, in milliseconds, `runBeforeClose` waits for the registered tasks unless given
+ * another limit.
+ */
 export const CLOSE_WAIT_MS = 2000;
 
 /** Registers work to finish before the window closes. Returns a function that unregisters it. */

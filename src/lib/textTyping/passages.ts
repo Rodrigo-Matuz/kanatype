@@ -1,6 +1,10 @@
 import { normalizeText } from "./normalize";
 import { graphemes, type Segment } from "./segment";
 
+/**
+ * How a text is cut into practice passages: by paragraph, to about `target` characters, or as a
+ * whole (see `buildPassages`).
+ */
 export type PassageLength =
 	| { kind: "paragraph" }
 	| { kind: "chars"; target: number }
@@ -14,6 +18,7 @@ export const PARAGRAPH_MAX = 1200;
 const SENTENCE_END = new Set(["。", "！", "？", "!", "?", ".", "…", "．"]);
 const CLOSERS = new Set(["」", "』", "）", ")", "”", "’", '"', "'", "】", "］", "]"]);
 
+/** Settings for `buildPassages`. */
 export type PassageOptions = {
 	/** Join lines with a space instead of asking for Enter. */
 	lineBreaksAsSpaces?: boolean;

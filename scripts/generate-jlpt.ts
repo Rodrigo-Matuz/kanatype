@@ -15,6 +15,7 @@ const archive = await readFile(new URL("kanjidic2.xml.gz", source));
 const levels = await readFile(new URL("jlpt.tsv", source));
 const lookalikes = await readFile(new URL("similar-kanji.txt", source));
 const manifest = JSON.parse(await readFile(new URL("manifest.json", source), "utf8"));
+/** The SHA-256 of `contents` as lower-case hex, to compare with `data/sources/manifest.json`. */
 const sha256 = (contents: Uint8Array) => createHash("sha256").update(contents).digest("hex");
 for (const [name, contents] of [
 	["kanjidic2.xml.gz", archive],

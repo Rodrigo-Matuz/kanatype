@@ -13,7 +13,12 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+/**
+ * The `owner/name` of the GitHub repository, passed to `gh --repo` and used in the download URLs
+ * of the update feeds.
+ */
 export const REPOSITORY = "Rodrigo-Matuz/kanatype";
+/** The only `##` section headings `RELEASE.md` may have (`notesProblems` rejects any other). */
 export const SECTIONS = ["New", "Changed", "Fixes"] as const;
 
 /** Drops sections without any list item, so a release can use only the ones it needs. */
@@ -83,6 +88,12 @@ export function buildMobileFeed(
 	};
 }
 
+/**
+ * Writes `version` into `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and
+ * the `kanatype` entry of `src-tauri/Cargo.lock`, under `root`. Throws if `version` is not
+ * `x.y.z` or if a file has no version to replace (a file that already has it is fine). Files
+ * edited before a failure stay edited.
+ */
 export function setVersion(version: string, root = process.cwd()) {
 	if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`Not a version: ${version}`);
 	const edit = (path: string, pattern: RegExp, replacement: string) => {
@@ -100,6 +111,10 @@ export function setVersion(version: string, root = process.cwd()) {
 	edit("src-tauri/Cargo.lock", /(name = "kanatype"\r?\nversion = ")[^"]+(")/, `$1${version}$2`);
 }
 
+/**
+ * Runs `gh <args> --repo REPOSITORY` and returns what it printed; its error output goes straight
+ * to the console. Throws when `gh` exits with a non-zero status.
+ */
 async function gh(...args: string[]): Promise<string> {
 	const process = Bun.spawn(["gh", ...args, "--repo", REPOSITORY], {
 		stdout: "pipe",

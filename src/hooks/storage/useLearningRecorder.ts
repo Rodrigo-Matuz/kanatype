@@ -14,6 +14,11 @@ import type { Platform } from "@/lib/storage/learningStore";
 import { createRecorder, type Recorder, type SessionContext } from "@/lib/storage/recorder";
 import { onBeforeUpdate } from "@/lib/update/updater";
 
+/**
+ * Where practice sends what should reach the history database: `record` gets each finished
+ * question and `setContext` the current practice settings stored with it. Both do nothing while
+ * history is off or unavailable.
+ */
 export type HistorySink = {
 	record(result: QuestionResult): void;
 	setContext(context: SessionContext): void;

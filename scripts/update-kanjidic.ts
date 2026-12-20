@@ -23,6 +23,7 @@ import { buildCurriculum, parseJLPTLevels } from "../src/data/jlpt/import";
 type Kanji = { kanji: string; meanings: string[]; onReadings: string[]; kunReadings: string[] };
 type Glosses = Record<string, string[]>;
 
+/** Where the latest gzipped KANJIDIC2 file is downloaded from (the EDRDG server). */
 export const KANJIDIC_URL = "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz";
 const RELEASE_LINE = "- **Kanji data updated**";
 
@@ -56,6 +57,7 @@ export function readHeader(xml: string): { databaseVersion: string; created: str
 	return { databaseVersion, created };
 }
 
+/** Whether two lists hold the same items in the same order; a missing list counts as empty. */
 const same = (a: string[] = [], b: string[] = []) =>
 	a.length === b.length && a.every((value, index) => value === b[index]);
 
@@ -101,11 +103,20 @@ export function withReleaseLine(notes: string, databaseVersion: string): string 
 	return text.replace(/^## Changed\n\n?/m, () => `## Changed\n\n${line}\n`);
 }
 
+/**
+ * Formats kanji for the pull request text: the count and the first 40 kanji, with an ellipsis if
+ * there are more, or `none` for an empty list.
+ */
 const list = (kanji: string[]) =>
 	kanji.length
 		? `${kanji.length} (${kanji.slice(0, 40).join(" ")}${kanji.length > 40 ? " …" : ""})`
 		: "none";
 
+/**
+ * Fetches `url` as bytes, giving each try 60 seconds. It tries up to three times, waiting 5 then
+ * 10 seconds between tries, and throws the last error (a non-2xx status shows as `HTTP
+ * <status>`) if the third fails.
+ */
 async function download(url: string): Promise<Uint8Array> {
 	for (let attempt = 1; ; attempt++) {
 		try {

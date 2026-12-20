@@ -13,6 +13,11 @@
 
 export type AnswerFormat = "type" | "choice-4" | "choice-9";
 
+/**
+ * What the model knows about one prompt, kept per prompt key in `Progress.prompts`. `recognize` and
+ * `recall` are probabilities from 0 to 1; `seen` counts finished questions, `lapses` counts failed
+ * ones, and `step` is the index of the current relearning gap (`RELEARN_GAPS`).
+ */
 export type PromptStats = {
 	recognize: number;
 	recall: number;
@@ -33,8 +38,18 @@ export type PromptStats = {
 	confusions: Record<string, number>;
 };
 
+/**
+ * One finished question in `Progress.recent`: the prompt key, whether it was a first-try success
+ * (null when it was abandoned without an attempt), and whether it came from the review/contrast
+ * path.
+ */
 export type RecentEntry = { key: string; firstTry: boolean | null; review: boolean };
 
+/**
+ * The whole adaptive-practice state, saved as JSON by a `ProgressStore` (`localProgressStore` uses
+ * localStorage). Only `version: 1` is accepted when loading; any other version loads as empty
+ * progress.
+ */
 export type Progress = {
 	version: 1;
 	/** Questions finished so far (the clock for in-session spacing). */
@@ -46,6 +61,10 @@ export type Progress = {
 	recent: RecentEntry[];
 };
 
+/**
+ * What one finished question reports to `recordResult`. `at` is epoch ms. An "abandoned" question
+ * counts as evidence only if a wrong answer or a hint came before it was left.
+ */
 export type QuestionResult = {
 	key: string;
 	format: AnswerFormat;
@@ -67,7 +86,15 @@ export type QuestionResult = {
 	credits?: readonly PromptCredit[];
 };
 
+/**
+ * Which kind of prompt was on screen for a question (`QuestionResult.shownAs`): one script, a kana
+ * pair, a kana from a mixed hiragana and katakana pool, or a kanji.
+ */
 export type ShownAs = "hiragana" | "katakana" | "pair" | "mixed" | "kanji";
+/**
+ * Another prompt that one answer also counts for (`QuestionResult.credits`). `weight` is the
+ * fraction of a full answer's effect the prompt receives, such as `PAIR_CREDIT`.
+ */
 export type PromptCredit = { key: string; weight: number };
 
 /**
@@ -77,7 +104,12 @@ export type PromptCredit = { key: string; weight: number };
  */
 export const PAIR_CREDIT = 0.4;
 
+/** The `recognize` estimate of a prompt that was never asked. */
 export const PRIOR_RECOGNIZE = 0.3;
+/**
+ * The `recall` estimate of a prompt that was never asked; lower than `PRIOR_RECOGNIZE` because
+ * producing an answer is harder than picking it.
+ */
 export const PRIOR_RECALL = 0.1;
 /** Probability of a right answer without knowing it: chance plus elimination of obvious options. */
 export const GUESS: Record<AnswerFormat, number> = { type: 0.02, "choice-9": 0.2, "choice-4": 0.4 };

@@ -2,6 +2,10 @@ import type { JapaneseItem } from "@/types";
 import { promptKey } from "./keys";
 import { need, type Progress } from "./model";
 
+/**
+ * The prompt `pickAdaptive` chose. `review` is true when it came from the due-review or contrast
+ * path instead of the weighted draw.
+ */
 export type AdaptivePick = { item: JapaneseItem; review: boolean };
 
 /** Max share of the last 10 questions that may come from review/contrast, by recent accuracy. */

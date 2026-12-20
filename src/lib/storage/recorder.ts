@@ -12,6 +12,10 @@ export type SessionContext = {
 	language: string;
 };
 
+/**
+ * What `createRecorder` returns. `record` and `setContext` never wait for the database; answers are
+ * buffered and written in batches.
+ */
 export type Recorder = {
 	/** The settings the next session will start with. */
 	setContext(context: SessionContext): void;
@@ -25,6 +29,10 @@ export type Recorder = {
 	failed(): boolean;
 };
 
+/**
+ * What `createRecorder` needs: a way to get the store and the platform. `flushDelayMs` (default
+ * 3000), `maxBuffered` (default 20) and `sessionGapMs` (default `SESSION_GAP_MS`) tune the timing.
+ */
 export type RecorderOptions = {
 	/** The store, or null when the database is unavailable (nothing is recorded then). */
 	getStore: () => Promise<LearningStore | null>;
@@ -40,6 +48,10 @@ export type RecorderOptions = {
 
 /** A question left open this long counts for this long: leaving a window open is not practice. */
 export const MAX_ACTIVE_MS = 120_000;
+/**
+ * A pause between answers longer than this, 5 minutes in milliseconds, ends the session in the
+ * history; the next answer starts a new one.
+ */
 export const SESSION_GAP_MS = 5 * 60_000;
 const MAX_FAILURES = 3;
 

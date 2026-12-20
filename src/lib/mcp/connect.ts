@@ -14,6 +14,7 @@ export const CLIENTS = [
 	"other",
 ] as const;
 
+/** An assistant the Settings page has setup instructions for; `CLIENTS` lists them. */
 export type Client = (typeof CLIENTS)[number];
 
 /** One thing to copy, and what kind of thing it is (the page names and labels each kind). */

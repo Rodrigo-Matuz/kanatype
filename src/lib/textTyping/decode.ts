@@ -2,8 +2,13 @@ import { normalizeText } from "./normalize";
 
 /** The largest file the app reads (2 MB) and the most files taken in one import. */
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
+/** The most files read in one import; the rest are left unread. */
 export const MAX_FILES_PER_IMPORT = 50;
 
+/**
+ * The encodings the learner can pick by hand when automatic detection fails, as passed to
+ * `decodeAs`.
+ */
 export const ENCODINGS = [
 	"utf-8",
 	"utf-16le",
@@ -12,10 +17,19 @@ export const ENCODINGS = [
 	"euc-jp",
 	"windows-1252",
 ] as const;
+/** One of the `ENCODINGS`, named as `TextDecoder` expects. */
 export type Encoding = (typeof ENCODINGS)[number];
 
+/**
+ * Why bytes did not become text: no bytes, over `MAX_FILE_BYTES`, not text, no encoding fit, or
+ * nothing left after cleaning.
+ */
 export type DecodeFailure = "empty" | "too-large" | "binary" | "undecodable" | "blank";
 
+/**
+ * The result of reading a file's bytes: the cleaned text and the encoding used, or the reason it
+ * failed. `bytes` is the size of the input in both cases.
+ */
 export type Decoded =
 	| { ok: true; text: string; encoding: Encoding; bytes: number }
 	| { ok: false; reason: DecodeFailure; bytes: number };

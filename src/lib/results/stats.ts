@@ -17,11 +17,17 @@ export const MIN_DAY_POINT = 5;
 export const LIST_SIZE = 5;
 /** A list needs at least this many characters to be worth showing. */
 export const MIN_LIST = 2;
+/** How many weeks the Overview calendar shows by default. */
 export const CALENDAR_WEEKS = 26;
 /** Answers in a day for each calendar shade after "none": 1+, 10+, 30+, 80+. */
 export const CALENDAR_STEPS = [1, 10, 30, 80] as const;
 
+/**
+ * The time range the Results page looks at: the last 7, 30 or 90 days including today, or "all"
+ * for no limit.
+ */
 export type Window = 7 | 30 | 90 | "all";
+/** The windows the page offers, in the order shown. */
 export const WINDOWS: readonly Window[] = [7, 30, 90, "all"];
 
 /** Usage totals with every count at 0. */
@@ -65,6 +71,10 @@ export function wilson(
 	return { low: Math.max(0, centre - margin), high: Math.min(1, centre + margin) };
 }
 
+/**
+ * First-try accuracy: "thin" with the answer count so far and `needed` when there are too few
+ * answers, otherwise `value` (0 to 1) with the 95% Wilson interval `low` to `high`.
+ */
 export type Accuracy =
 	| { state: "thin"; n: number; needed: number }
 	| { state: "ok"; n: number; value: number; low: number; high: number };
@@ -82,6 +92,10 @@ export function accuracyOf(totals: Pick<UsageTotals, "answered" | "firstTryCorre
 	};
 }
 
+/**
+ * Recognition time: "thin" with the timed-answer count so far and `needed` when there are too few,
+ * otherwise the mean `ms` in milliseconds.
+ */
 export type Speed =
 	| { state: "thin"; n: number; needed: number }
 	| { state: "ok"; n: number; ms: number };
@@ -189,6 +203,10 @@ export function streaks(
 	return { current: alive ? run : 0, longest };
 }
 
+/**
+ * What was done on one day, counted as `answers` (kana and kanji), typing `runs` and card
+ * `reviews`.
+ */
 export type Activity = { answers: number; runs: number; reviews: number };
 
 /**
@@ -223,6 +241,7 @@ export function activityByDay(
 	return days;
 }
 
+/** One day on the accuracy chart, from `trend`. */
 export type TrendPoint = {
 	day: string;
 	answered: number;
@@ -252,6 +271,7 @@ export function trend(
 	return { start, end: today, points };
 }
 
+/** One day on the answer-time chart, from `speedTrend`. */
 export type SpeedPoint = {
 	day: string;
 	/** Answers that were timed on this day. */
@@ -282,6 +302,7 @@ export function speedTrend(
 	return { start, end: today, points };
 }
 
+/** The answers given on one weekday inside the window, from `byWeekday`. */
 export type WeekdayRow = {
 	/** 0 = Monday ... 6 = Sunday. */
 	weekday: number;
@@ -315,6 +336,10 @@ export function byWeekday(
 	return result;
 }
 
+/**
+ * The totals and accuracy for one script (`shownAs`) or one answer mode (`format`); `key` is that
+ * value.
+ */
 export type Group = { key: string; totals: UsageTotals; accuracy: Accuracy };
 
 /** Totals per script or per answer mode, most answers first; groups with no answers are left out. */
@@ -340,6 +365,7 @@ export function groupBy(
 		.sort((a, b) => b.totals.answered - a.totals.answered || (a.key < b.key ? -1 : 1));
 }
 
+/** One day on the calendar: its answer count and the shade to draw, from `calendarLevel`. */
 export type CalendarCell = { day: string; answered: number; level: 0 | 1 | 2 | 3 | 4 };
 
 /**
@@ -375,6 +401,10 @@ export function calendar(
 
 // --- Characters -------------------------------------------------------------------------------
 
+/**
+ * One character's totals and accuracy in the window; `promptKey` is the prompt key the attempt log
+ * uses for it.
+ */
 export type CharacterStat = {
 	promptKey: string;
 	totals: UsageTotals;
@@ -383,6 +413,10 @@ export type CharacterStat = {
 	ranked: boolean;
 };
 
+/**
+ * The characters of the window sorted for the Results page, from `rankCharacters`; computed on
+ * demand and not stored.
+ */
 export type CharacterReport = {
 	/** Everything seen in the window: ranked characters hardest first, then the thin ones. */
 	all: CharacterStat[];

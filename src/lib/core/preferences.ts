@@ -306,7 +306,12 @@ export const kanaMode: Preference<KanaMode> = {
 	serialize: (mode) => (mode === "mixed" ? null : mode),
 };
 
+/**
+ * How much of a text one typing run covers: one paragraph, a passage of about 300 characters
+ * (`chars`, the default), or the whole text. Stored by the `textLength` preference.
+ */
 export type TextLength = "paragraph" | "chars" | "whole";
+/** Every `TextLength`, used by `textLength` to check a stored value. */
 export const textLengths: readonly TextLength[] = ["paragraph", "chars", "whole"];
 
 /** How much of a text one typing run covers: a paragraph, about 300 characters, or the whole text. */

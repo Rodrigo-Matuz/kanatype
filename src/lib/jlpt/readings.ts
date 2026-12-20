@@ -200,6 +200,10 @@ export type ReadingScript = "romaji" | "hiragana" | "katakana";
 
 /** What a kanji question asks for: its meaning in the app's language, or how it is read. */
 export type KanjiAnswer = "meaning" | ReadingScript;
+/**
+ * Every `KanjiAnswer`, in the order the kanji answer menu lists them. Also used to check a stored
+ * answer setting.
+ */
 export const KANJI_ANSWERS: readonly KanjiAnswer[] = ["meaning", "romaji", "hiragana", "katakana"];
 
 const HAS_HIRAGANA = /[\u3041-\u3096]/;

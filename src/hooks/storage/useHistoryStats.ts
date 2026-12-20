@@ -14,6 +14,12 @@ import {
 import { saveExport } from "@/lib/storage/exportFile";
 import type { LearningCounts } from "@/lib/storage/learningStore";
 
+/**
+ * What the data page knows about the history database: `unsupported` (browser), `empty` (history
+ * is off and no database was ever created), `loading`, `unavailable` (with the problem and a
+ * reason text), or `ready` with the row counts, the file size in bytes and `since`, the time in
+ * epoch milliseconds of the oldest recorded answer (null if there is none).
+ */
 export type HistoryStats =
 	| { state: "unsupported" }
 	| { state: "empty" }
@@ -21,8 +27,20 @@ export type HistoryStats =
 	| { state: "unavailable"; problem: DatabaseProblem; reason: string }
 	| { state: "ready"; counts: LearningCounts; sizeBytes: number; since: number | null };
 
+/**
+ * `done` when everything was deleted; `progress-only` when only the practice progress was reset
+ * because the history could not be cleared.
+ */
 export type DeleteResult = "done" | "progress-only";
+/**
+ * How saving an export ended: written to the chosen file, the learner cancelled the save dialog,
+ * or it failed.
+ */
 export type ExportResult = "saved" | "cancelled" | "failed";
+/**
+ * As `ExportResult`, plus `partial` (saved, but some of the damaged file could not be read) and
+ * `nothing` (no readable rows, so nothing was saved).
+ */
 export type RecoverResult = ExportResult | "partial" | "nothing";
 
 /**

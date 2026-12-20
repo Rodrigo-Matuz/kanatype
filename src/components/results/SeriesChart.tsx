@@ -6,6 +6,11 @@ import { useFormat } from "./format";
 
 const PAD = { left: 44, right: 14, top: 12, bottom: 28 };
 
+/**
+ * One dot of a `SeriesChart`: `day` is a YYYY-MM-DD calendar day, `value` is drawn on the
+ * 0-to-`top` scale (above `top` it is drawn at the top), and `title` is the hover text of the
+ * dot.
+ */
 export type SeriesPoint = { day: string; value: number; title: string };
 
 /**

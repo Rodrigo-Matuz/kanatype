@@ -31,6 +31,10 @@ type Section = keyof typeof SECTION_SINCE;
 export type BackupData = Pick<LearningExport, "app" | "kind" | "schemaVersion" | "exportedAt"> &
 	Partial<Omit<LearningExport, "app" | "kind" | "schemaVersion" | "exportedAt">>;
 
+/**
+ * What `parseBackup` counts in a backup file, for the restore dialog to show: the number of rows of
+ * each section, `schemaVersion`, and `exportedAt` in epoch ms. `days` counts the daily totals rows.
+ */
 export type BackupSummary = {
 	exportedAt: number;
 	schemaVersion: number;
@@ -45,6 +49,7 @@ export type BackupSummary = {
 	unreadable: string[];
 };
 
+/** Why `parseBackup` refused a file. */
 export type BackupProblem =
 	/** Not JSON at all. */
 	| "not-json"
@@ -55,6 +60,10 @@ export type BackupProblem =
 	/** A KanaType export with a missing or malformed part. */
 	| "damaged";
 
+/**
+ * The result of `parseBackup`: the checked data with its summary, or the problem. For a damaged
+ * file `detail` names the part that is wrong.
+ */
 export type ParsedBackup =
 	| { ok: true; data: BackupData; summary: BackupSummary }
 	| { ok: false; problem: BackupProblem; detail?: string };
@@ -263,6 +272,7 @@ export function parseBackup(raw: string): ParsedBackup {
 	};
 }
 
+/** What `LearningStore.restoreAll` reports after a restore. */
 export type RestoreResult = {
 	/** Answers whose practice session is not in the file, so they were left out. */
 	skippedAttempts: number;

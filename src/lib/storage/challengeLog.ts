@@ -23,6 +23,10 @@ export type ChallengeResult = {
 	errorGraphemes: { grapheme: string; count: number }[];
 };
 
+/**
+ * A typing run to record: the text it was typed from (null for none), when it ended in epoch ms,
+ * and its typing metrics.
+ */
 export type ChallengeInput = { textId: string | null; at: number; metrics: TypingMetrics };
 
 /**
@@ -51,6 +55,10 @@ export function toChallengeResult(input: ChallengeInput, id: string): ChallengeR
 	};
 }
 
+/**
+ * The history of typing runs, in the `text_challenges` table. `createChallengeLog` is the SQL
+ * implementation.
+ */
 export interface ChallengeLog {
 	record(input: ChallengeInput): Promise<ChallengeResult>;
 	/** Newest first, for one text or for all. */

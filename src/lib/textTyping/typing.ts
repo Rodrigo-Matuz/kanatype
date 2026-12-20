@@ -8,6 +8,10 @@ export const MIN_RATE_MS = 1_000;
 /** How many wrongly typed characters a result remembers. */
 export const TOP_ERRORS = 20;
 
+/**
+ * How one character of the passage is shown: `pending` (not typed yet), `correct`, `incorrect`
+ * (typed and wrong now) or `corrected` (wrong when first typed, right now).
+ */
 export type CellStatus = "pending" | "correct" | "incorrect" | "corrected";
 
 /**
@@ -151,6 +155,10 @@ export function usesWordSpaces(target: readonly string[]): boolean {
 	return letters > 0 && unspaced / letters < 0.5;
 }
 
+/**
+ * The results of a typing run, from `metrics`; computed from the `TypingState` and not stored by
+ * itself. Times are in milliseconds, counts in characters (graphemes).
+ */
 export type TypingMetrics = {
 	/** Length of the passage, in characters (graphemes). */
 	characters: number;

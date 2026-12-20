@@ -16,13 +16,20 @@ use serde::Deserialize;
 const APPLICATION_ID: &str = "1581082088646512662";
 /// Discord limits how often a status may change; later changes are folded into one.
 const MIN_INTERVAL_MS: u64 = 15_000;
+/// Wait before the first reconnect after a failure, in ms; doubled after each further failure.
 const FIRST_BACKOFF_MS: u64 = 15_000;
+/// The longest wait between reconnect attempts, in ms (5 minutes).
 const MAX_BACKOFF_MS: u64 = 300_000;
+/// Longest free text (details, state, image captions) in UTF-8 bytes.
 const TEXT_LIMIT_BYTES: usize = 128;
+/// Longest image key in bytes.
 const KEY_LIMIT_BYTES: usize = 32;
+/// Longest button label, in characters (not bytes).
 const LABEL_LIMIT_CHARS: usize = 32;
+/// Longest button URL in bytes.
 const URL_LIMIT_BYTES: usize = 512;
 
+/// The status's one button, as the page sends it. Only `https://` links survive `sanitised`.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ButtonPayload {
@@ -30,6 +37,8 @@ pub struct ButtonPayload {
     pub url: String,
 }
 
+/// The status as the page sends it (camelCase JSON, built in `src/lib/discord/payload.ts`). Pass it
+/// through `sanitised` before using it.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ActivityPayload {
@@ -108,9 +117,13 @@ impl ActivityPayload {
 
 /// The connection to Discord, so the state machine can be tested without it.
 pub trait Client {
+    /// Opens the connection to Discord; `Err` carries the reason, e.g. Discord is not running.
     fn connect(&mut self) -> Result<(), String>;
+    /// Shows `activity`, replacing the previous one. `Err` when the connection is gone.
     fn set(&mut self, activity: &ActivityPayload) -> Result<(), String>;
+    /// Removes the status. `Err` when the connection is gone.
     fn clear(&mut self) -> Result<(), String>;
+    /// Drops the connection. Cannot fail; harmless when already closed.
     fn close(&mut self);
 }
 
@@ -128,6 +141,8 @@ pub struct Presence<C: Client> {
 }
 
 impl<C: Client> Presence<C> {
+    /// A presence that is switched off and wants nothing shown. It may connect as soon as it is
+    /// enabled.
     pub fn new(client: C) -> Self {
         Presence {
             client,
@@ -141,6 +156,9 @@ impl<C: Client> Presence<C> {
         }
     }
 
+    /// Switches the status on or off; the effect comes at the next `step`. Turning it on resets the
+    /// reconnect delay so the first attempt is immediate; turning it off makes `step` clear and
+    /// close.
     pub fn enable(&mut self, on: bool) {
         if on && !self.enabled {
             // Try at once; only failures are spaced out.
@@ -155,6 +173,9 @@ impl<C: Client> Presence<C> {
         self.desired = activity.map(ActivityPayload::sanitised);
     }
 
+    /// Drops the connection after a failure and returns when to try again. The delay doubles each
+    /// time up to `MAX_BACKOFF_MS`. What Discord holds is forgotten, so the status is sent again
+    /// afterwards.
     fn lost(&mut self, now: u64) -> Option<u64> {
         self.client.close();
         self.connected = false;
@@ -221,6 +242,7 @@ impl<C: Client> Presence<C> {
     }
 }
 
+/// The thread that owns the real Discord connection, and the handle that talks to it.
 #[cfg(desktop)]
 mod worker {
     use super::*;
@@ -235,6 +257,7 @@ mod worker {
     struct IpcClient(Option<DiscordIpcClient>);
 
     impl Client for IpcClient {
+        /// Makes a new IPC client for `APPLICATION_ID` and connects it, replacing any earlier one.
         fn connect(&mut self) -> Result<(), String> {
             let mut client = DiscordIpcClient::new(APPLICATION_ID);
             client.connect().map_err(|e| e.to_string())?;
@@ -242,6 +265,8 @@ mod worker {
             Ok(())
         }
 
+        /// Sends `a` as the Rich Presence activity. `Err("not connected")` before `connect`
+        /// succeeds.
         fn set(&mut self, a: &ActivityPayload) -> Result<(), String> {
             let client = self.0.as_mut().ok_or("not connected")?;
             let mut assets = Assets::new().large_image(a.large_image.as_str());
@@ -270,11 +295,13 @@ mod worker {
             client.set_activity(activity).map_err(|e| e.to_string())
         }
 
+        /// Clears the activity. `Err("not connected")` before `connect` succeeds.
         fn clear(&mut self) -> Result<(), String> {
             let client = self.0.as_mut().ok_or("not connected")?;
             client.clear_activity().map_err(|e| e.to_string())
         }
 
+        /// Closes the IPC connection and forgets it; errors from closing are ignored.
         fn close(&mut self) {
             if let Some(mut client) = self.0.take() {
                 let _ = client.close();
@@ -282,12 +309,14 @@ mod worker {
         }
     }
 
+    /// What the commands ask the worker thread to do.
     enum Message {
         Enable(bool),
         Update(Option<Box<ActivityPayload>>),
         Shutdown,
     }
 
+    /// A started worker: the way to send it messages, and a signal that fires when it has finished.
     struct Running {
         tx: Sender<Message>,
         done: mpsc::Receiver<()>,
@@ -297,6 +326,9 @@ mod worker {
     #[derive(Default)]
     pub struct DiscordHandle(Mutex<Option<Running>>);
 
+    /// Starts the worker thread. It sleeps until a message arrives or the time `Presence::step`
+    /// asked for, and on `Shutdown` (or when every sender is gone) clears the status, signals
+    /// `done` and exits.
     fn spawn() -> Running {
         let (tx, rx) = mpsc::channel::<Message>();
         let (done_tx, done) = mpsc::channel::<()>();
@@ -329,14 +361,20 @@ mod worker {
     }
 
     impl DiscordHandle {
+        /// Queues an enable/disable for the worker, starting it if needed. Does not wait for
+        /// Discord.
         pub(super) fn send_enable(&self, on: bool) {
             self.send(Message::Enable(on));
         }
 
+        /// Queues a new wanted status (`None` clears it) for the worker, starting it if needed.
+        /// Does not wait.
         pub(super) fn send_update(&self, activity: Option<ActivityPayload>) {
             self.send(Message::Update(activity.map(Box::new)));
         }
 
+        /// Sends to the worker, starting it on first use. Does nothing if the lock is poisoned or
+        /// the worker has already stopped.
         fn send(&self, message: Message) {
             let Ok(mut guard) = self.0.lock() else { return };
             let running = guard.get_or_insert_with(spawn);
@@ -358,12 +396,18 @@ mod worker {
 pub use worker::DiscordHandle;
 
 // The commands live here, not in `worker`: Tauri's command macro does not survive a re-export.
+/// Switches the Discord status on or off. Desktop only; returns at once and never fails, because
+/// the worker thread does the connecting (started on first call) and turning it off clears the
+/// status.
 #[cfg(desktop)]
 #[tauri::command]
 pub fn discord_set_enabled(state: tauri::State<DiscordHandle>, enabled: bool) {
     state.send_enable(enabled);
 }
 
+/// Sets the status to show, or clears it with `None`. Desktop only; returns at once and never
+/// fails. The payload is cut to Discord's limits, shown only while enabled, and sent at most every
+/// 15 s.
 #[cfg(desktop)]
 #[tauri::command]
 pub fn discord_update(state: tauri::State<DiscordHandle>, payload: Option<ActivityPayload>) {

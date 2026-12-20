@@ -27,6 +27,9 @@ use mobile_stubs::{
     discord, mcp_attention, mcp_info, mcp_ready, mcp_reply, mcp_set_enabled, mcp_write_guide,
 };
 
+/// Builds and runs the Tauri app, and returns when it exits. It adds the plugins and every command
+/// in `generate_handler!`; on desktop it also stops the Discord and MCP workers at exit. Panics if
+/// the app cannot be built. Also the mobile entry point.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // The local learning database (src/lib/storage). The plugin serves the queries; the pool itself is

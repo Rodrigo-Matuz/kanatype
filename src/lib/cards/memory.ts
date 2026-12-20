@@ -14,6 +14,7 @@ export type CardMemory = {
 	times: number[];
 };
 
+/** The memory of a card that has never been answered. */
 export const NEW_MEMORY: CardMemory = { strength: 0, seen: 0, times: [] };
 
 /** A result below this brings the card back soon, in the same session. */
@@ -22,6 +23,9 @@ export const RETURN_BELOW = 0.6;
 export const KEEP = 0.5;
 /** Until a card has `MIN_HISTORY` timed answers, "fast" and "slow" are judged against this. */
 export const DEFAULT_BASELINE_MS = 6000;
+/**
+ * How many timed answers a card needs before its own median time replaces `DEFAULT_BASELINE_MS`.
+ */
 export const MIN_HISTORY = 3;
 /** A pause longer than this (a coffee break) is counted as this long. */
 export const MAX_TIME_MS = 120_000;

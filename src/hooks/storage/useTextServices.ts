@@ -9,6 +9,10 @@ type Texts = {
 	challenges: ChallengeLog | null;
 };
 
+/**
+ * What the Text page gets: still `loading`, `unavailable` with the problem, or `ready` with the
+ * text `library` and the typing-run log (`challenges`, null in the browser demo).
+ */
 export type TextServices = StoreServices<Texts>;
 
 /** The browser demo's library lives for the page's lifetime, across visits to this page. */

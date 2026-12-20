@@ -24,6 +24,10 @@ export type ParsedCard = {
 	answers: string[];
 };
 
+/**
+ * Why a line or entry of a card file was skipped, or why the whole file was rejected
+ * (`fileTooLarge`, `badJson`, `notCards`; those come with line 0).
+ */
 export type IssueCode =
 	| "emptyFront"
 	| "frontTooLong"
@@ -34,22 +38,42 @@ export type IssueCode =
 	| "badJson"
 	| "notCards";
 
+/**
+ * One problem found while reading a card file; the card it concerns is left out and the rest still
+ * import.
+ */
 export type ParseIssue = {
 	/** 1-based line (text) or entry number (JSON); 0 for a problem with the whole file. */
 	line: number;
 	code: IssueCode;
 };
 
+/**
+ * What reading a card file gives: the cards that were valid and an issue for each thing that was
+ * not.
+ */
 export type ParseResult = { cards: ParsedCard[]; issues: ParseIssue[] };
 
+/**
+ * The longest file text that is read, in characters (UTF-16 code units); a longer one is rejected
+ * whole.
+ */
 export const MAX_FILE_CHARS = 1_000_000;
+/** The most cards read from one file; reading stops there. */
 export const MAX_CARDS = 5000;
+/** The longest front of a card, in characters. */
 export const MAX_FRONT = 500;
+/** The longest single accepted answer, in characters. */
 export const MAX_ANSWER = 500;
+/** The most accepted answers one card may have. */
 export const MAX_ANSWERS = 20;
+/** The most tags kept for one card; extra tags are dropped. */
 export const MAX_TAGS = 10;
+/** The longest tag, in characters; a longer one is cut. */
 export const MAX_TAG_LENGTH = 30;
+/** The most levels in a deck path; deeper parts are dropped. */
 export const MAX_DECK_DEPTH = 5;
+/** The longest name of one deck level, in characters; a longer one is cut. */
 export const MAX_DECK_PART = 60;
 
 /**

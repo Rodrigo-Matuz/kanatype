@@ -5,7 +5,9 @@
  */
 
 export const LENGTH_MIN = 50;
+/** The longest text the length control lets the learner ask an AI for, in characters. */
 export const LENGTH_MAX = 10_000;
+/** The length the control starts at, in characters. */
 export const LENGTH_DEFAULT = 300;
 
 /**
@@ -73,8 +75,12 @@ export function parseLength(text: string): number | null {
 
 /** Past these lengths an AI, a free one on its default effort most of all, tends to fall short. */
 export const LENGTH_MAY_FALL_SHORT = 1000;
+/**
+ * Above this length (in characters) the warning is `several`: ask for the text in several parts.
+ */
 export const LENGTH_ASK_SEVERAL = 5000;
 
+/** How strongly the length control warns about the requested length, from `lengthWarning`. */
 export type LengthWarning = "none" | "short" | "several";
 
 /**
@@ -87,6 +93,10 @@ export function lengthWarning(length: number): LengthWarning {
 	return "none";
 }
 
+/**
+ * The wording `textPrompt` puts around the learner's request, already translated to the interface
+ * language.
+ */
 export type TextPromptText = {
 	/** Stands in for the request while it is empty. */
 	emptyRequest: string;
@@ -114,7 +124,9 @@ export function textPrompt(request: string, text: TextPromptText): string {
 
 /** Which scripts the text may use. */
 export type Scripts = { hiragana: boolean; katakana: boolean; kanji: boolean };
+/** The name of one script the text may use; a key of `Scripts`. */
 export type ScriptName = keyof Scripts;
+/** Every `ScriptName`, in the order the script picker lists them. */
 export const SCRIPT_NAMES: readonly ScriptName[] = ["hiragana", "katakana", "kanji"];
 
 /** Today's behaviour: Japanese as it is normally written. */

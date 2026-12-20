@@ -29,6 +29,11 @@ export function androidKind(installer: string | null | undefined): InstallKind {
 	return installer && STORES.has(installer) ? "android-store" : "android-apk";
 }
 
+/**
+ * The checked content of `mobile.json`, the Android update feed (`MOBILE_FEED`): the newest
+ * version, its notes, and the APK's download address, sha256, size and updater signature.
+ * `parseMobileFeed` makes it.
+ */
 export type MobileFeed = {
 	version: string;
 	notes: string;

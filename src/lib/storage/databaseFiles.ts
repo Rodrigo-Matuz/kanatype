@@ -6,6 +6,10 @@ export const DATABASE_FILE_NAMES = [
 	"kanatype.db-journal",
 ] as const;
 
+/**
+ * How the database files are deleted, kept behind an interface so tests can replace it
+ * (`setDatabaseFilesForTests`). `tauriDatabaseFiles` is the real one.
+ */
 export interface DatabaseFiles {
 	/** Deletes the database and its side files; a missing file is fine. */
 	removeAll(): Promise<void>;

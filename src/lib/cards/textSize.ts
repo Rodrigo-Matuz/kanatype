@@ -1,7 +1,9 @@
 /** How large the card text is shown while looking through or revising cards: five steps, normal in the middle. */
 export const CARD_SIZES = [0.3, 0.55, 1, 1.3, 1.7] as const;
+/** The normal size: an index into `CARD_SIZES` (scale 1). */
 export const DEFAULT_CARD_SIZE = 2;
 
+/** A size step, an index into `CARD_SIZES`; stored as a single digit in the preferences. */
 export type CardSize = 0 | 1 | 2 | 3 | 4;
 
 /** Reads a stored size, a single digit 0 to 4. null or anything else gives `DEFAULT_CARD_SIZE`. */

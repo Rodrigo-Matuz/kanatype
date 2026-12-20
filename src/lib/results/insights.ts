@@ -8,14 +8,31 @@ import { accuracyOf, MIN_SAMPLE, sumTotals, wilson } from "./stats";
  * it. They return data, not text, so the page can translate and format them.
  */
 export const MIN_COMPARE = 50;
+/**
+ * How many times the same wrong answer must be given for the same prompt before it is reported as
+ * a confusion.
+ */
 export const MIN_CONFUSION = 3;
+/**
+ * Answers needed both in a kana row and in the rest of the kana before the row is compared with
+ * them.
+ */
 export const MIN_ROW = 30;
 /** A change in average recognition time smaller than this share is not reported. */
 export const SPEED_CHANGE = 0.2;
+/** The most insights of one kind that a rule returns. */
 export const MAX_PER_KIND = 3;
 
+/**
+ * One attempt that had wrong answers: the prompt it was for and the wrong answers given (a few, as
+ * the attempt log keeps them). Read from the history database.
+ */
 export type Mistake = { promptKey: string; labels: string[] };
 
+/**
+ * One finding for the Results page. Plain data with a `kind` and the numbers behind it; the page
+ * turns it into text.
+ */
 export type Insight =
 	| { kind: "confusion"; promptKey: string; answer: string; count: number }
 	| { kind: "row"; row: string; rowAccuracy: number; restAccuracy: number }
@@ -180,6 +197,7 @@ export function comparison(now: UsageTotals, before: UsageTotals): Insight[] {
 
 /** Typing runs needed on each side of a comparison, and in a window before a missed character counts. */
 export const MIN_RUNS_COMPARE = 5;
+/** Typing runs needed in the period before a missed character is reported. */
 export const MIN_RUNS_MISS = 4;
 /** Card reviews needed on each side before the average score is compared. */
 export const MIN_REVIEWS_COMPARE = 30;
@@ -187,6 +205,10 @@ export const MIN_REVIEWS_COMPARE = 30;
 export const MIN_CARD_REVIEWS = 3;
 /** A card "was weak" below this score, and "is known" from the second one. */
 export const CARD_WEAK = 0.5;
+/**
+ * The score from which a card counts as known, in the check for cards that went from weak to known
+ * or back.
+ */
 export const CARD_STRONG = 0.8;
 
 /** The arithmetic mean; NaN for an empty list. */

@@ -11,6 +11,10 @@ const meanOf = (values: readonly number[]): Mean | null =>
 		? null
 		: { value: values.reduce((a, b) => a + b, 0) / values.length, n: values.length };
 
+/**
+ * Counts and averages over a set of card reviews, as returned by `cardTotals`; computed for
+ * display and not stored. `typed`, `remembered` and `skipped` add up to `reviews`.
+ */
 export type CardTotals = {
 	reviews: number;
 	typed: number;
@@ -47,6 +51,10 @@ export function cardTotals(
 	};
 }
 
+/**
+ * One day of card reviews: the number of reviews and their mean score (0 to 1). `day` is a YYYY-
+ * MM-DD string.
+ */
 export type CardDay = { day: string; reviews: number; score: number };
 
 /** One entry per day with reviews, oldest first, with the mean score of the day. */
@@ -68,6 +76,10 @@ export function cardsByDay(
 		}));
 }
 
+/**
+ * A card on the "hardest cards" list: its text, how many reviews it had in the window and their
+ * mean score (0 to 1).
+ */
 export type HardCard = { cardId: string; front: string; reviews: number; score: number };
 
 /**

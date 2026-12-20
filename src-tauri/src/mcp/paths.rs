@@ -17,6 +17,9 @@ pub fn data_dir() -> Option<PathBuf> {
     root.map(|root| root.join("me.matuz.kanatype"))
 }
 
+/// The file the app writes the token to while AI assistants are switched on, and the helper
+/// reads it from (`mcp-token` in the data folder). `None` when the data folder cannot be
+/// worked out.
 pub fn token_path() -> Option<PathBuf> {
     data_dir().map(|dir| dir.join("mcp-token"))
 }

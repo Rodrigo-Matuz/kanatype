@@ -1,4 +1,9 @@
+/** A JLPT level as a number: 5 is N5, the easiest, and 1 is N1, the hardest. */
 export type JLPTLevel = 1 | 2 | 3 | 4 | 5;
+/**
+ * Whether a level filter keeps only that level ("exact") or that level and the easier ones
+ * ("through").
+ */
 export type JLPTScope = "through" | "exact";
 
 /**

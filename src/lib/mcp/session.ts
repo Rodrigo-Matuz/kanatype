@@ -15,6 +15,11 @@ import {
 /** How long a confirmation waits for the learner. Most assistants stop waiting for a tool at about 60 s. */
 export const CONFIRM_MS = 55_000;
 
+/**
+ * A request from an assistant as the app's bridge delivers it in the `mcp-request` event. `id`
+ * pairs the reply with the request, and `params` is exactly what the assistant sent, not yet
+ * checked.
+ */
 export type McpRequest = { id: number; method: string; params: unknown };
 
 /** The window the learner answers in. `decide` may be called once; later calls do nothing. */

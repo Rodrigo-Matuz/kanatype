@@ -8,6 +8,10 @@ import { type CardMemory, RETURN_BELOW } from "./memory";
 
 export type PickerCard = { id: string; memory: CardMemory };
 
+/**
+ * What the picker remembers within one review session; it lives only in memory and is dropped when
+ * the session ends.
+ */
 export type CardSession = {
 	/** The cards shown last, oldest first. */
 	shown: string[];
@@ -15,6 +19,7 @@ export type CardSession = {
 	retry: { id: string; wait: number }[];
 };
 
+/** The session before any card has been shown. */
 export const EMPTY_SESSION: CardSession = { shown: [], retry: [] };
 
 /** A session is this many cards. */

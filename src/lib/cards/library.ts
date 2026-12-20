@@ -15,6 +15,10 @@ export type CardRecord = {
 	memory: CardMemory;
 };
 
+/**
+ * A deck as listed in the library: computed from the cards each time, not stored. `path` is the
+ * deck path, outermost first.
+ */
 export type DeckSummary = {
 	path: string[];
 	/** Cards directly in this deck. */
@@ -23,6 +27,7 @@ export type DeckSummary = {
 	total: number;
 };
 
+/** How many of the cards given to `addMany` were added, were already there, or were left out. */
 export type AddCardsResult = {
 	added: number;
 	/** Already in the library (same deck, front and answers). */
@@ -31,6 +36,10 @@ export type AddCardsResult = {
 	skipped: number;
 };
 
+/**
+ * The changes `update` applies to a card. A field left out keeps its current value; the card's
+ * memory is not part of it.
+ */
 export type CardPatch = {
 	front?: string;
 	answers?: string[];
@@ -38,12 +47,20 @@ export type CardPatch = {
 	tags?: string[];
 };
 
+/**
+ * Which cards `list` returns. A field left out does not restrict the result, so an empty filter
+ * gives every card.
+ */
 export type CardFilter = {
 	/** A deck path; its sub-decks are included. */
 	deck?: readonly string[];
 	tag?: string;
 };
 
+/**
+ * How many cards the library holds and how much room they take: `bytes` adds up `cardBytes` for
+ * each card (UTF-8 bytes of the front and answers; deck, tags and memory are not counted).
+ */
 export type CardUsage = { count: number; bytes: number };
 
 /** The library holds at most this many cards. */
@@ -77,6 +94,10 @@ export interface CardLibrary {
 	usage(): Promise<CardUsage>;
 }
 
+/**
+ * What joins the parts of a deck path into a deck key. The same `::` separates deck levels in the
+ * card file format.
+ */
 export const DECK_SEPARATOR = "::";
 
 /** A deck path as one string, its parts joined with `::`; the empty path gives "". */

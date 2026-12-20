@@ -7,6 +7,10 @@ import type { Capabilities } from "@/lib/platform/platform";
  */
 export type TipKind = "usage" | "learning" | "motivation" | "support" | "contribute";
 
+/**
+ * One footer tip in the catalogue. `key` is the translation key of its text, and `needs` and
+ * `pointer` limit which devices see it.
+ */
 export type Tip = {
 	id: string;
 	kind: TipKind;
@@ -25,6 +29,10 @@ const tip = (id: string, kind: TipKind, extra: Partial<Tip> = {}): Tip => ({
 	...extra,
 });
 
+/**
+ * The footer tips catalogue; `pickTip` chooses from it. Each entry needs its `tips.<id>` text in
+ * every language file.
+ */
 export const tips: readonly Tip[] = [
 	tip("tabHint", "usage", { pointer: "fine" }),
 	tip("zoomKeys", "usage", { needs: ["zoom"], pointer: "fine" }),
@@ -47,6 +55,10 @@ export const tips: readonly Tip[] = [
 	tip("contribute", "contribute"),
 ];
 
+/**
+ * What `eligibleTips` checks a tip against: the platform capabilities and whether the device is a
+ * touch screen.
+ */
 export type TipContext = { capabilities: Capabilities; touch: boolean };
 
 /** What was shown so far this session. */

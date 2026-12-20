@@ -1,7 +1,9 @@
 import type { TextLibrary } from "./library";
 
+/** Which example text: the script it is written in, `mixed` meaning kanji with kana. */
 export type ExampleTextId = "hiragana" | "katakana" | "mixed";
 
+/** One built-in example text to try typing: its id and its Japanese content. */
 export type ExampleText = { id: ExampleTextId; content: string };
 
 /**
@@ -48,6 +50,9 @@ export const EXAMPLE_TEXTS: readonly ExampleText[] = [
 	},
 ];
 
+/**
+ * How many example texts `addExampleTexts` added, found already in the library, or could not add.
+ */
 export type ExampleTextsResult = { added: number; duplicates: number; failed: number };
 
 /** Adds the example texts, each under the title `titleOf` gives; ones already there are counted, not added again. */
