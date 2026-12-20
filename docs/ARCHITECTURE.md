@@ -35,19 +35,33 @@ What each host can do is decided in one place: `capabilities()` in `src/lib/plat
 
 ## Frontend layers
 
-- **`src/pages/`**: one component per route (`src/app/App.tsx`): Practice `/`, Results, Table (reference),
-  Text, Cards, Settings, Privacy & data, Plus, NotFound.
-- **`src/components/`**: UI grouped by feature (`cards/`, `text/`, `results/`, `mcp/`, `update/`,
-  `settings/`, `contact/`, `plus/`, `ui/`).
-- **`src/hooks/`**: React glue around the logic: `usePracticeSession`, `useProgress`,
-  `useLearningRecorder`, `useCardServices` and `useTextServices` (both thin wrappers over `useStoreServices`), `useDiscordPresence`, `useCloseFlush`, ….
-- **`src/lib/`**: logic. Pure, seedable modules (`adaptive/`, `cards/`, `textTyping/`, `jlpt/`,
-  `results/`, `choices.ts`, `practice.ts`, `tips.ts`) take `random` and `now` as parameters. Platform glue
-  (`platform.ts`, `windowDrag.ts`, `openExternal.ts`, `update/native.ts`, `update/android.ts`,
-  `storage/tauriSql.ts`, …) lives next to them.
+Every folder below holds its files in sub-folders named for what they are; tests sit next to the file they
+test. Nothing is loose at the root of `pages/`, `components/`, `hooks/` or `lib/` (except `pages/lazyPages.ts`
+and `lib/utils.ts`, which shadcn expects at `@/lib/utils`).
+
+- **`src/app/`**: `App.tsx` (the router), `App.css` (the one stylesheet) and the tests that drive the whole
+  app. `src/main.tsx` is the entry point.
+- **`src/pages/<Page>/`**: one folder per route, with its tests: `Practice` (`/`), `Results`, `Table`
+  (reference), `Text`, `Cards`, `Settings`, `PrivacyData`, `Plus`, `NotFound`. `lazyPages.ts` lists the ones
+  that load on first visit.
+- **`src/components/`**: `practice/` (the character card, the answer inputs, the footer tips), `layout/`
+  (header, back-to-top), `system/` (theme, zoom, Android system bars), `dialog/`, `privacy/` (the delete and
+  restore windows), and one folder per feature: `cards/`, `text/`, `results/`, `mcp/`, `update/`,
+  `settings/`, `contact/`, `plus/`, `ai/`, `ui/` (the small shadcn-style pieces).
+- **`src/hooks/`**: React glue around the logic. `storage/` (`useStoreServices` and its wrappers
+  `useCardServices` and `useTextServices`, `useHistoryStats`, `useLearningRecorder`, `useResults`,
+  `useRestore`, ...), `practice/` (`usePracticeSession`, `useProgress`, `useTip`), `ui/` (media queries,
+  keyboard, zoom) and `desktop/` (`useCloseFlush`, `useDiscordPresence`).
+- **`src/lib/`**: logic. Pure, seedable modules (`adaptive/`, `cards/`, `textTyping/`, `jlpt/`, `results/`
+  and the files of `practice/`: `choices.ts`, `practice.ts`, `tips.ts`) take `random` and `now` as parameters.
+  Host glue lives in `platform/` (`platform.ts`, `windowDrag.ts`, `openExternal.ts`, ...) and `update/`
+  (`native.ts`, `android.ts`), and `storage/tauriSql.ts`. `layout/` has the screen geometry (`layout.ts`,
+  `headerFit.ts`, `scrollTop.ts`, `zoom.ts`) and `core/` the app-wide basics (`preferences.ts`,
+  `shortcuts.ts`, `startPage.ts`, `lazyPage.tsx`, `id.ts`).
 - **`src/i18n/`**: `en.json`, `pt-BR.json` and the generated `locales.generated.ts`.
 - **`src/data/`**: kana tables, the JLPT curriculum (`jlpt/curriculum.json`), Portuguese meanings, and
   look-alike kanji. Generated from `data/sources/` by `scripts/generate-jlpt.ts`.
+- **`src/testing/`**: helpers for tests (for example `fakeTauri.ts`, a stand-in for the Tauri runtime).
 
 ## Storage
 

@@ -77,6 +77,9 @@ To format your files, run `bunx @biomejs/biome check --write <paths>` locally. C
   `@tauri-apps/*` or React, and don't touch `document`, `window` or `localStorage`; Biome enforces the
   imports for `src/lib/cards`, `textTyping`, `jlpt`, `results`, `adaptive` and a few single files
   (`overrides` in `biome.json`).
+- **Where a file goes.** In the folder for what it is (`src/pages/<Page>/`, `src/components/<group>/`,
+  `src/hooks/<group>/`, `src/lib/<group>/`), with its test beside it. Don't leave new files loose at the root of
+  those folders. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Platform checks** go through `capabilities()` in `src/lib/platform/platform.ts`, never ad-hoc user-agent tests.
 - **Preferences** go through the typed registry in `src/lib/core/preferences.ts`. A new `localStorage` key needs an
   entry in `docs/PRIVACY_INVENTORY.md`. `src/lib/core/privacyInventory.test.ts` fails without one.
