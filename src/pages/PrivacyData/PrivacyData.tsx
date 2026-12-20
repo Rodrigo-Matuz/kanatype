@@ -47,7 +47,7 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 	const [recording] = usePreference(recordHistory);
 	const { stats, deleteAll, exportAll, retry, exportRecoverable, startNew, refresh } =
 		useHistoryStats();
-	const { choose, restore } = useRestore();
+	const { choose, fromFolder, restore } = useRestore();
 	const [backup, setBackup] = useState<Extract<ChosenBackup, { status: "ready" }> | null>(null);
 	const [confirming, setConfirming] = useState<"delete" | "reset" | null>(null);
 	const { toast, show } = useToast();
@@ -212,7 +212,19 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 							</>
 						)}
 					</Block>
-					{caps.desktopApp && <AutoBackupBlock onMessage={show} />}
+					{caps.desktopApp && (
+						<AutoBackupBlock
+							onMessage={show}
+							onRestore={(name) =>
+								void fromFolder(name).then((chosen) => {
+									if (chosen.status === "ready") setBackup(chosen);
+									else if (chosen.status === "refused") {
+										show(t(`data.restore.refused.${chosen.problem}`));
+									}
+								})
+							}
+						/>
+					)}
 					{caps.history && (
 						<Block title={t("data.restore.title")}>
 							<p>{t("data.restore.description")}</p>

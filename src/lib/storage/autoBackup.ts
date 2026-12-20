@@ -80,6 +80,16 @@ export function isEmptyExport(data: LearningExport): boolean {
 	);
 }
 
+/** The name of the newest backup among `names`, or null when there is none. */
+export function newestBackupName(names: readonly string[]): string | null {
+	let best: { name: string; at: number } | null = null;
+	for (const name of names) {
+		const at = backupTime(name);
+		if (at !== null && (best === null || at > best.at)) best = { name, at };
+	}
+	return best?.name ?? null;
+}
+
 /** A backup file in the folder, as the native side lists it. */
 export type BackupListing = { name: string; size: number; modifiedMs: number };
 
@@ -166,6 +176,32 @@ async function exportStored(): Promise<LearningExport | null> {
 	return store ? store.exportAll() : null;
 }
 
+/**
+ * Whether anything is stored that a backup would hold: texts, cards or any history. False when the
+ * database cannot be opened (there is nothing the app could lose that it can see).
+ */
+export async function hasStoredData(): Promise<boolean> {
+	try {
+		const store = await openLearningStore();
+		if (!store) return false;
+		const [counts, cards, texts] = await Promise.all([
+			store.counts(),
+			store.cards.count(),
+			store.texts.list(),
+		]);
+		const history =
+			counts.sessions +
+			counts.attempts +
+			counts.days +
+			counts.baselines +
+			counts.challenges +
+			counts.cardReviews;
+		return texts.length > 0 || cards > 0 || history > 0;
+	} catch {
+		return false;
+	}
+}
+
 let running: Promise<BackupOutcome> | null = null;
 
 /**
@@ -234,4 +270,41 @@ export function scheduleAutoBackup(
 		timers.clearTimeout(once);
 		timers.clearInterval(repeat);
 	};
+}
+
+/**
+ * What choosing a backup folder led to: `cancelled` (the picker was closed), `restore-offer` (the
+ * folder already holds backups and nothing is stored here yet, so the newest, `name`, can be
+ * offered for restoring; nothing was written), or `done` with the first backup's outcome.
+ */
+export type ChooseResult =
+	| { status: "cancelled" }
+	| { status: "restore-offer"; name: string }
+	| { status: "done"; outcome: BackupOutcome };
+
+/**
+ * Opens the folder picker and, once a folder is picked, either offers to restore its newest backup
+ * (a new or reinstalled app, nothing stored yet) or makes the first backup at once, which shows
+ * that the folder works. Never throws: a failure is `done` with a `problem` outcome.
+ */
+export async function chooseBackupFolder(
+	title: string,
+	deps: {
+		folder?: BackupFolder;
+		hasData?: () => Promise<boolean>;
+		run?: typeof runAutoBackup;
+	} = {},
+): Promise<ChooseResult> {
+	const target = deps.folder ?? backupFolder();
+	try {
+		if ((await target.choose(title)) === null) return { status: "cancelled" };
+		const newest = newestBackupName((await target.list()).map((file) => file.name));
+		if (newest !== null && !(await (deps.hasData ?? hasStoredData)())) {
+			return { status: "restore-offer", name: newest };
+		}
+		const run = deps.run ?? runAutoBackup;
+		return { status: "done", outcome: await run({ folder: target, force: true }) };
+	} catch (error) {
+		return { status: "done", outcome: { status: "problem", problem: problemOf(error) } };
+	}
 }

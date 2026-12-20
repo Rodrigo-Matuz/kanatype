@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { backupPrompt, readPreference } from "@/lib/core/preferences";
 import {
 	type BackupFolder,
 	backupFileName,
@@ -87,6 +88,7 @@ async function render(options: { desktop: boolean; seedText?: boolean }) {
 		await store?.texts.add({ content: "これはテストです。", source: "paste", title: "Test" });
 	}
 	const messages: string[] = [];
+	const offered: string[] = [];
 	const { createRoot } = await import("react-dom/client");
 	const host = globalThis.document.createElement("div");
 	globalThis.document.body.append(host);
@@ -94,7 +96,10 @@ async function render(options: { desktop: boolean; seedText?: boolean }) {
 	await act(async () => {
 		root.render(
 			<LanguageProvider>
-				<AutoBackupBlock onMessage={(text) => messages.push(text)} />
+				<AutoBackupBlock
+					onMessage={(text) => messages.push(text)}
+					onRestore={(name) => offered.push(name)}
+				/>
 			</LanguageProvider>,
 		);
 	});
@@ -111,7 +116,7 @@ async function render(options: { desktop: boolean; seedText?: boolean }) {
 			else scope[key] = value;
 		}
 	};
-	return { host, settle, messages, done };
+	return { host, settle, messages, offered, done };
 }
 
 const button = (host: HTMLElement, label: string) =>
@@ -226,5 +231,45 @@ test("closing the folder picker changes nothing", async () => {
 	expect(state.chosen).toBeNull();
 	expect(state.files.size).toBe(0);
 	expect(page.messages).toEqual([]);
+	await page.done();
+});
+
+test("Restore the newest backup hands the newest file to the page, and is off when there are none", async () => {
+	const { state, folder } = memoryFolder("D:/backups");
+	setBackupFolderForTests(folder);
+	const empty = await render({ desktop: true });
+	expect(button(empty.host, "Restore the newest backup")?.disabled).toBe(true);
+	await empty.done();
+	const older = backupFileName(Date.UTC(2026, 10, 28, 10, 0, 0));
+	const newer = backupFileName(Date.UTC(2026, 11, 1, 10, 0, 0));
+	state.files.set(older, "{}");
+	state.files.set(newer, "{}");
+	const page = await render({ desktop: true });
+	await act(async () => button(page.host, "Restore the newest backup")?.click());
+	expect(page.offered).toEqual([newer]);
+	await page.done();
+});
+
+test("choosing a folder that already holds backups, with nothing stored, offers to restore instead of backing up", async () => {
+	const { state, folder } = memoryFolder(null);
+	const name = backupFileName(Date.UTC(2026, 11, 1, 10, 0, 0));
+	state.files.set(name, "{}");
+	setBackupFolderForTests(folder);
+	const page = await render({ desktop: true });
+	await act(async () => button(page.host, "Choose a folder")?.click());
+	await page.settle();
+	expect(page.offered).toEqual([name]);
+	expect(state.files.size).toBe(1);
+	expect(page.messages).toEqual([]);
+	await page.done();
+});
+
+test('stopping on purpose also stops the "Back up your data?" question for good', async () => {
+	const { folder } = memoryFolder("D:/backups");
+	setBackupFolderForTests(folder);
+	const page = await render({ desktop: true });
+	await act(async () => button(page.host, "Stop automatic backup")?.click());
+	await page.settle();
+	expect(readPreference(backupPrompt)?.answer).toBe("ignored");
 	await page.done();
 });

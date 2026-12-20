@@ -16,6 +16,7 @@ There are no accounts, no analytics and no tracking.
 | `kanatype-window-buttons` | Whether the desktop window buttons are shown | `src/lib/core/preferences.ts` |
 | `kanatype-auto-update` | Whether the app checks for updates by itself (absent means yes) | `src/lib/core/preferences.ts` |
 | `kanatype-record-history` | Whether practice is recorded in the history database (absent means no; see the database section below) | `src/lib/core/preferences.ts` |
+| `kanatype-backup-prompt` | Your answer to the "Back up your data?" question (desktop only): "remind me later" with the time to ask again, or "ignore". Absent while it has not been asked or once a backup folder is chosen | `src/lib/core/preferences.ts` |
 | `kanatype-history-created` | Whether the history database has been created on this device (absent means no) | `src/lib/core/preferences.ts` |
 | `kanatype-results-streak` | Whether Results shows the daily streak (absent means no) | `src/lib/core/preferences.ts` |
 | `kanatype-start-page` | The page the app opens on (absent means Practice) | `src/lib/core/preferences.ts` |

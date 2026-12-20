@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
+import { backupPrompt, readPreference, writePreference } from "@/lib/core/preferences";
 import { capabilities } from "@/lib/platform/platform";
 import {
 	type BackupListing,
 	type BackupOutcome,
 	type BackupProblem,
 	backupFolder,
+	type ChooseResult,
+	chooseBackupFolder,
 	problemOf,
 	runAutoBackup,
 	scheduleAutoBackup,
 } from "@/lib/storage/autoBackup";
+import { ignoreForever } from "@/lib/storage/backupPrompt";
 
 /**
  * What Privacy and data shows about automatic backup: `unsupported` (not the desktop app),
@@ -33,13 +37,13 @@ export function useAutoBackupSchedule(): void {
 }
 
 /**
- * The state of automatic backup and what the learner can do with it. `choose` and `backUpNow`
- * resolve to what happened so the page can say so; `choose` resolves to `cancelled` when the folder
- * picker was closed.
+ * The state of automatic backup and what the learner can do with it. `choose` resolves to what
+ * choosing led to (see `chooseBackupFolder`: cancelled, an offer to restore, or the first backup) and
+ * `backUpNow` to what happened, so the page can say so.
  */
 export function useAutoBackup(): {
 	state: AutoBackupState;
-	choose: (title: string) => Promise<BackupOutcome | "cancelled">;
+	choose: (title: string) => Promise<ChooseResult>;
 	backUpNow: () => Promise<BackupOutcome>;
 	stop: () => Promise<void>;
 } {
@@ -70,17 +74,9 @@ export function useAutoBackup(): {
 
 	const choose = useCallback(
 		async (title: string) => {
-			try {
-				const picked = await backupFolder().choose(title);
-				if (picked === null) return "cancelled" as const;
-				// Backing up at once shows that the folder works, and gives a first copy.
-				const outcome = await runAutoBackup({ force: true });
-				await refresh();
-				return outcome;
-			} catch (error) {
-				await refresh();
-				return { status: "problem", problem: problemOf(error) } as const;
-			}
+			const result = await chooseBackupFolder(title);
+			await refresh();
+			return result;
 		},
 		[refresh],
 	);
@@ -94,6 +90,8 @@ export function useAutoBackup(): {
 	const stop = useCallback(async () => {
 		try {
 			await backupFolder().clear();
+			// Stopping on purpose is an answer: the "Back up your data?" question does not return.
+			writePreference(backupPrompt, ignoreForever(readPreference(backupPrompt)));
 		} finally {
 			await refresh();
 		}

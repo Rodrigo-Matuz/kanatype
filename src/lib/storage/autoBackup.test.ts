@@ -8,9 +8,12 @@ import {
 	backupFileName,
 	backupsToRemove,
 	backupTime,
+	chooseBackupFolder,
+	hasStoredData,
 	isDue,
 	isEmptyExport,
 	newestBackupAt,
+	newestBackupName,
 	problemOf,
 	runAutoBackup,
 	scheduleAutoBackup,
@@ -362,4 +365,89 @@ test("the check runs once soon after launch and then on a timer, until stopped",
 	expect(log).toEqual(["timeout 5", "interval 50"]);
 	stop();
 	expect(log.slice(2)).toEqual(["clear t", "clear i"]);
+});
+
+test("the newest backup's name is found among other files", () => {
+	expect(newestBackupName([])).toBeNull();
+	expect(newestBackupName(["notes.txt"])).toBeNull();
+	expect(newestBackupName([at(5), at(1), "notes.txt", at(3)])).toBe(at(1));
+});
+
+test("choosing a folder that holds backups, with nothing stored here, offers the newest and writes nothing", async () => {
+	const { folder, files } = memoryFolder([at(9), at(2)]);
+	const result = await chooseBackupFolder("Pick", { folder, hasData: async () => false });
+	expect(result).toEqual({ status: "restore-offer", name: at(2) });
+	expect(files.size).toBe(2);
+});
+
+test("choosing a folder when data is already stored makes the first backup at once, even with old ones there", async () => {
+	const { folder, files } = memoryFolder([at(1)]);
+	let forced: boolean | undefined;
+	const result = await chooseBackupFolder("Pick", {
+		folder,
+		hasData: async () => true,
+		run: async (deps) => {
+			forced = deps?.force;
+			return { status: "saved", name: "x", at: T0, removed: 0 };
+		},
+	});
+	expect(result).toEqual({
+		status: "done",
+		outcome: { status: "saved", name: "x", at: T0, removed: 0 },
+	});
+	expect(forced).toBe(true);
+	expect(files.size).toBe(1);
+});
+
+test("choosing an empty folder with nothing stored is a normal first backup run, not an offer", async () => {
+	const { folder } = memoryFolder();
+	const result = await chooseBackupFolder("Pick", {
+		folder,
+		hasData: async () => false,
+		run: async () => ({ status: "nothing" }),
+	});
+	expect(result).toEqual({ status: "done", outcome: { status: "nothing" } });
+});
+
+test("closing the picker is cancelled, and a folder that cannot be read is a problem", async () => {
+	const closed = memoryFolder();
+	closed.folder.choose = async () => null;
+	expect(await chooseBackupFolder("Pick", { folder: closed.folder })).toEqual({
+		status: "cancelled",
+	});
+	const broken = memoryFolder();
+	broken.fail.list = "folder-missing";
+	expect(await chooseBackupFolder("Pick", { folder: broken.folder })).toEqual({
+		status: "done",
+		outcome: { status: "problem", problem: "folder-missing" },
+	});
+	const unwritable = memoryFolder();
+	unwritable.folder.choose = async () => {
+		throw "not-writable";
+	};
+	expect(await chooseBackupFolder("Pick", { folder: unwritable.folder })).toEqual({
+		status: "done",
+		outcome: { status: "problem", problem: "not-writable" },
+	});
+});
+
+test("stored data means texts, cards or any history, and an unusable database means none", async () => {
+	const { openLearningStore, resetDatabaseForTests } = await import("./database");
+	const { openTestDriver } = await import("./testDriver");
+	try {
+		const store = await openLearningStore(async () => openTestDriver());
+		expect(await hasStoredData()).toBe(false);
+		await store?.texts.add({ content: "これはテストです。", source: "paste", title: "T" });
+		expect(await hasStoredData()).toBe(true);
+	} finally {
+		resetDatabaseForTests();
+	}
+	try {
+		await openLearningStore(async () => {
+			throw new Error("cannot open");
+		});
+		expect(await hasStoredData()).toBe(false);
+	} finally {
+		resetDatabaseForTests();
+	}
 });

@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { backupFolder } from "@/lib/storage/autoBackup";
 import { backupFiles } from "@/lib/storage/backupFile";
 import { notifyLearningDataChanged, notifyLibraryChanged } from "@/lib/storage/changes";
 import { openLearningStore } from "@/lib/storage/database";
@@ -18,10 +19,20 @@ export type ChosenBackup =
 	| { status: "refused"; problem: BackupProblem | "unreadable" }
 	| { status: "ready"; data: BackupData; summary: BackupSummary };
 
+/** The outcome of reading `text` as a backup: ready to restore, or refused with the reason. */
+function checked(text: string): ChosenBackup {
+	const parsed = parseBackup(text);
+	return parsed.ok
+		? { status: "ready", data: parsed.data, summary: parsed.summary }
+		: { status: "refused", problem: parsed.problem };
+}
+
 /** Picking a backup file and putting it back, in two steps so the page can ask before replacing. */
 export function useRestore(): {
 	/** Asks for a file and reads it. Nothing is changed. */
 	choose: () => Promise<ChosenBackup>;
+	/** Reads the backup `name` from the automatic backup folder. Nothing is changed. */
+	fromFolder: (name: string) => Promise<ChosenBackup>;
 	/**
 	 * Saves a copy of what is stored now, then replaces it with the backup. `failed` means nothing
 	 * was replaced (the copy could not be saved, or the replacement was rolled back).
@@ -35,11 +46,15 @@ export function useRestore(): {
 		} catch {
 			return { status: "refused", problem: "unreadable" };
 		}
-		if (text === null) return { status: "cancelled" };
-		const parsed = parseBackup(text);
-		return parsed.ok
-			? { status: "ready", data: parsed.data, summary: parsed.summary }
-			: { status: "refused", problem: parsed.problem };
+		return text === null ? { status: "cancelled" } : checked(text);
+	}, []);
+
+	const fromFolder = useCallback(async (name: string): Promise<ChosenBackup> => {
+		try {
+			return checked(await backupFolder().read(name));
+		} catch {
+			return { status: "refused", problem: "unreadable" };
+		}
 	}, []);
 
 	const restore = useCallback(async (data: BackupData) => {
@@ -58,5 +73,5 @@ export function useRestore(): {
 		}
 	}, []);
 
-	return { choose, restore };
+	return { choose, fromFolder, restore };
 }

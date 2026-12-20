@@ -4,6 +4,7 @@ import "@/app/App.css";
 
 import { Suspense, useEffect, useMemo } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import BackupPrompt from "@/components/privacy/BackupPrompt";
 import { useCloseFlush } from "@/hooks/desktop/useCloseFlush";
 import { useDiscordPresence } from "@/hooks/desktop/useDiscordPresence";
 import { usePracticeSession } from "@/hooks/practice/usePracticeSession";
@@ -77,6 +78,7 @@ export default function App() {
 	return (
 		<>
 			{capabilities().mcp && <McpBridge />}
+			{capabilities().desktopApp && <BackupPrompt />}
 			<Suspense fallback={null}>
 				<Routes>
 					<Route path="/" element={<PracticePage session={session} />} />

@@ -1,21 +1,28 @@
-import { FolderOpen, HardDriveDownload, X } from "lucide-react";
+import { ArchiveRestore, FolderOpen, HardDriveDownload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAutoBackup } from "@/hooks/storage/useAutoBackup";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import type { BackupOutcome } from "@/lib/storage/autoBackup";
-import { newestBackupAt } from "@/lib/storage/autoBackup";
+import {
+	type BackupOutcome,
+	type ChooseResult,
+	newestBackupAt,
+	newestBackupName,
+} from "@/lib/storage/autoBackup";
 
 type Props = {
 	/** Shows a short message (the page's toast). */
 	onMessage: (text: string) => void;
+	/** Opens the restore window for the backup `name` in the folder (the page owns that window). */
+	onRestore: (name: string) => void;
 };
 
 /**
  * The "Automatic backup" section of Privacy and data (desktop app only): what it does and what it
  * costs in privacy, the chosen folder with its latest backup, and the buttons to choose or change
- * the folder, back up now and stop. The page decides where it goes; this renders its own block.
+ * the folder, back up now, restore the newest backup and stop. The page decides where it goes; this
+ * renders its own block.
  */
-export default function AutoBackupBlock({ onMessage }: Props) {
+export default function AutoBackupBlock({ onMessage, onRestore }: Props) {
 	const { t, language } = useLanguage();
 	const { state, choose, backUpNow, stop } = useAutoBackup();
 	if (state.kind === "unsupported") return null;
@@ -24,14 +31,18 @@ export default function AutoBackupBlock({ onMessage }: Props) {
 		new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(
 			new Date(at),
 		);
-	const say = (outcome: BackupOutcome | "cancelled", chosen: boolean) => {
-		if (outcome === "cancelled") return;
+	const say = (outcome: BackupOutcome, chosen: boolean) => {
 		if (outcome.status === "problem")
 			onMessage(t(`data.autobackup.problem.${outcome.problem}`));
 		else if (outcome.status === "saved") onMessage(t("data.autobackup.saved"));
 		else if (outcome.status === "nothing") onMessage(t("data.autobackup.nothing"));
 		else if (chosen) onMessage(t("data.autobackup.chosen"));
 		else onMessage(t("data.autobackup.current"));
+	};
+
+	const picked = (result: ChooseResult) => {
+		if (result.status === "restore-offer") onRestore(result.name);
+		else if (result.status === "done") say(result.outcome, true);
 	};
 
 	const latest =
@@ -80,10 +91,23 @@ export default function AutoBackupBlock({ onMessage }: Props) {
 							<Button
 								type="button"
 								variant="outline"
+								aria-haspopup="dialog"
+								disabled={state.backups.length === 0}
+								onClick={() => {
+									const name = newestBackupName(
+										state.backups.map((file) => file.name),
+									);
+									if (name) onRestore(name);
+								}}
+							>
+								<ArchiveRestore aria-hidden="true" size={16} />
+								{t("data.autobackup.restoreNewest")}
+							</Button>
+							<Button
+								type="button"
+								variant="outline"
 								onClick={() =>
-									void choose(t("data.autobackup.picker")).then((outcome) =>
-										say(outcome, true),
-									)
+									void choose(t("data.autobackup.picker")).then(picked)
 								}
 							>
 								<FolderOpen aria-hidden="true" size={16} />
@@ -106,9 +130,7 @@ export default function AutoBackupBlock({ onMessage }: Props) {
 								type="button"
 								variant="outline"
 								onClick={() =>
-									void choose(t("data.autobackup.picker")).then((outcome) =>
-										say(outcome, true),
-									)
+									void choose(t("data.autobackup.picker")).then(picked)
 								}
 							>
 								<FolderOpen aria-hidden="true" size={16} />

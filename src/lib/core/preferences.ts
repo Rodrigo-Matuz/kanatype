@@ -331,6 +331,36 @@ export const textLinesAsSpaces: Preference<boolean> = {
 };
 
 /**
+ * What the learner answered to the "Back up your data?" question: `later` (asked again at `nextAt`,
+ * epoch ms) or `ignored` (never asked again). `snoozed` counts the times they chose "Remind me
+ * later". Absent means the question has not been asked yet.
+ */
+export type BackupPromptRecord = { answer: "later" | "ignored"; snoozed: number; nextAt: number };
+
+/** The answer to the backup question, or null while it has not been asked. */
+export const backupPrompt: Preference<BackupPromptRecord | null> = {
+	key: "kanatype-backup-prompt",
+	defaultValue: null,
+	parse: (raw) => {
+		const saved = parseJson(raw) as Partial<BackupPromptRecord> | null;
+		if (
+			saved &&
+			(saved.answer === "later" || saved.answer === "ignored") &&
+			Number.isFinite(saved.snoozed) &&
+			Number.isFinite(saved.nextAt)
+		) {
+			return {
+				answer: saved.answer,
+				snoozed: Math.max(0, Math.floor(saved.snoozed as number)),
+				nextAt: saved.nextAt as number,
+			};
+		}
+		return null;
+	},
+	serialize: (value) => (value ? JSON.stringify(value) : null),
+};
+
+/**
  * The app version for which the KanaType Plus notice was closed (absent means not closed). The
  * notice comes back with the next version.
  */
