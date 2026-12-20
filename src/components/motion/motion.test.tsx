@@ -2,10 +2,18 @@ import { expect, test } from "bun:test";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { MotionLevel } from "@/lib/motion/level";
+import { Collapse } from "./Collapse";
+import { CountUp } from "./CountUp";
 import { MotionLevelContext } from "./context";
+import { DrawnLine } from "./DrawnLine";
+import { Dropdown } from "./Dropdown";
+import { Headline } from "./Headline";
+import { IconSwap } from "./IconSwap";
 import { PageMain } from "./PageMain";
 import { Leaving, Presence, Reveal } from "./Reveal";
+import { ScrollProgress } from "./ScrollProgress";
 import { Stagger, StaggerItem } from "./Stagger";
+import { SwitchThumb } from "./SwitchThumb";
 
 /** The markup of `node` as it is first drawn at `level`, before any animation has run. */
 function at(level: MotionLevel, node: ReactNode): string {
@@ -109,4 +117,68 @@ test("an element can render as another tag", () => {
 			</Reveal>,
 		),
 	).toBe('<section id="a">x</section>');
+});
+
+test("a heading, a panel, a figure and a chart line are plain elements at reduced and no motion", () => {
+	for (const level of ["none", "reduced"] as const) {
+		expect(at(level, <Headline className="a">Two words</Headline>)).toBe(
+			'<h1 class="a">Two words</h1>',
+		);
+		expect(
+			at(
+				level,
+				<Collapse id="p" className="info" open={false}>
+					x
+				</Collapse>,
+			),
+		).toBe('<div id="p" class="info" hidden="">x</div>');
+		expect(at(level, <CountUp value={1234} format={(n) => `n${Math.round(n)}`} />)).toBe(
+			"n1234",
+		);
+		expect(at(level, <SwitchThumb checked />)).toBe(
+			'<span class="setting-switch-thumb"></span>',
+		);
+		expect(at(level, <DrawnLine points="0,0 1,1" className="line" />)).toBe(
+			'<polyline points="0,0 1,1" class="line"></polyline>',
+		);
+		expect(at(level, <IconSwap which="a">i</IconSwap>)).toBe("i");
+		expect(at(level, <ScrollProgress />)).toBe("");
+	}
+});
+
+test("at full motion a heading splits into words that rise in, and a closed panel starts at no height", () => {
+	const heading = at("full", <Headline>Two words</Headline>);
+	expect(heading).toContain("Two");
+	expect(heading).toContain("words");
+	expect(heading).toContain("opacity:0");
+	const panel = at(
+		"full",
+		<Collapse id="p" open={false}>
+			x
+		</Collapse>,
+	);
+	expect(panel).toContain("height:0");
+	expect(panel).toContain("visibility:hidden");
+	expect(
+		at(
+			"full",
+			<Collapse id="p" open>
+				x
+			</Collapse>,
+		),
+	).not.toContain("height:0");
+});
+
+test("the menu keeps its own element and name at every level", () => {
+	for (const level of ["none", "reduced", "full"] as const) {
+		const html = at(
+			level,
+			<Dropdown open={false} id="menu" className="actions" label="Pages">
+				x
+			</Dropdown>,
+		);
+		expect(html).toContain('id="menu"');
+		expect(html).toContain('aria-label="Pages"');
+		expect(html.startsWith("<nav")).toBe(true);
+	}
 });

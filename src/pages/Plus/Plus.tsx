@@ -19,6 +19,7 @@ import { type ReactNode, useId, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
 import InterestDialog from "@/components/plus/InterestDialog";
 import { Group, Setting } from "@/components/settings/parts";
@@ -79,7 +80,7 @@ export default function PlusPage() {
 				</p>
 				<div className="settings-intro plus-hero">
 					<p className="eyebrow">{t("plus.eyebrow")}</p>
-					<h1>{t("plus.title")}</h1>
+					<Headline>{t("plus.title")}</Headline>
 					<p>{t("plus.intro")}</p>
 				</div>
 

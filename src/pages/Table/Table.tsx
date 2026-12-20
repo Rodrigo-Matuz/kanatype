@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
 import { CharacterSection } from "@/components/practice/CharacterSection";
 import { SettingSwitch } from "@/components/settings/parts";
@@ -127,7 +128,7 @@ export default function TablePage() {
 								onToggle={intro.toggle}
 								onClose={intro.close}
 							/>{" "}
-							<h1>{t("reference.title")}</h1>{" "}
+							<Headline>{t("reference.title")}</Headline>{" "}
 						</div>{" "}
 						<p>{t("reference.intro")}</p>{" "}
 						<InfoPanel id={intro.panelId} open={intro.open}>

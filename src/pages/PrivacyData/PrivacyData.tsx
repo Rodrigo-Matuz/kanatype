@@ -11,6 +11,7 @@ import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
 import AutoBackupBlock from "@/components/privacy/AutoBackupBlock";
 import DeleteLearningDataDialog from "@/components/privacy/DeleteLearningDataDialog";
@@ -91,7 +92,7 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 			<PageMain className="settings-main">
 				<div className="settings-intro">
 					<p className="eyebrow">{t("data.eyebrow")}</p>
-					<h1>{t("data.title")}</h1>
+					<Headline>{t("data.title")}</Headline>
 					<p>{t("data.intro")}</p>
 				</div>
 

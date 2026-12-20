@@ -46,8 +46,9 @@ and `lib/utils.ts`, which shadcn expects at `@/lib/utils`).
   that load on first visit.
 - **`src/components/`**: `practice/` (the character card, the answer inputs, the footer tips), `layout/`
   (header, back-to-top), `system/` (theme, zoom, Android system bars), `dialog/`, `privacy/` (the delete and
-  restore windows), and one folder per feature: `cards/`, `text/`, `results/`, `mcp/`, `update/`,
-  `settings/`, `contact/`, `plus/`, `ai/`, `ui/` (the small shadcn-style pieces).
+  restore windows), `motion/` (the animation building blocks, see its README), and one folder per feature:
+  `cards/`, `text/`, `results/`, `mcp/`, `update/`, `settings/`, `contact/`, `plus/`, `ai/`, `ui/` (the small
+  shadcn-style pieces).
 - **`src/hooks/`**: React glue around the logic. `storage/` (`useStoreServices` and its wrappers
   `useCardServices` and `useTextServices`, `useHistoryStats`, `useLearningRecorder`, `useResults`,
   `useRestore`, ...), `practice/` (`usePracticeSession`, `useProgress`, `useTip`), `ui/` (media queries,
@@ -56,7 +57,7 @@ and `lib/utils.ts`, which shadcn expects at `@/lib/utils`).
   and the files of `practice/`: `choices.ts`, `practice.ts`, `tips.ts`) take `random` and `now` as parameters.
   Host glue lives in `platform/` (`platform.ts`, `windowDrag.ts`, `openExternal.ts`, ...) and `update/`
   (`native.ts`, `android.ts`), and `storage/tauriSql.ts`. `layout/` has the screen geometry (`layout.ts`,
-  `headerFit.ts`, `scrollTop.ts`, `zoom.ts`) and `core/` the app-wide basics (`preferences.ts`,
+  `headerFit.ts`, `scrollTop.ts`, `zoom.ts`), `motion/` the motion level and the animation presets, and `core/` the app-wide basics (`preferences.ts`,
   `shortcuts.ts`, `startPage.ts`, `lazyPage.tsx`, `id.ts`).
 - **`src/i18n/`**: the language provider and `translation.ts`, the generated `locales.generated.ts`, and `locales/` with one JSON file per language (`en.json`, `pt-BR.json`) and a README for translators.
 - **`src/data/`**: kana tables, the JLPT curriculum (`jlpt/curriculum.json`), Portuguese meanings, and

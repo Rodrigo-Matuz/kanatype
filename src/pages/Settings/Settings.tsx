@@ -7,6 +7,7 @@ import ContactDialog from "@/components/contact/ContactDialog";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import McpSettings from "@/components/mcp/McpSettings";
+import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
 import PlusBanner from "@/components/plus/PlusBanner";
 import { Group, SectionNav, Setting, SettingSwitch, section } from "@/components/settings/parts";
@@ -136,7 +137,7 @@ export default function SettingsPage() {
 			<PageMain className="settings-main">
 				<div className="settings-intro">
 					<p className="eyebrow">{t("settings.eyebrow")}</p>
-					<h1>{t("settings.title")}</h1>
+					<Headline>{t("settings.title")}</Headline>
 					<p>{t("settings.intro")}</p>
 				</div>
 

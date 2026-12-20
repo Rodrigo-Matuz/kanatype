@@ -11,6 +11,7 @@ import DeckList from "@/components/cards/DeckList";
 import FolderSelect from "@/components/cards/FolderSelect";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
 import StartAction from "@/components/practice/StartActions";
 import { Button } from "@/components/ui/button";
@@ -110,7 +111,7 @@ export default function CardsPage() {
 				{!reviewing && (
 					<div className="settings-intro">
 						<p className="eyebrow">{t("cards.eyebrow")}</p>
-						<h1>{t("cards.title")}</h1>
+						<Headline>{t("cards.title")}</Headline>
 						<p>{t("cards.intro")}</p>
 					</div>
 				)}

@@ -84,6 +84,10 @@ To format your files, run `bunx @biomejs/biome check --write <paths>` locally. C
   that says what the code cannot show: units, what it returns for missing input, side effects, which platform.
   The folders with rules that are easy to break (`src/lib/storage`, `src/lib/mcp`, `src-tauri/src`,
   `src/i18n/locales`) have a README; read it before changing them.
+- **Animation** goes through `src/components/motion` (read its README). Every animation has a tier, `main` or
+  `extra`, and plays only where `allows(level, tier)` says so: the learner picks No, Reduced or Full motion in
+  Settings, and Reduced keeps only the main things. Don't add `transition`, `animation` or a Motion component
+  that ignores the level; CSS transitions are already switched off at No and Reduced motion.
 - **Platform checks** go through `capabilities()` in `src/lib/platform/platform.ts`, never ad-hoc user-agent tests.
 - **Preferences** go through the typed registry in `src/lib/core/preferences.ts`. A new `localStorage` key needs an
   entry in `docs/PRIVACY_INVENTORY.md`. `src/lib/core/privacyInventory.test.ts` fails without one.

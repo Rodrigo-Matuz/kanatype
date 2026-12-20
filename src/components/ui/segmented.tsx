@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import * as m from "motion/react-m";
+import { type ReactNode, useId } from "react";
+import { useAllowed } from "@/components/motion/context";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +28,8 @@ type Props<T extends string | number> = {
 /**
  * A row of toggle buttons for a small, mutually exclusive choice. Replaces native selects
  * where every option fits on screen: one tap instead of open-scroll-pick, and the buttons
- * grow to finger-sized targets on touch screens (see `.segmented-control` in App.css).
+ * grow to finger-sized targets on touch screens (see `.segmented-control` in App.css). At full
+ * motion the filled background slides from one choice to the next.
  */
 export function SegmentedControl<T extends string | number>({
 	legend,
@@ -36,6 +39,9 @@ export function SegmentedControl<T extends string | number>({
 	className,
 	legendClassName,
 }: Props<T>) {
+	// At full motion the filled background is one shape that slides from the old choice to the new.
+	const lively = useAllowed("extra");
+	const pill = useId();
 	return (
 		<fieldset className={cn("segmented-control", className)}>
 			<legend className={legendClassName}>{legend}</legend>
@@ -46,6 +52,9 @@ export function SegmentedControl<T extends string | number>({
 						type="button"
 						size="sm"
 						variant={option.value === value ? "default" : "outline"}
+						className={
+							lively && option.value === value ? "relative bg-transparent" : undefined
+						}
 						aria-pressed={option.value === value}
 						aria-label={option.ariaLabel}
 						lang={option.lang}
@@ -53,7 +62,23 @@ export function SegmentedControl<T extends string | number>({
 							if (option.value !== value) onChange(option.value);
 						}}
 					>
-						{option.label}
+						{lively ? (
+							<>
+								{option.value === value && (
+									<m.span
+										aria-hidden="true"
+										layoutId={pill}
+										className="absolute inset-0 rounded-[inherit] bg-primary"
+										transition={{ type: "spring", stiffness: 520, damping: 38 }}
+									/>
+								)}
+								<span className="relative inline-flex items-center gap-[inherit]">
+									{option.label}
+								</span>
+							</>
+						) : (
+							option.label
+						)}
 					</Button>
 				))}
 			</div>

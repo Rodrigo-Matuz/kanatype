@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
 import StartAction from "@/components/practice/StartActions";
 import AddText from "@/components/text/AddText";
@@ -166,7 +167,7 @@ export default function TextPage() {
 				)}
 				<div className="settings-intro">
 					<p className="eyebrow">{t("text.eyebrow")}</p>
-					<h1>{t("text.title")}</h1>
+					<Headline>{t("text.title")}</Headline>
 					<p>{t("text.intro")}</p>
 				</div>
 

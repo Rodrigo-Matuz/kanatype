@@ -10,6 +10,7 @@ import {
 	useSyncExternalStore,
 } from "react";
 import { useNavigate } from "react-router-dom";
+import { Leaving, Presence } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { autoUpdateCheck, usePreference } from "@/lib/core/preferences";
@@ -127,7 +128,11 @@ export function UpdateProvider({
 	return (
 		<UpdateContext.Provider value={updater}>
 			{children}
-			{notice && <UpdateNotice version={notice} onClose={() => setNotice(null)} />}
+			<Presence>
+				{notice && (
+					<UpdateNotice key="notice" version={notice} onClose={() => setNotice(null)} />
+				)}
+			</Presence>
 		</UpdateContext.Provider>
 	);
 }
@@ -140,7 +145,7 @@ function UpdateNotice({ version, onClose }: { version: string; onClose: () => vo
 	const { t } = useLanguage();
 	const navigate = useNavigate();
 	return (
-		<aside className="update-notice" aria-live="polite">
+		<Leaving as="aside" className="update-notice" aria-live="polite">
 			<span>{t("update.notice", { version })}</span>
 			<Button
 				type="button"
@@ -161,7 +166,7 @@ function UpdateNotice({ version, onClose }: { version: string; onClose: () => vo
 			>
 				<X aria-hidden="true" size={16} />
 			</Button>
-		</aside>
+		</Leaving>
 	);
 }
 

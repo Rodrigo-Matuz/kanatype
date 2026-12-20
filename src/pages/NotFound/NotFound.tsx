@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
+import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -30,7 +31,7 @@ export default function NotFoundPage() {
 					<span className="notfound-sun" />
 					<span>4</span>
 				</div>
-				<h1>{t("notFound.title")}</h1>
+				<Headline>{t("notFound.title")}</Headline>
 				<p className="notfound-ja" lang="ja">
 					{t("notFound.ja")}
 				</p>

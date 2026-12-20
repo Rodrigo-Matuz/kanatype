@@ -1,6 +1,7 @@
 import { Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
 import ChoiceAnswer from "@/components/practice/ChoiceAnswer";
 import Display from "@/components/practice/Display";
@@ -274,7 +275,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 			>
 				<div className="practice-intro">
 					<p className="eyebrow">{t("practice.eyebrow")}</p>
-					<h1>{t("practice.title")}</h1>
+					<Headline>{t("practice.title")}</Headline>
 				</div>
 				{wide ? (
 					// Two slots side by side: the prompt, and everything about answering it.

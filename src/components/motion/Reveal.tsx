@@ -73,6 +73,8 @@ export type RevealProps = Omit<
 	lift?: boolean;
 	/** Slide to its new place when the layout around it changes (full motion only). */
 	layout?: boolean;
+	/** Fade out when it is removed. It has to be inside a `Presence` (full motion only). */
+	leaves?: boolean;
 	children?: ReactNode;
 };
 
@@ -89,6 +91,7 @@ export function Reveal({
 	as = "div",
 	lift = false,
 	layout = false,
+	leaves = false,
 	children,
 	...rest
 }: RevealProps) {
@@ -103,6 +106,11 @@ export function Reveal({
 			{...rest}
 			initial={from}
 			animate={scrolled ? undefined : AT_REST}
+			exit={
+				leaves && level === "full"
+					? { ...enterFrom("fade", level), transition: exitTransition(level) }
+					: undefined
+			}
 			whileInView={scrolled ? AT_REST : undefined}
 			viewport={scrolled ? { once: true, margin: "0px 0px -8% 0px" } : undefined}
 			whileHover={lift && level === "full" ? { y: -3 } : undefined}

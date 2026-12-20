@@ -17,6 +17,8 @@ import {
 import { useTheme } from "next-themes";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Dropdown } from "@/components/motion/Dropdown";
+import { IconSwap } from "@/components/motion/IconSwap";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { usePreference, windowButtons as windowButtonsPreference } from "@/lib/core/preferences";
@@ -253,11 +255,13 @@ export default function Header(props: HeaderProps) {
 					onClick={() => setTheme(isDark ? "light" : "dark")}
 					aria-label={t(isDark ? "app.theme.light" : "app.theme.dark")}
 				>
-					{isDark ? (
-						<Sun aria-hidden="true" size={HEADER_ICON} />
-					) : (
-						<Moon aria-hidden="true" size={HEADER_ICON} />
-					)}
+					<IconSwap which={isDark ? "sun" : "moon"}>
+						{isDark ? (
+							<Sun aria-hidden="true" size={HEADER_ICON} />
+						) : (
+							<Moon aria-hidden="true" size={HEADER_ICON} />
+						)}
+					</IconSwap>
 				</Button>
 				<Button
 					ref={menuToggle}
@@ -270,16 +274,19 @@ export default function Header(props: HeaderProps) {
 					aria-label={t(menuOpen ? "app.menu.close" : "app.menu.open")}
 					onClick={() => setMenuOpen((open) => !open)}
 				>
-					{menuOpen ? (
-						<X aria-hidden="true" size={HEADER_ICON} />
-					) : (
-						<Menu aria-hidden="true" size={HEADER_ICON} />
-					)}
+					<IconSwap which={menuOpen ? "close" : "menu"}>
+						{menuOpen ? (
+							<X aria-hidden="true" size={HEADER_ICON} />
+						) : (
+							<Menu aria-hidden="true" size={HEADER_ICON} />
+						)}
+					</IconSwap>
 				</Button>
-				<nav
+				<Dropdown
 					id="header-menu"
+					open={menuOpen}
 					className={menuOpen ? "header-actions is-open" : "header-actions"}
-					aria-label={t("app.navigation.label")}
+					label={t("app.navigation.label")}
 				>
 					{pages
 						.filter(({ page }) => page !== (props.mode as Page))
@@ -298,7 +305,7 @@ export default function Header(props: HeaderProps) {
 								{t(label)}
 							</Button>
 						))}
-				</nav>
+				</Dropdown>
 				{nativeWindow && windowButtons && (
 					<fieldset className="window-controls">
 						<legend className="sr-only">{t("app.window.legend")}</legend>

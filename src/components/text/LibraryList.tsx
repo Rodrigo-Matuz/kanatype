@@ -1,5 +1,6 @@
 import { Dices, FilePlus, Keyboard, Pencil, Search, Trash2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
+import { Presence, Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/button";
 import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -143,149 +144,151 @@ export default function LibraryList({
 						</div>
 					)}
 					<ul className="text-list">
-						{shown.map((text) => (
-							<li key={text.id} className="text-row">
-								{renaming === text.id ? (
-									<form
-										className="text-rename"
-										onSubmit={(event) => {
-											event.preventDefault();
-											void library.rename(text.id, draft).then((ok) => {
-												if (ok) {
-													setRenaming(null);
-													onChanged();
-												}
-											});
-										}}
-									>
-										<label
-											className="sr-only"
-											htmlFor={`${id}-rename-${text.id}`}
-										>
-											{t("text.library.renameLabel")}
-										</label>
-										<input
-											id={`${id}-rename-${text.id}`}
-											className="text-input"
-											value={draft}
-											maxLength={80}
-											// biome-ignore lint/a11y/noAutofocus: the learner just asked to rename this text
-											autoFocus
-											onChange={(event) => setDraft(event.target.value)}
-											onKeyDown={(event) => {
-												if (event.key === "Escape") {
-													event.stopPropagation();
-													setRenaming(null);
-												}
+						<Presence tier="extra" mode="popLayout">
+							{shown.map((text) => (
+								<Reveal as="li" layout leaves key={text.id} className="text-row">
+									{renaming === text.id ? (
+										<form
+											className="text-rename"
+											onSubmit={(event) => {
+												event.preventDefault();
+												void library.rename(text.id, draft).then((ok) => {
+													if (ok) {
+														setRenaming(null);
+														onChanged();
+													}
+												});
 											}}
-										/>
-										<Button
-											type="submit"
-											size="sm"
-											variant="default"
-											disabled={draft.trim() === ""}
 										>
-											{t("text.library.save")}
-										</Button>
-										<Button
-											type="button"
-											size="sm"
-											variant="outline"
-											onClick={() => setRenaming(null)}
-										>
-											{t("text.library.cancel")}
-										</Button>
-									</form>
-								) : (
-									<>
-										<div className="text-row-copy">
-											<h3>{text.title}</h3>
-											<p>
-												{t("text.library.meta", {
-													characters: new Intl.NumberFormat(
-														language,
-													).format(text.graphemes),
-													date: date(text.createdAt),
-												})}
-												{showPractised &&
-													text.lastPracticedAt !== null &&
-													` · ${t("text.library.practised", { date: date(text.lastPracticedAt) })}`}
-											</p>
-											{challenges && (runCounts[text.id] ?? 0) > 0 && (
-												<RunsRow
-													challenges={challenges}
-													textId={text.id}
-													count={runCounts[text.id] ?? 0}
-												/>
-											)}
-										</div>
-										{deleting === text.id ? (
-											<div className="text-row-actions">
-												<span className="text-ask">
-													{t("text.library.deleteAsk", {
-														title: text.title,
+											<label
+												className="sr-only"
+												htmlFor={`${id}-rename-${text.id}`}
+											>
+												{t("text.library.renameLabel")}
+											</label>
+											<input
+												id={`${id}-rename-${text.id}`}
+												className="text-input"
+												value={draft}
+												maxLength={80}
+												// biome-ignore lint/a11y/noAutofocus: the learner just asked to rename this text
+												autoFocus
+												onChange={(event) => setDraft(event.target.value)}
+												onKeyDown={(event) => {
+													if (event.key === "Escape") {
+														event.stopPropagation();
+														setRenaming(null);
+													}
+												}}
+											/>
+											<Button
+												type="submit"
+												size="sm"
+												variant="default"
+												disabled={draft.trim() === ""}
+											>
+												{t("text.library.save")}
+											</Button>
+											<Button
+												type="button"
+												size="sm"
+												variant="outline"
+												onClick={() => setRenaming(null)}
+											>
+												{t("text.library.cancel")}
+											</Button>
+										</form>
+									) : (
+										<>
+											<div className="text-row-copy">
+												<h3>{text.title}</h3>
+												<p>
+													{t("text.library.meta", {
+														characters: new Intl.NumberFormat(
+															language,
+														).format(text.graphemes),
+														date: date(text.createdAt),
 													})}
-												</span>
-												<Button
-													type="button"
-													size="sm"
-													variant="default"
-													onClick={() => {
-														setDeleting(null);
-														void library
-															.remove(text.id)
-															.then(onChanged);
-													}}
-												>
-													{t("text.library.deleteYes")}
-												</Button>
-												<Button
-													type="button"
-													size="sm"
-													variant="outline"
-													onClick={() => setDeleting(null)}
-												>
-													{t("text.library.deleteNo")}
-												</Button>
+													{showPractised &&
+														text.lastPracticedAt !== null &&
+														` · ${t("text.library.practised", { date: date(text.lastPracticedAt) })}`}
+												</p>
+												{challenges && (runCounts[text.id] ?? 0) > 0 && (
+													<RunsRow
+														challenges={challenges}
+														textId={text.id}
+														count={runCounts[text.id] ?? 0}
+													/>
+												)}
 											</div>
-										) : (
-											<div className="text-row-actions">
-												<Button
-													type="button"
-													size="sm"
-													variant="default"
-													onClick={() => onPractise(text.id)}
-												>
-													<Keyboard aria-hidden="true" size={16} />
-													{t("text.library.practise")}
-												</Button>
-												<Button
-													type="button"
-													size="sm"
-													variant="outline"
-													onClick={() => {
-														setDraft(text.title);
-														setRenaming(text.id);
-													}}
-												>
-													<Pencil aria-hidden="true" size={16} />
-													{t("text.library.rename")}
-												</Button>
-												<Button
-													type="button"
-													size="sm"
-													variant="danger"
-													onClick={() => setDeleting(text.id)}
-												>
-													<Trash2 aria-hidden="true" size={16} />
-													{t("text.library.delete")}
-												</Button>
-											</div>
-										)}
-									</>
-								)}
-							</li>
-						))}
+											{deleting === text.id ? (
+												<div className="text-row-actions">
+													<span className="text-ask">
+														{t("text.library.deleteAsk", {
+															title: text.title,
+														})}
+													</span>
+													<Button
+														type="button"
+														size="sm"
+														variant="default"
+														onClick={() => {
+															setDeleting(null);
+															void library
+																.remove(text.id)
+																.then(onChanged);
+														}}
+													>
+														{t("text.library.deleteYes")}
+													</Button>
+													<Button
+														type="button"
+														size="sm"
+														variant="outline"
+														onClick={() => setDeleting(null)}
+													>
+														{t("text.library.deleteNo")}
+													</Button>
+												</div>
+											) : (
+												<div className="text-row-actions">
+													<Button
+														type="button"
+														size="sm"
+														variant="default"
+														onClick={() => onPractise(text.id)}
+													>
+														<Keyboard aria-hidden="true" size={16} />
+														{t("text.library.practise")}
+													</Button>
+													<Button
+														type="button"
+														size="sm"
+														variant="outline"
+														onClick={() => {
+															setDraft(text.title);
+															setRenaming(text.id);
+														}}
+													>
+														<Pencil aria-hidden="true" size={16} />
+														{t("text.library.rename")}
+													</Button>
+													<Button
+														type="button"
+														size="sm"
+														variant="danger"
+														onClick={() => setDeleting(text.id)}
+													>
+														<Trash2 aria-hidden="true" size={16} />
+														{t("text.library.delete")}
+													</Button>
+												</div>
+											)}
+										</>
+									)}
+								</Reveal>
+							))}
+						</Presence>
 					</ul>
 				</>
 			)}

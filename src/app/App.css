@@ -233,7 +233,7 @@
 .dialog-note svg { flex: none; margin-top: 2px; color: var(--primary); }
 .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .dialog-actions button { border-radius: 0; }
-.update-notice { position: fixed; right: 16px; bottom: calc(16px + var(--safe-bottom)); z-index: 65; display: flex; align-items: center; gap: 10px; max-width: min(calc(100vw - 32px), 420px); padding: 10px 10px 10px 14px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); font-size: 14px; animation: toast-in .18s ease-out; }
+.update-notice { position: fixed; right: 16px; bottom: calc(16px + var(--safe-bottom)); z-index: 65; display: flex; align-items: center; gap: 10px; max-width: min(calc(100vw - 32px), 420px); padding: 10px 10px 10px 14px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); font-size: 14px; }
 .update-notice span { flex: 1; }
 .update-notice button { border-radius: 0; }
 .update-banner { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-bottom: 16px; padding: 6px 12px; border: 1px solid var(--primary); background: color-mix(in oklab, var(--primary) 8%, var(--card)); color: var(--foreground); font-size: 14px; text-align: left; cursor: pointer; }
@@ -518,7 +518,6 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .toast-region { position: fixed; left: 50%; bottom: calc(20px + var(--safe-bottom)); z-index: 80; transform: translateX(-50%); pointer-events: none; }
 .toast { display: block; max-width: min(90vw, 360px); padding: 10px 16px; border: 1px solid var(--border); background: var(--foreground); color: var(--background); box-shadow: var(--shadow-sm); font-size: 13px; font-weight: 700; text-align: center; }
 .toast[data-tone="error"] { background: var(--destructive); color: var(--destructive-foreground); }
-@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .empty-results { padding: 40px 0; color: var(--muted-foreground); text-align: center; }
 /* Compact header: Header sets data-compact when the one-row header would overflow (any window
    width or language). Logo mark, script toggles, then the theme and menu buttons. */

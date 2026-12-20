@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
 import PlusBanner from "@/components/plus/PlusBanner";
 import CardsTab from "@/components/results/CardsTab";
@@ -49,7 +50,7 @@ export default function ResultsPage() {
 			<PageMain className="settings-main results-main">
 				<div className="settings-intro">
 					<p className="eyebrow">{t("results.eyebrow")}</p>
-					<h1>{t("results.title")}</h1>
+					<Headline>{t("results.title")}</Headline>
 					<p>{t("results.intro")}</p>
 				</div>
 
