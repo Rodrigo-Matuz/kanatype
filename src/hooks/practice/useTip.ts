@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
-import { capabilities } from "@/lib/platform";
-import { newTipHistory, pickTip, type Tip, type TipHistory, tips } from "@/lib/tips";
+import { capabilities } from "@/lib/platform/platform";
+import { newTipHistory, pickTip, type Tip, type TipHistory, tips } from "@/lib/practice/tips";
 
 /** What was shown this session, shared so a tip is not repeated when the page remounts. */
 const sessionHistory: TipHistory = newTipHistory();

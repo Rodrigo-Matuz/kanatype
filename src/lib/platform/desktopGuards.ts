@@ -1,4 +1,4 @@
-import { shortcuts } from "@/lib/shortcuts";
+import { shortcuts } from "@/lib/core/shortcuts";
 
 /**
  * The desktop app is a webview, so by default it offers browser features that make no sense in

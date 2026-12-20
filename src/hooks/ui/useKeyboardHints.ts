@@ -1,5 +1,5 @@
-import { touchFirst } from "@/lib/platform";
-import { keyboardHints, usePreference } from "@/lib/preferences";
+import { keyboardHints, usePreference } from "@/lib/core/preferences";
+import { touchFirst } from "@/lib/platform/platform";
 
 /**
  * Whether to show hints that only make sense with a keyboard (hold Tab, press 1 to 9, Enter,

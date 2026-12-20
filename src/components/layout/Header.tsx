@@ -19,11 +19,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { measureHeader } from "@/lib/headerFit";
-import { capabilities } from "@/lib/platform";
-import { usePreference, windowButtons as windowButtonsPreference } from "@/lib/preferences";
-import { useShortcut } from "@/lib/shortcuts";
-import { attachWindowDrag } from "@/lib/windowDrag";
+import { usePreference, windowButtons as windowButtonsPreference } from "@/lib/core/preferences";
+import { useShortcut } from "@/lib/core/shortcuts";
+import { measureHeader } from "@/lib/layout/headerFit";
+import { capabilities } from "@/lib/platform/platform";
+import { attachWindowDrag } from "@/lib/platform/windowDrag";
 import type { ScriptType } from "@/types";
 
 const scriptOptions: ScriptType[] = ["hiragana", "katakana", "kanji"];

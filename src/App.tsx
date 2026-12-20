@@ -1,5 +1,5 @@
 import McpBridge from "@/components/mcp/McpBridge";
-import { capabilities } from "@/lib/platform";
+import { capabilities } from "@/lib/platform/platform";
 import "@/App.css";
 
 import { Suspense, useEffect, useMemo } from "react";
@@ -10,9 +10,9 @@ import { usePracticeSession } from "@/hooks/practice/usePracticeSession";
 import { useProgress } from "@/hooks/practice/useProgress";
 import { useLearningRecorder } from "@/hooks/storage/useLearningRecorder";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { readPreference, startPage } from "@/lib/core/preferences";
+import { startRedirect } from "@/lib/core/startPage";
 import type { PresenceActivity } from "@/lib/discord/payload";
-import { readPreference, startPage } from "@/lib/preferences";
-import { startRedirect } from "@/lib/startPage";
 import {
 	CardsPage,
 	NotFoundPage,

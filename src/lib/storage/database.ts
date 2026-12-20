@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { historyCreated, writePreference } from "@/lib/preferences";
+import { historyCreated, writePreference } from "@/lib/core/preferences";
 import { type DatabaseFiles, tauriDatabaseFiles } from "./databaseFiles";
 import { createLearningStore, type LearningExport, type LearningStore } from "./learningStore";
 import { MigrationError, migrate } from "./migrations";

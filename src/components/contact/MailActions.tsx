@@ -2,9 +2,9 @@ import { ClipboardCopy, Copy, Mail } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { copyText } from "@/lib/clipboard";
-import { openMail } from "@/lib/openExternal";
-import { systemConfirmsCopy } from "@/lib/platform";
+import { copyText } from "@/lib/platform/clipboard";
+import { openMail } from "@/lib/platform/openExternal";
+import { systemConfirmsCopy } from "@/lib/platform/platform";
 import { contactAddress, mailtoLink } from "@/lib/plus/contact";
 
 /**

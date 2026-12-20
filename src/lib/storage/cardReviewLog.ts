@@ -1,4 +1,4 @@
-import { newId } from "@/lib/id";
+import { newId } from "@/lib/core/id";
 import type { SqlDriver, SqlRow } from "./sql";
 
 /** How a card was answered: typed in, "I remember" yes or no, or skipped. */

@@ -12,8 +12,8 @@ import {
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { isAndroidApp, isMobileDevice } from "@/lib/platform";
-import { autoUpdateCheck, usePreference } from "@/lib/preferences";
+import { autoUpdateCheck, usePreference } from "@/lib/core/preferences";
+import { isAndroidApp, isMobileDevice } from "@/lib/platform/platform";
 import {
 	createUpdater,
 	type InstallKind,

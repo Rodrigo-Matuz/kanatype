@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { capabilities } from "@/lib/platform";
+import { capabilities } from "@/lib/platform/platform";
 import { type DatabaseProblem, databaseStatus, openLearningStore } from "@/lib/storage/database";
 import type { LearningStore } from "@/lib/storage/learningStore";
 

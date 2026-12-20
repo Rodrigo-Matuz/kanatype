@@ -1,13 +1,13 @@
 import { useCallback } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { usePreference, zoomFactorsDev, zoomLevel } from "@/lib/preferences";
+import { usePreference, zoomFactorsDev, zoomLevel } from "@/lib/core/preferences";
 import {
 	appliedZoom,
 	baseViewport,
 	DEFAULT_ZOOM_FACTORS,
 	fitLevel,
 	type ZoomLevel,
-} from "@/lib/zoom";
+} from "@/lib/layout/zoom";
 
 /** The factors in use: the defaults, or in development builds a custom set being tried out. */
 export function useZoomFactors(): readonly number[] {

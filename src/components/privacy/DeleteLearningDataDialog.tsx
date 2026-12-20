@@ -2,7 +2,7 @@ import { ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { useModalShield } from "@/lib/shortcuts";
+import { useModalShield } from "@/lib/core/shortcuts";
 
 type Props = {
 	/** Deleting a working history, or starting over from a damaged file. */

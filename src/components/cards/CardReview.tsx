@@ -10,8 +10,8 @@ import { type Graded, gradeCard, hintFor, isSimple } from "@/lib/cards/grade";
 import type { CardLibrary, CardRecord } from "@/lib/cards/library";
 import { answerCurrent, startReview, summarize } from "@/lib/cards/review";
 import { cardScale } from "@/lib/cards/textSize";
-import { cardTextSize, usePreference } from "@/lib/preferences";
-import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/shortcuts";
+import { cardTextSize, usePreference } from "@/lib/core/preferences";
+import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/core/shortcuts";
 import type { CardReviewLog, ReviewMode } from "@/lib/storage/cardReviewLog";
 
 /** A key cap sitting inside a button takes the button's colours. */

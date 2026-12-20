@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { openExternal } from "@/lib/openExternal";
+import { openExternal } from "@/lib/platform/openExternal";
 import { type Inline, parseNotes } from "@/lib/update/markdown";
 
 function InlineText({ content }: { content: Inline[] }) {

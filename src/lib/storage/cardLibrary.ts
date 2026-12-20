@@ -10,7 +10,7 @@ import {
 	summarizeDecks,
 } from "@/lib/cards/library";
 import { type CardMemory, NEW_MEMORY } from "@/lib/cards/memory";
-import { newId } from "@/lib/id";
+import { newId } from "@/lib/core/id";
 import { inChunks, inList, type SqlDriver, type SqlRow } from "./sql";
 
 const COLUMNS =

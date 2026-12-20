@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { flushPendingWrites } from "@/lib/closeFlush";
-import { capabilities } from "@/lib/platform";
-import { historyCreated, recordHistory, usePreference } from "@/lib/preferences";
+import { historyCreated, recordHistory, usePreference } from "@/lib/core/preferences";
+import { flushPendingWrites } from "@/lib/platform/closeFlush";
+import { capabilities } from "@/lib/platform/platform";
 import { previousRange, startOfDay, type Window, windowStart } from "@/lib/results/stats";
 import type { CardReviewResult } from "@/lib/storage/cardReviewLog";
 import type { ChallengeResult } from "@/lib/storage/challengeLog";

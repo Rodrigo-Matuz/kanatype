@@ -1,6 +1,6 @@
 # Privacy inventory
 
-What KanaType stores on the device and what it sends over the network, with the code that does it. The privacy wording in the app and the README must match this file, and `src/lib/privacyInventory.test.ts` fails when a new storage key appears in the code without an entry here.
+What KanaType stores on the device and what it sends over the network, with the code that does it. The privacy wording in the app and the README must match this file, and `src/lib/core/privacyInventory.test.ts` fails when a new storage key appears in the code without an entry here.
 
 There are no accounts, no analytics and no tracking.
 
@@ -9,30 +9,30 @@ There are no accounts, no analytics and no tracking.
 | Key | Holds | Written by |
 |---|---|---|
 | `kanatype-progress-v1` | The adaptive practice model: per character, how well it is known, last-seen times and the wrong answers given | `src/lib/adaptive/storage.ts` |
-| `kanatype-practice-selection` | JLPT level and scope for kanji practice | `src/lib/preferences.ts` |
-| `kanatype-answer-settings` | Typing or multiple choice, the number of choices, and what a kanji question asks for (meaning, or the reading in romaji, hiragana or katakana) | `src/lib/preferences.ts` |
+| `kanatype-practice-selection` | JLPT level and scope for kanji practice | `src/lib/core/preferences.ts` |
+| `kanatype-answer-settings` | Typing or multiple choice, the number of choices, and what a kanji question asks for (meaning, or the reading in romaji, hiragana or katakana) | `src/lib/core/preferences.ts` |
 | `kanatype-language` | The chosen language | `src/i18n/LanguageProvider.tsx` |
 | `theme` | Light, dark or system | `next-themes` (`src/components/system/ThemeProvider.tsx`) |
-| `kanatype-window-buttons` | Whether the desktop window buttons are shown | `src/lib/preferences.ts` |
-| `kanatype-auto-update` | Whether the app checks for updates by itself (absent means yes) | `src/lib/preferences.ts` |
-| `kanatype-record-history` | Whether practice is recorded in the history database (absent means no; see the database section below) | `src/lib/preferences.ts` |
-| `kanatype-history-created` | Whether the history database has been created on this device (absent means no) | `src/lib/preferences.ts` |
-| `kanatype-results-streak` | Whether Results shows the daily streak (absent means no) | `src/lib/preferences.ts` |
-| `kanatype-start-page` | The page the app opens on (absent means Practice) | `src/lib/preferences.ts` |
-| `kanatype-reference-copy-all` | Whether tapping a reference card copies the whole card (absent means no) | `src/lib/preferences.ts` |
-| `kanatype-card-size` | How large card text is shown when looking through or revising cards (absent means normal) | `src/lib/preferences.ts` |
-| `kanatype-mcp` | Whether AI assistants may connect to the app (absent means no; desktop app only) | `src/lib/preferences.ts` |
-| `kanatype-mcp-always-allow` | Whether changes an assistant asks for are made without a confirmation (absent means no) | `src/lib/preferences.ts` |
-| `kanatype-plus-notice` | The app version for which the KanaType Plus notice at the top of Settings and Results was closed (absent means not closed) | `src/lib/preferences.ts` |
-| `kanatype-discord` | Whether the Discord status is shown (`on`; absent means no; desktop app only) | `src/lib/preferences.ts` |
-| `kanatype-discord-mode` | Whether the Discord status names the scripts and answer mode (absent means yes) | `src/lib/preferences.ts` |
-| `kanatype-discord-streak` | Whether the Discord status shows the answers-in-a-row count (absent means no) | `src/lib/preferences.ts` |
-| `kanatype-text-length` | How much of a text one typing run covers (absent means about 300 characters) | `src/lib/preferences.ts` |
-| `kanatype-text-lines-as-spaces` | Whether line breaks in a text are typed as spaces (absent means Enter) | `src/lib/preferences.ts` |
-| `kanatype-keyboard-hints` | Whether hints about keyboard shortcuts are shown (absent means shown; never shown on touch screens) | `src/lib/preferences.ts` |
-| `kanatype-kana-mode` | Whether hiragana and katakana are practised mixed or as pairs (absent means mixed) | `src/lib/preferences.ts` |
-| `kanatype-zoom` | The desktop zoom level, 1 to 5 (absent means the normal size) | `src/lib/preferences.ts` |
-| `kanatype-zoom-factors` | Development only: other zoom factors to try (ignored in production builds) | `src/lib/preferences.ts` |
+| `kanatype-window-buttons` | Whether the desktop window buttons are shown | `src/lib/core/preferences.ts` |
+| `kanatype-auto-update` | Whether the app checks for updates by itself (absent means yes) | `src/lib/core/preferences.ts` |
+| `kanatype-record-history` | Whether practice is recorded in the history database (absent means no; see the database section below) | `src/lib/core/preferences.ts` |
+| `kanatype-history-created` | Whether the history database has been created on this device (absent means no) | `src/lib/core/preferences.ts` |
+| `kanatype-results-streak` | Whether Results shows the daily streak (absent means no) | `src/lib/core/preferences.ts` |
+| `kanatype-start-page` | The page the app opens on (absent means Practice) | `src/lib/core/preferences.ts` |
+| `kanatype-reference-copy-all` | Whether tapping a reference card copies the whole card (absent means no) | `src/lib/core/preferences.ts` |
+| `kanatype-card-size` | How large card text is shown when looking through or revising cards (absent means normal) | `src/lib/core/preferences.ts` |
+| `kanatype-mcp` | Whether AI assistants may connect to the app (absent means no; desktop app only) | `src/lib/core/preferences.ts` |
+| `kanatype-mcp-always-allow` | Whether changes an assistant asks for are made without a confirmation (absent means no) | `src/lib/core/preferences.ts` |
+| `kanatype-plus-notice` | The app version for which the KanaType Plus notice at the top of Settings and Results was closed (absent means not closed) | `src/lib/core/preferences.ts` |
+| `kanatype-discord` | Whether the Discord status is shown (`on`; absent means no; desktop app only) | `src/lib/core/preferences.ts` |
+| `kanatype-discord-mode` | Whether the Discord status names the scripts and answer mode (absent means yes) | `src/lib/core/preferences.ts` |
+| `kanatype-discord-streak` | Whether the Discord status shows the answers-in-a-row count (absent means no) | `src/lib/core/preferences.ts` |
+| `kanatype-text-length` | How much of a text one typing run covers (absent means about 300 characters) | `src/lib/core/preferences.ts` |
+| `kanatype-text-lines-as-spaces` | Whether line breaks in a text are typed as spaces (absent means Enter) | `src/lib/core/preferences.ts` |
+| `kanatype-keyboard-hints` | Whether hints about keyboard shortcuts are shown (absent means shown; never shown on touch screens) | `src/lib/core/preferences.ts` |
+| `kanatype-kana-mode` | Whether hiragana and katakana are practised mixed or as pairs (absent means mixed) | `src/lib/core/preferences.ts` |
+| `kanatype-zoom` | The desktop zoom level, 1 to 5 (absent means the normal size) | `src/lib/core/preferences.ts` |
+| `kanatype-zoom-factors` | Development only: other zoom factors to try (ignored in production builds) | `src/lib/core/preferences.ts` |
 | `kanatype-update-seen` | The last version whose update notice was shown | `src/lib/update/updater.ts` |
 | `kanatype-update-preview` | Development only: fakes an update to preview the update screens (not in production builds) | `src/components/update/UpdateProvider.tsx` |
 
@@ -77,6 +77,6 @@ Not recorded: what you typed beyond the wrong-answer summary, keystroke timings,
 | AI assistants (desktop) | Only while "Let AI assistants connect" is on in Settings (it is off by default), and only when an assistant you set up asks | The assistant's own program on the same computer, through a local connection (a named pipe or Unix socket, never a network port); the assistant then passes what it read to the AI service you use with it | The question, accepted answers, folder and labels of the cards it lists; the titles, lengths and full content of your texts when it asks to read them (and the wording it asks to change); and the changes it asks for (which you confirm unless "Always allow changes" is on). Never how well a card is known, when a text was practised, practice history or results | `src-tauri/src/mcp/`, `src/lib/mcp/`, `src/components/mcp/` |
 | "I'm interested" email (KanaType Plus page) | Only when the user opens that window and presses Write the email or a Copy button | The user's own mail app, which the user then sends from | Nothing from the app: the message is shown in full in the window, built from the ideas the user ticks (and, for "KanaType in my language", the language the user types), and the user reads, changes and sends it | `src/lib/plus/contact.ts`, `src/components/plus/InterestDialog.tsx`, `src/components/contact/MailActions.tsx` |
 | "Contact me" and "Ask for my language" email (Settings > About and Settings > Language, every build) | Only when the user opens that window and presses Write the email or a Copy button | The user's own mail app, which the user then sends from | Nothing from the app: the message is shown in full in the window and the user reads, changes and sends it. It holds only what the user chose: a topic, the text they typed, the language they asked for and, if they tick the box (on by default only for a problem), the KanaType version and the kind of system (Windows, Linux, macOS, Android or web) | `src/lib/contact/message.ts`, `src/components/contact/ContactDialog.tsx`, `src/components/contact/MailActions.tsx` |
-| Links | Only when the user opens one | The default browser | Nothing from the app | `src/lib/openExternal.ts` |
+| Links | Only when the user opens one | The default browser | Nothing from the app | `src/lib/platform/openExternal.ts` |
 
 No learning data (answers, progress, settings) is part of any request, except that an AI assistant you connected may read the content of your cards, as described above. Nothing else is sent.

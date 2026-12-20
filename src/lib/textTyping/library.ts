@@ -1,4 +1,4 @@
-import { newId } from "@/lib/id";
+import { newId } from "@/lib/core/id";
 import { MAX_FILE_BYTES } from "./decode";
 import { normalizeText } from "./normalize";
 import { queryTerms, textMatches } from "./search";

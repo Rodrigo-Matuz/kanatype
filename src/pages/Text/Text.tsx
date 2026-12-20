@@ -20,7 +20,7 @@ import {
 	textLength,
 	textLinesAsSpaces,
 	usePreference,
-} from "@/lib/preferences";
+} from "@/lib/core/preferences";
 import type { ChallengeResult } from "@/lib/storage/challengeLog";
 import { onLibraryChanged } from "@/lib/storage/changes";
 import type { LibraryUsage, TextRecord, TextSummary } from "@/lib/textTyping/library";

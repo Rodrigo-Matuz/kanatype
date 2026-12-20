@@ -3,7 +3,13 @@ import { getPracticePool, type PracticeSelection } from "@/data/practice-pool";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { answerOwners } from "@/lib/adaptive/keys";
 import { pickAdaptive } from "@/lib/adaptive/picker";
-import type { AnswerSettings } from "@/lib/choices";
+import {
+	answerSettings as answerSettingsPreference,
+	kanaMode as kanaModePreference,
+	practiceSelection as practiceSelectionPreference,
+	usePreference,
+} from "@/lib/core/preferences";
+import type { AnswerSettings } from "@/lib/practice/choices";
 import { formatOf, type KanaMode } from "@/lib/practice/modes";
 import {
 	ADVANCE_DELAY_MS,
@@ -17,12 +23,6 @@ import {
 	shownAsOf,
 	startSession,
 } from "@/lib/practice/session";
-import {
-	answerSettings as answerSettingsPreference,
-	kanaMode as kanaModePreference,
-	practiceSelection as practiceSelectionPreference,
-	usePreference,
-} from "@/lib/preferences";
 import type { ScriptType } from "@/types";
 import type { HistorySink } from "../storage/useLearningRecorder";
 import type { ProgressTracker } from "./useProgress";

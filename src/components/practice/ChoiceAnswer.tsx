@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Progress } from "@/lib/adaptive/model";
-import { buildChoices, type ChoiceCount, choiceColumns } from "@/lib/choices";
+import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/core/shortcuts";
 import type { KanjiAnswer } from "@/lib/jlpt/readings";
-import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/shortcuts";
+import { buildChoices, type ChoiceCount, choiceColumns } from "@/lib/practice/choices";
 import type { JapaneseItem } from "@/types";
 
 type Props = {

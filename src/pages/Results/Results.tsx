@@ -12,7 +12,7 @@ import TextTab from "@/components/results/TextTab";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { useResults } from "@/hooks/storage/useResults";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { showStreak, usePreference } from "@/lib/preferences";
+import { showStreak, usePreference } from "@/lib/core/preferences";
 import { WINDOWS, type Window } from "@/lib/results/stats";
 
 const windowLabels = {

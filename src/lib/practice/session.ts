@@ -2,7 +2,7 @@ import type { PracticeSelection } from "@/data/practice-pool";
 import type { Language } from "@/i18n/translation";
 import type { AnswerFormat, ShownAs } from "@/lib/adaptive/model";
 import type { KanaMode } from "@/lib/practice/modes";
-import { promptText } from "@/lib/prompt";
+import { promptText } from "@/lib/practice/prompt";
 import type { JapaneseItem, ScriptType } from "@/types";
 
 /** How long a correct answer stays on screen before the next prompt. */

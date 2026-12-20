@@ -7,8 +7,8 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { type CardRecord, deckKey } from "@/lib/cards/library";
 import { JUMP, moveBy, parseCardNumber } from "@/lib/cards/navigate";
 import { cardScale } from "@/lib/cards/textSize";
-import { cardTextSize, usePreference } from "@/lib/preferences";
-import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/shortcuts";
+import { cardTextSize, usePreference } from "@/lib/core/preferences";
+import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/core/shortcuts";
 
 type Props = { cards: readonly CardRecord[] };
 

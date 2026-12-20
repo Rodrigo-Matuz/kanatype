@@ -2,9 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { getDataByTypes } from "@/data";
 import { curriculumKanji, getPracticePool } from "@/data/practice-pool";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
-import { normalizeMeaningAnswer } from "@/lib/practice";
+import { normalizeMeaningAnswer } from "@/lib/practice/practice";
 import type { JapaneseItem } from "@/types";
-import { emptyProgress, newStats, recordResult } from "./adaptive/model";
+import { emptyProgress, newStats, recordResult } from "../adaptive/model";
 import {
 	buildChoices,
 	type ChoiceOptions,

@@ -31,7 +31,7 @@ storage, updates and two desktop integrations, and a pair of small Kotlin plugin
 | Discord status | yes (`src-tauri/src/discord.rs`) | no | no |
 | AI assistants (MCP) | yes (`src-tauri/src/mcp/`) | no | no |
 
-What each host can do is decided in one place: `capabilities()` in `src/lib/platform.ts`.
+What each host can do is decided in one place: `capabilities()` in `src/lib/platform/platform.ts`.
 
 ## Frontend layers
 

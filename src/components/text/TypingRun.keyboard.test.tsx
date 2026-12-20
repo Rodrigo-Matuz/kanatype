@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
-import { keyboardOpen } from "@/lib/keyboardViewport";
+import { keyboardOpen } from "@/lib/platform/keyboardViewport";
 import TypingRun from "./TypingRun";
 
 const keys = [

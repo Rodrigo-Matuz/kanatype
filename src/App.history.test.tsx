@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { getDataByTypes } from "./data";
 import { LanguageProvider } from "./i18n/LanguageProvider";
-import { runBeforeClose } from "./lib/closeFlush";
+import { runBeforeClose } from "./lib/platform/closeFlush";
 import {
 	databaseStatus,
 	openLearningStore,

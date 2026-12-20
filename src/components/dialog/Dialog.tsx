@@ -2,8 +2,8 @@ import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { useKeyboardArea } from "@/hooks/ui/useKeyboardArea";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { touchFirst } from "@/lib/platform";
-import { useModalShield } from "@/lib/shortcuts";
+import { useModalShield } from "@/lib/core/shortcuts";
+import { touchFirst } from "@/lib/platform/platform";
 
 type Props = {
 	title: string;

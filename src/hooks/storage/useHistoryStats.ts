@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { capabilities } from "@/lib/platform";
-import { historyCreated, recordHistory, usePreference } from "@/lib/preferences";
+import { historyCreated, recordHistory, usePreference } from "@/lib/core/preferences";
+import { capabilities } from "@/lib/platform/platform";
 import { backupFiles } from "@/lib/storage/backupFile";
 import { notifyLearningDataChanged } from "@/lib/storage/changes";
 import {

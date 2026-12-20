@@ -1,4 +1,4 @@
-import { capabilities } from "@/lib/platform";
+import { capabilities } from "@/lib/platform/platform";
 import { serializeExport } from "./exportFile";
 import type { LearningExport } from "./learningStore";
 

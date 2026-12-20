@@ -6,13 +6,13 @@ import { Disclosure } from "@/components/ui/disclosure";
 import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { TranslationKey } from "@/i18n/translation";
-import { copyText } from "@/lib/clipboard";
+import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/core/preferences";
 import { mcpProgramPath, writeAssistantGuide } from "@/lib/mcp/client";
 import { CLIENTS, type Client, type SetupPart, setupFor } from "@/lib/mcp/connect";
 import { assistantGuide } from "@/lib/mcp/guide";
 import { clearLog, type LogEntry, useMcpLog } from "@/lib/mcp/log";
 import { useMcpProblem } from "@/lib/mcp/status";
-import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/preferences";
+import { copyText } from "@/lib/platform/clipboard";
 
 type Props = {
 	notify: Notify;

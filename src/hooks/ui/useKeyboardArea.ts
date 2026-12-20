@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { keyboardOpen, type VisibleArea } from "@/lib/keyboardViewport";
+import { keyboardOpen, type VisibleArea } from "@/lib/platform/keyboardViewport";
 
 /**
  * The part of the window left above the on-screen keyboard while one is up, or null (no keyboard,

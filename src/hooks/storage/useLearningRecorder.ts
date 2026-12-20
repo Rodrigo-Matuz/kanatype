@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import type { QuestionResult } from "@/lib/adaptive/model";
 import { localProgressStore } from "@/lib/adaptive/storage";
-import { onBeforeClose } from "@/lib/closeFlush";
-import { capabilities } from "@/lib/platform";
-import { recordHistory, usePreference } from "@/lib/preferences";
+import { recordHistory, usePreference } from "@/lib/core/preferences";
+import { onBeforeClose } from "@/lib/platform/closeFlush";
+import { capabilities } from "@/lib/platform/platform";
 import { seedBaselinesOnce } from "@/lib/storage/baselines";
 import {
 	openLearningStore,

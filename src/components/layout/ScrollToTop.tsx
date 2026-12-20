@@ -1,7 +1,7 @@
 import { ArrowUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { initialScrollTop, nextScrollTop } from "@/lib/scrollTop";
+import { initialScrollTop, nextScrollTop } from "@/lib/layout/scrollTop";
 
 /** In the desktop app the page scrolls inside `.app-shell`, under the fixed header; elsewhere it is the window. */
 function scrollArea(): HTMLElement | null {

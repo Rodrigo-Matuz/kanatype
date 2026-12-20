@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { promptText } from "@/lib/prompt";
-import { readingLabel } from "@/lib/readingLabel";
+import { promptText } from "@/lib/practice/prompt";
+import { readingLabel } from "@/lib/practice/readingLabel";
 import type { JapaneseItem } from "@/types";
 
 type Props = { item: JapaneseItem; onCopy?: (character: string, item: JapaneseItem) => void };

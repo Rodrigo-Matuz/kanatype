@@ -1,8 +1,8 @@
 import { Sparkles, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { capabilities } from "@/lib/platform";
-import { plusNoticeClosed, usePreference } from "@/lib/preferences";
+import { plusNoticeClosed, usePreference } from "@/lib/core/preferences";
+import { capabilities } from "@/lib/platform/platform";
 import packageJson from "../../../package.json";
 
 /**

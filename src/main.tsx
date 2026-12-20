@@ -5,8 +5,8 @@ import { ThemeProvider } from "@/components/system/ThemeProvider";
 import ZoomController from "@/components/system/ZoomController";
 import { UpdateProvider } from "@/components/update/UpdateProvider";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
-import { installDesktopGuards } from "@/lib/desktopGuards";
-import { capabilities } from "@/lib/platform";
+import { installDesktopGuards } from "@/lib/platform/desktopGuards";
+import { capabilities } from "@/lib/platform/platform";
 import App from "./App";
 
 const root = document.getElementById("root");

@@ -4,12 +4,12 @@ import { Button } from "@/components/ui/button";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { hasModifier, isComposing, useShortcut } from "@/lib/core/shortcuts";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
 import { type KanjiAnswer, readingOptions } from "@/lib/jlpt/readings";
-import { touchFirst } from "@/lib/platform";
-import { normalizeAnswer } from "@/lib/practice";
-import { readingLabel } from "@/lib/readingLabel";
-import { hasModifier, isComposing, useShortcut } from "@/lib/shortcuts";
+import { touchFirst } from "@/lib/platform/platform";
+import { normalizeAnswer } from "@/lib/practice/practice";
+import { readingLabel } from "@/lib/practice/readingLabel";
 import type { JapaneseItem } from "@/types";
 
 type Props = {

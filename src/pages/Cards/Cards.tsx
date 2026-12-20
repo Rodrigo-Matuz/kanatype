@@ -24,7 +24,7 @@ import {
 	deckKey,
 	MAX_LIBRARY_CARDS,
 } from "@/lib/cards/library";
-import { recordHistory, usePreference } from "@/lib/preferences";
+import { recordHistory, usePreference } from "@/lib/core/preferences";
 import { onLibraryChanged } from "@/lib/storage/changes";
 
 type Mode = "revise" | "present" | "edit";

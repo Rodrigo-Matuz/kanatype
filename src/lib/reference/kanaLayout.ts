@@ -1,4 +1,4 @@
-import { promptText } from "@/lib/prompt";
+import { promptText } from "@/lib/practice/prompt";
 import type { KanaItem } from "@/types";
 
 /** How many cells a row of the reference table has. */

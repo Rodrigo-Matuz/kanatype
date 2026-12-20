@@ -12,12 +12,12 @@ import { curriculumKanji } from "@/data/practice-pool";
 import { useElementWidth } from "@/hooks/ui/useElementWidth";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Language } from "@/i18n/translation";
-import { copyText } from "@/lib/clipboard";
-import { systemConfirmsCopy, touchFirst } from "@/lib/platform";
-import { normalizeMeaningAnswer } from "@/lib/practice";
-import { referenceCopyAll, usePreference } from "@/lib/preferences";
-import { promptText } from "@/lib/prompt";
-import { readingAnswers } from "@/lib/readingLabel";
+import { referenceCopyAll, usePreference } from "@/lib/core/preferences";
+import { copyText } from "@/lib/platform/clipboard";
+import { systemConfirmsCopy, touchFirst } from "@/lib/platform/platform";
+import { normalizeMeaningAnswer } from "@/lib/practice/practice";
+import { promptText } from "@/lib/practice/prompt";
+import { readingAnswers } from "@/lib/practice/readingLabel";
 import { copyTextFor } from "@/lib/reference/copyText";
 import type { JapaneseItem, KanaItem } from "@/types";
 

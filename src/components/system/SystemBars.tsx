@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useTheme } from "next-themes";
 import { useEffect } from "react";
-import { isAndroidApp } from "@/lib/platform";
+import { isAndroidApp } from "@/lib/platform/platform";
 
 /** Keeps Android's status and navigation bar icons readable on the app's current theme. */
 export function SystemBars() {

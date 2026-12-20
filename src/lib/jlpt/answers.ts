@@ -1,8 +1,8 @@
 import type { Language } from "@/i18n/translation";
 import { getLocalizedMeanings } from "../../data/jlpt/meanings";
 import type { JapaneseItem } from "../../types";
-import { normalizeAnswer, normalizeMeaningAnswer } from "../practice";
-import { readingAnswers } from "../readingLabel";
+import { normalizeAnswer, normalizeMeaningAnswer } from "../practice/practice";
+import { readingAnswers } from "../practice/readingLabel";
 import { isReadingAnswer, type KanjiAnswer } from "./readings";
 
 /**

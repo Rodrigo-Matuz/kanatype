@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { copyText } from "@/lib/clipboard";
+import { copyText } from "@/lib/platform/clipboard";
 
 /**
  * The "Ask an AI" panel of the Cards and Text pages: three steps, a box for what the learner wants,

@@ -38,7 +38,7 @@ bun install --frozen-lockfile
 
 | Target | Command | Notes |
 | --- | --- | --- |
-| Browser (fastest loop) | `bun run dev` → http://localhost:1420 | Cards and texts live **in memory** only and are lost when the page closes. There is no practice history, Discord status, AI assistant connection or updater (`capabilities()` in `src/lib/platform.ts`) |
+| Browser (fastest loop) | `bun run dev` → http://localhost:1420 | Cards and texts live **in memory** only and are lost when the page closes. There is no practice history, Discord status, AI assistant connection or updater (`capabilities()` in `src/lib/platform/platform.ts`) |
 | Desktop | `bun tauri dev` | Uses the real SQLite database in the app's config folder |
 | Desktop release build | `bun tauri build` | Installers end up in `src-tauri/target/release/bundle/` |
 | Android (unsigned, arm64) | `NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865 bun tauri android build --apk --target aarch64` | Only `arm64-v8a` is built and shipped. For a signed build, set `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` (see `src-tauri/gen/android/app/build.gradle.kts`) |
@@ -73,13 +73,13 @@ To format your files, run `bunx @biomejs/biome check --write <paths>` locally. C
 - **Formatting:** Biome, tabs, line width 100 (`biome.json`). Imports use the `@/` alias for `src/`.
 - **Logic modules stay pure and seedable.** New logic goes in `src/lib/` as plain functions. Randomness and
   time are passed in (for example `random: () => number = Math.random`, `now = Date.now`). Look at
-  `src/lib/adaptive/model.ts`, `src/lib/choices.ts` and `src/lib/tips.ts`. Pure modules don't import
+  `src/lib/adaptive/model.ts`, `src/lib/practice/choices.ts` and `src/lib/practice/tips.ts`. Pure modules don't import
   `@tauri-apps/*` or React, and don't touch `document`, `window` or `localStorage`; Biome enforces the
   imports for `src/lib/cards`, `textTyping`, `jlpt`, `results`, `adaptive` and a few single files
   (`overrides` in `biome.json`).
-- **Platform checks** go through `capabilities()` in `src/lib/platform.ts`, never ad-hoc user-agent tests.
-- **Preferences** go through the typed registry in `src/lib/preferences.ts`. A new `localStorage` key needs an
-  entry in `docs/PRIVACY_INVENTORY.md`. `src/lib/privacyInventory.test.ts` fails without one.
+- **Platform checks** go through `capabilities()` in `src/lib/platform/platform.ts`, never ad-hoc user-agent tests.
+- **Preferences** go through the typed registry in `src/lib/core/preferences.ts`. A new `localStorage` key needs an
+  entry in `docs/PRIVACY_INVENTORY.md`. `src/lib/core/privacyInventory.test.ts` fails without one.
 - **UI never touches SQL.** Components and pages use the services (`useCardServices`, `useTextServices`,
   `openLearningStore`), which are written against the `SqlDriver` interface in `src/lib/storage/sql.ts`.
 - **Storage parity.** `CardLibrary` and `TextLibrary` each have an SQLite implementation (`src/lib/storage/`)

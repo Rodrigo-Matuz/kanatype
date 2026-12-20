@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { KanjiAnswer } from "@/lib/jlpt/readings";
-import { promptGlyphs } from "@/lib/prompt";
+import { promptGlyphs } from "@/lib/practice/prompt";
 import type { JapaneseItem } from "@/types";
 
 type Props = { item: JapaneseItem; kanji?: KanjiAnswer };

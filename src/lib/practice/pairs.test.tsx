@@ -7,9 +7,9 @@ import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { answerOwners, promptKey } from "@/lib/adaptive/keys";
 import { emptyProgress } from "@/lib/adaptive/model";
 import { pickAdaptive } from "@/lib/adaptive/picker";
-import { buildChoices, choiceLabel } from "@/lib/choices";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
-import { promptText } from "@/lib/prompt";
+import { buildChoices, choiceLabel } from "@/lib/practice/choices";
+import { promptText } from "@/lib/practice/prompt";
 import type { PairItem } from "@/types";
 import { questionKeyOf } from "./session";
 

@@ -13,9 +13,9 @@ import {
 	readingOptions,
 	readingToRomaji,
 } from "@/lib/jlpt/readings";
-import { normalizeMeaningAnswer } from "@/lib/practice";
-import { readingLabel } from "@/lib/readingLabel";
-import { kanaLookalike, soundSimilarity } from "@/lib/similarity";
+import { normalizeMeaningAnswer } from "@/lib/practice/practice";
+import { readingLabel } from "@/lib/practice/readingLabel";
+import { kanaLookalike, soundSimilarity } from "@/lib/practice/similarity";
 import type { JapaneseItem, KanaItem, PairItem } from "@/types";
 
 export type AnswerStyle = "type" | "choice";

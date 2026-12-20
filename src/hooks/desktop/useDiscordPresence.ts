@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
+import { discordMode, discordStatus, discordStreak, usePreference } from "@/lib/core/preferences";
 import { setDiscordEnabled, updateDiscord } from "@/lib/discord/client";
 import { buildPresence, type PresenceActivity } from "@/lib/discord/payload";
-import { capabilities } from "@/lib/platform";
-import { discordMode, discordStatus, discordStreak, usePreference } from "@/lib/preferences";
+import { capabilities } from "@/lib/platform/platform";
 
 /**
  * Keeps the Discord status in step with what the learner is doing, while the switch in Settings

@@ -1,5 +1,5 @@
 import type { QuestionResult } from "@/lib/adaptive/model";
-import { newId } from "@/lib/id";
+import { newId } from "@/lib/core/id";
 import type { AttemptRecord, LearningStore, Platform, SessionRecord } from "./learningStore";
 
 /** What practice was set to when a session started. */

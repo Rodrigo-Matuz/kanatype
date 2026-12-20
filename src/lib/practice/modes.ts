@@ -1,5 +1,5 @@
 import type { AnswerFormat } from "@/lib/adaptive/model";
-import type { AnswerSettings } from "@/lib/choices";
+import type { AnswerSettings } from "@/lib/practice/choices";
 import type { JapaneseItem } from "@/types";
 
 /**

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
-import { onBeforeClose } from "@/lib/closeFlush";
+import { onBeforeClose } from "@/lib/platform/closeFlush";
 import { installFakeTauri } from "@/testing/fakeTauri";
 import { useCloseFlush } from "./useCloseFlush";
 

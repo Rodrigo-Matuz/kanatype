@@ -13,8 +13,8 @@ import { useMediaQuery } from "@/hooks/ui/useMediaQuery";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { JLPTLevel } from "@/lib/jlpt/filter";
 import { KANJI_ANSWERS, type KanjiAnswer } from "@/lib/jlpt/readings";
-import { LANDSCAPE_QUERY, TWO_COLUMN_QUERY } from "@/lib/layout";
-import { touchFirst } from "@/lib/platform";
+import { LANDSCAPE_QUERY, TWO_COLUMN_QUERY } from "@/lib/layout/layout";
+import { touchFirst } from "@/lib/platform/platform";
 
 const jlptLevels: readonly JLPTLevel[] = [5, 4, 3, 2, 1];
 

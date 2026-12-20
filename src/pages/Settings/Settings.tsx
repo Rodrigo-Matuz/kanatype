@@ -19,8 +19,6 @@ import { useZoomRequest } from "@/hooks/ui/useZoom";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Language, languageName, languages, type TranslationKey } from "@/i18n/translation";
 import type { ContactTopic } from "@/lib/contact/message";
-import { openExternal } from "@/lib/openExternal";
-import { capabilities, touchFirst } from "@/lib/platform";
 import {
 	autoUpdateCheck,
 	discordMode,
@@ -33,10 +31,12 @@ import {
 	usePreference,
 	windowButtons as windowButtonsPreference,
 	zoomFactorsDev,
-} from "@/lib/preferences";
-import { parseStartPage, START_PAGES } from "@/lib/startPage";
+} from "@/lib/core/preferences";
+import { parseStartPage, START_PAGES } from "@/lib/core/startPage";
+import { parseFactors, percentLabel, ZOOM_LEVELS } from "@/lib/layout/zoom";
+import { openExternal } from "@/lib/platform/openExternal";
+import { capabilities, touchFirst } from "@/lib/platform/platform";
 import { useDatabaseStatus } from "@/lib/storage/database";
-import { parseFactors, percentLabel, ZOOM_LEVELS } from "@/lib/zoom";
 import packageJson from "../../../package.json";
 
 function section(id: string, title: TranslationKey) {

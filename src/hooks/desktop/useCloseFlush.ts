@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { runBeforeClose } from "@/lib/closeFlush";
-import { capabilities } from "@/lib/platform";
+import { runBeforeClose } from "@/lib/platform/closeFlush";
+import { capabilities } from "@/lib/platform/platform";
 
 /**
  * Desktop app: lets work registered with `onBeforeClose` finish before the window goes away,

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import en from "@/i18n/en.json";
-import { capabilities } from "@/lib/platform";
+import { capabilities } from "@/lib/platform/platform";
 import { eligibleTips, newTipHistory, PROMO_CHANCE, pickTip, type Tip, tips } from "./tips";
 
 const desktop = capabilities({ tauri: true, userAgent: "Windows" });

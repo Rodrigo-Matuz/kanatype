@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { landOn, waitFor } from "@/lib/landOn";
+import { landOn, waitFor } from "@/lib/layout/landOn";
 
 /** The route state the update notice sends with its button: "take me to the update". */
 export const UPDATE_FOCUS = "update";

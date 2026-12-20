@@ -1,10 +1,10 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { PracticeSelection } from "@/data/practice-pool";
 import { type CardSize, DEFAULT_CARD_SIZE, parseCardSize } from "@/lib/cards/textSize";
-import { type AnswerSettings, parseAnswerSettings } from "@/lib/choices";
+import { parseStartPage, type StartPage } from "@/lib/core/startPage";
+import { clampLevel, DEFAULT_ZOOM_LEVEL, parseFactors, type ZoomLevel } from "@/lib/layout/zoom";
+import { type AnswerSettings, parseAnswerSettings } from "@/lib/practice/choices";
 import { type KanaMode, kanaModes } from "@/lib/practice/modes";
-import { parseStartPage, type StartPage } from "@/lib/startPage";
-import { clampLevel, DEFAULT_ZOOM_LEVEL, parseFactors, type ZoomLevel } from "@/lib/zoom";
 
 /**
  * Device-local preferences. Every preference is a typed definition (storage key, default, how to

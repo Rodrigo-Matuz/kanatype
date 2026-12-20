@@ -3,7 +3,7 @@ import { Window } from "happy-dom";
 import { act } from "react";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { emptyProgress } from "@/lib/adaptive/model";
-import { promptText } from "@/lib/prompt";
+import { promptText } from "@/lib/practice/prompt";
 import type { JapaneseItem } from "@/types";
 import { type PracticeSession, usePracticeSession } from "./usePracticeSession";
 import type { ProgressTracker } from "./useProgress";

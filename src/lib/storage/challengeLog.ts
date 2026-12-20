@@ -1,4 +1,4 @@
-import { newId } from "@/lib/id";
+import { newId } from "@/lib/core/id";
 import type { TypingMetrics } from "@/lib/textTyping/typing";
 import type { SqlDriver, SqlRow } from "./sql";
 

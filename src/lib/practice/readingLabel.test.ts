@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { filterReferenceItems } from "@/pages/Table/Table";
 import type { KanaItem } from "@/types";
+import { isCorrectAnswer } from "../jlpt/answers";
 import { choiceLabel } from "./choices";
-import { isCorrectAnswer } from "./jlpt/answers";
 import { readingAnswers, readingLabel } from "./readingLabel";
 
 const ya: KanaItem = { type: "hiragana", kana: "ゃ", romaji: "small ya" };

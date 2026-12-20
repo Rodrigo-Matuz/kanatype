@@ -10,8 +10,8 @@ import { Toast, useToast } from "@/components/ui/toast";
 import { useHistoryStats } from "@/hooks/storage/useHistoryStats";
 import { type ChosenBackup, useRestore } from "@/hooks/storage/useRestore";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { capabilities } from "@/lib/platform";
-import { recordHistory, usePreference } from "@/lib/preferences";
+import { recordHistory, usePreference } from "@/lib/core/preferences";
+import { capabilities } from "@/lib/platform/platform";
 
 /** Bytes as KB or MB, with one decimal where it helps. */
 export function formatBytes(bytes: number): string {

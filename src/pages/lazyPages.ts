@@ -1,4 +1,4 @@
-import { lazyPage } from "@/lib/lazyPage";
+import { lazyPage } from "@/lib/core/lazyPage";
 
 /**
  * Every page except Practice, which is the start page and ships with the app's first chunk. The

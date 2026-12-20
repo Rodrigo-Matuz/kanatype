@@ -7,7 +7,7 @@ import {
 	contactMessage,
 	systemKind,
 } from "@/lib/contact/message";
-import { detectEnv } from "@/lib/platform";
+import { detectEnv } from "@/lib/platform/platform";
 import packageJson from "../../../package.json";
 import MailActions from "./MailActions";
 

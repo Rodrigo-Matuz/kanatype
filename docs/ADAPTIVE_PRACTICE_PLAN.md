@@ -144,7 +144,7 @@ score = 4·personal + 3·lookalike + 2·sound + 1·shape + 0.5·sameLevel + nois
 
 - Weak or new prompts (`need > 0.6`): at most 1 hard distractor, the rest medium. Learn first; don't ambush.
 - Leeches and well-known prompts: mostly hard distractors.
-- Mix as implemented (`MIX` in `src/lib/choices.ts`), hard/medium, rest random:
+- Mix as implemented (`MIX` in `src/lib/practice/choices.ts`), hard/medium, rest random:
   - 2×2: easy 1/1, normal 1/2, hard 2/1.
   - 3×3: easy 2/3, normal 3/3, hard 4/3.
 

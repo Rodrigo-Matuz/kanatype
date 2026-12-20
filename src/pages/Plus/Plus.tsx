@@ -23,8 +23,8 @@ import InterestDialog from "@/components/plus/InterestDialog";
 import { Group, Setting } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { openExternal } from "@/lib/openExternal";
-import { capabilities } from "@/lib/platform";
+import { openExternal } from "@/lib/platform/openExternal";
+import { capabilities } from "@/lib/platform/platform";
 import { PLUS_FEATURES, type PlusFeature } from "@/lib/plus/contact";
 
 const REPO = "https://github.com/Rodrigo-Matuz/kanatype";

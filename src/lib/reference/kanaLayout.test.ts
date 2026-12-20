@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { getDataByTypes } from "@/data";
-import { promptText } from "@/lib/prompt";
+import { promptText } from "@/lib/practice/prompt";
 import type { KanaItem } from "@/types";
 import { KANA_COLUMNS, kanaLines, kanaRows } from "./kanaLayout";
 

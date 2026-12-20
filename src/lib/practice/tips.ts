@@ -1,5 +1,5 @@
 import type { TranslationKey } from "@/i18n/translation";
-import type { Capabilities } from "@/lib/platform";
+import type { Capabilities } from "@/lib/platform/platform";
 
 /**
  * Footer tips. Adding a tip is one entry here plus its text in every language file

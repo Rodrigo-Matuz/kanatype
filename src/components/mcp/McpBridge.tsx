@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import McpConfirmDialog from "@/components/mcp/McpConfirmDialog";
 import { useCardServices } from "@/hooks/storage/useCardServices";
 import { useTextServices } from "@/hooks/storage/useTextServices";
+import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/core/preferences";
 import {
 	listenForRequests,
 	replyMcp,
@@ -12,7 +13,6 @@ import {
 import { recordCall } from "@/lib/mcp/log";
 import { confirmation, createRequestHandler, type Shown } from "@/lib/mcp/session";
 import { setMcpProblem } from "@/lib/mcp/status";
-import { mcpAlwaysAllow, mcpEnabled, usePreference } from "@/lib/preferences";
 import { notifyLibraryChanged } from "@/lib/storage/changes";
 
 /**
