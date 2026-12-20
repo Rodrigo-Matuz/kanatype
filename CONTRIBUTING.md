@@ -100,7 +100,8 @@ To format your files, run `bunx @biomejs/biome check --write <paths>` locally. C
   edit a shipped migration step.
 - **SQL is always parameterised** (`?` placeholders). Never build SQL from user data.
 - **Text and translations:** every user-visible string is a key in `src/i18n/locales/en.json` and
-  `src/i18n/locales/pt-BR.json`.
+  `src/i18n/locales/pt-BR.json`, and each file stays sorted by key. `bun run locales:sort` sorts them in
+  place; `bun run check:translations` fails on a missing key, a changed `{placeholder}` or an out-of-order key.
 
 ## Commits and pull requests
 
@@ -113,4 +114,4 @@ To format your files, run `bunx @biomejs/biome check --write <paths>` locally. C
 ## Releases
 
 Releases are made by the maintainer; a version tag signs and publishes a real release, so please don't push
-tags.
+tags (the `v*` tags are protected on GitHub: only the maintainer can create them).
