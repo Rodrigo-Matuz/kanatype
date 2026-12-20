@@ -69,7 +69,7 @@ test("the mailto link carries the subject and body, encoded, with mail-style lin
 
 test("every idea has a title and a text in both languages", async () => {
 	for (const code of ["en", "pt-BR"]) {
-		const catalog = (await Bun.file(`src/i18n/${code}.json`).json()) as Record<string, string>;
+		const catalog = (await Bun.file(`src/i18n/locales/${code}.json`).json()) as Record<string, string>;
 		for (const feature of PLUS_FEATURES) {
 			expect(catalog[`plus.feature.${feature}.title`]?.length).toBeGreaterThan(3);
 			expect(catalog[`plus.feature.${feature}.text`]?.length).toBeGreaterThan(10);

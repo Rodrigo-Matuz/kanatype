@@ -3,8 +3,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { plainKeys, renderKeys, splitKeys } from "@/components/ui/keys";
-import en from "./en.json";
-import ptBR from "./pt-BR.json";
+import en from "./locales/en.json";
+import ptBR from "./locales/pt-BR.json";
 
 const catalogs = { en, "pt-BR": ptBR } as Record<string, Record<string, string>>;
 

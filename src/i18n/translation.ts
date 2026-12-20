@@ -1,7 +1,7 @@
-import en from "./en.json";
+import en from "./locales/en.json";
 import { catalogs, type Language, languages } from "./locales.generated";
 
-// Languages are discovered from the src/i18n/<code>.json files (see scripts/locales.ts).
+// Languages are discovered from the src/i18n/locales/<code>.json files (see scripts/locales.ts).
 export { type Language, languages };
 export type TranslationKey = keyof typeof en;
 

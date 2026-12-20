@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import en from "@/i18n/en.json";
+import en from "@/i18n/locales/en.json";
 import { capabilities } from "@/lib/platform/platform";
 import { eligibleTips, newTipHistory, PROMO_CHANCE, pickTip, type Tip, tips } from "./tips";
 

@@ -1,4 +1,4 @@
-import en from "../src/i18n/en.json";
+import en from "../src/i18n/locales/en.json";
 import { validateCatalog } from "../src/i18n/translation";
 import { GENERATED, writeLocales } from "./locales";
 
@@ -11,7 +11,7 @@ for (const language of languages) {
 	try {
 		validateCatalog(en, catalogs[language]);
 	} catch (error) {
-		throw new Error(`src/i18n/${language}.json: ${(error as Error).message}`);
+		throw new Error(`src/i18n/locales/${language}.json: ${(error as Error).message}`);
 	}
 }
 console.log(

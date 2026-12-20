@@ -274,7 +274,7 @@ The dictionary data is kept current: a monthly GitHub Actions job runs `bun run 
 
 ### Help translate
 
-You don't need to be a programmer to help. Most translation work is editing text between quotes. If anything below is confusing, [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) with your translations pasted in it, and I'll put them in place for you.
+You don't need to be a programmer to help. Most translation work is editing text between quotes. If anything below is confusing, [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) with your translations pasted in it, and I'll put them in place for you. The same guide sits next to the files, in [`src/i18n/locales/README.md`](src/i18n/locales/README.md).
 
 <details>
 <summary><strong>Fix or improve an existing translation</strong></summary>
@@ -283,8 +283,8 @@ You don't need to be a programmer to help. Most translation work is editing text
 
 All the text you see in the app lives in two files:
 
-- [`src/i18n/en.json`](src/i18n/en.json) — English
-- [`src/i18n/pt-BR.json`](src/i18n/pt-BR.json) — Português (Brasil)
+- [`src/i18n/locales/en.json`](src/i18n/locales/en.json) — English
+- [`src/i18n/locales/pt-BR.json`](src/i18n/locales/pt-BR.json) — Português (Brasil)
 
 Each line is a **key** (left, never change it) and the **text** (right, translate this):
 
@@ -317,7 +317,7 @@ Words in curly braces are filled in by the app, so keep them exactly as they are
 Adding a language means adding files, no code. The app finds them on its own. Use your language's code in the file names, e.g. `es` for Spanish, `fr` for French, `de` for German, or `es-MX` for a regional variant. The example uses `es`.
 
 **1. Copy the English file and translate it.**
-Copy `src/i18n/en.json` to **`src/i18n/es.json`**, then translate every text on the right side (see "Fix or improve" above). Keep every key, even if a text stays the same. Translate your language's own name too; it is what the language picker shows:
+Copy `src/i18n/locales/en.json` to **`src/i18n/locales/es.json`**, then translate every text on the right side (see "Fix or improve" above). Keep every key, even if a text stays the same. Translate your language's own name too; it is what the language picker shows:
 
 ```json
 "app.language.name": "Español",
@@ -351,7 +351,7 @@ bun run dev                   # open the app and pick your language
 
 `bun run dev` also picks up new language files while it is running. If you can't run these commands, just open the pull request; the automatic checks will run them and I'll help with anything that fails.
 
-<sub>For developers: `scripts/locales.ts` scans `src/i18n/*.json` and `src/data/jlpt/*-meanings.json` and writes `src/i18n/locales.generated.ts` (commit it). `bun run dev`, `bun run build` and `bun run check:translations` refresh it, and a test fails if it is out of date.</sub>
+<sub>For developers: `scripts/locales.ts` scans `src/i18n/locales/*.json` and `src/data/jlpt/*-meanings.json` and writes `src/i18n/locales.generated.ts` (commit it). `bun run dev`, `bun run build` and `bun run check:translations` refresh it, and a test fails if it is out of date.</sub>
 
 </details>
 

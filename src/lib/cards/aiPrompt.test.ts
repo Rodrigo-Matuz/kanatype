@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import en from "@/i18n/en.json";
+import en from "@/i18n/locales/en.json";
 import { cardsPrompt } from "./aiPrompt";
 import { FORMAT_EXAMPLE, FORMAT_RULE_KEYS } from "./formatHelp";
 import { parseCardText } from "./parse";

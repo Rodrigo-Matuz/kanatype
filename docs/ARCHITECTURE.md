@@ -58,7 +58,7 @@ and `lib/utils.ts`, which shadcn expects at `@/lib/utils`).
   (`native.ts`, `android.ts`), and `storage/tauriSql.ts`. `layout/` has the screen geometry (`layout.ts`,
   `headerFit.ts`, `scrollTop.ts`, `zoom.ts`) and `core/` the app-wide basics (`preferences.ts`,
   `shortcuts.ts`, `startPage.ts`, `lazyPage.tsx`, `id.ts`).
-- **`src/i18n/`**: `en.json`, `pt-BR.json` and the generated `locales.generated.ts`.
+- **`src/i18n/`**: the language provider and `translation.ts`, the generated `locales.generated.ts`, and `locales/` with one JSON file per language (`en.json`, `pt-BR.json`) and a README for translators.
 - **`src/data/`**: kana tables, the JLPT curriculum (`jlpt/curriculum.json`), Portuguese meanings, and
   look-alike kanji. Generated from `data/sources/` by `scripts/generate-jlpt.ts`.
 - **`src/testing/`**: helpers for tests (for example `fakeTauri.ts`, a stand-in for the Tauri runtime).

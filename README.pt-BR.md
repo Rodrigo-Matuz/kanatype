@@ -274,7 +274,7 @@ Os dados do dicionário são mantidos em dia: uma tarefa mensal do GitHub Action
 
 ### Ajude a traduzir
 
-Você não precisa saber programar para ajudar. A maior parte do trabalho de tradução é editar texto entre aspas. Se algo abaixo ficar confuso, [abra uma issue](https://github.com/Rodrigo-Matuz/kanatype/issues) com as suas traduções coladas nela, e eu coloco tudo no lugar para você.
+Você não precisa saber programar para ajudar. A maior parte do trabalho de tradução é editar texto entre aspas. Se algo abaixo ficar confuso, [abra uma issue](https://github.com/Rodrigo-Matuz/kanatype/issues) com as suas traduções coladas nela, e eu coloco tudo no lugar para você. O mesmo guia fica junto dos arquivos, em [`src/i18n/locales/README.md`](src/i18n/locales/README.md) (em inglês).
 
 <details>
 <summary><strong>Corrigir ou melhorar uma tradução existente</strong></summary>
@@ -283,8 +283,8 @@ Você não precisa saber programar para ajudar. A maior parte do trabalho de tra
 
 Todo o texto que você vê no app fica em dois arquivos:
 
-- [`src/i18n/en.json`](src/i18n/en.json) — inglês
-- [`src/i18n/pt-BR.json`](src/i18n/pt-BR.json) — português (Brasil)
+- [`src/i18n/locales/en.json`](src/i18n/locales/en.json) — inglês
+- [`src/i18n/locales/pt-BR.json`](src/i18n/locales/pt-BR.json) — português (Brasil)
 
 Cada linha tem uma **chave** (à esquerda, nunca mude) e o **texto** (à direita, traduza este):
 
@@ -317,7 +317,7 @@ As palavras entre chaves são preenchidas pelo app, então mantenha-as exatament
 Adicionar um idioma é adicionar arquivos, sem código. O app os encontra sozinho. Use o código do seu idioma nos nomes dos arquivos, por exemplo `es` para espanhol, `fr` para francês, `de` para alemão ou `es-MX` para uma variante regional. O exemplo usa `es`.
 
 **1. Copie o arquivo em inglês e traduza.**
-Copie `src/i18n/en.json` para **`src/i18n/es.json`** e traduza cada texto do lado direito (veja "Corrigir ou melhorar" acima). Mantenha todas as chaves, mesmo que um texto continue igual. Traduza também o nome do seu idioma; é o que o seletor de idioma mostra:
+Copie `src/i18n/locales/en.json` para **`src/i18n/locales/es.json`** e traduza cada texto do lado direito (veja "Corrigir ou melhorar" acima). Mantenha todas as chaves, mesmo que um texto continue igual. Traduza também o nome do seu idioma; é o que o seletor de idioma mostra:
 
 ```json
 "app.language.name": "Español",
@@ -351,7 +351,7 @@ bun run dev                   # abra o app e escolha seu idioma
 
 O `bun run dev` também detecta arquivos de idioma novos enquanto roda. Se você não puder rodar esses comandos, é só abrir o pull request; as verificações automáticas os rodam e eu ajudo com o que falhar.
 
-<sub>Para desenvolvedores: `scripts/locales.ts` varre `src/i18n/*.json` e `src/data/jlpt/*-meanings.json` e escreve `src/i18n/locales.generated.ts` (faça o commit dele). `bun run dev`, `bun run build` e `bun run check:translations` o atualizam, e um teste falha se ele estiver desatualizado.</sub>
+<sub>Para desenvolvedores: `scripts/locales.ts` varre `src/i18n/locales/*.json` e `src/data/jlpt/*-meanings.json` e escreve `src/i18n/locales.generated.ts` (faça o commit dele). `bun run dev`, `bun run build` e `bun run check:translations` o atualizam, e um teste falha se ele estiver desatualizado.</sub>
 
 </details>
 

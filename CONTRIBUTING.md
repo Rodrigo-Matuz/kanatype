@@ -91,8 +91,8 @@ To format your files, run `bunx @biomejs/biome check --write <paths>` locally. C
 - **Database schema changes** are append-only migrations. See [docs/DATABASE.md](docs/DATABASE.md). Never
   edit a shipped migration step.
 - **SQL is always parameterised** (`?` placeholders). Never build SQL from user data.
-- **Text and translations:** every user-visible string is a key in `src/i18n/en.json` and
-  `src/i18n/pt-BR.json`.
+- **Text and translations:** every user-visible string is a key in `src/i18n/locales/en.json` and
+  `src/i18n/locales/pt-BR.json`.
 
 ## Commits and pull requests
 

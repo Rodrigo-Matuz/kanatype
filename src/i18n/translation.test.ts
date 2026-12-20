@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import en from "./en.json";
-import ptBR from "./pt-BR.json";
+import en from "./locales/en.json";
+import ptBR from "./locales/pt-BR.json";
 import {
 	formatMessage,
 	placeholderNames,

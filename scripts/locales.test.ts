@@ -27,8 +27,9 @@ test("languages come from catalog files, English first, meanings by code or base
 });
 
 test("only catalog and meanings files trigger a refresh", () => {
-	expect(isLocaleSource("F:\\Repos\\kanatype\\src\\i18n\\es.json")).toBe(true);
+	expect(isLocaleSource("F:\\Repos\\kanatype\\src\\i18n\\locales\\es.json")).toBe(true);
 	expect(isLocaleSource("/repo/src/data/jlpt/es-meanings.json")).toBe(true);
 	expect(isLocaleSource("/repo/src/data/jlpt/similar.json")).toBe(false);
 	expect(isLocaleSource("/repo/src/i18n/translation.ts")).toBe(false);
+	expect(isLocaleSource("/repo/src/i18n/locales/README.md")).toBe(false);
 });
