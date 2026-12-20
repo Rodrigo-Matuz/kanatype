@@ -23,6 +23,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Language, languageName, languages } from "@/i18n/translation";
 import type { ContactTopic } from "@/lib/contact/message";
 import {
+	adaptiveMode,
 	autoUpdateCheck,
 	discordMode,
 	discordStatus,
@@ -97,6 +98,7 @@ export default function SettingsPage() {
 	const [streak, setStreak] = usePreference(showStreak);
 	const [start, setStart] = usePreference(startPage);
 	const [motion, setMotion] = usePreference(motionLevel);
+	const [adaptive, setAdaptive] = usePreference(adaptiveMode);
 	const [discord, setDiscord] = usePreference(discordStatus);
 	const [discordShowMode, setDiscordShowMode] = usePreference(discordMode);
 	const [discordShowStreak, setDiscordShowStreak] = usePreference(discordStreak);
@@ -113,11 +115,11 @@ export default function SettingsPage() {
 	});
 
 	const caps = capabilities();
-	const showPractice = !touchFirst();
+	const hasKeyboard = !touchFirst();
 	const showDesktop = caps.zoom || caps.windowControls || caps.discord;
 	const sections = [
 		section("settings-general", "settings.group.general.title"),
-		...(showPractice ? [section("settings-practice", "settings.group.practice.title")] : []),
+		section("settings-practice", "settings.group.practice.title"),
 		section("settings-data", "settings.group.data.title"),
 		...(caps.mcp ? [section("settings-ai", "settings.group.ai.title")] : []),
 		...(showDesktop ? [section("settings-desktop", "settings.group.desktop.title")] : []),
@@ -247,30 +249,51 @@ export default function SettingsPage() {
 							</Setting>
 						</Group>
 
-						{showPractice && (
-							<Group
-								id="settings-practice"
-								title={t("settings.group.practice.title")}
-								description={t("settings.group.practice.description")}
+						<Group
+							id="settings-practice"
+							title={t("settings.group.practice.title")}
+							description={t("settings.group.practice.description")}
+						>
+							<Setting
+								title={t("settings.adaptive.title")}
+								description={<p>{t("settings.adaptive.description")}</p>}
+								{...ids("adaptive")}
 							>
-								{!touchFirst() && (
-									<Setting
-										title={t("settings.keyboardHints.title")}
-										description={
-											<p>{tr("settings.keyboardHints.description")}</p>
-										}
-										info={<p>{tr("settings.keyboardHints.info")}</p>}
+								<select
+									className="setting-select"
+									value={adaptive}
+									aria-labelledby={`${id}-adaptive`}
+									aria-describedby={`${id}-adaptive-text`}
+									onChange={(event) =>
+										setAdaptive(
+											event.target.value === "aggressive"
+												? "aggressive"
+												: "normal",
+										)
+									}
+								>
+									<option value="normal">{t("settings.adaptive.normal")}</option>
+									<option value="aggressive">
+										{t("settings.adaptive.aggressive")}
+									</option>
+								</select>
+							</Setting>
+
+							{hasKeyboard && (
+								<Setting
+									title={t("settings.keyboardHints.title")}
+									description={<p>{tr("settings.keyboardHints.description")}</p>}
+									info={<p>{tr("settings.keyboardHints.info")}</p>}
+									{...ids("hints")}
+								>
+									<SettingSwitch
+										checked={hintsWanted}
+										onChange={setHintsWanted}
 										{...ids("hints")}
-									>
-										<SettingSwitch
-											checked={hintsWanted}
-											onChange={setHintsWanted}
-											{...ids("hints")}
-										/>
-									</Setting>
-								)}
-							</Group>
-						)}
+									/>
+								</Setting>
+							)}
+						</Group>
 
 						<Group
 							id="settings-data"

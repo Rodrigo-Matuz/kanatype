@@ -14,6 +14,16 @@
 export type AnswerFormat = "type" | "choice-4" | "choice-9";
 
 /**
+ * How hard the adaptive practice leans on mistakes, chosen in Settings:
+ * - `normal`: a miss comes back after a few questions, then further apart (`RELEARN_GAPS`), within a
+ *   share of the session that shrinks while the learner is struggling.
+ * - `aggressive`: a miss comes back at once or within two questions (`AGGRESSIVE_RETRY_GAPS`), and
+ *   keeps coming back until it is answered right on the first try, with nothing capping how many
+ *   misses are on the table. It is a strong likelihood, never a rule (see `pickAdaptive`).
+ */
+export type AdaptiveMode = "normal" | "aggressive";
+
+/**
  * What the model knows about one prompt, kept per prompt key in `Progress.prompts`. `recognize` and
  * `recall` are probabilities from 0 to 1; `seen` counts finished questions, `lapses` counts failed
  * ones, and `step` is the index of the current relearning gap (`RELEARN_GAPS`).
@@ -117,6 +127,11 @@ const SLIP = { type: 0.08, choice: 0.05 };
 const LEARN = 0.06;
 /** Relearning steps, in questions, after a first-try failure. */
 export const RELEARN_GAPS = [4, 10, 25] as const;
+/**
+ * How many questions later an aggressive miss is due, one of these picked at random: half the time
+ * straight away, otherwise after one or two other questions.
+ */
+export const AGGRESSIVE_RETRY_GAPS = [0, 0, 1, 2] as const;
 const RECENT_LIMIT = 20;
 const CONFUSION_LIMIT = 5;
 const DAY = 86_400_000;
@@ -192,6 +207,7 @@ function updateStats(
 	counter: number,
 	lastSeen: number,
 	random: () => number,
+	mode: AdaptiveMode,
 ): { stats: PromptStats; firstTry: boolean | null } {
 	const stats: PromptStats = previous
 		? { ...previous, confusions: { ...previous.confusions } }
@@ -235,8 +251,18 @@ function updateStats(
 			if (stats.stability > 0) stats.stability = Math.max(0.25, stats.stability * 0.3);
 		}
 
-		// Relearning steps: failures come back after a few questions, then further apart.
-		if (!firstTry) {
+		if (mode === "aggressive") {
+			// A miss is due again almost at once, however many times it has been missed, and one
+			// first-try success is what ends it (no further steps to climb).
+			if (!firstTry) {
+				stats.step = 0;
+				stats.dueAt = counter + retryGap(random);
+			} else {
+				stats.step = 0;
+				stats.dueAt = null;
+			}
+		} else if (!firstTry) {
+			// Relearning steps: failures come back after a few questions, then further apart.
 			// Leeches (4+ lapses) restart one step further out: drilling the same miss every few
 			// questions stops helping and gets noticeable; contrast and distractors take over.
 			stats.step = stats.lapses >= 4 ? 1 : 0;
@@ -272,6 +298,7 @@ export function recordResult(
 	progress: Progress,
 	result: QuestionResult,
 	random: () => number = Math.random,
+	mode: AdaptiveMode = "normal",
 ): Progress {
 	const counter = progress.counter + 1;
 	const { stats, firstTry } = updateStats(
@@ -280,6 +307,7 @@ export function recordResult(
 		counter,
 		progress.counter,
 		random,
+		mode,
 	);
 	const prompts = { ...progress.prompts, [result.key]: stats };
 	// An answer that counts for other prompts too (a pair is both its hiragana and its katakana)
@@ -295,6 +323,7 @@ export function recordResult(
 					counter,
 					progress.counter,
 					random,
+					mode,
 				).stats,
 				credit.weight,
 				result.at,
@@ -305,7 +334,10 @@ export function recordResult(
 	const contrast = progress.contrast.filter((entry) => entry.key !== result.key);
 	for (const partner of result.partners) {
 		if (partner === result.key || contrast.some((entry) => entry.key === partner)) continue;
-		contrast.push({ key: partner, dueAt: counter + 2 + Math.floor(random() * 3) });
+		// A look-alike the learner picked by mistake: soon, and sooner still when aggressive.
+		const wait =
+			mode === "aggressive" ? 1 + Math.floor(random() * 2) : 2 + Math.floor(random() * 3);
+		contrast.push({ key: partner, dueAt: counter + wait });
 	}
 
 	return {
@@ -342,6 +374,11 @@ function partialStats(
 			full.lastRecallAt > before.lastRecallAt ? full.lastRecallAt : before.lastRecallAt,
 		lastSeenAt: at,
 	};
+}
+
+/** How many questions later an aggressive miss is due: one of `AGGRESSIVE_RETRY_GAPS`, drawn with `random`. */
+function retryGap(random: () => number): number {
+	return AGGRESSIVE_RETRY_GAPS[Math.floor(random() * AGGRESSIVE_RETRY_GAPS.length)] ?? 0;
 }
 
 /**

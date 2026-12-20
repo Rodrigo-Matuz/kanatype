@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
-import { emptyProgress } from "@/lib/adaptive/model";
+import { promptKey } from "@/lib/adaptive/keys";
+import { emptyProgress, newStats, type Progress } from "@/lib/adaptive/model";
 import { promptText } from "@/lib/practice/prompt";
 import type { JapaneseItem } from "@/types";
 import { type PracticeSession, usePracticeSession } from "./usePracticeSession";
@@ -20,10 +21,10 @@ const globalsToSwap = [
 ] as const;
 
 /** A tracker that records what the session tells it, in order. */
-function fakeTracker() {
+function fakeTracker(progress: () => Progress = () => emptyProgress()) {
 	const calls: string[] = [];
 	const tracker: ProgressTracker = {
-		progress: () => emptyProgress(),
+		progress,
 		begin: (item: JapaneseItem) => void calls.push(`begin:${promptText(item)}`),
 		wrong: (answer) => void calls.push(`wrong:${answer}`),
 		hint: () => void calls.push("hint"),
@@ -33,7 +34,7 @@ function fakeTracker() {
 	return { tracker, calls };
 }
 
-async function mount(onPractice = true) {
+async function mount(onPractice = true, progress?: () => Progress) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = globalsToSwap.map((key) => [key, scope[key]] as const);
 	const window = new Window({ url: "http://localhost/#/" });
@@ -51,7 +52,7 @@ async function mount(onPractice = true) {
 	const host = globalThis.document.createElement("div");
 	globalThis.document.body.append(host);
 	const root = createRoot(host);
-	const { tracker, calls } = fakeTracker();
+	const { tracker, calls } = fakeTracker(progress);
 	const latest: { session: PracticeSession | null } = { session: null };
 	function Harness({ active }: { active: boolean }) {
 		latest.session = usePracticeSession(tracker, active);
@@ -168,5 +169,39 @@ test("toggling scripts keeps at least one, and the activity snapshot follows", a
 		expect(ui.session().scripts).toEqual(["hiragana", "katakana", "kanji"]);
 	} finally {
 		await ui.cleanup();
+	}
+});
+
+test("aggressive practice can show the same prompt twice in a row, and the tracker hears about both", async () => {
+	const realRandom = Math.random;
+	Math.random = () => 0;
+	let shownItem: JapaneseItem | null = null;
+	// Whatever is on screen is owed: missed and due now.
+	const owed = (): Progress => {
+		const progress = emptyProgress();
+		if (shownItem)
+			progress.prompts[promptKey(shownItem)] = { ...newStats(), dueAt: 0, lapses: 1 };
+		return progress;
+	};
+	const view = await mount(true, owed);
+	try {
+		globalThis.localStorage.setItem("kanatype-adaptive", "aggressive");
+		const first = view.session().item;
+		shownItem = first;
+		const questionKey = view.session().questionKey;
+		await view.act(async () => view.session().onCorrect());
+		await view.wait(700);
+		const secondKey = view.session().questionKey;
+		// And a third time: nothing about the prompt changed from the second, only the question.
+		await view.act(async () => view.session().onCorrect());
+		await view.wait(700);
+		const begun = view.calls.filter((call) => call.startsWith("begin:"));
+		expect(begun).toHaveLength(3);
+		expect(new Set(begun).size).toBe(1);
+		expect(view.session().questionKey).not.toBe(secondKey);
+		expect(view.session().questionKey).not.toBe(questionKey);
+	} finally {
+		Math.random = realRandom;
+		await view.cleanup();
 	}
 });

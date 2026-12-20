@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+	adaptiveMode,
 	answerSettings,
 	autoUpdateCheck,
 	discordStatus,
@@ -145,5 +146,18 @@ test("the daily streak is hidden unless switched on", () => {
 	expect(storage.values.has("kanatype-results-streak")).toBe(false);
 	expect(readPreference(showStreak, memoryStorage({ "kanatype-results-streak": "yes" }))).toBe(
 		false,
+	);
+});
+
+test("adaptive practice is normal unless aggressive is chosen, and a bad value falls back", () => {
+	const storage = memoryStorage();
+	expect(readPreference(adaptiveMode, storage)).toBe("normal");
+	writePreference(adaptiveMode, "aggressive", storage);
+	expect(storage.values.get("kanatype-adaptive")).toBe("aggressive");
+	expect(readPreference(adaptiveMode, storage)).toBe("aggressive");
+	writePreference(adaptiveMode, "normal", storage);
+	expect(storage.values.has("kanatype-adaptive")).toBe(false);
+	expect(readPreference(adaptiveMode, memoryStorage({ "kanatype-adaptive": "extreme" }))).toBe(
+		"normal",
 	);
 });

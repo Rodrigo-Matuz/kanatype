@@ -91,6 +91,26 @@ Each prompt has a stability `S` (days). On load: `R = (1 + 19/81 · days / S)^�
 
 Filters still define the pool: progress only reweights prompts inside it.
 
+#### Aggressive mode (Settings > Practice > Adaptive practice)
+
+An opt-in setting, stored as `kanatype-adaptive`. **Normal** is everything above, unchanged. **Aggressive**
+makes the algorithm unmistakable: a miss comes back at once and keeps coming back until it is answered
+right on the first try, even if that means seeing the same character straight after a mistake.
+
+- A first-try failure is due again after 0, 0, 1 or 2 questions (`AGGRESSIVE_RETRY_GAPS`), every time it is missed,
+  with no leech slowdown. One first-try success ends it: there are no further steps to climb.
+- A prompt that is due is taken 80% of the time (`OWED_CHANCE`), ignoring the last-3 exclusion, the
+  "never twice in a row" rule and the review cap. The other 20% falls through to the normal draw, so it is a
+  strong likelihood and never a rule.
+- A look-alike picked by mistake is queued 1 to 2 questions out, not 2 to 4, and taken 70% of the time.
+- The weighted draw is `clamp(1 + 6·need², 1, 7)` instead of `clamp(1 + 3·need², 1, 4)`.
+- The same prompt can be drawn twice in a row, so the session counts a `serial` and the answer area is keyed by
+  it (a new question, not the old one still on screen).
+
+In 1000 simulated runs where one prompt is missed once: normal brings it back as the very next question 0% of the
+time and within 3 questions 0%; aggressive 54% and 97%. Both bring it back within 6 questions in the large
+majority of runs (87% and 100%).
+
 ### Storage
 
 ```ts

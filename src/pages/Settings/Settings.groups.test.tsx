@@ -81,9 +81,19 @@ test("settings are grouped, and the section list matches the groups", async () =
 	});
 });
 
-test("on a touch screen there is no Practice group (it only holds keyboard hints)", async () => {
+test("on a touch screen the Practice group stays, without the keyboard hints", async () => {
 	await withSettings(true, async (host) => {
-		expect(groupTitles(host)).toEqual(["General", "Your data", "About"]);
+		expect(groupTitles(host)).toEqual(["General", "Practice", "Your data", "About"]);
+		const rows = [...host.querySelectorAll("#settings-practice h3")].map((h) => h.textContent);
+		expect(rows).toEqual(["Adaptive practice"]);
+	});
+});
+
+test("the Practice group on a computer has the adaptive row and the keyboard hints", async () => {
+	await withSettings(false, async (host) => {
+		const rows = [...host.querySelectorAll("#settings-practice h3")].map((h) => h.textContent);
+		expect(rows[0]).toBe("Adaptive practice");
+		expect(rows).toHaveLength(2);
 	});
 });
 

@@ -286,3 +286,17 @@ test("a language switch keeps the same pair on screen", () => {
 	const switched = run(d, s, { type: "language", language: "pt-BR", at: 2000 });
 	expect(shown(switched)).toBe(shown(s));
 });
+
+test("the same prompt drawn twice in a row is still a new question", () => {
+	const again: SessionDeps = {
+		pool: getPracticePool,
+		pick: (pool) => ({ item: pool[0], review: true }),
+	};
+	const first = begin(again);
+	const answered = run(again, first, { type: "correct" });
+	const next = run(again, answered, { type: "advance", at: 1550 });
+	expect(shown(next)).toBe(shown(first));
+	expect(first.serial).toBe(0);
+	expect(next.serial).toBe(1);
+	expect(run(again, next, { type: "correct" }, { type: "advance", at: 2000 }).serial).toBe(2);
+});

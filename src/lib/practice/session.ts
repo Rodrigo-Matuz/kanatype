@@ -47,6 +47,11 @@ export type SessionState = {
 	responseMs: number | null;
 	/** Correct answers this session. */
 	completed: number;
+	/**
+	 * How many prompts have been drawn this session. It tells two questions apart when the same
+	 * prompt is drawn twice in a row, which aggressive practice does on purpose.
+	 */
+	serial: number;
 	streak: number;
 	/** A correct answer was credited and the next prompt is waiting for the delay to pass. */
 	pendingAdvance: boolean;
@@ -112,6 +117,7 @@ export function startSession(start: SessionStart, deps: SessionDeps): SessionSta
 		hinted: false,
 		responseMs: null,
 		completed: 0,
+		serial: 0,
 		streak: 0,
 		pendingAdvance: false,
 		startedAt: start.at,
@@ -137,6 +143,7 @@ function showNext(
 		...next,
 		current: item,
 		review,
+		serial: state.serial + 1,
 		hinted: false,
 		responseMs: null,
 		pendingAdvance: false,
@@ -271,7 +278,8 @@ export function activityOf(state: SessionState): PracticeActivity {
 /**
  * Identifies the question on screen. It stays the same while the same prompt is shown, so the
  * answer field keeps its focus (and the phone keyboard stays up) between re-renders, and changes
- * for every new prompt, language or JLPT selection.
+ * for every new prompt, language or JLPT selection. (The session adds its `serial`, for the same
+ * prompt drawn twice in a row.)
  */
 export function questionKeyOf(
 	language: Language,

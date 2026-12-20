@@ -13,6 +13,7 @@ import {
 	localProgressStore,
 	type ProgressStore,
 } from "@/lib/adaptive/storage";
+import { adaptiveMode, readPreference } from "@/lib/core/preferences";
 import { onBeforeUpdate } from "@/lib/update/updater";
 import type { JapaneseItem } from "@/types";
 
@@ -94,7 +95,12 @@ export function useProgress(
 				activeMs: question.timing?.activeMs ?? 0,
 				credits: scriptCredits(question.item),
 			};
-			s.progress = recordResult(s.progress, result);
+			s.progress = recordResult(
+				s.progress,
+				result,
+				Math.random,
+				readPreference(adaptiveMode),
+			);
 			save();
 			try {
 				resultSink.current?.(result);

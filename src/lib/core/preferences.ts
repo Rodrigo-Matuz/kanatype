@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { PracticeSelection } from "@/data/practice-pool";
+import type { AdaptiveMode } from "@/lib/adaptive/model";
 import { type CardSize, DEFAULT_CARD_SIZE, parseCardSize } from "@/lib/cards/textSize";
 import { parseStartPage, type StartPage } from "@/lib/core/startPage";
 import { clampLevel, DEFAULT_ZOOM_LEVEL, parseFactors, type ZoomLevel } from "@/lib/layout/zoom";
@@ -329,6 +330,17 @@ export const textLinesAsSpaces: Preference<boolean> = {
 	defaultValue: false,
 	parse: (raw) => raw === "on",
 	serialize: (on) => (on ? "on" : null),
+};
+
+/**
+ * How hard adaptive practice leans on mistakes: `normal` (nothing stored) or `aggressive`, which
+ * brings a miss back at once and until it is answered right on the first try. See `AdaptiveMode`.
+ */
+export const adaptiveMode: Preference<AdaptiveMode> = {
+	key: "kanatype-adaptive",
+	defaultValue: "normal",
+	parse: (raw) => (raw === "aggressive" ? "aggressive" : "normal"),
+	serialize: (mode) => (mode === "aggressive" ? "aggressive" : null),
 };
 
 /**

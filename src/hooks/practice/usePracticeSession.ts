@@ -4,9 +4,11 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { answerOwners } from "@/lib/adaptive/keys";
 import { pickAdaptive } from "@/lib/adaptive/picker";
 import {
+	adaptiveMode,
 	answerSettings as answerSettingsPreference,
 	kanaMode as kanaModePreference,
 	practiceSelection as practiceSelectionPreference,
+	readPreference,
 	usePreference,
 } from "@/lib/core/preferences";
 import type { AnswerSettings } from "@/lib/practice/choices";
@@ -52,7 +54,15 @@ export function usePracticeSession(
 	const deps = useMemo<SessionDeps>(
 		() => ({
 			pool: getPracticePool,
-			pick: (pool, previous) => pickAdaptive(pool, tracker.progress(), previous, Date.now()),
+			pick: (pool, previous) =>
+				pickAdaptive(
+					pool,
+					tracker.progress(),
+					previous,
+					Date.now(),
+					Math.random,
+					readPreference(adaptiveMode),
+				),
 		}),
 		[tracker],
 	);
@@ -106,9 +116,10 @@ export function usePracticeSession(
 	};
 
 	const shownAs = shownAsOf(current);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `serial` is a new question, even when it is the same prompt as the one before
 	useEffect(() => {
 		tracker.begin(current.current, current.review, shownAs);
-	}, [tracker, current.current, current.review, shownAs]);
+	}, [tracker, current.current, current.review, shownAs, current.serial]);
 
 	// A credited answer stays on screen briefly, then the next prompt follows.
 	useEffect(() => {
@@ -158,7 +169,7 @@ export function usePracticeSession(
 		pool,
 		completed: current.completed,
 		streak: current.streak,
-		questionKey: `${questionKeyOf(poolLanguage, current.current, selection)}-${answerSettings.kanji}`,
+		questionKey: `${questionKeyOf(poolLanguage, current.current, selection)}-${answerSettings.kanji}-${current.serial}`,
 		activity: activityOf(current),
 		progress: () => tracker.progress(),
 

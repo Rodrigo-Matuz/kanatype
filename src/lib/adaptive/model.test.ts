@@ -3,6 +3,7 @@ import { getDataByTypes } from "@/data";
 import { curriculumKanji } from "@/data/practice-pool";
 import { answerOwners, promptKey } from "./keys";
 import {
+	AGGRESSIVE_RETRY_GAPS,
 	type AnswerFormat,
 	currentKnowledge,
 	emptyProgress,
@@ -215,5 +216,87 @@ describe("persistence", () => {
 		saver.schedule(one);
 		saver.dispose();
 		expect(writes).toEqual([two, one]);
+	});
+});
+
+describe("aggressive relearning", () => {
+	const miss = (random: () => number, mode: "normal" | "aggressive") =>
+		recordResult(
+			emptyProgress(),
+			result("k", "type", "correct", { wrongAnswers: ["x"] }),
+			random,
+			mode,
+		);
+
+	test("a miss is due at once or within two questions, never later", () => {
+		// The gap is drawn from [0, 0, 1, 2].
+		for (const [draw, gap] of [
+			[0, 0],
+			[0.3, 0],
+			[0.6, 1],
+			[0.99, 2],
+		] as const) {
+			const progress = miss(() => draw, "aggressive");
+			expect(progress.prompts.k.dueAt).toBe(progress.counter + gap);
+			expect(progress.prompts.k.step).toBe(0);
+		}
+		expect(AGGRESSIVE_RETRY_GAPS).toEqual([0, 0, 1, 2]);
+	});
+
+	test("normal practice still waits several questions", () => {
+		const progress = miss(half, "normal");
+		expect(progress.prompts.k.dueAt).toBe(progress.counter + 4);
+		expect(miss(half, "normal")).toEqual(
+			recordResult(
+				emptyProgress(),
+				result("k", "type", "correct", { wrongAnswers: ["x"] }),
+				half,
+			),
+		);
+	});
+
+	test("it stays due after every further miss, with no leech slowdown", () => {
+		let progress = emptyProgress();
+		for (let index = 0; index < 8; index++) {
+			progress = recordResult(
+				progress,
+				result("k", "type", "correct", { wrongAnswers: ["x"], at: T0 + index }),
+				() => 0,
+				"aggressive",
+			);
+			expect(progress.prompts.k.dueAt).toBe(progress.counter);
+		}
+		expect(progress.prompts.k.lapses).toBe(8);
+	});
+
+	test("one first-try success ends it; normal practice would still have steps to climb", () => {
+		const missed = miss(() => 0, "aggressive");
+		const fixed = recordResult(
+			missed,
+			result("k", "type", "correct", { at: T0 + 1 }),
+			() => 0,
+			"aggressive",
+		);
+		expect(fixed.prompts.k.dueAt).toBeNull();
+		expect(fixed.prompts.k.step).toBe(0);
+		const slow = recordResult(
+			miss(half, "normal"),
+			result("k", "type", "correct", { at: T0 + 1 }),
+			half,
+			"normal",
+		);
+		expect(slow.prompts.k.dueAt).not.toBeNull();
+	});
+
+	test("a wrong pick between two look-alikes puts the other one up sooner", () => {
+		const partners = (mode: "normal" | "aggressive") =>
+			recordResult(
+				emptyProgress(),
+				result("k", "choice-4", "correct", { wrongAnswers: ["x"], partners: ["p"] }),
+				() => 0.99,
+				mode,
+			).contrast[0].dueAt;
+		expect(partners("aggressive")).toBe(1 + 1 + 1);
+		expect(partners("normal")).toBe(1 + 2 + 2);
 	});
 });
