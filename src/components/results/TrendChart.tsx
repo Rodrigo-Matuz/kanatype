@@ -1,3 +1,4 @@
+import { DrawnLine } from "@/components/motion/DrawnLine";
 import { useElementWidth } from "@/hooks/ui/useElementWidth";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { daysBetween, MIN_DAY_POINT, type TrendPoint } from "@/lib/results/stats";
@@ -61,7 +62,7 @@ export default function TrendChart({
 						</g>
 					))}
 					{dots.length > 1 && (
-						<polyline className="results-line" fill="none" points={line} />
+						<DrawnLine className="results-line" fill="none" points={line} />
 					)}
 					{dots.map((p) => (
 						<circle

@@ -1,3 +1,5 @@
+import { Reveal } from "@/components/motion/Reveal";
+import { SwitchThumb } from "@/components/motion/SwitchThumb";
 import { InfoButton, InfoPanel, useInfo } from "@/components/ui/info";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { TranslationKey } from "@/i18n/translation";
@@ -117,13 +119,19 @@ export function Group({
 	children: React.ReactNode;
 }) {
 	return (
-		<section id={id} className="settings-group-block" aria-labelledby={`${id}-heading`}>
+		<Reveal
+			as="section"
+			inView
+			id={id}
+			className="settings-group-block"
+			aria-labelledby={`${id}-heading`}
+		>
 			<header className="settings-group-head">
 				<h2 id={`${id}-heading`}>{title}</h2>
 				<p>{description}</p>
 			</header>
 			<div className="settings-list">{children}</div>
-		</section>
+		</Reveal>
 	);
 }
 
@@ -155,7 +163,7 @@ export function SettingSwitch({
 			onClick={() => onChange(!checked)}
 		>
 			<span className="setting-switch-track" aria-hidden="true">
-				<span className="setting-switch-thumb" />
+				<SwitchThumb checked={checked} />
 			</span>
 			<span aria-hidden="true">{t(checked ? "settings.on" : "settings.off")}</span>
 		</button>

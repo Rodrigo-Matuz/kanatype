@@ -1,5 +1,6 @@
 import { Info } from "lucide-react";
 import { useId, useState } from "react";
+import { Collapse } from "@/components/motion/Collapse";
 
 /** The open state and ids shared by an (i) button and the panel it controls. */
 export function useInfo() {
@@ -47,7 +48,7 @@ export function InfoButton({
 	);
 }
 
-/** The long explanation behind an (i). Hidden, not only invisible, while closed. */
+/** The long explanation behind an (i). Hidden, not only invisible, while closed; it unfolds when opened. */
 export function InfoPanel({
 	id,
 	open,
@@ -58,8 +59,8 @@ export function InfoPanel({
 	children: React.ReactNode;
 }) {
 	return (
-		<div id={id} className="info-panel" hidden={!open}>
+		<Collapse id={id} className="info-panel" open={open}>
 			{children}
-		</div>
+		</Collapse>
 	);
 }

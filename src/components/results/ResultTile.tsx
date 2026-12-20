@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Reveal } from "@/components/motion/Reveal";
 
 /**
  * One tile of the Results page: a label, then either a figure with a line under it, or (when there
@@ -12,7 +13,7 @@ export function ResultTile(
 	),
 ) {
 	return (
-		<div className="results-tile">
+		<Reveal inView lift className="results-tile">
 			<dt>{props.label}</dt>
 			{props.thin !== undefined ? (
 				<dd className="results-sub results-thin">{props.thin}</dd>
@@ -22,6 +23,6 @@ export function ResultTile(
 					<dd className="results-sub">{props.sub}</dd>
 				</>
 			)}
-		</div>
+		</Reveal>
 	);
 }

@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/motion/CountUp";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Accuracy, accuracyOf, type Speed, speedOf, type streaks } from "@/lib/results/stats";
 import type { UsageTotals } from "@/lib/storage/learningStore";
@@ -28,7 +29,7 @@ export default function Tiles({ totals, sessions, daysPractised, streak }: Props
 			/>
 			<ResultTile
 				label={t("results.tile.answers")}
-				value={f.number(totals.answered)}
+				value={<CountUp value={totals.answered} format={(n) => f.number(Math.round(n))} />}
 				sub={t("results.tile.answers.sub", {
 					skipped: f.number(totals.skipped),
 					hinted: f.number(totals.hinted),
@@ -38,7 +39,15 @@ export default function Tiles({ totals, sessions, daysPractised, streak }: Props
 				label={t("results.tile.accuracy")}
 				{...(accuracy.state === "ok"
 					? {
-							value: <>{f.percent(accuracy.value)}%</>,
+							value: (
+								<>
+									<CountUp
+										value={accuracy.value}
+										format={(ratio) => f.percent(ratio)}
+									/>
+									%
+								</>
+							),
 							sub: t("results.tile.accuracy.sub", {
 								low: f.percent(accuracy.low),
 								high: f.percent(accuracy.high),

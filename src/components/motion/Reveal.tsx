@@ -42,7 +42,19 @@ const TAGS = {
 /** What `Reveal` takes besides the element's own props. */
 export type RevealProps = Omit<
 	HTMLMotionProps<"div">,
-	"initial" | "animate" | "exit" | "transition" | "variants" | "whileInView" | "viewport"
+	| "initial"
+	| "animate"
+	| "exit"
+	| "transition"
+	| "variants"
+	| "whileInView"
+	| "viewport"
+	| "whileHover"
+	| "whileTap"
+	| "whileFocus"
+	| "drag"
+	| "layout"
+	| "layoutId"
 > & {
 	/** Which way it comes in. Default: up. */
 	kind?: Entrance;
@@ -57,6 +69,10 @@ export type RevealProps = Omit<
 	inView?: boolean;
 	/** Which element to render. Default: div. */
 	as?: RevealTag;
+	/** Lift a little under the pointer (full motion only). */
+	lift?: boolean;
+	/** Slide to its new place when the layout around it changes (full motion only). */
+	layout?: boolean;
 	children?: ReactNode;
 };
 
@@ -71,6 +87,8 @@ export function Reveal({
 	tier = "extra",
 	inView = false,
 	as = "div",
+	lift = false,
+	layout = false,
 	children,
 	...rest
 }: RevealProps) {
@@ -87,6 +105,8 @@ export function Reveal({
 			animate={scrolled ? undefined : AT_REST}
 			whileInView={scrolled ? AT_REST : undefined}
 			viewport={scrolled ? { once: true, margin: "0px 0px -8% 0px" } : undefined}
+			whileHover={lift && level === "full" ? { y: -3 } : undefined}
+			layout={layout && level === "full" ? "position" : undefined}
 			transition={transition}
 		>
 			{children}

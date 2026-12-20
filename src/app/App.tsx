@@ -1,4 +1,5 @@
 import McpBridge from "@/components/mcp/McpBridge";
+import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { capabilities } from "@/lib/platform/platform";
 import "@/app/App.css";
 
@@ -77,6 +78,7 @@ export default function App() {
 
 	return (
 		<>
+			<ScrollProgress />
 			{capabilities().mcp && <McpBridge />}
 			{capabilities().autoBackup && <BackupPrompt />}
 			<Suspense fallback={null}>

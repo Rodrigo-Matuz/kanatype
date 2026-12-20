@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DrawnLine } from "@/components/motion/DrawnLine";
 import { useElementWidth } from "@/hooks/ui/useElementWidth";
 import { daysBetween } from "@/lib/results/stats";
 import ChartTable from "./ChartTable";
@@ -78,7 +79,7 @@ export default function SeriesChart({
 						</g>
 					))}
 					{points.length > 1 && (
-						<polyline className="results-line" fill="none" points={line} />
+						<DrawnLine className="results-line" fill="none" points={line} />
 					)}
 					{points.map((p) => (
 						<circle
