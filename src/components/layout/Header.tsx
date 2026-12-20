@@ -19,6 +19,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Dropdown } from "@/components/motion/Dropdown";
 import { IconSwap } from "@/components/motion/IconSwap";
+import { useThemeChange } from "@/components/motion/useThemeChange";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { usePreference, windowButtons as windowButtonsPreference } from "@/lib/core/preferences";
@@ -60,7 +61,8 @@ const pages = [
  * window buttons (unless hidden in settings), and the whole header moves the window.
  */
 export default function Header(props: HeaderProps) {
-	const { resolvedTheme, setTheme } = useTheme();
+	const { resolvedTheme } = useTheme();
+	const changeTheme = useThemeChange();
 	const { language, t } = useLanguage();
 	const navigate = useNavigate();
 	const isDark = resolvedTheme === "dark";
@@ -252,7 +254,7 @@ export default function Header(props: HeaderProps) {
 					variant="ghost"
 					size="icon-sm"
 					className="header-icon-button header-theme-toggle"
-					onClick={() => setTheme(isDark ? "light" : "dark")}
+					onClick={() => changeTheme(isDark ? "light" : "dark")}
 					aria-label={t(isDark ? "app.theme.light" : "app.theme.dark")}
 				>
 					<IconSwap which={isDark ? "sun" : "moon"}>

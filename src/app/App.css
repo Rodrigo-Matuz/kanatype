@@ -880,6 +880,13 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .setting-switch[aria-checked="true"] .setting-switch-thumb { background: var(--primary-foreground); }
 /* Without Motion (no motion or reduced) the thumb is moved by the stylesheet. */
 :is([data-motion="none"], [data-motion="reduced"]) .setting-switch[aria-checked="true"] .setting-switch-thumb { transform: translateX(20px); }
+/* Changing the theme at full motion: the new theme spreads out from the button (View Transitions; the
+   circle itself is animated in themeChange.ts), or, where the web view has none, the colours cross-fade. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+/* biome-ignore lint/complexity/noImportantStyles: the fade has to win over each component's own transition */
+.theme-fading, .theme-fading *, .theme-fading *::before, .theme-fading *::after { transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, stroke .35s ease !important; }
 .scroll-progress { position: fixed; top: 0; left: 0; right: 0; z-index: 90; height: 2px; background: var(--primary); transform-origin: 0 50%; pointer-events: none; }
 @media (max-width: 760px), (pointer: coarse) {
   .settings-main { padding-top: 24px; }

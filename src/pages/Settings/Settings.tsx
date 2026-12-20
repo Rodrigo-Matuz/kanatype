@@ -9,6 +9,7 @@ import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import McpSettings from "@/components/mcp/McpSettings";
 import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
+import { useThemeChange } from "@/components/motion/useThemeChange";
 import PlusBanner from "@/components/plus/PlusBanner";
 import { Group, SectionNav, Setting, SettingSwitch, section } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ import {
 } from "@/lib/core/preferences";
 import { parseStartPage, START_PAGES } from "@/lib/core/startPage";
 import { parseFactors, percentLabel, ZOOM_LEVELS } from "@/lib/layout/zoom";
+import { MOTION_LEVELS, parseMotionLevel } from "@/lib/motion/level";
 import { openExternal } from "@/lib/platform/openExternal";
 import { capabilities, touchFirst } from "@/lib/platform/platform";
 import { useDatabaseStatus } from "@/lib/storage/database";
@@ -85,7 +87,8 @@ function LinkButton({
  */
 export default function SettingsPage() {
 	const { language, setLanguage, t, tr } = useLanguage();
-	const { theme, setTheme } = useTheme();
+	const { theme } = useTheme();
+	const setTheme = useThemeChange();
 	const { updater, state } = useUpdate();
 	useLandOnUpdate("settings-about");
 	const [autoCheck, setAutoCheck] = usePreference(autoUpdateCheck);
@@ -226,18 +229,21 @@ export default function SettingsPage() {
 								description={<p>{t("settings.motion.description")}</p>}
 								{...ids("motion")}
 							>
-								<SegmentedControl
-									className="setting-segmented"
-									legend={t("settings.motion.title")}
-									legendClassName="sr-only"
+								<select
+									className="setting-select"
 									value={motion}
-									onChange={setMotion}
-									options={[
-										{ value: "none", label: t("settings.motion.none") },
-										{ value: "reduced", label: t("settings.motion.reduced") },
-										{ value: "full", label: t("settings.motion.full") },
-									]}
-								/>
+									aria-labelledby={`${id}-motion`}
+									aria-describedby={`${id}-motion-text`}
+									onChange={(event) =>
+										setMotion(parseMotionLevel(event.target.value, false))
+									}
+								>
+									{MOTION_LEVELS.map((level) => (
+										<option key={level} value={level}>
+											{t(`settings.motion.${level}`)}
+										</option>
+									))}
+								</select>
 							</Setting>
 						</Group>
 

@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { MotionLevel } from "@/lib/motion/level";
+import { AnimatedDetails } from "./AnimatedDetails";
 import { Collapse } from "./Collapse";
 import { CountUp } from "./CountUp";
 import { MotionLevelContext } from "./context";
@@ -181,4 +182,21 @@ test("the menu keeps its own element and name at every level", () => {
 		expect(html).toContain('aria-label="Pages"');
 		expect(html.startsWith("<nav")).toBe(true);
 	}
+});
+
+test("a details panel is the native element below full motion and starts closed at full", () => {
+	const panel = (
+		<AnimatedDetails className="sources" summary="About">
+			<p>text</p>
+		</AnimatedDetails>
+	);
+	for (const level of ["none", "reduced"] as const) {
+		expect(at(level, panel)).toBe(
+			'<details class="sources"><summary>About</summary><p>text</p></details>',
+		);
+	}
+	const full = at("full", panel);
+	expect(full).toContain("<summary>About</summary>");
+	expect(full).not.toContain(" open");
+	expect(full).toContain("height:0");
 });

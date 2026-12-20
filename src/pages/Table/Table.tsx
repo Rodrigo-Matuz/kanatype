@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { AnimatedDetails } from "@/components/motion/AnimatedDetails";
 import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
 import { CharacterSection } from "@/components/practice/CharacterSection";
@@ -235,8 +236,7 @@ export default function TablePage() {
 						<p className="empty-results">{t("reference.empty", { query: search })}</p>
 					)}
 				</div>
-				<details className="data-sources">
-					<summary>{t("reference.sources.summary")}</summary>
+				<AnimatedDetails className="data-sources" summary={t("reference.sources.summary")}>
 					<p>{t("reference.sources.overview")}</p>
 					<p>
 						{t("reference.sources.dictionary.before")}{" "}
@@ -308,7 +308,7 @@ export default function TablePage() {
 						</a>
 						.
 					</p>
-				</details>
+				</AnimatedDetails>
 			</PageMain>
 			<Toast toast={toast} />
 			<ScrollToTop />
