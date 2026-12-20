@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { filterReferenceItems } from "@/pages/Table";
+import { filterReferenceItems } from "@/pages/Table/Table";
 import type { KanaItem } from "@/types";
 import { choiceLabel } from "./choices";
 import { isCorrectAnswer } from "./jlpt/answers";

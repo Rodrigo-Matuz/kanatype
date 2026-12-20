@@ -37,7 +37,7 @@ import {
 import { parseStartPage, START_PAGES } from "@/lib/startPage";
 import { useDatabaseStatus } from "@/lib/storage/database";
 import { parseFactors, percentLabel, ZOOM_LEVELS } from "@/lib/zoom";
-import packageJson from "../../package.json";
+import packageJson from "../../../package.json";
 
 function section(id: string, title: TranslationKey) {
 	return { id, title };

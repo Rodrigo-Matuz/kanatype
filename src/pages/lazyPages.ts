@@ -5,14 +5,14 @@ import { lazyPage } from "@/lib/lazyPage";
  * others load when they are first visited, so nobody parses the Settings, Cards or Reference code
  * just to practise.
  */
-export const CardsPage = lazyPage(() => import("@/pages/Cards"));
-export const NotFoundPage = lazyPage(() => import("@/pages/NotFound"));
-export const PlusPage = lazyPage(() => import("@/pages/Plus"));
-export const PrivacyDataPage = lazyPage(() => import("@/pages/PrivacyData"));
-export const ResultsPage = lazyPage(() => import("@/pages/Results"));
-export const SettingsPage = lazyPage(() => import("@/pages/Settings"));
-export const TablePage = lazyPage(() => import("@/pages/Table"));
-export const TextPage = lazyPage(() => import("@/pages/Text"));
+export const CardsPage = lazyPage(() => import("@/pages/Cards/Cards"));
+export const NotFoundPage = lazyPage(() => import("@/pages/NotFound/NotFound"));
+export const PlusPage = lazyPage(() => import("@/pages/Plus/Plus"));
+export const PrivacyDataPage = lazyPage(() => import("@/pages/PrivacyData/PrivacyData"));
+export const ResultsPage = lazyPage(() => import("@/pages/Results/Results"));
+export const SettingsPage = lazyPage(() => import("@/pages/Settings/Settings"));
+export const TablePage = lazyPage(() => import("@/pages/Table/Table"));
+export const TextPage = lazyPage(() => import("@/pages/Text/Text"));
 
 /** Loads every page now (tests start from this, so a page is there as soon as it is rendered). */
 export function preloadPages() {

@@ -23,7 +23,7 @@ import {
 	TablePage,
 	TextPage,
 } from "@/pages/lazyPages";
-import PracticePage from "@/pages/Practice";
+import PracticePage from "@/pages/Practice/Practice";
 
 export default function App() {
 	const { t } = useLanguage();

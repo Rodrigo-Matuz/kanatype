@@ -4,8 +4,8 @@ import { act } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import type { InstallKind, UpdateAdapter } from "@/lib/update/updater";
-import SettingsPage from "@/pages/Settings";
-import TablePage from "@/pages/Table";
+import SettingsPage from "@/pages/Settings/Settings";
+import TablePage from "@/pages/Table/Table";
 import { UpdateProvider } from "./UpdateProvider";
 
 const keys = [

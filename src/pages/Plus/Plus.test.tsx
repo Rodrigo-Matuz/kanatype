@@ -4,7 +4,7 @@ import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
 import App from "@/App";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
-import packageJson from "../../package.json";
+import packageJson from "../../../package.json";
 
 const names = [
 	"window",
@@ -268,14 +268,17 @@ test("the copy buttons put the address and the message on the clipboard", async 
 });
 
 test("only Settings and Results put the notice on their page", async () => {
-	const glob = new Bun.Glob("src/pages/*.tsx");
+	const glob = new Bun.Glob("src/pages/**/*.tsx");
 	const users: string[] = [];
 	for await (const file of glob.scan(".")) {
 		if (file.endsWith(".test.tsx")) continue;
 		if ((await Bun.file(file).text()).includes("<PlusBanner"))
 			users.push(file.replace(/\\/g, "/"));
 	}
-	expect(users.sort()).toEqual(["src/pages/Results.tsx", "src/pages/Settings.tsx"]);
+	expect(users.sort()).toEqual([
+		"src/pages/Results/Results.tsx",
+		"src/pages/Settings/Settings.tsx",
+	]);
 });
 
 /** Types into a field the way a person does, so React's onChange sees it. */
