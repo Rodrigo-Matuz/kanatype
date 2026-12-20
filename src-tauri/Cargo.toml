@@ -56,10 +56,10 @@ subtle = "2"
 
 # Verifying the Android update APK's updater (Minisign) signature.
 [dependencies.minisign-verify]
-version = "0.2"
+version = "0.3"
 
 [dependencies.base64]
-version = "0.22"
+version = "0.23"
 
 # The SHA-256 of the verified APK, which the installer checks again before it installs (same version
 # as the sha2 already in Cargo.lock).
