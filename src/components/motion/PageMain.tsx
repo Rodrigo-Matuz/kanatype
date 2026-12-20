@@ -2,7 +2,7 @@ import * as m from "motion/react-m";
 import type { ComponentProps } from "react";
 import { useMotionLevel } from "@/components/motion/context";
 import { allows } from "@/lib/motion/level";
-import { AT_REST, enterFrom, transitionFor } from "@/lib/motion/presets";
+import { enterFrom, restAt, transitionFor } from "@/lib/motion/presets";
 
 type MainProps = Omit<
 	ComponentProps<"main">,
@@ -20,8 +20,8 @@ export function PageMain({ children, ...rest }: MainProps) {
 	return (
 		<m.main
 			{...rest}
-			initial={enterFrom(level === "full" ? "up" : "fade", level)}
-			animate={AT_REST}
+			initial={enterFrom("up", level, true)}
+			animate={restAt(level)}
 			transition={transitionFor(level, "up")}
 		>
 			{children}

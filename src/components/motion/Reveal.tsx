@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import { useMotionLevel } from "@/components/motion/context";
 import { allows, type MotionTier } from "@/lib/motion/level";
 import {
-	AT_REST,
 	type Entrance,
 	enterFrom,
 	exitTransition,
+	restAt,
 	transitionFor,
 } from "@/lib/motion/presets";
 
@@ -69,6 +69,8 @@ export type RevealProps = Omit<
 	inView?: boolean;
 	/** Which element to render. Default: div. */
 	as?: RevealTag;
+	/** It replaces something that was there a frame ago, so at reduced motion it starts part way instead of from nothing. */
+	swap?: boolean;
 	/** Lift a little under the pointer (full motion only). */
 	lift?: boolean;
 	/** Slide to its new place when the layout around it changes (full motion only). */
@@ -92,26 +94,27 @@ export function Reveal({
 	lift = false,
 	layout = false,
 	leaves = false,
+	swap = false,
 	children,
 	...rest
 }: RevealProps) {
 	const level = useMotionLevel();
 	const Tag = TAGS[as] as typeof m.div;
 	if (!allows(level, tier)) return <Tag {...rest}>{children}</Tag>;
-	const from = enterFrom(kind, level);
+	const from = enterFrom(kind, level, swap);
 	const transition = transitionFor(level, kind, level === "full" ? delay : 0);
 	const scrolled = inView && level === "full";
 	return (
 		<Tag
 			{...rest}
 			initial={from}
-			animate={scrolled ? undefined : AT_REST}
+			animate={scrolled ? undefined : restAt(level)}
 			exit={
 				leaves && level === "full"
 					? { ...enterFrom("fade", level), transition: exitTransition(level) }
 					: undefined
 			}
-			whileInView={scrolled ? AT_REST : undefined}
+			whileInView={scrolled ? restAt(level) : undefined}
 			viewport={scrolled ? { once: true, margin: "0px 0px -8% 0px" } : undefined}
 			whileHover={lift && level === "full" ? { y: -3 } : undefined}
 			layout={layout && level === "full" ? "position" : undefined}
@@ -163,7 +166,7 @@ export function Leaving({
 		<Tag
 			{...rest}
 			initial={enterFrom(kind, level)}
-			animate={AT_REST}
+			animate={restAt(level)}
 			exit={{ ...enterFrom(kind, level), transition: exitTransition(level) }}
 			transition={transitionFor(level, kind)}
 		>

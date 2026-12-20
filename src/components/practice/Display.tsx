@@ -22,6 +22,7 @@ export default function Display({ item, kanji = "meaning" }: Props) {
 					as="span"
 					key={promptGlyphs(item).join("")}
 					kind="pop"
+					swap
 					tier="main"
 					className="character-glyph character-pair"
 					lang="ja"
@@ -45,6 +46,7 @@ export default function Display({ item, kanji = "meaning" }: Props) {
 					as="span"
 					key={promptGlyphs(item)[0]}
 					kind="pop"
+					swap
 					tier="main"
 					className="character-glyph"
 					lang="ja"

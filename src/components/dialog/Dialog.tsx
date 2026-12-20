@@ -5,7 +5,7 @@ import { useAllowed, useMotionLevel } from "@/components/motion/context";
 import { useKeyboardArea } from "@/hooks/ui/useKeyboardArea";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { useModalShield } from "@/lib/core/shortcuts";
-import { AT_REST, enterFrom, exitTransition, transitionFor } from "@/lib/motion/presets";
+import { enterFrom, exitTransition, leaveTo, restAt, transitionFor } from "@/lib/motion/presets";
 import { touchFirst } from "@/lib/platform/platform";
 
 type Props = {
@@ -99,7 +99,7 @@ export default function Dialog({ title, onClose, children, className, closeLabel
 			<m.div
 				ref={dialog}
 				initial={animated ? enterFrom("pop", level) : false}
-				animate={leaving ? { ...enterFrom("scale", level), y: 6 } : AT_REST}
+				animate={leaving ? leaveTo(level) : restAt(level)}
 				transition={leaving ? exitTransition(level) : transitionFor(level, "pop")}
 				className={
 					className

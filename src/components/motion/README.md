@@ -13,7 +13,7 @@ Nothing stored means the system's setting: Reduced when the system asks for less
 | Level | What plays |
 | --- | --- |
 | **No motion** | Nothing. Every change is instant; smooth scrolling is off. |
-| **Reduced motion** | Only `main` animations, short and over short distances (6 px, a quick fade): windows opening and closing, the menu opening, messages, the page's content when a route opens, the practice character, right and wrong answers, the typing caret. |
+| **Reduced motion** | Only `main` animations, and only fades (no travel, no scale; a shake of 3 px for a wrong answer and the typing caret are the exceptions): windows opening and closing, the menu opening, messages, the page's content when a route opens, the practice character, right and wrong answers, the typing caret. |
 | **Full motion** | Everything: `main` and `extra`. Hover lifts, presses, scroll-in, the scroll bar, counting figures, drawn chart lines, list moves, sliding selections, icon swaps, springs. |
 
 `MotionProvider` writes the level on `<html data-motion>` (before the first paint, from `main.tsx`) and

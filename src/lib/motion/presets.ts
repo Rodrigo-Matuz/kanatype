@@ -4,22 +4,41 @@ import type { MotionLevel } from "./level";
 /** How a thing comes in: faded only, from a side, scaled up, or a small overshooting pop. */
 export type Entrance = "fade" | "up" | "down" | "left" | "right" | "scale" | "pop";
 
-/** The state an animated element starts from. A `reduced` level travels a third as far. */
+/** The state an animated element starts from. */
 export type EnterState = { opacity: number; x?: number; y?: number; scale?: number };
 
 /** The resting state every entrance ends in. */
 export const AT_REST = { opacity: 1, x: 0, y: 0, scale: 1 } as const;
 
-/** Pixels an element travels while coming in. */
-export function travel(level: MotionLevel): number {
-	return level === "full" ? 18 : 6;
+/**
+ * The state to animate to at this level. Reduced motion only fades, so it names opacity alone and
+ * the element never gets a transform; the others name every property an entrance can have touched.
+ */
+export function restAt(level: MotionLevel): EnterState {
+	return level === "reduced" ? { opacity: 1 } : { ...AT_REST };
 }
 
-/** The state `kind` starts from at this level. `none` starts at rest: nothing moves. */
-export function enterFrom(kind: Entrance, level: MotionLevel): EnterState {
+/** Pixels an element travels while coming in (full motion only; reduced motion only fades). */
+export function travel(level: MotionLevel): number {
+	return level === "full" ? 18 : 0;
+}
+
+/**
+ * The opacity a thing that replaces another one (a page's content, the next character) starts from at
+ * reduced motion. The old one is gone in the same frame, so starting from nothing would blink the
+ * area empty and then fade it back in; starting part way settles it in instead.
+ */
+export const SWAP_FROM = 0.35;
+
+/**
+ * The state `kind` starts from at this level. `none` starts at rest: nothing moves. Reduced motion
+ * only fades, whatever the `kind` (no travel and no scale: movement is what it is asked to avoid, and
+ * a fade is one property, so it cannot be seen half done). `swap` marks a thing that replaces another.
+ */
+export function enterFrom(kind: Entrance, level: MotionLevel, swap = false): EnterState {
 	if (level === "none") return { ...AT_REST };
+	if (level === "reduced") return { opacity: swap ? SWAP_FROM : 0 };
 	const d = travel(level);
-	const full = level === "full";
 	switch (kind) {
 		case "fade":
 			return { opacity: 0 };
@@ -32,10 +51,15 @@ export function enterFrom(kind: Entrance, level: MotionLevel): EnterState {
 		case "right":
 			return { opacity: 0, x: -d };
 		case "scale":
-			return { opacity: 0, scale: full ? 0.94 : 0.98 };
+			return { opacity: 0, scale: 0.94 };
 		case "pop":
-			return { opacity: 0, scale: full ? 0.88 : 0.97, y: full ? 8 : 3 };
+			return { opacity: 0, scale: 0.88, y: 8 };
 	}
+}
+
+/** The state a window or panel leaves to: a fade at reduced motion, a fade and a small shrink at full. */
+export function leaveTo(level: MotionLevel): EnterState {
+	return level === "full" ? { opacity: 0, scale: 0.94, y: 6 } : { opacity: 0 };
 }
 
 /** How long and how an entrance plays: quicker and without overshoot when motion is reduced. */

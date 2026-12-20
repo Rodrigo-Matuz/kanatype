@@ -40,12 +40,12 @@ export function Dropdown({
 			initial={false}
 			animate={
 				open
-					? {
-							opacity: [0, 1],
-							y: full ? [-10, 0] : [0, 0],
-							scale: full ? [0.97, 1] : [1, 1],
-						}
-					: { opacity: 1, y: 0, scale: 1 }
+					? full
+						? { opacity: [0, 1], y: [-10, 0], scale: [0.97, 1] }
+						: { opacity: [0, 1] }
+					: full
+						? { opacity: 1, y: 0, scale: 1 }
+						: { opacity: 1 }
 			}
 			transition={full ? { duration: 0.22, ease: [0.22, 1, 0.36, 1] } : exitTransition(level)}
 			style={{ transformOrigin: "top right" }}

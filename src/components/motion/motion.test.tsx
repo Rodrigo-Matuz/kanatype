@@ -41,7 +41,7 @@ test("with no motion nothing starts hidden or moved", () => {
 	}
 });
 
-test("a main animation starts hidden at reduced motion, and moves only a little", () => {
+test("a main animation only fades at reduced motion: it starts hidden and does not move", () => {
 	const html = at(
 		"reduced",
 		<Reveal tier="main" kind="up">
@@ -49,7 +49,17 @@ test("a main animation starts hidden at reduced motion, and moves only a little"
 		</Reveal>,
 	);
 	expect(html).toContain("opacity:0");
-	expect(html).toContain("translateY(6px)");
+	expect(html).not.toContain("transform");
+});
+
+test("something that replaces another starts part way at reduced motion, from nothing at full", () => {
+	const swap = (
+		<Reveal tier="main" swap>
+			x
+		</Reveal>
+	);
+	expect(at("reduced", swap)).toContain("opacity:0.35");
+	expect(at("full", swap)).toContain("opacity:0.001");
 });
 
 test("an extra animation plays only at full motion", () => {
@@ -72,8 +82,8 @@ test("an extra animation plays only at full motion", () => {
 	).toContain("opacity:0");
 });
 
-test("a page's main part fades in at reduced and rises at full", () => {
-	expect(at("reduced", <PageMain className="a">x</PageMain>)).toContain("opacity:0");
+test("a page's main part settles in at reduced and rises at full", () => {
+	expect(at("reduced", <PageMain className="a">x</PageMain>)).toContain("opacity:0.35");
 	expect(at("reduced", <PageMain className="a">x</PageMain>)).not.toContain("transform");
 	expect(at("full", <PageMain className="a">x</PageMain>)).toContain("translateY(18px)");
 	expect(at("full", <PageMain className="a">x</PageMain>)).toContain('class="a"');
