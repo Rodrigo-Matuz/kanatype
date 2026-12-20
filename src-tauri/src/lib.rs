@@ -1,11 +1,13 @@
 //! KanaType's native side: the Tauri app builder and the commands the frontend can call.
 //!
 //! One folder per area: `database` (the single-connection learning database), `backup` (the
-//! learner's backup folder, desktop), `discord` (Rich Presence, desktop), `mcp` (the local bridge
-//! for AI assistants, desktop), `update` (install kind and the Android installer), plus `window`
-//! (size and position, desktop) and `mobile_stubs` (do-nothing versions of the desktop-only
-//! commands for Android). See docs/ARCHITECTURE.md.
+//! learner's backup folder, desktop; `backup_android` does it on Android), `discord` (Rich
+//! Presence, desktop), `mcp` (the local bridge for AI assistants, desktop), `update` (install kind
+//! and the Android installer), plus `window` (size and position, desktop) and `mobile_stubs`
+//! (do-nothing versions of the desktop-only commands for Android). See docs/ARCHITECTURE.md.
 
+#[cfg(target_os = "android")]
+mod backup_android;
 mod database;
 #[cfg(not(desktop))]
 mod mobile_stubs;
@@ -68,7 +70,8 @@ pub fn run() {
     #[cfg(target_os = "android")]
     let builder = builder
         .plugin(update::mobile::init())
-        .plugin(update::mobile::system_bars());
+        .plugin(update::mobile::system_bars())
+        .plugin(backup_android::init());
     builder
         .invoke_handler(tauri::generate_handler![
             update::install_kind::install_kind,

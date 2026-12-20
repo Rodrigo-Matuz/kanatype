@@ -38,8 +38,9 @@ pub fn mcp_reply(
 #[tauri::command]
 pub fn mcp_attention() {}
 
-/// Automatic backup to a chosen folder exists on desktop only (Android is planned); these keep the
-/// command names valid elsewhere. Every call says there is no folder.
+/// The desktop backup commands. Android has its own plugin (`backup_android`, called as
+/// `android-backup`), so the page never calls these there; they only keep the command names valid.
+/// Every call says there is no folder.
 pub mod backup {
     #[tauri::command]
     pub fn backup_folder() -> Option<String> {

@@ -78,7 +78,7 @@ export default function App() {
 	return (
 		<>
 			{capabilities().mcp && <McpBridge />}
-			{capabilities().desktopApp && <BackupPrompt />}
+			{capabilities().autoBackup && <BackupPrompt />}
 			<Suspense fallback={null}>
 				<Routes>
 					<Route path="/" element={<PracticePage session={session} />} />

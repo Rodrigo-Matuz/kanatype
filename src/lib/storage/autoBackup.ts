@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { capabilities } from "@/lib/platform/platform";
 import { openLearningStore } from "./database";
 import { serializeExport } from "./exportFile";
 import type { LearningExport } from "./learningStore";
@@ -127,7 +128,7 @@ export interface BackupFolder {
 	read(name: string): Promise<string>;
 }
 
-/** Through the `backup_*` commands in `src-tauri/src/backup`. Desktop only. */
+/** On the desktop: the `backup_*` commands in `src-tauri/src/backup`. */
 export const tauriBackupFolder: BackupFolder = {
 	folder: () => invoke<string | null>("backup_folder"),
 	choose: (title) => invoke<string | null>("backup_choose_folder", { title }),
@@ -138,14 +139,35 @@ export const tauriBackupFolder: BackupFolder = {
 	read: (name) => invoke<string>("backup_read", { name }),
 };
 
-let folder: BackupFolder = tauriBackupFolder;
+/** One call of the Kotlin `android-backup` plugin (gen/android/.../BackupFolderPlugin.kt). */
+const android = <T>(command: string, args?: Record<string, unknown>) =>
+	invoke<T>(`plugin:android-backup|${command}`, args);
 
-/** The backup folder in use: the native one unless replaced for tests. */
-export const backupFolder = (): BackupFolder => folder;
+/**
+ * On Android: Android's own folder picker and a persisted permission to that one folder, through the
+ * `android-backup` plugin. The plugin rejects with the same short codes as the desktop commands, and
+ * only handles files named like our backups. The picker has no title to set, so `choose` ignores it.
+ */
+export const androidBackupFolder: BackupFolder = {
+	// A missing `value` (an object that dropped a null) means no folder, like null.
+	folder: async () => (await android<{ value?: string | null }>("folder")).value ?? null,
+	choose: async () => (await android<{ value?: string | null }>("choose")).value ?? null,
+	clear: () => android<void>("clear"),
+	list: async () => (await android<{ files: BackupListing[] }>("list")).files,
+	write: (name, contents) => android<void>("write", { name, contents }),
+	remove: (name) => android<void>("remove", { name }),
+	read: async (name) => (await android<{ value: string }>("read", { name })).value,
+};
+
+let replaced: BackupFolder | null = null;
+
+/** The backup folder in use: Android's or the desktop's by platform, unless replaced for tests. */
+export const backupFolder = (): BackupFolder =>
+	replaced ?? (capabilities().androidApp ? androidBackupFolder : tauriBackupFolder);
 
 /** Replaces the backup folder (tests); null puts the native one back. */
 export function setBackupFolderForTests(replacement: BackupFolder | null) {
-	folder = replacement ?? tauriBackupFolder;
+	replaced = replacement;
 }
 
 /**

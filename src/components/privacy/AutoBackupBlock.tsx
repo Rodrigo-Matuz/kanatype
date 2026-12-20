@@ -17,7 +17,7 @@ type Props = {
 };
 
 /**
- * The "Automatic backup" section of Privacy and data (desktop app only): what it does and what it
+ * The "Automatic backup" section of Privacy and data (desktop and Android apps): what it does and what it
  * costs in privacy, the chosen folder with its latest backup, and the buttons to choose or change
  * the folder, back up now, restore the newest backup and stop. The page decides where it goes; this
  * renders its own block.

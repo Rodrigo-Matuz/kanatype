@@ -17,6 +17,7 @@ Android installer checks. The frontend is in [`src/`](../../src); how the two fi
 | `mcp/` | The local bridge for AI assistants: socket, token, strict wire format. Security-relevant; read [`docs/MCP_THREAT_MODEL.md`](../../docs/MCP_THREAT_MODEL.md) first. | desktop |
 | `update/` | `install_kind` (can this copy update itself?) and `mobile` (verifies a downloaded APK's signature before the Android installer sees it). | all / Android |
 | `window.rs` | What the window remembers between launches, and shrinking it to fit a small screen. | desktop |
+| `backup_android.rs` | Registers the Kotlin `BackupFolderPlugin` (`gen/android/.../BackupFolderPlugin.kt`), which does the same job through Android's folder picker and a persisted permission to that one folder. | Android |
 | `mobile_stubs.rs` | Do-nothing versions of the desktop-only commands (AI assistants, Discord, backup), so the frontend's calls stay valid on Android. | Android |
 
 ## Conventions

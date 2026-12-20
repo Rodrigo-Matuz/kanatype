@@ -63,6 +63,8 @@ export type Capabilities = {
 	discord: boolean;
 	/** Connecting an AI assistant through MCP. */
 	mcp: boolean;
+	/** Automatic backup to a folder the learner picks (the desktop and Android apps). */
+	autoBackup: boolean;
 	/** The local database (history, text library). The browser build is a demo without it. */
 	history: boolean;
 	/** In-app update checks (the app contacts GitHub). */
@@ -109,6 +111,7 @@ export function capabilities(env: PlatformEnv = detectEnv()): Capabilities {
 		discord: desktopApp,
 		mcp: desktopApp,
 		history: env.tauri,
+		autoBackup: env.tauri,
 		updates: env.tauri,
 		distribution,
 		donations: distribution === "direct",

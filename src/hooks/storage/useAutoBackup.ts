@@ -15,7 +15,7 @@ import {
 import { ignoreForever } from "@/lib/storage/backupPrompt";
 
 /**
- * What Privacy and data shows about automatic backup: `unsupported` (not the desktop app),
+ * What Privacy and data shows about automatic backup: `unsupported` (not the desktop or Android app),
  * `loading`, `off` (no folder chosen), or `on` with the folder, the backups found in it (newest
  * first) and the problem reaching it, if any.
  */
@@ -26,12 +26,12 @@ export type AutoBackupState =
 	| { kind: "on"; folder: string; backups: BackupListing[]; problem: BackupProblem | null };
 
 /**
- * Starts the checks that make backups while the desktop app runs: one shortly after launch, then
- * every few hours. Does nothing until a folder is chosen, and nothing outside the desktop app.
+ * Starts the checks that make backups while the app runs: one shortly after launch, then
+ * every few hours. Does nothing until a folder is chosen, and nothing outside the desktop and Android apps.
  */
 export function useAutoBackupSchedule(): void {
 	useEffect(() => {
-		if (!capabilities().desktopApp) return;
+		if (!capabilities().autoBackup) return;
 		return scheduleAutoBackup(() => void runAutoBackup());
 	}, []);
 }
@@ -47,7 +47,7 @@ export function useAutoBackup(): {
 	backUpNow: () => Promise<BackupOutcome>;
 	stop: () => Promise<void>;
 } {
-	const supported = capabilities().desktopApp;
+	const supported = capabilities().autoBackup;
 	const [state, setState] = useState<AutoBackupState>(
 		supported ? { kind: "loading" } : { kind: "unsupported" },
 	);

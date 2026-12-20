@@ -18,7 +18,7 @@ import {
 import { ignoreForever, remindLater, shouldAsk } from "@/lib/storage/backupPrompt";
 
 /**
- * Asks once the learner has something to lose, in the desktop app, whether to save backups to a
+ * Asks once the learner has something to lose, in the desktop or Android app, whether to save backups to a
  * folder: Enable (choose the folder; if it already holds backups and nothing is stored here yet,
  * offers to restore the newest), Remind me later (after 3 days, then every week) or Ignore (never
  * again). Escape, the corner button and a click outside all mean "Remind me later". It never shows
@@ -43,7 +43,7 @@ export default function BackupPrompt({
 	open.current = stage !== "hidden" || offer !== null;
 
 	useEffect(() => {
-		if (!capabilities().desktopApp) return;
+		if (!capabilities().autoBackup) return;
 		let alive = true;
 		const check = async () => {
 			if (open.current) return;

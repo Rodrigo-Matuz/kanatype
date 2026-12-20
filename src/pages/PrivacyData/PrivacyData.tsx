@@ -38,7 +38,7 @@ type Props = {
 
 /**
  * Explains what the app collects and stores, and manages the learning history: its state, retry or
- * export when the database is unusable, automatic backup to a folder (desktop), restore from a
+ * export when the database is unusable, automatic backup to a folder (desktop and Android), restore from a
  * backup, and deleting it or starting a new one, each after a confirmation. `onResetProgress` is called when everything is deleted.
  */
 export default function PrivacyDataPage({ onResetProgress }: Props) {
@@ -212,7 +212,7 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 							</>
 						)}
 					</Block>
-					{caps.desktopApp && (
+					{caps.autoBackup && (
 						<AutoBackupBlock
 							onMessage={show}
 							onRestore={(name) =>

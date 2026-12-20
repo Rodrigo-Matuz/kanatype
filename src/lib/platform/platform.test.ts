@@ -32,6 +32,7 @@ test("desktop app capabilities: window controls, zoom, Discord, MCP, history, up
 		discord: true,
 		mcp: true,
 		history: true,
+		autoBackup: true,
 		updates: true,
 		distribution: "direct",
 		donations: true,
@@ -42,7 +43,7 @@ test("desktop app capabilities: window controls, zoom, Discord, MCP, history, up
 test("the Android app has history and updates but no desktop-only features", () => {
 	const caps = capabilities({ tauri: true, userAgent: android });
 	expect(caps.androidApp).toBe(true);
-	expect(caps.history && caps.updates).toBe(true);
+	expect(caps.history && caps.updates && caps.autoBackup).toBe(true);
 	expect(caps.windowControls || caps.zoom || caps.discord || caps.mcp).toBe(false);
 });
 

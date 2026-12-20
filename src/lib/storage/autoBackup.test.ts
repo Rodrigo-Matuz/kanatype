@@ -1,11 +1,13 @@
 import { expect, test } from "bun:test";
 import { installFakeTauri } from "@/testing/fakeTauri";
 import {
+	androidBackupFolder,
 	BACKUP_EVERY_MS,
 	BACKUPS_KEPT,
 	type BackupFolder,
 	type BackupListing,
 	backupFileName,
+	backupFolder,
 	backupsToRemove,
 	backupTime,
 	chooseBackupFolder,
@@ -449,5 +451,63 @@ test("stored data means texts, cards or any history, and an unusable database me
 		expect(await hasStoredData()).toBe(false);
 	} finally {
 		resetDatabaseForTests();
+	}
+});
+
+test("on Android the folder is the android-backup plugin, with the same names and the plugin's own result shapes", async () => {
+	const name = "kanatype-backup-2026-12-19T203015Z.json";
+	let folderAnswer: unknown = { value: "Internal storage/Documents/KanaType" };
+	const fake = installFakeTauri({
+		"plugin:android-backup|folder": () => folderAnswer,
+		"plugin:android-backup|choose": () => ({ value: null }),
+		"plugin:android-backup|list": () => ({ files: [{ name, size: 3, modifiedMs: 1 }] }),
+		"plugin:android-backup|read": () => ({ value: "{}" }),
+	});
+	try {
+		expect(await androidBackupFolder.folder()).toBe("Internal storage/Documents/KanaType");
+		// A plugin that drops a null key still means "no folder".
+		folderAnswer = {};
+		expect(await androidBackupFolder.folder()).toBeNull();
+		expect(await androidBackupFolder.choose("ignored")).toBeNull();
+		expect(await androidBackupFolder.list()).toEqual([{ name, size: 3, modifiedMs: 1 }]);
+		expect(await androidBackupFolder.read(name)).toBe("{}");
+		await androidBackupFolder.write(name, "{}");
+		await androidBackupFolder.remove(name);
+		await androidBackupFolder.clear();
+		expect(fake.calls).toEqual([
+			{ cmd: "plugin:android-backup|folder", args: {} },
+			{ cmd: "plugin:android-backup|folder", args: {} },
+			{ cmd: "plugin:android-backup|choose", args: {} },
+			{ cmd: "plugin:android-backup|list", args: {} },
+			{ cmd: "plugin:android-backup|read", args: { name } },
+			{ cmd: "plugin:android-backup|write", args: { name, contents: "{}" } },
+			{ cmd: "plugin:android-backup|remove", args: { name } },
+			{ cmd: "plugin:android-backup|clear", args: {} },
+		]);
+	} finally {
+		fake.restore();
+	}
+});
+
+test("the folder in use follows the platform: the plugin on Android, the commands on the desktop", () => {
+	const scope = globalThis as unknown as Record<string, unknown>;
+	const savedNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+	const savedTauri = scope.isTauri;
+	try {
+		scope.isTauri = true;
+		Object.defineProperty(globalThis, "navigator", {
+			value: { userAgent: "Mozilla/5.0 (Linux; Android 14)" },
+			configurable: true,
+		});
+		expect(backupFolder()).toBe(androidBackupFolder);
+		Object.defineProperty(globalThis, "navigator", {
+			value: { userAgent: "Mozilla/5.0 (X11; Linux x86_64)" },
+			configurable: true,
+		});
+		expect(backupFolder()).toBe(tauriBackupFolder);
+	} finally {
+		if (savedNavigator) Object.defineProperty(globalThis, "navigator", savedNavigator);
+		if (savedTauri === undefined) delete scope.isTauri;
+		else scope.isTauri = savedTauri;
 	}
 });

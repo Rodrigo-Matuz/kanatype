@@ -26,7 +26,7 @@ transactions) is in [`docs/DATABASE.md`](../../../docs/DATABASE.md); what is sto
 | Libraries | `cardLibrary.ts`, `textLibrary.ts` | The learner's cards and texts (always stored). |
 | History | `recorder.ts`, `challengeLog.ts`, `cardReviewLog.ts`, `baselines.ts` | The practice recorder (sessions, answers), typing runs, card reviews, and what the adaptive model already knew before history was recorded. |
 | Change events | `changes.ts` | Tells pages when data was deleted, restored or changed (`onLearningDataChanged`, `onLibraryChanged`), so Results empties at once. |
-| Export and backup | `exportFile.ts`, `backupFile.ts`, `restore.ts`, `autoBackup.ts` | Save an export through the system dialog; the safety copy a restore makes first; read and validate a KanaType export and replace the stored data with it; and automatic backups to the folder the learner chose (when one is due, the file names, keeping the newest 5; the files are written by `src-tauri/src/backup`, which only ever touches files named like our backups). |
+| Export and backup | `exportFile.ts`, `backupFile.ts`, `restore.ts`, `autoBackup.ts` | Save an export through the system dialog; the safety copy a restore makes first; read and validate a KanaType export and replace the stored data with it; and automatic backups to the folder the learner chose (on Android through the Kotlin `BackupFolderPlugin`, same rules) (when one is due, the file names, keeping the newest 5; the files are written by `src-tauri/src/backup`, which only ever touches files named like our backups). |
 
 ## Adding a table or column
 
