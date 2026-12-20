@@ -35,7 +35,7 @@ What each host can do is decided in one place: `capabilities()` in `src/lib/plat
 
 ## Frontend layers
 
-- **`src/pages/`**: one component per route (`src/App.tsx`): Practice `/`, Results, Table (reference),
+- **`src/pages/`**: one component per route (`src/app/App.tsx`): Practice `/`, Results, Table (reference),
   Text, Cards, Settings, Privacy & data, Plus, NotFound.
 - **`src/components/`**: UI grouped by feature (`cards/`, `text/`, `results/`, `mcp/`, `update/`,
   `settings/`, `contact/`, `plus/`, `ui/`).

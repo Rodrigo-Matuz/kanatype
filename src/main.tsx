@@ -7,7 +7,7 @@ import { UpdateProvider } from "@/components/update/UpdateProvider";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { installDesktopGuards } from "@/lib/platform/desktopGuards";
 import { capabilities } from "@/lib/platform/platform";
-import App from "./App";
+import App from "./app/App";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing app root element");

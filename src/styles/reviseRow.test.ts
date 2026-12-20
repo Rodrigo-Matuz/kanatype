@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import css from "../App.css?raw";
+import css from "../app/App.css?raw";
 
 test("the folder list and Start revising are one height", () => {
 	const rule =

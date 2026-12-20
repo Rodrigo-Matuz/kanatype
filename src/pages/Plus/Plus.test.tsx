@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
-import App from "@/App";
+import App from "@/app/App";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import packageJson from "../../../package.json";
 

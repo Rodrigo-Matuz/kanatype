@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import rawCss from "../App.css?raw";
+import rawCss from "../app/App.css?raw";
 
 const css = rawCss.replace(/\r\n/g, "\n");
 

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import css from "../App.css?raw";
+import css from "../app/App.css?raw";
 
 const channel = (value: number) => {
 	const c = value / 255;

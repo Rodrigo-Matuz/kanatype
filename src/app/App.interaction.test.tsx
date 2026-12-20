@@ -2,10 +2,10 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
+import { getDataByTypes } from "../data";
+import { getPracticePool } from "../data/practice-pool";
+import { LanguageProvider, useLanguage } from "../i18n/LanguageProvider";
 import App from "./App";
-import { getDataByTypes } from "./data";
-import { getPracticePool } from "./data/practice-pool";
-import { LanguageProvider, useLanguage } from "./i18n/LanguageProvider";
 
 /** Switches the language from outside the page, as the settings page would, mid-practice. */
 function PortugueseButton() {

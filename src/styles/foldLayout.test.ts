@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import rawCss from "../App.css?raw";
+import rawCss from "../app/App.css?raw";
 
 // A Windows checkout has CRLF line endings.
 const css = rawCss.replace(/\r\n/g, "\n");

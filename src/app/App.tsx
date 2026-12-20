@@ -1,6 +1,6 @@
 import McpBridge from "@/components/mcp/McpBridge";
 import { capabilities } from "@/lib/platform/platform";
-import "@/App.css";
+import "@/app/App.css";
 
 import { Suspense, useEffect, useMemo } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";

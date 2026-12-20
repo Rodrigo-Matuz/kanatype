@@ -2,10 +2,10 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
+import { getDataByTypes } from "../data";
+import { LanguageProvider } from "../i18n/LanguageProvider";
+import { TWO_COLUMN_QUERY } from "../lib/layout/layout";
 import App from "./App";
-import { getDataByTypes } from "./data";
-import { LanguageProvider } from "./i18n/LanguageProvider";
-import { TWO_COLUMN_QUERY } from "./lib/layout/layout";
 
 const browserGlobals = [
 	"window",

@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
+import { LanguageProvider } from "../i18n/LanguageProvider";
+import type { Language } from "../i18n/translation";
 import App from "./App";
-import { LanguageProvider } from "./i18n/LanguageProvider";
-import type { Language } from "./i18n/translation";
 
 function render(path: string, language: Language = "en") {
 	return renderToStaticMarkup(

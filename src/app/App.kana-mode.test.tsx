@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
+import { kanaPairs } from "../data/pairs";
+import { LanguageProvider } from "../i18n/LanguageProvider";
 import App from "./App";
-import { kanaPairs } from "./data/pairs";
-import { LanguageProvider } from "./i18n/LanguageProvider";
 
 const browserGlobals = [
 	"window",

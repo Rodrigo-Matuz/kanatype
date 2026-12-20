@@ -2,17 +2,17 @@ import { afterEach, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
-import App from "./App";
-import { getDataByTypes } from "./data";
-import { LanguageProvider } from "./i18n/LanguageProvider";
-import { runBeforeClose } from "./lib/platform/closeFlush";
+import { getDataByTypes } from "../data";
+import { LanguageProvider } from "../i18n/LanguageProvider";
+import { runBeforeClose } from "../lib/platform/closeFlush";
 import {
 	databaseStatus,
 	openLearningStore,
 	resetDatabaseForTests,
 	retryDatabase,
-} from "./lib/storage/database";
-import { openTestDriver } from "./lib/storage/testDriver";
+} from "../lib/storage/database";
+import { openTestDriver } from "../lib/storage/testDriver";
+import App from "./App";
 
 const browserGlobals = [
 	"window",
