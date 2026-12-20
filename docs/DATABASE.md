@@ -15,7 +15,7 @@ Adaptive practice progress is **not** in this database. It's in `localStorage` (
 | File | Role |
 | --- | --- |
 | `src/lib/storage/sql.ts` | `SqlDriver`: a queue that runs one call at a time, plus `transaction()` (`BEGIN IMMEDIATE … COMMIT`/`ROLLBACK`) |
-| `src/lib/storage/tauriSql.ts` | Opens the real database: the Rust command `open_learning_db` (`src-tauri/src/learning_db.rs`) builds it, then this talks to it through `@tauri-apps/plugin-sql` |
+| `src/lib/storage/tauriSql.ts` | Opens the real database: the Rust command `open_learning_db` (`src-tauri/src/database/mod.rs`) builds it, then this talks to it through `@tauri-apps/plugin-sql` |
 | `src/lib/storage/testDriver.ts` | The same `SqlDriver` over `bun:sqlite`, for tests (with `PRAGMA foreign_keys = ON`, like sqlx's default) |
 | `src/lib/storage/schema.ts` | The migrations: an ordered list of `{ version, statements }` |
 | `src/lib/storage/migrations.ts` | `migrate()`: runs each newer step and its `PRAGMA user_version` bump in **one** transaction |
@@ -63,6 +63,6 @@ so a downgrade never corrupts data.
 plugin. Other calls wait in the driver's queue until the transaction is finished. That is only correct if every
 one of those calls runs on the **same** SQLite connection. The plugin's own `load` command builds a default
 pool (several connections), which doesn't promise that, so the app doesn't use it: the Rust command
-`open_learning_db` (`src-tauri/src/learning_db.rs`) builds the pool itself with exactly one connection that
+`open_learning_db` (`src-tauri/src/database/mod.rs`) builds the pool itself with exactly one connection that
 never expires, and registers it with the plugin. The webview then only calls the plugin's `execute`, `select`
 and `close`, and `src/lib/storage/tauriSql.test.ts` fails if `tauriSql.ts` ever calls `load`.

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const tauriSql = read("./tauriSql.ts");
-const rust = read("../../../src-tauri/src/learning_db.rs");
+const rust = read("../../../src-tauri/src/database/mod.rs");
 const lib = read("../../../src-tauri/src/lib.rs");
 
 // A regression guard: the plugin's own `load` builds a default pool that can use several
@@ -12,7 +12,7 @@ test("the learning database is opened by its own command, never by the plugin's 
 	expect(tauriSql).not.toMatch(/\.load\s*\(/);
 	expect(tauriSql).toContain('invoke<string>("open_learning_db")');
 	expect(tauriSql).toContain("Database.get(");
-	expect(lib).toContain("learning_db::open_learning_db");
+	expect(lib).toContain("database::open_learning_db");
 });
 
 test("the webview and the Rust command agree on the database file and key", () => {

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 // The Kotlin InstallerPlugin cannot run in bun, so these pin the guards in its source (the Rust half
-// is tested in src-tauri/src/mobile_update.rs). A device run is the real check.
+// is tested in src-tauri/src/update/mobile.rs). A device run is the real check.
 const kotlin = readFileSync(
 	new URL(
 		"../../../src-tauri/gen/android/app/src/main/java/me/matuz/kanatype/InstallerPlugin.kt",

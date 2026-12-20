@@ -50,7 +50,7 @@ export type SqlTransaction = Pick<SqlDriver, "execute" | "select">;
  * Wraps a backend so every call runs strictly one after another. BEGIN, each statement and COMMIT
  * are separate calls, so a transaction is only correct if they all run on the same SQLite
  * connection. On desktop and Android that holds because the database is opened by the
- * `open_learning_db` command (src-tauri/src/learning_db.rs) with a pool of exactly one connection
+ * `open_learning_db` command (src-tauri/src/database/mod.rs) with a pool of exactly one connection
  * that never expires; tauri-plugin-sql's own default pool does not promise it. This queue is the
  * only way to reach the database, so calls never overlap either.
  */

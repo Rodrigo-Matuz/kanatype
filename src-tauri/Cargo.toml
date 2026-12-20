@@ -24,7 +24,7 @@ tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-sql = { version = "2.7.0", features = ["sqlite"] }
-# The learning database opens its own single-connection pool (src/learning_db.rs). Same version and
+# The learning database opens its own single-connection pool (src/database/mod.rs). Same version and
 # features as the plugin already uses, so there is still exactly one sqlx in Cargo.lock.
 sqlx = { version = "=0.9.1", default-features = false, features = ["sqlite", "runtime-tokio"] }
 tauri-plugin-dialog = "2.9.0"
@@ -43,7 +43,7 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Securit
 tauri-plugin-process = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-window-state = "2"
-# Discord Rich Presence over the local Discord app (src/discord.rs). Desktop only.
+# Discord Rich Presence over the local Discord app (src/discord/mod.rs). Desktop only.
 discord-rich-presence = "=1.1.0"
 # AI assistants (MCP) talk to the running app through `kanatype --mcp` (src/mcp/). Desktop only.
 # rmcp is pinned, and built without its default `chrono` feature (RUSTSEC-2026-0543).

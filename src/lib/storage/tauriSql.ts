@@ -2,7 +2,7 @@ import { createDriver, type RawSql, type SqlDriver, type SqlRow } from "./sql";
 
 /**
  * The database file name, relative to the app's data folder. It is opened by the `open_learning_db`
- * command (src-tauri/src/learning_db.rs), which keeps the same name.
+ * command (src-tauri/src/database/mod.rs), which keeps the same name.
  */
 export const DATABASE_FILE = "kanatype.db";
 

@@ -27,8 +27,8 @@ storage, updates and two desktop integrations, and a pair of small Kotlin plugin
 | --- | --- | --- | --- |
 | Practice data (cards, texts, history) | SQLite via `tauri-plugin-sql`, file `kanatype.db` in the app config folder | same | in memory, lost on reload. No history |
 | Adaptive progress | `localStorage` key `kanatype-progress-v1` (`src/lib/adaptive/storage.ts`) | same | same |
-| Updates | `tauri-plugin-updater` + `latest.json` (Windows NSIS, AppImage). `.deb`/`.rpm`/Nix get a notice (`src-tauri/src/install_kind.rs`) | `InstallerPlugin` + Rust Minisign check + `mobile.json` (`src/lib/update/android.ts`, `src-tauri/src/mobile_update.rs`) | none |
-| Discord status | yes (`src-tauri/src/discord.rs`) | no | no |
+| Updates | `tauri-plugin-updater` + `latest.json` (Windows NSIS, AppImage). `.deb`/`.rpm`/Nix get a notice (`src-tauri/src/update/install_kind.rs`) | `InstallerPlugin` + Rust Minisign check + `mobile.json` (`src/lib/update/android.ts`, `src-tauri/src/update/mobile.rs`) | none |
+| Discord status | yes (`src-tauri/src/discord/mod.rs`) | no | no |
 | AI assistants (MCP) | yes (`src-tauri/src/mcp/`) | no | no |
 
 What each host can do is decided in one place: `capabilities()` in `src/lib/platform/platform.ts`.
@@ -86,7 +86,7 @@ pages/components ─► hooks (useCardServices, useTextServices, useLearningReco
 - Writes from practice are batched by the recorder (`src/lib/storage/recorder.ts`): every 3 s, every 20
   answers, or when the page is hidden. After three failed writes in a row, recording stops and Settings
   says so. Practice itself never waits for the database.
-- The learning database is opened by the Rust command `open_learning_db` (`src-tauri/src/learning_db.rs`),
+- The learning database is opened by the Rust command `open_learning_db` (`src-tauri/src/database/mod.rs`),
   which builds the SQLite pool on a **single connection** and registers it with `tauri-plugin-sql`. The webview
   then uses the plugin's `execute` and `select`, never its `load`. This is what makes the multi-call
   `BEGIN IMMEDIATE … COMMIT` transactions correct.
@@ -120,7 +120,7 @@ Threats and mitigations: [MCP_THREAT_MODEL.md](MCP_THREAT_MODEL.md).
 ## Discord status, desktop only
 
 `src/lib/discord/payload.ts` builds an allow-listed payload (never a character, answer, text or score).
-`src-tauri/src/discord.rs` sanitises it again and talks to the local Discord client on a worker thread.
+`src-tauri/src/discord/mod.rs` sanitises it again and talks to the local Discord client on a worker thread.
 
 ## Further reading
 
