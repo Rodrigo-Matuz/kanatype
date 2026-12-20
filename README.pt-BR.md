@@ -102,7 +102,8 @@ Os passos detalhados estão em [Instalação](#instalação).
 ### Conforto no dia a dia
 
 - **Inglês / português do Brasil**: Em português, as perguntas de significado de kanji aceitam respostas em português, os kana pequenos têm nome em português (`ya pequeno`) e as contagens ficam corretas (`1 cartão`, `3 cartões`). Respostas de significado e buscas ignoram acentos (`ideia` aceita `idéia`)
-- **Configurações**: Idioma, tema (claro, escuro ou do sistema), página inicial, verificação de atualizações, privacidade e seus dados, um jeito de escrever para o desenvolvedor (um e-mail que você lê antes de ser enviado), links do projeto e, no computador, botões da janela, zoom, dicas de teclado e as opções do Discord e dos assistentes de IA, cada uma com uma explicação curta
+- **Configurações**: Idioma, tema (claro, escuro ou do sistema), página inicial, movimento, prática adaptativa, verificação de atualizações, privacidade e seus dados, um jeito de escrever para o desenvolvedor (um e-mail que você lê antes de ser enviado), links do projeto e, no computador, botões da janela, zoom, dicas de teclado e as opções do Discord e dos assistentes de IA, cada uma com uma explicação curta
+- **Movimento**: O app anima com a biblioteca [Motion](https://motion.dev): páginas e janelas entrando, a resposta tremendo ou saltando, um cursor que desliza pelo texto que você digita, uma troca suave entre claro e escuro e mais. As Configurações têm três níveis: **Sem movimento**, **Movimento reduzido** (só o principal, e só com esmaecimento) e **Movimento completo**. Até você escolher, segue a configuração de movimento reduzido do seu sistema
 - **Atualizações no app**: O instalador do Windows, o AppImage e o app Android se atualizam sozinhos; as outras instalações recebem um aviso
 - **Computador**: Layout em duas colunas em janelas largas (o enunciado à esquerda, a resposta à direita), cinco níveis de zoom (Ctrl e + / −, Ctrl+0 para voltar), segure **Tab** para espiar a dica sem sair do campo, **Shift+Enter** para pular e dicas rotativas no rodapé
 - **Celular**: Alvos de toque grandes, cabeçalho em uma linha, e o teclado só abre quando você toca no campo de resposta e depois continua aberto entre as perguntas. No Android o app gira com o celular: na horizontal, o enunciado fica à esquerda e a resposta à direita, também acima do teclado
@@ -365,6 +366,7 @@ As respostas em romaji (como `ka` ou `shi`) não são traduzidas: são iguais em
 - [x] **Android** (1.5.0): um APK nas Releases do GitHub para celulares ARM de 64 bits (`arm64-v8a`), com atualizações no app.
 - [x] **Página de configurações** (1.6.0): idioma, tema, versão e atualizações, botões da janela.
 - [x] **2.0**: seus próprios textos e cartões, Resultados, histórico de prática opcional, status no Discord e conexão com assistentes de IA.
+- [x] **2.3**: movimento com três níveis, backup automático em uma pasta que você escolhe, restauração de um backup e uma opção de prática adaptativa agressiva.
 - [ ] **Prática de desenho**: planejada para uma versão 2.x futura.
 - [ ] **Editor de conjuntos de dados no app**: modificar caracteres, adicionar entradas personalizadas etc.
 - [ ] **Mais plataformas sob demanda**: outras versões do Android (celulares antigos de 32 bits, dispositivos x86), Google Play e iOS só serão feitos se houver demanda. Se você usaria alguma delas, ou pode ajudar a compilar ou testar, [abra uma issue](https://github.com/Rodrigo-Matuz/kanatype/issues) para eu saber que há interesse.

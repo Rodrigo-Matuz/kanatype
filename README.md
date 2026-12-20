@@ -102,7 +102,8 @@ Detailed steps are in [Installation](#installation).
 ### Everyday comfort
 
 - **English / Brazilian Portuguese**: In Portuguese, kanji meaning questions take Portuguese answers, small kana are named in Portuguese (`ya pequeno`) and counts read correctly (`1 cartão`, `3 cartões`). Meaning answers and searches ignore accents (`ideia` matches `idéia`)
-- **Settings**: Language, theme (light, dark or system), start page, update checks, privacy and your data, a way to write to the developer (an email you read before it is sent), links to the project, and on desktop the window buttons, zoom, keyboard hints and the Discord and AI assistant switches, each with a short explanation
+- **Settings**: Language, theme (light, dark or system), start page, motion, adaptive practice, update checks, privacy and your data, a way to write to the developer (an email you read before it is sent), links to the project, and on desktop the window buttons, zoom, keyboard hints and the Discord and AI assistant switches, each with a short explanation
+- **Motion**: The app animates with the [Motion](https://motion.dev) library: pages and windows coming in, the answer shaking or popping, a caret sliding along the text you type, a smooth change between light and dark, and more. Settings has three levels: **No motion**, **Reduced motion** (only the main things, and only fades) and **Full motion**. Until you choose, it follows your system's reduced-motion setting
 - **In-app updates**: The Windows installer, the AppImage and the Android app update themselves; other installs get a notice
 - **Desktop**: A two-column layout on wide windows (prompt on the left, answering on the right), five zoom levels (Ctrl and + / −, Ctrl+0 to reset), hold **Tab** to peek at the hint without leaving the field, **Shift+Enter** to skip, and rotating tips in the footer
 - **Phone**: Large tap targets, a one-row header, and the keyboard opens only when you tap the answer field, then stays open between questions. On Android it turns with your phone: held sideways, the prompt sits on the left and the answer on the right, above the keyboard too
@@ -365,6 +366,7 @@ Romaji answers (like `ka` or `shi`) are not translated: they are the same in eve
 - [x] **Android** (1.5.0): an APK on GitHub Releases for 64-bit ARM phones (`arm64-v8a`), with in-app updates.
 - [x] **Settings page** (1.6.0): language, theme, version and updates, window buttons.
 - [x] **2.0**: your own texts and cards, Results, optional practice history, Discord status and AI assistant connection.
+- [x] **2.3**: motion with three levels, automatic backup to a folder you choose, restore from a backup, and an aggressive adaptive practice setting.
 - [ ] **Drawing practice**: planned for a later 2.x release.
 - [ ] **In-app dataset editor**: modify characters, add custom entries, etc.
 - [ ] **More platforms on request**: other Android builds (older 32-bit phones, x86 devices), Google Play and iOS are planned only if there is demand. If you would use one of them, or can help build or test it, please [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) so I know there is interest.
