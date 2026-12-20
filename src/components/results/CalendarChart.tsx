@@ -1,4 +1,4 @@
-import { useElementWidth } from "@/hooks/useElementWidth";
+import { useElementWidth } from "@/hooks/ui/useElementWidth";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { CalendarCell } from "@/lib/results/stats";
 import ChartTable from "./ChartTable";

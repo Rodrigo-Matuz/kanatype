@@ -24,7 +24,7 @@ import {
 	usePreference,
 } from "@/lib/preferences";
 import type { ScriptType } from "@/types";
-import type { HistorySink } from "./useLearningRecorder";
+import type { HistorySink } from "../storage/useLearningRecorder";
 import type { ProgressTracker } from "./useProgress";
 
 const allScripts: ScriptType[] = ["hiragana", "katakana", "kanji"];

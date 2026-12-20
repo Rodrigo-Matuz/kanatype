@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import McpConfirmDialog from "@/components/mcp/McpConfirmDialog";
-import { useCardServices } from "@/hooks/useCardServices";
-import { useTextServices } from "@/hooks/useTextServices";
+import { useCardServices } from "@/hooks/storage/useCardServices";
+import { useTextServices } from "@/hooks/storage/useTextServices";
 import {
 	listenForRequests,
 	replyMcp,

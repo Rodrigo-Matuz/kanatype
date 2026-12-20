@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import CardTextSize from "@/components/cards/CardTextSize";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { useKeyboardHints } from "@/hooks/useKeyboardHints";
+import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Graded, gradeCard, hintFor, isSimple } from "@/lib/cards/grade";
 import type { CardLibrary, CardRecord } from "@/lib/cards/library";

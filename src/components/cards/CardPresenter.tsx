@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-r
 import { useId, useState } from "react";
 import CardTextSize from "@/components/cards/CardTextSize";
 import { Button } from "@/components/ui/button";
-import { useKeyboardHints } from "@/hooks/useKeyboardHints";
+import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type CardRecord, deckKey } from "@/lib/cards/library";
 import { JUMP, moveBy, parseCardNumber } from "@/lib/cards/navigate";

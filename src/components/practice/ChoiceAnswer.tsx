@@ -1,7 +1,7 @@
 import { SkipForward } from "lucide-react";
 import { type CSSProperties, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useKeyboardHints } from "@/hooks/useKeyboardHints";
+import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Progress } from "@/lib/adaptive/model";
 import { buildChoices, type ChoiceCount, choiceColumns } from "@/lib/choices";

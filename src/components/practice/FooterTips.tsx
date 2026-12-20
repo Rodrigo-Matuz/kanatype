@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useTip } from "@/hooks/useTip";
+import { useTip } from "@/hooks/practice/useTip";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
 /** The practice page footer: one short tip, rotating now and then (paused while pointed at). */

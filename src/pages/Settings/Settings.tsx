@@ -15,7 +15,7 @@ import { Toast, useToast } from "@/components/ui/toast";
 import { useLandOnUpdate } from "@/components/update/landOnUpdate";
 import UpdateBanner from "@/components/update/UpdateBanner";
 import { useUpdate } from "@/components/update/UpdateProvider";
-import { useZoomRequest } from "@/hooks/useZoom";
+import { useZoomRequest } from "@/hooks/ui/useZoom";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Language, languageName, languages, type TranslationKey } from "@/i18n/translation";
 import type { ContactTopic } from "@/lib/contact/message";

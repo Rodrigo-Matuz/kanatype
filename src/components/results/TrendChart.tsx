@@ -1,4 +1,4 @@
-import { useElementWidth } from "@/hooks/useElementWidth";
+import { useElementWidth } from "@/hooks/ui/useElementWidth";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { daysBetween, MIN_DAY_POINT, type TrendPoint } from "@/lib/results/stats";
 import ChartTable from "./ChartTable";

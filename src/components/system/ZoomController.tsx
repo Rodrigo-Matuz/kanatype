@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Toast, useToast } from "@/components/ui/toast";
-import { currentBase, useZoomFactors, useZoomRequest } from "@/hooks/useZoom";
+import { currentBase, useZoomFactors, useZoomRequest } from "@/hooks/ui/useZoom";
 import { capabilities } from "@/lib/platform";
 import { useShortcut } from "@/lib/shortcuts";
 import { appliedZoom, fitLevel, levelAfterKey, scaleFor, zoomKey } from "@/lib/zoom";

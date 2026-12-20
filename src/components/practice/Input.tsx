@@ -2,7 +2,7 @@ import { ArrowRight, Eye, SkipForward } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
-import { useKeyboardHints } from "@/hooks/useKeyboardHints";
+import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { isCorrectAnswer } from "@/lib/jlpt/answers";
 import { type KanjiAnswer, readingOptions } from "@/lib/jlpt/readings";

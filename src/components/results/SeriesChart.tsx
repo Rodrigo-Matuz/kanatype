@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useElementWidth } from "@/hooks/useElementWidth";
+import { useElementWidth } from "@/hooks/ui/useElementWidth";
 import { daysBetween } from "@/lib/results/stats";
 import ChartTable from "./ChartTable";
 import { useFormat } from "./format";

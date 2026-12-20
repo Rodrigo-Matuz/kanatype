@@ -3,8 +3,8 @@ import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
 import App from "@/App";
-import { memoryCardLibraryForTests, resetMemoryCardLibraryForTests } from "@/hooks/useCardServices";
-import { resetMemoryLibraryForTests } from "@/hooks/useTextServices";
+import { memoryCardLibraryForTests, resetMemoryCardLibraryForTests } from "@/hooks/storage/useCardServices";
+import { resetMemoryLibraryForTests } from "@/hooks/storage/useTextServices";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { notifyLibraryChanged } from "@/lib/storage/changes";
 

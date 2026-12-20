@@ -11,8 +11,8 @@ import TypingRun from "@/components/text/TypingRun";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
-import { useCardCount } from "@/hooks/useCardCount";
-import { useTextServices } from "@/hooks/useTextServices";
+import { useCardCount } from "@/hooks/storage/useCardCount";
+import { useTextServices } from "@/hooks/storage/useTextServices";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import {
 	recordHistory,

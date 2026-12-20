@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useKeyboardHints } from "@/hooks/useKeyboardHints";
+import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { capabilities } from "@/lib/platform";
 import { newTipHistory, pickTip, type Tip, type TipHistory, tips } from "@/lib/tips";
 

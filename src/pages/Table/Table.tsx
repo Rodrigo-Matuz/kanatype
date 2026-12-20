@@ -9,7 +9,7 @@ import { Toast, useToast } from "@/components/ui/toast";
 import { getDataByTypes } from "@/data";
 import { getLocalizedMeanings } from "@/data/jlpt/meanings";
 import { curriculumKanji } from "@/data/practice-pool";
-import { useElementWidth } from "@/hooks/useElementWidth";
+import { useElementWidth } from "@/hooks/ui/useElementWidth";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { Language } from "@/i18n/translation";
 import { copyText } from "@/lib/clipboard";

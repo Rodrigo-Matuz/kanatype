@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useCardServices } from "@/hooks/useCardServices";
+import { useCardServices } from "@/hooks/storage/useCardServices";
 import { onLibraryChanged } from "@/lib/storage/changes";
 
 /** How many cards the learner has, or null until they are loaded (or if they can't be opened). */

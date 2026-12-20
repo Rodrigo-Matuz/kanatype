@@ -1,8 +1,8 @@
 import { ArrowLeft } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useKeyboardArea } from "@/hooks/useKeyboardArea";
-import { useKeyboardHints } from "@/hooks/useKeyboardHints";
+import { useKeyboardArea } from "@/hooks/ui/useKeyboardArea";
+import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { touchFirst } from "@/lib/platform";
 import { isComposing } from "@/lib/shortcuts";

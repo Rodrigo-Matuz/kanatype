@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { ReadyResults } from "@/hooks/useResults";
+import type { ReadyResults } from "@/hooks/storage/useResults";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { CARD_MIN_REVIEWS, cardsByDay, cardTotals, hardestCards } from "@/lib/results/cards";
 import { cardChanges, cardComparison } from "@/lib/results/insights";

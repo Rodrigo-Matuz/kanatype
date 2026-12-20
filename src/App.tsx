@@ -4,11 +4,11 @@ import "@/App.css";
 
 import { Suspense, useEffect, useMemo } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { useCloseFlush } from "@/hooks/useCloseFlush";
-import { useDiscordPresence } from "@/hooks/useDiscordPresence";
-import { useLearningRecorder } from "@/hooks/useLearningRecorder";
-import { usePracticeSession } from "@/hooks/usePracticeSession";
-import { useProgress } from "@/hooks/useProgress";
+import { useCloseFlush } from "@/hooks/desktop/useCloseFlush";
+import { useDiscordPresence } from "@/hooks/desktop/useDiscordPresence";
+import { usePracticeSession } from "@/hooks/practice/usePracticeSession";
+import { useProgress } from "@/hooks/practice/useProgress";
+import { useLearningRecorder } from "@/hooks/storage/useLearningRecorder";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { PresenceActivity } from "@/lib/discord/payload";
 import { readPreference, startPage } from "@/lib/preferences";

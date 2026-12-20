@@ -8,7 +8,7 @@ import SessionFacts from "@/components/results/SessionFacts";
 import Tiles from "@/components/results/Tiles";
 import TrendChart from "@/components/results/TrendChart";
 import WeekdayBars from "@/components/results/WeekdayBars";
-import type { ReadyResults as Ready } from "@/hooks/useResults";
+import type { ReadyResults as Ready } from "@/hooks/storage/useResults";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { comparison, confusions, improvements, rowPatterns } from "@/lib/results/insights";
 import {

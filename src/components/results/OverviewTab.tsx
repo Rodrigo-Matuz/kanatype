@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { ReadyResults } from "@/hooks/useResults";
+import type { ReadyResults } from "@/hooks/storage/useResults";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import {
 	activityByDay,
