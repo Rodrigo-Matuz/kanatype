@@ -6,9 +6,17 @@
 export type TauriCall = { cmd: string; args: unknown };
 type Handler = (args: unknown) => unknown;
 
+/** What the globals were before the first fake went in, so a second install cannot hide it. */
+let original: { window: unknown; isTauri: unknown } | null = null;
+
+/**
+ * Puts a fake runtime on `globalThis` (or on `host`, a window the test already has). `restore()` puts
+ * the globals back to what they were before the FIRST install, even if a test installed twice.
+ */
 export function installFakeTauri(handlers: Record<string, Handler> = {}, host: object = {}) {
 	const scope = globalThis as unknown as Record<string, unknown>;
-	const saved = { window: scope.window, isTauri: scope.isTauri };
+	original ??= { window: scope.window, isTauri: scope.isTauri };
+	const saved = original;
 	const calls: TauriCall[] = [];
 	const callbacks = new Map<number, (payload: unknown) => unknown>();
 	let nextId = 1;
@@ -44,6 +52,7 @@ export function installFakeTauri(handlers: Record<string, Handler> = {}, host: o
 			scope.isTauri = saved.isTauri;
 			if (saved.window === undefined) delete scope.window;
 			if (saved.isTauri === undefined) delete scope.isTauri;
+			original = null;
 		},
 	};
 }
