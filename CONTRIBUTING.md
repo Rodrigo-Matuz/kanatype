@@ -80,6 +80,10 @@ To format your files, run `bunx @biomejs/biome check --write <paths>` locally. C
 - **Where a file goes.** In the folder for what it is (`src/pages/<Page>/`, `src/components/<group>/`,
   `src/hooks/<group>/`, `src/lib/<group>/`), with its test beside it. Don't leave new files loose at the root of
   those folders. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- **Comments.** Every function, type and exported constant gets a `/** */` (Rust: `///`, and `//!` for a module)
+  that says what the code cannot show: units, what it returns for missing input, side effects, which platform.
+  The folders with rules that are easy to break (`src/lib/storage`, `src/lib/mcp`, `src-tauri/src`,
+  `src/i18n/locales`) have a README; read it before changing them.
 - **Platform checks** go through `capabilities()` in `src/lib/platform/platform.ts`, never ad-hoc user-agent tests.
 - **Preferences** go through the typed registry in `src/lib/core/preferences.ts`. A new `localStorage` key needs an
   entry in `docs/PRIVACY_INVENTORY.md`. `src/lib/core/privacyInventory.test.ts` fails without one.

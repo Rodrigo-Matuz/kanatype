@@ -62,6 +62,10 @@ and `lib/utils.ts`, which shadcn expects at `@/lib/utils`).
 - **`src/data/`**: kana tables, the JLPT curriculum (`jlpt/curriculum.json`), Portuguese meanings, and
   look-alike kanji. Generated from `data/sources/` by `scripts/generate-jlpt.ts`.
 - **`src/testing/`**: helpers for tests (for example `fakeTauri.ts`, a stand-in for the Tauri runtime).
+- **`src-tauri/src/`**: the native side, one folder per area (`database/`, `discord/`, `mcp/`, `update/`, plus
+  `window.rs` and `mobile_stubs.rs`); see its [README](../src-tauri/src/README.md). The folders with rules that
+  are easy to break have their own README: [`src/lib/storage`](../src/lib/storage/README.md),
+  [`src/lib/mcp`](../src/lib/mcp/README.md) and [`src/i18n/locales`](../src/i18n/locales/README.md).
 
 ## Storage
 
