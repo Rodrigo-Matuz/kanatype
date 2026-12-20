@@ -835,6 +835,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .data-counts div { padding: 10px 12px; border: 1px solid var(--border); background: var(--background); }
 .data-counts dt { color: var(--muted-foreground); font-size: 12px; }
 .data-counts dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.data-counts dd.data-path { font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
 .data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .setting-copy { flex: 1 1 280px; min-width: 0; display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; align-items: center; }
 .setting-copy > :not(.setting-info-slot, h3) { grid-column: 2; }

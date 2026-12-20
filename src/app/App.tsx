@@ -8,6 +8,7 @@ import { useCloseFlush } from "@/hooks/desktop/useCloseFlush";
 import { useDiscordPresence } from "@/hooks/desktop/useDiscordPresence";
 import { usePracticeSession } from "@/hooks/practice/usePracticeSession";
 import { useProgress } from "@/hooks/practice/useProgress";
+import { useAutoBackupSchedule } from "@/hooks/storage/useAutoBackup";
 import { useLearningRecorder } from "@/hooks/storage/useLearningRecorder";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { readPreference, startPage } from "@/lib/core/preferences";
@@ -65,6 +66,7 @@ export default function App() {
 		[location.pathname, session.scripts, session.kanaMode, session.format, session.streak],
 	);
 	useDiscordPresence(activity);
+	useAutoBackupSchedule();
 
 	useEffect(() => {
 		document.title = t("app.title");

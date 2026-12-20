@@ -1,0 +1,365 @@
+import { expect, test } from "bun:test";
+import { installFakeTauri } from "@/testing/fakeTauri";
+import {
+	BACKUP_EVERY_MS,
+	BACKUPS_KEPT,
+	type BackupFolder,
+	type BackupListing,
+	backupFileName,
+	backupsToRemove,
+	backupTime,
+	isDue,
+	isEmptyExport,
+	newestBackupAt,
+	problemOf,
+	runAutoBackup,
+	scheduleAutoBackup,
+	tauriBackupFolder,
+} from "./autoBackup";
+import type { LearningExport } from "./learningStore";
+
+const DAY = 24 * 60 * 60 * 1000;
+const T0 = Date.UTC(2026, 11, 19, 20, 30, 15);
+
+function emptyExport(): LearningExport {
+	return {
+		app: "KanaType",
+		kind: "learning-data",
+		schemaVersion: 4,
+		exportedAt: T0,
+		meta: {},
+		sessions: [],
+		attempts: [],
+		dailyTotals: [],
+		baselines: [],
+		textChallenges: [],
+		cardReviews: [],
+		texts: [],
+		cards: [],
+	};
+}
+
+function withTexts(): LearningExport {
+	return { ...emptyExport(), texts: [{ id: "t" } as never] };
+}
+
+/** A folder held in memory, with switches for the failures a real one can have. */
+function memoryFolder(initial: string[] = [], chosen: string | null = "C:/backups") {
+	const files = new Map(initial.map((name) => [name, "{}"]));
+	const fail = {
+		list: null as string | null,
+		write: null as string | null,
+		remove: new Set<string>(),
+	};
+	const folder: BackupFolder = {
+		async folder() {
+			return chosen;
+		},
+		async choose() {
+			return chosen;
+		},
+		async clear() {},
+		async list(): Promise<BackupListing[]> {
+			if (fail.list) throw fail.list;
+			return [...files.keys()]
+				.sort()
+				.reverse()
+				.map((name) => ({ name, size: 2, modifiedMs: 0 }));
+		},
+		async write(name, contents) {
+			if (fail.write) throw fail.write;
+			files.set(name, contents);
+		},
+		async remove(name) {
+			if (fail.remove.has(name)) throw "io: denied";
+			files.delete(name);
+		},
+		async read(name) {
+			return files.get(name) ?? "";
+		},
+	};
+	return { folder, files, fail };
+}
+
+const at = (daysAgo: number) => backupFileName(T0 - daysAgo * DAY);
+
+test("a backup is named after its UTC time, and the name reads back to the same time", () => {
+	expect(backupFileName(T0)).toBe("kanatype-backup-2026-12-19T203015Z.json");
+	expect(backupTime("kanatype-backup-2026-12-19T203015Z.json")).toBe(T0);
+	for (const time of [0, T0, Date.UTC(2030, 0, 1, 0, 0, 0), Date.UTC(2026, 1, 28, 23, 59, 59)]) {
+		expect(backupTime(backupFileName(time))).toBe(time);
+	}
+});
+
+test("a name that is not one of ours, or names a day the calendar lacks, has no time", () => {
+	for (const name of [
+		"",
+		"notes.txt",
+		"kanatype-history-2026-12-10.json",
+		"kanatype-backup-2026-12-19T203015Z.json.tmp",
+		"kanatype-backup-2026-13-19T203015Z.json",
+		"kanatype-backup-2026-02-30T203015Z.json",
+		"kanatype-backup-2026-12-19T253015Z.json",
+		"kanatype-backup-2026-12-19T20301Z.json",
+		"../kanatype-backup-2026-12-19T203015Z.json",
+	]) {
+		expect(backupTime(name)).toBeNull();
+	}
+});
+
+test("the newest backup is the latest time, whatever the listing order", () => {
+	expect(newestBackupAt([])).toBeNull();
+	expect(newestBackupAt(["notes.txt"])).toBeNull();
+	expect(newestBackupAt([at(5), at(1), "notes.txt", at(3)])).toBe(T0 - DAY);
+});
+
+test("a backup is due when there is none, or the newest is 3 days old or older, or from the future", () => {
+	expect(isDue(null, T0)).toBe(true);
+	expect(isDue(T0 - BACKUP_EVERY_MS + 1, T0)).toBe(false);
+	expect(isDue(T0 - BACKUP_EVERY_MS, T0)).toBe(true);
+	expect(isDue(T0 - 60_000, T0)).toBe(false);
+	expect(isDue(T0 + DAY, T0)).toBe(true);
+});
+
+test("only the newest five are kept, and files that are not ours are never named", () => {
+	const names = [at(0), at(1), at(2), at(3), at(4), at(5), at(6)];
+	expect(BACKUPS_KEPT).toBe(5);
+	expect(backupsToRemove(names)).toEqual([at(5), at(6)]);
+	expect(backupsToRemove([...names].reverse())).toEqual([at(5), at(6)]);
+	expect(backupsToRemove([...names, "notes.txt", "kanatype-history-2026-12-10.json"])).toEqual([
+		at(5),
+		at(6),
+	]);
+	expect(backupsToRemove(names.slice(0, 5))).toEqual([]);
+	expect(backupsToRemove(names, 0)).toHaveLength(7);
+});
+
+test("an export is empty only when it holds no texts, cards or history of any kind", () => {
+	expect(isEmptyExport(emptyExport())).toBe(true);
+	expect(isEmptyExport(withTexts())).toBe(false);
+	expect(isEmptyExport({ ...emptyExport(), cards: [{} as never] })).toBe(false);
+	expect(isEmptyExport({ ...emptyExport(), attempts: [{} as never] })).toBe(false);
+	expect(isEmptyExport({ ...emptyExport(), cardReviews: [{} as never] })).toBe(false);
+	expect(isEmptyExport({ ...emptyExport(), baselines: [{} as never] })).toBe(false);
+});
+
+test("a native error becomes a problem the page has a sentence for", () => {
+	expect(problemOf("no-folder")).toBe("no-folder");
+	expect(problemOf("folder-missing")).toBe("folder-missing");
+	expect(problemOf("not-writable")).toBe("not-writable");
+	expect(problemOf("io: disk full")).toBe("failed");
+	expect(problemOf(new Error("folder-missing"))).toBe("folder-missing");
+	expect(problemOf(undefined)).toBe("failed");
+});
+
+test("with no folder chosen nothing is read or written", async () => {
+	const { folder, files } = memoryFolder([], null);
+	let exported = 0;
+	const outcome = await runAutoBackup({
+		folder,
+		now: () => T0,
+		exportData: async () => {
+			exported += 1;
+			return withTexts();
+		},
+	});
+	expect(outcome).toEqual({ status: "off" });
+	expect(exported).toBe(0);
+	expect(files.size).toBe(0);
+});
+
+test("the first backup is written at once, under a name made from the time", async () => {
+	const { folder, files } = memoryFolder();
+	const outcome = await runAutoBackup({
+		folder,
+		now: () => T0,
+		exportData: async () => withTexts(),
+	});
+	expect(outcome).toEqual({ status: "saved", name: backupFileName(T0), at: T0, removed: 0 });
+	const text = files.get(backupFileName(T0)) ?? "";
+	expect(JSON.parse(text).kind).toBe("learning-data");
+	expect(JSON.parse(text).texts).toHaveLength(1);
+});
+
+test("a recent backup means nothing is done, and a forced run ignores it", async () => {
+	const { folder, files } = memoryFolder([at(1)]);
+	let exported = 0;
+	const exportData = async () => {
+		exported += 1;
+		return withTexts();
+	};
+	expect(await runAutoBackup({ folder, now: () => T0, exportData })).toEqual({
+		status: "current",
+		last: T0 - DAY,
+	});
+	expect(exported).toBe(0);
+	expect(files.size).toBe(1);
+	const forced = await runAutoBackup({ folder, now: () => T0, exportData, force: true });
+	expect(forced.status).toBe("saved");
+	expect(files.size).toBe(2);
+});
+
+test("an old backup is replaced by a new one once it is 3 days old", async () => {
+	const { folder, files } = memoryFolder([at(3)]);
+	const outcome = await runAutoBackup({
+		folder,
+		now: () => T0,
+		exportData: async () => withTexts(),
+	});
+	expect(outcome.status).toBe("saved");
+	expect(files.size).toBe(2);
+});
+
+test("the sixth backup deletes the oldest, and only our own files", async () => {
+	const { folder, files } = memoryFolder([at(15), at(12), at(9), at(6), at(3), "notes.txt"]);
+	files.set("kanatype-history-2026-12-10.json", "{}");
+	const outcome = await runAutoBackup({
+		folder,
+		now: () => T0,
+		exportData: async () => withTexts(),
+	});
+	expect(outcome).toEqual({ status: "saved", name: backupFileName(T0), at: T0, removed: 1 });
+	expect([...files.keys()].sort()).toEqual(
+		[
+			at(12),
+			at(9),
+			at(6),
+			at(3),
+			backupFileName(T0),
+			"notes.txt",
+			"kanatype-history-2026-12-10.json",
+		].sort(),
+	);
+});
+
+test("nothing is deleted when the new backup could not be written", async () => {
+	const { folder, files, fail } = memoryFolder([at(15), at(12), at(9), at(6), at(3)]);
+	fail.write = "io: disk full";
+	const outcome = await runAutoBackup({
+		folder,
+		now: () => T0,
+		exportData: async () => withTexts(),
+	});
+	expect(outcome).toEqual({ status: "problem", problem: "failed" });
+	expect(files.size).toBe(5);
+});
+
+test("an old backup that cannot be deleted does not fail the run", async () => {
+	const { folder, files, fail } = memoryFolder([at(15), at(12), at(9), at(6), at(3)]);
+	fail.remove.add(at(15));
+	const outcome = await runAutoBackup({
+		folder,
+		now: () => T0,
+		exportData: async () => withTexts(),
+	});
+	expect(outcome.status).toBe("saved");
+	expect(files.has(at(15))).toBe(true);
+	expect(files.has(backupFileName(T0))).toBe(true);
+});
+
+test("with nothing stored no backup is made and none is deleted", async () => {
+	const { folder, files } = memoryFolder([at(15), at(12), at(9), at(6), at(5)]);
+	const outcome = await runAutoBackup({
+		folder,
+		now: () => T0,
+		exportData: async () => emptyExport(),
+	});
+	expect(outcome).toEqual({ status: "nothing" });
+	expect(files.size).toBe(5);
+});
+
+test("a folder that is gone, and a database that cannot be read, are problems, not exceptions", async () => {
+	const gone = memoryFolder();
+	gone.fail.list = "folder-missing";
+	expect(
+		await runAutoBackup({ folder: gone.folder, exportData: async () => withTexts() }),
+	).toEqual({
+		status: "problem",
+		problem: "folder-missing",
+	});
+	const { folder } = memoryFolder();
+	expect(await runAutoBackup({ folder, exportData: async () => null })).toEqual({
+		status: "problem",
+		problem: "failed",
+	});
+	expect(
+		await runAutoBackup({
+			folder,
+			exportData: async () => {
+				throw new Error("boom");
+			},
+		}),
+	).toEqual({ status: "problem", problem: "failed" });
+});
+
+test("two runs at once make one backup", async () => {
+	const { folder, files } = memoryFolder();
+	let exported = 0;
+	const exportData = async () => {
+		exported += 1;
+		await new Promise((resolve) => setTimeout(resolve, 5));
+		return withTexts();
+	};
+	const [a, b] = await Promise.all([
+		runAutoBackup({ folder, now: () => T0, exportData }),
+		runAutoBackup({ folder, now: () => T0, exportData }),
+	]);
+	expect(a).toEqual(b);
+	expect(exported).toBe(1);
+	expect(files.size).toBe(1);
+	// And the next run is a fresh one.
+	expect((await runAutoBackup({ folder, now: () => T0, exportData })).status).toBe("current");
+});
+
+test("the native commands are called by name, with only a file name and its text", async () => {
+	const fake = installFakeTauri({
+		backup_folder: () => "C:/backups",
+		backup_choose_folder: () => "C:/chosen",
+		backup_list: () => [
+			{ name: "kanatype-backup-2026-12-19T203015Z.json", size: 3, modifiedMs: 1 },
+		],
+	});
+	try {
+		expect(await tauriBackupFolder.folder()).toBe("C:/backups");
+		expect(await tauriBackupFolder.choose("Pick")).toBe("C:/chosen");
+		expect(await tauriBackupFolder.list()).toHaveLength(1);
+		await tauriBackupFolder.write("kanatype-backup-2026-12-19T203015Z.json", "{}");
+		await tauriBackupFolder.remove("kanatype-backup-2026-12-19T203015Z.json");
+		await tauriBackupFolder.read("kanatype-backup-2026-12-19T203015Z.json");
+		await tauriBackupFolder.clear();
+		expect(fake.calls).toEqual([
+			{ cmd: "backup_folder", args: {} },
+			{ cmd: "backup_choose_folder", args: { title: "Pick" } },
+			{ cmd: "backup_list", args: {} },
+			{
+				cmd: "backup_write",
+				args: { name: "kanatype-backup-2026-12-19T203015Z.json", contents: "{}" },
+			},
+			{ cmd: "backup_remove", args: { name: "kanatype-backup-2026-12-19T203015Z.json" } },
+			{ cmd: "backup_read", args: { name: "kanatype-backup-2026-12-19T203015Z.json" } },
+			{ cmd: "backup_clear_folder", args: {} },
+		]);
+	} finally {
+		fake.restore();
+	}
+});
+
+test("the check runs once soon after launch and then on a timer, until stopped", () => {
+	const log: string[] = [];
+	const timers = {
+		setTimeout: (_run: () => void, ms: number) => {
+			log.push(`timeout ${ms}`);
+			return "t";
+		},
+		setInterval: (_run: () => void, ms: number) => {
+			log.push(`interval ${ms}`);
+			return "i";
+		},
+		clearTimeout: (id: unknown) => log.push(`clear ${id}`),
+		clearInterval: (id: unknown) => log.push(`clear ${id}`),
+	};
+	const stop = scheduleAutoBackup(() => {}, { first: 5, every: 50 }, timers);
+	expect(log).toEqual(["timeout 5", "interval 50"]);
+	stop();
+	expect(log.slice(2)).toEqual(["clear t", "clear i"]);
+});

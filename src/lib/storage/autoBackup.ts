@@ -1,0 +1,237 @@
+import { invoke } from "@tauri-apps/api/core";
+import { openLearningStore } from "./database";
+import { serializeExport } from "./exportFile";
+import type { LearningExport } from "./learningStore";
+
+/** A new backup is made when the newest one is at least this old: 3 days. */
+export const BACKUP_EVERY_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** How many backups stay in the folder; the oldest ones beyond this are deleted. */
+export const BACKUPS_KEPT = 5;
+
+/** How often a running app checks whether a backup is due: every 6 hours. */
+export const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
+
+/** How long after launch the first check waits, so it never competes with starting up. */
+export const FIRST_CHECK_MS = 20_000;
+
+const PREFIX = "kanatype-backup-";
+const SUFFIX = "Z.json";
+const STAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})(\d{2})(\d{2})$/;
+
+/**
+ * `kanatype-backup-2026-12-19T203015Z.json`: the time in UTC, so names sort by time, never contain
+ * a character Windows refuses, and do not change when the learner moves between time zones.
+ */
+export function backupFileName(at: number): string {
+	const iso = new Date(at).toISOString(); // 2026-12-19T20:30:15.000Z
+	return `${PREFIX}${iso.slice(0, 10)}T${iso.slice(11, 19).replace(/:/g, "")}${SUFFIX}`;
+}
+
+/** The time a backup was made, read from its file name (epoch ms), or null if it is not one of ours. */
+export function backupTime(name: string): number | null {
+	if (!name.startsWith(PREFIX) || !name.endsWith(SUFFIX)) return null;
+	const match = STAMP.exec(name.slice(PREFIX.length, name.length - SUFFIX.length));
+	if (!match) return null;
+	const [, y, mo, d, h, mi, s] = match.map(Number);
+	const at = Date.UTC(y, mo - 1, d, h, mi, s);
+	// Reject a stamp the calendar does not have (month 13, February 30).
+	return backupFileName(at) === name ? at : null;
+}
+
+/** When the newest backup among `names` was made, or null when there is none. */
+export function newestBackupAt(names: readonly string[]): number | null {
+	const times = names.map(backupTime).filter((time): time is number => time !== null);
+	return times.length ? Math.max(...times) : null;
+}
+
+/**
+ * Whether a backup should be made now: there is none yet, the newest is `every` old or older, or
+ * it is dated in the future (the clock was set back, and waiting for it would skip backups).
+ */
+export function isDue(newest: number | null, now: number, every = BACKUP_EVERY_MS): boolean {
+	return newest === null || newest > now || now - newest >= every;
+}
+
+/**
+ * The backups to delete so that only the newest `keep` remain. Files that are not backups of ours
+ * are never listed: a name this does not recognise is left alone.
+ */
+export function backupsToRemove(names: readonly string[], keep = BACKUPS_KEPT): string[] {
+	return names
+		.map((name) => ({ name, at: backupTime(name) }))
+		.filter((entry): entry is { name: string; at: number } => entry.at !== null)
+		.sort((a, b) => b.at - a.at)
+		.slice(keep)
+		.map((entry) => entry.name);
+}
+
+/** Whether an export holds nothing at all: no texts, no cards and no history. */
+export function isEmptyExport(data: LearningExport): boolean {
+	return (
+		data.texts.length === 0 &&
+		data.cards.length === 0 &&
+		data.sessions.length === 0 &&
+		data.attempts.length === 0 &&
+		data.dailyTotals.length === 0 &&
+		data.baselines.length === 0 &&
+		data.textChallenges.length === 0 &&
+		data.cardReviews.length === 0
+	);
+}
+
+/** A backup file in the folder, as the native side lists it. */
+export type BackupListing = { name: string; size: number; modifiedMs: number };
+
+/** Why a backup call failed, in terms the page has a sentence for. */
+export type BackupProblem = "no-folder" | "folder-missing" | "not-writable" | "failed";
+
+/** The problem a native error stands for; anything not recognised is `failed`. */
+export function problemOf(error: unknown): BackupProblem {
+	const text = typeof error === "string" ? error : error instanceof Error ? error.message : "";
+	for (const known of ["no-folder", "folder-missing", "not-writable"] as const) {
+		if (text === known) return known;
+	}
+	return "failed";
+}
+
+/**
+ * The backup folder, reached through the native side. The webview never names a path: the folder
+ * is picked and remembered natively, and only files named like our backups can be written, read or
+ * deleted in it. `tauriBackupFolder` is the real one; tests use `setBackupFolderForTests`.
+ */
+export interface BackupFolder {
+	/** The chosen folder's path, or null when automatic backup is off. */
+	folder(): Promise<string | null>;
+	/** Opens the folder picker (titled `title`) and remembers the choice; null if cancelled. */
+	choose(title: string): Promise<string | null>;
+	/** Forgets the folder. Existing backups stay where they are. */
+	clear(): Promise<void>;
+	/** The backups in the folder, newest first. Rejects with a `BackupProblem` code. */
+	list(): Promise<BackupListing[]>;
+	/** Saves a backup under `name` (see `backupFileName`). */
+	write(name: string, contents: string): Promise<void>;
+	/** Deletes a backup. */
+	remove(name: string): Promise<void>;
+	/** The text of a backup. */
+	read(name: string): Promise<string>;
+}
+
+/** Through the `backup_*` commands in `src-tauri/src/backup`. Desktop only. */
+export const tauriBackupFolder: BackupFolder = {
+	folder: () => invoke<string | null>("backup_folder"),
+	choose: (title) => invoke<string | null>("backup_choose_folder", { title }),
+	clear: () => invoke<void>("backup_clear_folder"),
+	list: () => invoke<BackupListing[]>("backup_list"),
+	write: (name, contents) => invoke<void>("backup_write", { name, contents }),
+	remove: (name) => invoke<void>("backup_remove", { name }),
+	read: (name) => invoke<string>("backup_read", { name }),
+};
+
+let folder: BackupFolder = tauriBackupFolder;
+
+/** The backup folder in use: the native one unless replaced for tests. */
+export const backupFolder = (): BackupFolder => folder;
+
+/** Replaces the backup folder (tests); null puts the native one back. */
+export function setBackupFolderForTests(replacement: BackupFolder | null) {
+	folder = replacement ?? tauriBackupFolder;
+}
+
+/**
+ * What a call to `runAutoBackup` did: `off` (no folder chosen), `current` (the newest backup is
+ * recent enough; `last` is its time), `nothing` (there is nothing stored to back up), `saved`
+ * (written; `removed` old backups were deleted), or `problem`.
+ */
+export type BackupOutcome =
+	| { status: "off" }
+	| { status: "current"; last: number }
+	| { status: "nothing" }
+	| { status: "saved"; name: string; at: number; removed: number }
+	| { status: "problem"; problem: BackupProblem };
+
+/** What `runAutoBackup` needs; every part has a real default. */
+export type RunDeps = {
+	folder?: BackupFolder;
+	/** Reads everything stored, or null when the database cannot be used. */
+	exportData?: () => Promise<LearningExport | null>;
+	now?: () => number;
+	/** Back up even if the newest backup is recent (the learner asked, or just chose the folder). */
+	force?: boolean;
+};
+
+/** Everything stored, as an export, or null when the database cannot be opened. */
+async function exportStored(): Promise<LearningExport | null> {
+	const store = await openLearningStore();
+	return store ? store.exportAll() : null;
+}
+
+let running: Promise<BackupOutcome> | null = null;
+
+/**
+ * Makes a backup in the chosen folder if one is due (or `force`), then deletes the oldest beyond
+ * `BACKUPS_KEPT`. Never throws: every failure is an outcome. Nothing is written when no folder is
+ * chosen or when there is nothing stored, and nothing is deleted unless the new backup was written,
+ * so a failing disk cannot cost older backups. Two calls at once share one run.
+ */
+export function runAutoBackup(deps: RunDeps = {}): Promise<BackupOutcome> {
+	running ??= backUp(deps).finally(() => {
+		running = null;
+	});
+	return running;
+}
+
+/** The work of `runAutoBackup`: decides, writes, prunes, and turns every failure into an outcome. */
+async function backUp(deps: RunDeps): Promise<BackupOutcome> {
+	const target = deps.folder ?? backupFolder();
+	const now = deps.now ?? Date.now;
+	try {
+		if ((await target.folder()) === null) return { status: "off" };
+		const names = (await target.list()).map((file) => file.name);
+		const newest = newestBackupAt(names);
+		if (!deps.force && !isDue(newest, now())) return { status: "current", last: newest ?? 0 };
+		const data = await (deps.exportData ?? exportStored)();
+		if (!data) return { status: "problem", problem: "failed" };
+		if (isEmptyExport(data)) return { status: "nothing" };
+		const at = now();
+		const name = backupFileName(at);
+		await target.write(name, serializeExport(data));
+		let removed = 0;
+		for (const old of backupsToRemove([...names.filter((n) => n !== name), name])) {
+			try {
+				await target.remove(old);
+				removed += 1;
+			} catch {
+				// An old copy that cannot be deleted is left; the new backup is already safe.
+			}
+		}
+		return { status: "saved", name, at, removed };
+	} catch (error) {
+		return { status: "problem", problem: problemOf(error) };
+	}
+}
+
+/** The timers `scheduleAutoBackup` uses; tests pass fakes. */
+export type Timers = {
+	setTimeout: (run: () => void, ms: number) => unknown;
+	setInterval: (run: () => void, ms: number) => unknown;
+	clearTimeout: (id: unknown) => void;
+	clearInterval: (id: unknown) => void;
+};
+
+/**
+ * Runs `run` once `first` ms from now and then every `every` ms, until the returned function is
+ * called. `run` is not awaited and must handle its own failures (`runAutoBackup` does).
+ */
+export function scheduleAutoBackup(
+	run: () => void,
+	{ first = FIRST_CHECK_MS, every = CHECK_EVERY_MS } = {},
+	timers: Timers = globalThis as unknown as Timers,
+): () => void {
+	const once = timers.setTimeout(run, first);
+	const repeat = timers.setInterval(run, every);
+	return () => {
+		timers.clearTimeout(once);
+		timers.clearInterval(repeat);
+	};
+}

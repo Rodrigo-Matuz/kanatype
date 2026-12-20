@@ -1,9 +1,10 @@
 //! KanaType's native side: the Tauri app builder and the commands the frontend can call.
 //!
-//! One folder per area: `database` (the single-connection learning database), `discord` (Rich
-//! Presence, desktop), `mcp` (the local bridge for AI assistants, desktop), `update` (install kind
-//! and the Android installer), plus `window` (size and position, desktop) and `mobile_stubs`
-//! (do-nothing versions of the desktop-only commands for Android). See docs/ARCHITECTURE.md.
+//! One folder per area: `database` (the single-connection learning database), `backup` (the
+//! learner's backup folder, desktop), `discord` (Rich Presence, desktop), `mcp` (the local bridge
+//! for AI assistants, desktop), `update` (install kind and the Android installer), plus `window`
+//! (size and position, desktop) and `mobile_stubs` (do-nothing versions of the desktop-only
+//! commands for Android). See docs/ARCHITECTURE.md.
 
 mod database;
 #[cfg(not(desktop))]
@@ -12,6 +13,8 @@ mod update;
 #[cfg(any(desktop, test))]
 mod window;
 
+#[cfg(desktop)]
+mod backup;
 #[cfg(desktop)]
 mod discord;
 #[cfg(desktop)]
@@ -24,7 +27,8 @@ use mcp::bridge::{
 pub use mcp::run_helper as run_mcp_helper;
 #[cfg(not(desktop))]
 use mobile_stubs::{
-    discord, mcp_attention, mcp_info, mcp_ready, mcp_reply, mcp_set_enabled, mcp_write_guide,
+    backup, discord, mcp_attention, mcp_info, mcp_ready, mcp_reply, mcp_set_enabled,
+    mcp_write_guide,
 };
 
 /// Builds and runs the Tauri app, and returns when it exits. It adds the plugins and every command
@@ -70,6 +74,13 @@ pub fn run() {
             update::install_kind::install_kind,
             database::open_learning_db,
             update::mobile::verify_update,
+            backup::backup_folder,
+            backup::backup_choose_folder,
+            backup::backup_clear_folder,
+            backup::backup_list,
+            backup::backup_write,
+            backup::backup_remove,
+            backup::backup_read,
             discord::discord_set_enabled,
             discord::discord_update,
             mcp_set_enabled,

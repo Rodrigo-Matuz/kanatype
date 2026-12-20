@@ -92,7 +92,7 @@ Os passos detalhados estão em [Instalação](#instalação).
 ### Progresso e privacidade
 
 - **Resultados**: Uma página que mostra só o que foi medido: tempo praticado, precisão, um calendário de prática, resultados por sistema de escrita e modo, velocidade de resposta, seus caracteres mais difíceis, digitações de texto e revisões de cartões, em quatro abas. Números com poucas respostas são marcados em vez de chutados. Precisa da opção **Registrar o histórico de prática**
-- **Seus dados são seus**: O histórico de prática vem desligado e fica em um banco de dados local no seu dispositivo; a página Privacidade e seus dados lista cada campo, exporta tudo em JSON e apaga. O app só contata o GitHub para verificar atualizações, e você pode desligar isso. Veja o [inventário de privacidade](docs/PRIVACY_INVENTORY.md) (em inglês)
+- **Seus dados são seus**: O histórico de prática vem desligado e fica em um banco de dados local no seu dispositivo; a página Privacidade e seus dados lista cada campo, exporta tudo em JSON e apaga. No computador você também pode escolher uma pasta para backups automáticos (uma cópia a cada 3 dias, mantendo as 5 mais recentes, gravadas só ali e só depois de você escolher). O app só contata o GitHub para verificar atualizações, e você pode desligar isso. Veja o [inventário de privacidade](docs/PRIVACY_INVENTORY.md) (em inglês)
 
 ### Integrações (computador)
 

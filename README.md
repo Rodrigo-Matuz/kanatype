@@ -92,7 +92,7 @@ Detailed steps are in [Installation](#installation).
 ### Progress and privacy
 
 - **Results**: A page that shows only what was measured: time practised, accuracy, a practice calendar, results by script and mode, answer speed, your hardest characters, typing runs and card reviews, in four tabs. Figures from too few answers are marked instead of guessed. It needs the optional **Record practice history** switch
-- **Your data stays yours**: Practice history is off by default and kept in a local database on your device; a Privacy and your data page lists every field, exports it as JSON and deletes it. The app contacts GitHub only to check for updates, and you can switch that off. See the [privacy inventory](docs/PRIVACY_INVENTORY.md)
+- **Your data stays yours**: Practice history is off by default and kept in a local database on your device; a Privacy and your data page lists every field, exports it as JSON and deletes it. On desktop you can also choose a folder for automatic backups (a copy every 3 days, the newest 5 kept, written only there and only after you choose it). The app contacts GitHub only to check for updates, and you can switch that off. See the [privacy inventory](docs/PRIVACY_INVENTORY.md)
 
 ### Integrations (desktop)
 

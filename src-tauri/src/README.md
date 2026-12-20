@@ -12,11 +12,12 @@ Android installer checks. The frontend is in [`src/`](../../src); how the two fi
 | `main.rs` | Desktop entry point. Starts the app, or the `--mcp` helper for an AI assistant. | desktop |
 | `lib.rs` | The module list, `run()` (plugins, state, command registration) and the exit hook. | all |
 | `database/` | `open_learning_db`: builds the learning database's pool with exactly one connection. See [`docs/DATABASE.md`](../../docs/DATABASE.md). | desktop, Android |
+| `backup/` | Automatic backup: the folder the learner chose (picked here, remembered in `backup-folder.txt`) and `backup_list`, `backup_write`, `backup_remove` and `backup_read` on files named exactly `kanatype-backup-YYYY-MM-DDThhmmssZ.json` in it. The webview never passes a path. What to back up and when is `src/lib/storage/autoBackup.ts`. | desktop |
 | `discord/` | Discord Rich Presence on a worker thread; a missing or frozen Discord never slows the app. | desktop |
 | `mcp/` | The local bridge for AI assistants: socket, token, strict wire format. Security-relevant; read [`docs/MCP_THREAT_MODEL.md`](../../docs/MCP_THREAT_MODEL.md) first. | desktop |
 | `update/` | `install_kind` (can this copy update itself?) and `mobile` (verifies a downloaded APK's signature before the Android installer sees it). | all / Android |
 | `window.rs` | What the window remembers between launches, and shrinking it to fit a small screen. | desktop |
-| `mobile_stubs.rs` | Do-nothing versions of the desktop-only commands, so the frontend's calls stay valid on Android. | Android |
+| `mobile_stubs.rs` | Do-nothing versions of the desktop-only commands (AI assistants, Discord, backup), so the frontend's calls stay valid on Android. | Android |
 
 ## Conventions
 

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import AutoBackupBlock from "@/components/privacy/AutoBackupBlock";
 import DeleteLearningDataDialog from "@/components/privacy/DeleteLearningDataDialog";
 import RestoreBackupDialog from "@/components/privacy/RestoreBackupDialog";
 import { Button } from "@/components/ui/button";
@@ -37,8 +38,8 @@ type Props = {
 
 /**
  * Explains what the app collects and stores, and manages the learning history: its state, retry or
- * export when the database is unusable, restore from a backup, and deleting it or starting a new
- * one, each after a confirmation. `onResetProgress` is called when everything is deleted.
+ * export when the database is unusable, automatic backup to a folder (desktop), restore from a
+ * backup, and deleting it or starting a new one, each after a confirmation. `onResetProgress` is called when everything is deleted.
  */
 export default function PrivacyDataPage({ onResetProgress }: Props) {
 	const { t, language } = useLanguage();
@@ -211,6 +212,7 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 							</>
 						)}
 					</Block>
+					{caps.desktopApp && <AutoBackupBlock onMessage={show} />}
 					{caps.history && (
 						<Block title={t("data.restore.title")}>
 							<p>{t("data.restore.description")}</p>

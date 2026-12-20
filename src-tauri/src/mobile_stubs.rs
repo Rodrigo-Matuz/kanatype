@@ -38,6 +38,39 @@ pub fn mcp_reply(
 #[tauri::command]
 pub fn mcp_attention() {}
 
+/// Automatic backup to a chosen folder exists on desktop only (Android is planned); these keep the
+/// command names valid elsewhere. Every call says there is no folder.
+pub mod backup {
+    #[tauri::command]
+    pub fn backup_folder() -> Option<String> {
+        None
+    }
+    #[tauri::command]
+    pub fn backup_choose_folder(_title: Option<String>) -> Result<Option<String>, String> {
+        Ok(None)
+    }
+    #[tauri::command]
+    pub fn backup_clear_folder() -> Result<(), String> {
+        Ok(())
+    }
+    #[tauri::command]
+    pub fn backup_list() -> Result<Vec<serde_json::Value>, String> {
+        Err("no-folder".into())
+    }
+    #[tauri::command]
+    pub fn backup_write(_name: String, _contents: String) -> Result<(), String> {
+        Err("no-folder".into())
+    }
+    #[tauri::command]
+    pub fn backup_remove(_name: String) -> Result<(), String> {
+        Err("no-folder".into())
+    }
+    #[tauri::command]
+    pub fn backup_read(_name: String) -> Result<String, String> {
+        Err("no-folder".into())
+    }
+}
+
 /// Discord status exists on desktop only; these keep the command names valid elsewhere.
 pub mod discord {
     /// Stand-in for the desktop command: does nothing.
