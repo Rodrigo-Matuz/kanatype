@@ -19,14 +19,20 @@
 		"sql:allow-execute",
 		"sql:allow-close",
 		"dialog:allow-save",
+		"dialog:allow-open",
 		"fs:allow-write-text-file",
+		"fs:allow-read-text-file",
+		{
+			"identifier": "fs:allow-write-text-file",
+			"allow": [{ "path": "$APPCONFIG/before-restore.json" }]
+		},
 		{
 			"identifier": "fs:allow-remove",
-			"allow": [{ "path": "$APPCONFIG/kanatype.db*" }]
+			"allow": [{ "path": "$APPCONFIG/kanatype.db*" }, { "path": "$APPCONFIG/before-restore.json" }]
 		},
 		{
 			"identifier": "fs:allow-exists",
-			"allow": [{ "path": "$APPCONFIG/kanatype.db*" }]
+			"allow": [{ "path": "$APPCONFIG/kanatype.db*" }, { "path": "$APPCONFIG/before-restore.json" }]
 		},
 		"updater:allow-check",
 		"updater:allow-download-and-install",

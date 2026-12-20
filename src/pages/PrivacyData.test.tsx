@@ -3,13 +3,16 @@ import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { type BackupFiles, setBackupFilesForTests } from "@/lib/storage/backupFile";
 import {
 	databaseStatus,
 	openLearningStore,
 	resetDatabaseForTests,
 	setDatabaseFilesForTests,
 } from "@/lib/storage/database";
-import { MigrationError } from "@/lib/storage/migrations";
+import { createLearningStore, type LearningExport } from "@/lib/storage/learningStore";
+import { MigrationError, migrate } from "@/lib/storage/migrations";
+import { migrations } from "@/lib/storage/schema";
 import { openTestDriver } from "@/lib/storage/testDriver";
 import PrivacyDataPage, { formatBytes } from "./PrivacyData";
 
@@ -24,7 +27,10 @@ const names = [
 	"IS_REACT_ACT_ENVIRONMENT",
 	"isTauri",
 ] as const;
-afterEach(() => resetDatabaseForTests());
+afterEach(() => {
+	resetDatabaseForTests();
+	setBackupFilesForTests(null);
+});
 
 async function render(options: {
 	tauri: boolean;
@@ -362,5 +368,187 @@ test("saving what can be read from a file with nothing readable says so and writ
 		await new Promise((resolve) => setTimeout(resolve, 40));
 	});
 	expect(host.textContent).toContain("Nothing in the file could be read");
+	await done();
+});
+
+// --- Restore from a backup ---
+
+/** A backup file's text: one text, one card and one practice session, made by another device. */
+async function backupText(): Promise<string> {
+	const db = openTestDriver();
+	await migrate(db, migrations);
+	const store = createLearningStore(db, { now: () => 1_700_000_000_000 });
+	await store.texts.add({ content: "バックアップのテキスト", source: "paste" });
+	await store.cards.addMany([{ deck: [], tags: [], front: "犬", answers: ["dog"] }]);
+	await store.record({
+		sessions: [
+			{
+				id: "from-backup",
+				kind: "practice",
+				startedAt: 1_700_000_000_000,
+				endedAt: null,
+				activeMs: 1000,
+				scripts: "hiragana",
+				kanaMode: "mixed",
+				format: "type",
+				jlptLevel: 5,
+				jlptScope: "through",
+				language: "en",
+				platform: "android",
+				answered: 0,
+				firstTryCorrect: 0,
+				bestStreak: 0,
+			},
+		],
+		attempts: [],
+	});
+	return JSON.stringify(await store.exportAll());
+}
+
+/** Stand-ins for the file dialog and the safety copy, recording what the page asked of them. */
+function fakeFiles(picked: string | null | Error) {
+	const log = { picks: 0, saved: [] as LearningExport[], removed: 0, saveFails: false };
+	const files: BackupFiles = {
+		async pick() {
+			log.picks += 1;
+			if (picked instanceof Error) throw picked;
+			return picked;
+		},
+		async writeSafetyCopy(data) {
+			if (log.saveFails) throw new Error("disk full");
+			log.saved.push(data);
+		},
+		async removeSafetyCopy() {
+			log.removed += 1;
+		},
+	};
+	setBackupFilesForTests(files);
+	return log;
+}
+
+const tick = (ms = 40) => act(async () => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+const dialogText = () => document.querySelector('[role="alertdialog"]')?.textContent ?? "";
+const dialogButton = (label: string) =>
+	[...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')].find((b) =>
+		b.textContent?.includes(label),
+	);
+const texts = async (db: ReturnType<typeof openTestDriver>) =>
+	(await db.select("SELECT content FROM texts")).map((row) => row.content);
+
+test("the browser has no database, so it offers no restore", async () => {
+	const { host, done } = await render({ tauri: false });
+	expect(button(host, "Restore from a backup")).toBeUndefined();
+	await done();
+});
+
+test("a backup is read, described, and only replaces the data after confirmation", async () => {
+	const log = fakeFiles(await backupText());
+	const { host, db, done } = await render({ tauri: true, prefs: ON, seed: true });
+	const store = await openLearningStore(async () => db);
+	await store?.texts.add({ content: "今あるテキスト", source: "paste" });
+
+	await act(async () => button(host, "Restore from a backup")?.click());
+	await tick();
+	expect(log.picks).toBe(1);
+	const asked = dialogText();
+	expect(asked).toContain("Restore this backup?");
+	expect(asked).toContain("1 text, 1 card and 1 practice session");
+	expect(asked).toContain("replaces the texts, cards and history");
+	expect(asked).toContain("before-restore.json");
+	// Choosing the file changed nothing.
+	expect(await texts(db)).toEqual(["今あるテキスト"]);
+	expect(log.saved).toHaveLength(0);
+
+	// Declining keeps what there is.
+	await act(async () => dialogButton("Keep what I have")?.click());
+	expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+	expect(await texts(db)).toEqual(["今あるテキスト"]);
+	expect(log.saved).toHaveLength(0);
+
+	// Accepting saves a copy of the current data first, then replaces it.
+	await act(async () => button(host, "Restore from a backup")?.click());
+	await tick();
+	await act(async () => dialogButton("Replace with this backup")?.click());
+	await tick();
+	expect(log.saved).toHaveLength(1);
+	expect(log.saved[0].texts.map((text) => text.content)).toEqual(["今あるテキスト"]);
+	expect(log.saved[0].attempts).toHaveLength(2);
+	expect(await texts(db)).toEqual(["バックアップのテキスト"]);
+	expect((await db.select("SELECT id FROM sessions")).map((row) => row.id)).toEqual([
+		"from-backup",
+	]);
+	expect(host.textContent).toContain("Backup restored");
+	await done();
+});
+
+test("a file that is not a usable backup is refused with the reason, and nothing is replaced", async () => {
+	const cases: [string, string][] = [
+		["not json", "That file is not a KanaType backup."],
+		['{"app":"Other"}', "That file is not a KanaType backup."],
+		[
+			'{"app":"KanaType","kind":"learning-data","schemaVersion":99,"exportedAt":1}',
+			"made by a newer KanaType",
+		],
+		[
+			'{"app":"KanaType","kind":"learning-data","schemaVersion":4,"exportedAt":1,"meta":{}}',
+			"file is damaged",
+		],
+	];
+	for (const [file, message] of cases) {
+		const log = fakeFiles(file);
+		const { host, db, done } = await render({ tauri: true, prefs: ON, seed: true });
+		const store = await openLearningStore(async () => db);
+		await store?.texts.add({ content: "残る", source: "paste" });
+		await act(async () => button(host, "Restore from a backup")?.click());
+		await tick();
+		expect(host.textContent, file).toContain(message);
+		expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+		expect(await texts(db)).toEqual(["残る"]);
+		expect(log.saved).toHaveLength(0);
+		await done();
+		resetDatabaseForTests();
+	}
+});
+
+test("cancelling the file dialog, or a file that cannot be opened, changes nothing", async () => {
+	const cancelled = fakeFiles(null);
+	let page = await render({ tauri: true, prefs: ON, seed: true });
+	await act(async () => button(page.host, "Restore from a backup")?.click());
+	await tick();
+	expect(cancelled.picks).toBe(1);
+	expect(page.host.querySelector('[role="alertdialog"]')).toBeNull();
+	expect(page.host.textContent).not.toContain("Couldn't");
+	await page.done();
+	resetDatabaseForTests();
+
+	fakeFiles(new Error("denied"));
+	page = await render({ tauri: true, prefs: ON, seed: true });
+	await act(async () => button(page.host, "Restore from a backup")?.click());
+	await tick();
+	expect(page.host.textContent).toContain("Couldn't open that file.");
+	await page.done();
+});
+
+test("if the safety copy cannot be saved, nothing is replaced and it says so", async () => {
+	const log = fakeFiles(await backupText());
+	log.saveFails = true;
+	const { host, db, done } = await render({ tauri: true, prefs: ON, seed: true });
+	const store = await openLearningStore(async () => db);
+	await store?.texts.add({ content: "今あるテキスト", source: "paste" });
+	await act(async () => button(host, "Restore from a backup")?.click());
+	await tick();
+	await act(async () => dialogButton("Replace with this backup")?.click());
+	await tick();
+	expect(host.textContent).toContain("Couldn't restore. Nothing was changed.");
+	expect(await texts(db)).toEqual(["今あるテキスト"]);
+	expect((await db.select("SELECT id FROM sessions")).map((row) => row.id)).toEqual(["s"]);
+	await done();
+});
+
+test("deleting all learning data also deletes the copy saved before a restore", async () => {
+	const log = fakeFiles(null);
+	const { host, done } = await render({ tauri: true, prefs: ON, seed: true });
+	await confirmDeleteAll(host);
+	expect(log.removed).toBe(1);
 	await done();
 });

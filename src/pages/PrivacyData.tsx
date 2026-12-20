@@ -1,12 +1,14 @@
-import { Download, RefreshCw, Trash2 } from "lucide-react";
+import { ArchiveRestore, Download, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import DeleteLearningDataDialog from "@/components/DeleteLearningDataDialog";
 import Header from "@/components/Header";
+import RestoreBackupDialog from "@/components/RestoreBackupDialog";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { Button } from "@/components/ui/button";
 import { Toast, useToast } from "@/components/ui/toast";
 import { useHistoryStats } from "@/hooks/useHistoryStats";
+import { type ChosenBackup, useRestore } from "@/hooks/useRestore";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { capabilities } from "@/lib/platform";
 import { recordHistory, usePreference } from "@/lib/preferences";
@@ -36,7 +38,10 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 	const { t, language } = useLanguage();
 	const caps = capabilities();
 	const [recording] = usePreference(recordHistory);
-	const { stats, deleteAll, exportAll, retry, exportRecoverable, startNew } = useHistoryStats();
+	const { stats, deleteAll, exportAll, retry, exportRecoverable, startNew, refresh } =
+		useHistoryStats();
+	const { choose, restore } = useRestore();
+	const [backup, setBackup] = useState<Extract<ChosenBackup, { status: "ready" }> | null>(null);
 	const [confirming, setConfirming] = useState<"delete" | "reset" | null>(null);
 	const { toast, show } = useToast();
 	const date = (at: number) =>
@@ -200,6 +205,29 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 							</>
 						)}
 					</Block>
+					{caps.history && (
+						<Block title={t("data.restore.title")}>
+							<p>{t("data.restore.description")}</p>
+							<div className="data-actions">
+								<Button
+									type="button"
+									variant="outline"
+									aria-haspopup="dialog"
+									onClick={() =>
+										void choose().then((chosen) => {
+											if (chosen.status === "ready") setBackup(chosen);
+											else if (chosen.status === "refused") {
+												show(t(`data.restore.refused.${chosen.problem}`));
+											}
+										})
+									}
+								>
+									<ArchiveRestore aria-hidden="true" size={16} />
+									{t("data.restore.button")}
+								</Button>
+							</div>
+						</Block>
+					)}
 					<Block title={t("data.delete.block.title")}>
 						<p>{t("data.delete.block.description")}</p>
 						<div className="data-actions">
@@ -218,6 +246,22 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 			</main>
 			<Toast toast={toast} />
 			<ScrollToTop />
+			{backup && (
+				<RestoreBackupDialog
+					summary={backup.summary}
+					onCancel={() => setBackup(null)}
+					onConfirm={() => {
+						const { data } = backup;
+						setBackup(null);
+						void restore(data).then((result) => {
+							refresh();
+							show(
+								t(result === "done" ? "data.restore.done" : "data.restore.failed"),
+							);
+						});
+					}}
+				/>
+			)}
 			{confirming && (
 				<DeleteLearningDataDialog
 					variant={confirming}

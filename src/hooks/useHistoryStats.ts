@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { capabilities } from "@/lib/platform";
 import { historyCreated, recordHistory, usePreference } from "@/lib/preferences";
+import { backupFiles } from "@/lib/storage/backupFile";
 import { notifyLearningDataChanged } from "@/lib/storage/changes";
 import {
 	type DatabaseProblem,
@@ -43,6 +44,8 @@ export function useHistoryStats(): {
 	exportRecoverable: () => Promise<RecoverResult>;
 	/** Deletes the damaged files and starts an empty history. True on success. */
 	startNew: () => Promise<boolean>;
+	/** Reads the counts again (after a restore). */
+	refresh: () => void;
 } {
 	const supported = capabilities().history;
 	const [recording] = usePreference(recordHistory);
@@ -100,6 +103,10 @@ export function useHistoryStats(): {
 				const store = await openLearningStore();
 				if (!store) return "progress-only";
 				await store.deleteAll();
+				// The copy a restore saved holds that history too, so it goes with it.
+				await backupFiles()
+					.removeSafetyCopy()
+					.catch(() => undefined);
 				refresh();
 				return "done";
 			} catch {
@@ -154,5 +161,5 @@ export function useHistoryStats(): {
 		return ok;
 	}, [refresh]);
 
-	return { stats, deleteAll, exportAll, retry, exportRecoverable, startNew };
+	return { stats, deleteAll, exportAll, retry, exportRecoverable, startNew, refresh };
 }
