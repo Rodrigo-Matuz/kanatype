@@ -42,7 +42,7 @@ animation that will not play (a window that has to finish an exit before it clos
 | `Verdict`, `VerdictButton` | Shake for a wrong answer, pop for a right one (main). |
 | `AnimatedDetails` | A `<details>` that opens and closes by height (Full); the reference page's data sources use it. |
 | `useThemeChange` | Light/dark/system switch: at Full the new theme spreads from the pressed button (View Transitions, `lib/motion/themeChange.ts`), or cross-fades where the web view has none; otherwise instant. |
-| `Dropdown`, `Collapse`, `IconSwap`, `SwitchThumb`, `Headline`, `CountUp`, `DrawnLine`, `ScrollProgress` | The specific pieces their names say. |
+| `Dropdown`, `Collapse`, `IconSwap`, `SwitchThumb`, `Headline`, `CountUp`, `DrawnLine` | The specific pieces their names say. |
 
 Pure parts (the starting states, durations, keyframes) are in `src/lib/motion/presets.ts` and tested there;
 `motion.test.tsx` renders each piece at each level and checks its first markup.

@@ -12,7 +12,6 @@ import { Headline } from "./Headline";
 import { IconSwap } from "./IconSwap";
 import { PageMain } from "./PageMain";
 import { Leaving, Presence, Reveal } from "./Reveal";
-import { ScrollProgress } from "./ScrollProgress";
 import { Stagger, StaggerItem } from "./Stagger";
 import { SwitchThumb } from "./SwitchThumb";
 
@@ -153,7 +152,6 @@ test("a heading, a panel, a figure and a chart line are plain elements at reduce
 			'<polyline points="0,0 1,1" class="line"></polyline>',
 		);
 		expect(at(level, <IconSwap which="a">i</IconSwap>)).toBe("i");
-		expect(at(level, <ScrollProgress />)).toBe("");
 	}
 });
 

@@ -219,7 +219,7 @@
 /* Opaque strip behind the phone's status bar: the header scrolls away, and nothing should then
    show under the clock and icons. Zero height where there is no status bar to cover. */
 .app-shell::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 60; height: var(--safe-top); background: var(--background); pointer-events: none; }
-.app-header { user-select: none; -webkit-user-select: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px 24px; padding: calc(16px + var(--safe-top)) calc(clamp(20px, 4vw, 48px) + var(--safe-right)) 16px calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-bottom: 1px solid var(--border); }
+.app-header { user-select: none; -webkit-user-select: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px 24px; --pad-top: 16px; --pad-bottom: 16px; --pad-t: calc(var(--pad-top) + var(--safe-top)); padding: var(--pad-t) calc(clamp(20px, 4vw, 48px) + var(--safe-right)) var(--pad-bottom) calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-bottom: 1px solid var(--border); }
 .header-leading, .script-switcher { display: flex; align-items: center; gap: 10px; }
 .app-header > * { flex: none; }
 .app-header:not([data-compact]) .brand-copy > *, .app-header:not([data-compact]) .script-switcher { white-space: nowrap; flex-wrap: nowrap; }
@@ -287,7 +287,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
    top and right edges, so the pointer can be thrown into the corner to close the app. */
 .app-header[data-window-buttons] { padding-right: 0; }
 .app-header[data-window-buttons] .header-trailing { align-self: stretch; gap: 14px; }
-.app-header[data-window-buttons] .window-controls { align-self: stretch; margin-block: -16px; gap: 0; padding-left: 0; border-left: 0; }
+.app-header[data-window-buttons] .window-controls { align-self: stretch; margin-block: calc(-1 * var(--pad-t)) calc(-1 * var(--pad-bottom)); gap: 0; padding-left: 0; border-left: 0; }
 .app-header[data-window-buttons] .window-controls button { width: 48px; height: auto; align-self: stretch; padding: 0; border-radius: 0; }
 .app-header[data-window-buttons] .window-controls button:hover { background: var(--muted); color: var(--foreground); }
 .app-header[data-window-buttons] .window-controls button:last-child { width: 56px; }
@@ -522,9 +522,8 @@ html[data-window-chrome] .update-notice { right: 31px; }
 /* Compact header: Header sets data-compact when the one-row header would overflow (any window
    width or language). Logo mark, script toggles, then the theme and menu buttons. */
 .app-header[data-compact="true"][data-window-buttons] { padding-right: 0; }
-.app-header[data-compact="true"][data-window-buttons] .window-controls { margin-block: -10px; }
 .app-header[data-compact="true"][data-window-buttons] .header-actions { right: 12px; }
-.app-header[data-compact="true"] { flex-wrap: nowrap; gap: 8px; padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) 10px calc(12px + var(--safe-left)); }
+.app-header[data-compact="true"] { flex-wrap: nowrap; gap: 8px; --pad-top: 10px; --pad-bottom: 10px; padding: var(--pad-t) calc(12px + var(--safe-right)) var(--pad-bottom) calc(12px + var(--safe-left)); }
 .app-header[data-compact="true"] .header-leading { flex: 0 0 auto; min-width: 0; }
 .app-header[data-compact="true"] .brand-copy { display: none; }
 .app-header[data-compact="true"] .brand-mark { width: 40px; height: 40px; }
@@ -553,7 +552,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
 @media (orientation: landscape) and (max-height: 500px) {
   body { padding-inline: var(--safe-left) var(--safe-right); }
   .app-header, .app-footer, .plus-banner, .settings-main, .notfound-main { --safe-left: 0px; --safe-right: 0px; }
-  .app-header, .app-header[data-compact="true"] { padding-top: calc(4px + var(--safe-top)); padding-bottom: 4px; }
+  .app-header, .app-header[data-compact="true"] { --pad-top: 4px; --pad-bottom: 4px; }
   .app-header[data-compact="true"][data-wrap="true"] { row-gap: 4px; }
 }
 /* Page menu: a dropdown under the menu button, at every width. */
@@ -887,7 +886,6 @@ html[data-window-chrome] .update-notice { right: 31px; }
 ::view-transition-new(root) { z-index: 2; }
 /* biome-ignore lint/complexity/noImportantStyles: the fade has to win over each component's own transition */
 .theme-fading, .theme-fading *, .theme-fading *::before, .theme-fading *::after { transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, stroke .35s ease !important; }
-.scroll-progress { position: fixed; top: 0; left: 0; right: 0; z-index: 90; height: 2px; background: var(--primary); transform-origin: 0 50%; pointer-events: none; }
 @media (max-width: 760px), (pointer: coarse) {
   .settings-main { padding-top: 24px; }
   .data-actions button { width: 100%; min-height: 44px; }
@@ -1181,7 +1179,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .plus-banner-action { text-decoration: underline; text-underline-offset: 3px; }
 .plus-banner-link:focus-visible, .plus-banner-close:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .plus-banner-close { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; margin-right: var(--safe-right); padding: var(--safe-top) 0 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
-.plus-banner + .app-header { padding-top: 16px; }
+.plus-banner + .app-header { --pad-t: var(--pad-top); }
 :is([data-motion="none"], [data-motion="reduced"]) {
   /* biome-ignore lint/complexity/noImportantStyles: the motion level has to win over the animation set on these elements */
   .plus-banner::after, .plus-shiny::after { display: none; animation: none !important; }
