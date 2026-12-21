@@ -529,11 +529,10 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .app-header[data-compact="true"] .brand-mark { width: 40px; height: 40px; }
 .app-header[data-compact="true"] .script-switcher { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; gap: 4px; }
 .app-header[data-compact="true"] .script-switcher button { height: 40px; padding: 0 8px; }
-.app-header[data-compact="true"] .script-all-text { display: none; }
+/* Phones: no "All" button (each script is a toggle of its own); its room goes to the theme toggle. */
+.app-header[data-compact="true"] .script-all { display: none; }
 .app-header[data-compact="true"] .header-trailing { margin-left: auto; gap: 6px; }
 .app-header[data-compact="true"] .header-section-label { display: none; }
-/* Phones need the room for the script toggles; the theme is in Settings. */
-.app-header[data-compact="true"] .header-theme-toggle { display: none; }
 /* Reference and settings have no script toggles: keep the full brand (icon, name, tagline). */
 .app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"])[data-compact="true"] { display: flex; }
 .app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"])[data-compact="true"] .header-leading { flex: 1 1 auto; }

@@ -56,8 +56,8 @@ const pages = [
 
 /**
  * One header for every page: the brand (a way back to practice on the other pages), the script
- * toggles or the page title, then the theme toggle (not in the compact phone header: Settings has
- * it) and a menu with the other pages. Desktop app:
+ * toggles or the page title, then the theme toggle and a menu with the other pages. The compact
+ * (phone) header has no "All" button: its room goes to the theme toggle. Desktop app:
  * window buttons (unless hidden in settings), and the whole header moves the window.
  */
 export default function Header(props: HeaderProps) {
@@ -223,11 +223,12 @@ export default function Header(props: HeaderProps) {
 						type="button"
 						variant="ghost"
 						size="sm"
+						className="script-all"
 						onClick={props.onSelectAll}
 						aria-label={t("app.scripts.allLabel")}
 					>
 						<Layers3 aria-hidden="true" size={16} />{" "}
-						<span className="script-all-text">{t("app.scripts.all")}</span>
+						{t("app.scripts.all")}
 					</Button>
 				</fieldset>
 			) : (

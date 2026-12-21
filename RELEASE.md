@@ -5,6 +5,7 @@
 - **The thin line along the top edge is gone.** It filled as you scrolled, but it jumped when the window was resized and told you little on short pages.
 - **Settings**: Adaptive practice and Motion are one short line each, with the longer explanation behind their (i).
 - **Phones**: in Settings a switch sits at the end of its title's line, with the description under the title.
+- **Phones**: the header has the light/dark button beside the menu, in place of the All button (turn each script on or off with its own button).
 
 ## Fixes
 
