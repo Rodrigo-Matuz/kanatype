@@ -31,15 +31,42 @@ afterEach(() => {
 
 /** A folder in memory that records what the page asked of it. */
 function memoryFolder(chosen: string | null, picks: string | null = "D:/picked") {
-	const state = { chosen, files: new Map<string, string>(), picked: [] as string[], cleared: 0 };
+	const state = {
+		chosen,
+		files: new Map<string, string>(),
+		picked: [] as string[],
+		cleared: 0,
+		/** The system refuses files in the picked folder (Windows' Controlled folder access) while true. */
+		blocked: false,
+		pending: null as string | null,
+		/** A backup that is refused while the folder is already chosen. */
+		refuseWrites: false,
+	};
 	const folder: BackupFolder = {
 		async folder() {
 			return state.chosen;
 		},
 		async choose(title) {
 			state.picked.push(title);
+			if (picks !== null && state.blocked) {
+				state.pending = picks;
+				throw "not-writable";
+			}
 			if (picks !== null) state.chosen = picks;
 			return picks;
+		},
+		async pending() {
+			return state.pending;
+		},
+		async recheck() {
+			if (state.blocked) throw "not-writable";
+			state.refuseWrites = false;
+			state.chosen = state.pending ?? state.chosen;
+			state.pending = null;
+			return state.chosen ?? "";
+		},
+		async program() {
+			return "C:/Program Files/KanaType/kanatype.exe";
 		},
 		async clear() {
 			state.cleared += 1;
@@ -52,6 +79,7 @@ function memoryFolder(chosen: string | null, picks: string | null = "D:/picked")
 				.map((name) => ({ name, size: 1, modifiedMs: 0 }));
 		},
 		async write(name, contents) {
+			if (state.refuseWrites) throw "not-writable";
 			state.files.set(name, contents);
 		},
 		async remove(name) {
@@ -64,12 +92,18 @@ function memoryFolder(chosen: string | null, picks: string | null = "D:/picked")
 	return { state, folder };
 }
 
-async function render(options: { desktop: boolean; seedText?: boolean }) {
+async function render(options: { desktop: boolean; seedText?: boolean; windows?: boolean }) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = names.map((key) => [key, scope[key]] as const);
 	const window = new Window({
 		url: "http://localhost/#/settings/data",
-		settings: { navigator: { userAgent: "Mozilla/5.0 (X11; Linux x86_64) KanaTypeTest" } },
+		settings: {
+			navigator: {
+				userAgent: options.windows
+					? "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KanaTypeTest"
+					: "Mozilla/5.0 (X11; Linux x86_64) KanaTypeTest",
+			},
+		},
 	});
 	Object.assign(globalThis, {
 		window,
@@ -271,5 +305,111 @@ test('stopping on purpose also stops the "Back up your data?" question for good'
 	await act(async () => button(page.host, "Stop automatic backup")?.click());
 	await page.settle();
 	expect(readPreference(backupPrompt)?.answer).toBe("ignored");
+	await page.done();
+});
+
+const dialogText = (host: HTMLElement) => host.querySelector('[role="dialog"]')?.textContent ?? "";
+
+test("a folder the system refuses opens the permission window, and Check again lets it in", async () => {
+	const { state, folder } = memoryFolder(null);
+	state.blocked = true;
+	setBackupFolderForTests(folder);
+	const page = await render({ desktop: true, seedText: true, windows: true });
+	await act(async () => button(page.host, "Choose a folder")?.click());
+	await page.settle();
+	// The window names the folder, the cause and what to allow; nothing was chosen or written.
+	const text = dialogText(page.host);
+	expect(text).toContain("KanaType does not have permission to write to this folder:");
+	expect(text).toContain("D:/picked");
+	expect(text).toContain("Controlled folder access");
+	expect(text).toContain("C:/Program Files/KanaType/kanatype.exe");
+	expect(state.chosen).toBeNull();
+	expect(state.files.size).toBe(0);
+	expect(page.messages).toEqual([]);
+	// Pressing Check again before allowing it changes nothing and says so.
+	await act(async () => button(page.host, "Check again")?.click());
+	await page.settle();
+	expect(dialogText(page.host)).toContain("Still no permission");
+	// Once Windows lets KanaType in, the window closes, the folder is the backup folder, the first
+	// backup is made and the page says it worked.
+	state.blocked = false;
+	await act(async () => button(page.host, "Check again")?.click());
+	await page.settle();
+	expect(page.host.querySelector('[role="dialog"]')).toBeNull();
+	expect(state.chosen).toBe("D:/picked");
+	expect(state.files.size).toBe(1);
+	expect(page.messages).toEqual(["That worked. KanaType can save backups in this folder now."]);
+	expect(page.host.textContent).toContain("D:/picked");
+	await page.done();
+});
+
+test("the permission window has its own wording where Windows is not the system", async () => {
+	const { state, folder } = memoryFolder(null);
+	state.blocked = true;
+	setBackupFolderForTests(folder);
+	const page = await render({ desktop: true, windows: false });
+	await act(async () => button(page.host, "Choose a folder")?.click());
+	await page.settle();
+	const text = dialogText(page.host);
+	expect(text).toContain("The folder may belong to someone else or be read-only.");
+	expect(text).not.toContain("Controlled folder access");
+	expect(text).not.toContain("kanatype.exe");
+	await page.done();
+});
+
+test("Choose another folder in the permission window closes it and opens the picker again", async () => {
+	const { state, folder } = memoryFolder(null);
+	state.blocked = true;
+	setBackupFolderForTests(folder);
+	const page = await render({ desktop: true });
+	await act(async () => button(page.host, "Choose a folder")?.click());
+	await page.settle();
+	state.blocked = false;
+	await act(async () => button(page.host, "Choose another folder")?.click());
+	await page.settle();
+	expect(state.picked).toHaveLength(2);
+	expect(page.host.querySelector('[role="dialog"]')).toBeNull();
+	expect(state.chosen).toBe("D:/picked");
+	await page.done();
+});
+
+test("Not now closes the permission window and keeps the page as it was", async () => {
+	const { state, folder } = memoryFolder(null);
+	state.blocked = true;
+	setBackupFolderForTests(folder);
+	const page = await render({ desktop: true });
+	await act(async () => button(page.host, "Choose a folder")?.click());
+	await page.settle();
+	await act(async () => button(page.host, "Not now")?.click());
+	await page.settle();
+	expect(page.host.querySelector('[role="dialog"]')).toBeNull();
+	expect(state.chosen).toBeNull();
+	expect(button(page.host, "Choose a folder")).toBeDefined();
+	await page.done();
+});
+
+test("a chosen folder that stops taking files opens the window on Back up now, and Fix the permission reopens it", async () => {
+	const { state, folder } = memoryFolder("D:/backups");
+	state.refuseWrites = true;
+	setBackupFolderForTests(folder);
+	const page = await render({ desktop: true, seedText: true, windows: true });
+	await act(async () => button(page.host, "Back up now")?.click());
+	await page.settle();
+	expect(dialogText(page.host)).toContain("D:/backups");
+	expect(page.messages).toEqual([]);
+	await act(async () => button(page.host, "Not now")?.click());
+	await page.settle();
+	// The page keeps the problem and a way back to the window.
+	expect(button(page.host, "Fix the permission")).toBeDefined();
+	await act(async () => button(page.host, "Fix the permission")?.click());
+	await page.settle();
+	expect(dialogText(page.host)).toContain("D:/backups");
+	state.refuseWrites = false;
+	await act(async () => button(page.host, "Check again")?.click());
+	await page.settle();
+	expect(page.host.querySelector('[role="dialog"]')).toBeNull();
+	expect(state.files.size).toBe(1);
+	expect(page.messages).toEqual(["That worked. KanaType can save backups in this folder now."]);
+	expect(button(page.host, "Fix the permission")).toBeUndefined();
 	await page.done();
 });

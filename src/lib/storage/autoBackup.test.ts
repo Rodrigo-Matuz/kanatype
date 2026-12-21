@@ -17,6 +17,7 @@ import {
 	newestBackupAt,
 	newestBackupName,
 	problemOf,
+	recheckBackupFolder,
 	runAutoBackup,
 	scheduleAutoBackup,
 	tauriBackupFolder,
@@ -64,6 +65,15 @@ function memoryFolder(initial: string[] = [], chosen: string | null = "C:/backup
 			return chosen;
 		},
 		async clear() {},
+		async pending() {
+			return null;
+		},
+		async recheck() {
+			return chosen ?? "";
+		},
+		async program() {
+			return null;
+		},
 		async list(): Promise<BackupListing[]> {
 			if (fail.list) throw fail.list;
 			return [...files.keys()]
@@ -320,6 +330,9 @@ test("the native commands are called by name, with only a file name and its text
 	const fake = installFakeTauri({
 		backup_folder: () => "C:/backups",
 		backup_choose_folder: () => "C:/chosen",
+		backup_pending_folder: () => "C:/refused",
+		backup_recheck_folder: () => "C:/refused",
+		backup_program_path: () => "C:/KanaType/kanatype.exe",
 		backup_list: () => [
 			{ name: "kanatype-backup-2026-12-19T203015Z.json", size: 3, modifiedMs: 1 },
 		],
@@ -332,6 +345,10 @@ test("the native commands are called by name, with only a file name and its text
 		await tauriBackupFolder.remove("kanatype-backup-2026-12-19T203015Z.json");
 		await tauriBackupFolder.read("kanatype-backup-2026-12-19T203015Z.json");
 		await tauriBackupFolder.clear();
+		// The permission window asks about the refused folder, tries it again and names this program.
+		expect(await tauriBackupFolder.pending()).toBe("C:/refused");
+		expect(await tauriBackupFolder.recheck()).toBe("C:/refused");
+		expect(await tauriBackupFolder.program()).toBe("C:/KanaType/kanatype.exe");
 		expect(fake.calls).toEqual([
 			{ cmd: "backup_folder", args: {} },
 			{ cmd: "backup_choose_folder", args: { title: "Pick" } },
@@ -343,10 +360,51 @@ test("the native commands are called by name, with only a file name and its text
 			{ cmd: "backup_remove", args: { name: "kanatype-backup-2026-12-19T203015Z.json" } },
 			{ cmd: "backup_read", args: { name: "kanatype-backup-2026-12-19T203015Z.json" } },
 			{ cmd: "backup_clear_folder", args: {} },
+			{ cmd: "backup_pending_folder", args: {} },
+			{ cmd: "backup_recheck_folder", args: {} },
+			{ cmd: "backup_program_path", args: {} },
 		]);
 	} finally {
 		fake.restore();
 	}
+});
+
+test("trying a refused folder again: still refused changes nothing, allowed carries on as if it had worked", async () => {
+	const refused = memoryFolder();
+	refused.folder.recheck = async () => {
+		throw "not-writable";
+	};
+	expect(await recheckBackupFolder({ folder: refused.folder })).toEqual({ status: "blocked" });
+	expect(refused.files.size).toBe(0);
+	// Allowed, with data stored: the first backup is made.
+	const allowed = memoryFolder();
+	const result = await recheckBackupFolder({
+		folder: allowed.folder,
+		hasData: async () => true,
+		run: async (deps) => {
+			await deps?.folder?.write(at(0), "{}");
+			return { status: "saved", name: at(0), at: T0, removed: 0 };
+		},
+	});
+	expect(result.status).toBe("done");
+	expect(allowed.files.size).toBe(1);
+	// Allowed, nothing stored, and the folder already holds backups: the restore is offered.
+	const holds = memoryFolder([at(2)]);
+	expect(await recheckBackupFolder({ folder: holds.folder, hasData: async () => false })).toEqual(
+		{
+			status: "done",
+			result: { status: "restore-offer", name: at(2) },
+		},
+	);
+	// Any other failure is reported as a problem, not as "still refused".
+	const missing = memoryFolder();
+	missing.folder.recheck = async () => {
+		throw "folder-missing";
+	};
+	expect(await recheckBackupFolder({ folder: missing.folder })).toEqual({
+		status: "done",
+		result: { status: "done", outcome: { status: "problem", problem: "folder-missing" } },
+	});
 });
 
 test("the check runs once soon after launch and then on a timer, until stopped", () => {
@@ -427,9 +485,17 @@ test("closing the picker is cancelled, and a folder that cannot be read is a pro
 	unwritable.folder.choose = async () => {
 		throw "not-writable";
 	};
+	// A folder the system refuses is not a plain failure: the page explains how to allow it.
 	expect(await chooseBackupFolder("Pick", { folder: unwritable.folder })).toEqual({
+		status: "no-permission",
+	});
+	const gone = memoryFolder();
+	gone.folder.choose = async () => {
+		throw "folder-missing";
+	};
+	expect(await chooseBackupFolder("Pick", { folder: gone.folder })).toEqual({
 		status: "done",
-		outcome: { status: "problem", problem: "not-writable" },
+		outcome: { status: "problem", problem: "folder-missing" },
 	});
 });
 

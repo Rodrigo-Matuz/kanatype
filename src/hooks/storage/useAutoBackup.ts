@@ -9,6 +9,8 @@ import {
 	type ChooseResult,
 	chooseBackupFolder,
 	problemOf,
+	type RecheckResult,
+	recheckBackupFolder,
 	runAutoBackup,
 	scheduleAutoBackup,
 } from "@/lib/storage/autoBackup";
@@ -46,6 +48,8 @@ export function useAutoBackup(): {
 	choose: (title: string) => Promise<ChooseResult>;
 	backUpNow: () => Promise<BackupOutcome>;
 	stop: () => Promise<void>;
+	/** Tries a folder the system refused again (see `recheckBackupFolder`) and refreshes the state. */
+	recheck: () => Promise<RecheckResult>;
 } {
 	const supported = capabilities().autoBackup;
 	const [state, setState] = useState<AutoBackupState>(
@@ -84,6 +88,10 @@ export function useAutoBackup(): {
 	const backUpNow = useCallback(async () => {
 		const outcome = await runAutoBackup({ force: true });
 		await refresh();
+		// The folder lists fine but would not take the file: the page keeps the problem for its button.
+		if (outcome.status === "problem") {
+			setState((now) => (now.kind === "on" ? { ...now, problem: outcome.problem } : now));
+		}
 		return outcome;
 	}, [refresh]);
 
@@ -97,5 +105,11 @@ export function useAutoBackup(): {
 		}
 	}, [refresh]);
 
-	return { state, choose, backUpNow, stop };
+	const recheck = useCallback(async () => {
+		const result = await recheckBackupFolder();
+		await refresh();
+		return result;
+	}, [refresh]);
+
+	return { state, choose, backUpNow, stop, recheck };
 }

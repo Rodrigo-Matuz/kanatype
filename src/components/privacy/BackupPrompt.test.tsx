@@ -39,15 +39,38 @@ afterEach(() => {
 
 /** A folder in memory that records what the prompt asked of it. */
 function memoryFolder(chosen: string | null = null, files: Record<string, string> = {}) {
-	const state = { chosen, files: new Map(Object.entries(files)), picked: 0 };
+	const state = {
+		chosen,
+		files: new Map(Object.entries(files)),
+		picked: 0,
+		/** The system refuses files in the picked folder while true. */
+		blocked: false,
+		pending: null as string | null,
+	};
 	const folder: BackupFolder = {
 		async folder() {
 			return state.chosen;
 		},
 		async choose() {
 			state.picked += 1;
+			if (state.blocked) {
+				state.pending = "D:/picked";
+				throw "not-writable";
+			}
 			state.chosen = "D:/picked";
 			return state.chosen;
+		},
+		async pending() {
+			return state.pending;
+		},
+		async recheck() {
+			if (state.blocked) throw "not-writable";
+			state.chosen = state.pending ?? state.chosen;
+			state.pending = null;
+			return state.chosen ?? "";
+		},
+		async program() {
+			return null;
 		},
 		async clear() {
 			state.chosen = null;
@@ -79,12 +102,22 @@ async function backupWithOneText(): Promise<string> {
 	return serializeExport(await store.exportAll());
 }
 
-async function render(options: { seedText?: boolean; prefs?: Record<string, string> }) {
+async function render(options: {
+	seedText?: boolean;
+	prefs?: Record<string, string>;
+	android?: boolean;
+}) {
 	const scope = globalThis as unknown as Record<string, unknown>;
 	const saved = names.map((key) => [key, scope[key]] as const);
 	const window = new Window({
 		url: "http://localhost/",
-		settings: { navigator: { userAgent: "Mozilla/5.0 (X11; Linux x86_64) KanaTypeTest" } },
+		settings: {
+			navigator: {
+				userAgent: options.android
+					? "Mozilla/5.0 (Linux; Android 14) KanaTypeTest"
+					: "Mozilla/5.0 (X11; Linux x86_64) KanaTypeTest",
+			},
+		},
 	});
 	Object.assign(globalThis, {
 		window,
@@ -282,16 +315,59 @@ test("Enable with the picker closed leaves the question open", async () => {
 	await page.done();
 });
 
-test("Enable with a folder that cannot be written explains and stays open", async () => {
+test("on Android, Enable with a folder that cannot be written explains and stays open", async () => {
+	// There is no Windows Security (or program path) to point at on a phone: the plain sentence stays.
 	const { folder } = memoryFolder();
 	folder.choose = async () => {
 		throw "not-writable";
 	};
 	setBackupFolderForTests(folder);
-	const page = await render({ seedText: true });
+	const page = await render({ seedText: true, android: true });
 	await act(async () => button("Enable")?.click());
 	await page.settle();
 	expect(document.querySelector('[role="alert"]')?.textContent).toContain("can't save files");
 	expect(button("Enable")).toBeDefined();
+	await page.done();
+});
+
+test("Enable on a folder the system refuses shows the permission window, and Check again finishes the choice", async () => {
+	const { state, folder } = memoryFolder();
+	state.blocked = true;
+	setBackupFolderForTests(folder);
+	const page = await render({ seedText: true });
+	await act(async () => button("Enable")?.click());
+	await page.settle();
+	expect(dialogText()).toContain("KanaType does not have permission to write to this folder:");
+	expect(dialogText()).toContain("D:/picked");
+	expect(state.chosen).toBeNull();
+	// Still refused: the window stays and says so.
+	await act(async () => button("Check again")?.click());
+	await page.settle();
+	expect(dialogText()).toContain("Still no permission");
+	// Allowed: the question is answered for good, a backup is made and a toast confirms it.
+	state.blocked = false;
+	await act(async () => button("Check again")?.click());
+	await page.settle();
+	expect(document.querySelector('[role="dialog"]')).toBeNull();
+	expect(state.chosen).toBe("D:/picked");
+	expect(state.files.size).toBe(1);
+	expect(readPreference(backupPrompt)).toBeNull();
+	expect(page.host.ownerDocument.body.textContent).toContain("Automatic backup is on");
+	await page.done();
+});
+
+test("Not now in the permission window goes back to the question, which can still be put off", async () => {
+	const { state, folder } = memoryFolder();
+	state.blocked = true;
+	setBackupFolderForTests(folder);
+	const page = await render({ seedText: true });
+	await act(async () => button("Enable")?.click());
+	await page.settle();
+	await act(async () => button("Not now")?.click());
+	await page.settle();
+	expect(dialogText()).toContain("Back up your data?");
+	await act(async () => button("Remind me later")?.click());
+	expect(document.querySelector('[role="dialog"]')).toBeNull();
+	expect(readPreference(backupPrompt)?.answer).toBe("later");
 	await page.done();
 });

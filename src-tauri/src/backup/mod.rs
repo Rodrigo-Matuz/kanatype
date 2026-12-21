@@ -15,6 +15,7 @@ use serde::Serialize;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::DialogExt;
 
@@ -26,6 +27,11 @@ const SUFFIX: &str = "Z.json";
 const MAX_BYTES: u64 = 256 * 1024 * 1024;
 /// A file written and removed to find out whether the folder accepts files.
 const PROBE_FILE: &str = ".kanatype-write-test";
+
+/// A folder the learner picked that refused a file (Windows' Controlled folder access, a read-only
+/// folder). It is kept here, not saved as the backup folder, so that `backup_recheck_folder` can try it
+/// again after the learner has allowed KanaType; the webview never names a path.
+static PENDING: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 /// A backup file as the webview sees it.
 #[derive(Serialize, Debug, PartialEq)]
@@ -153,9 +159,19 @@ fn write_in(dir: &Path, name: &str, contents: &str) -> Result<(), String> {
     })();
     if let Err(error) = result {
         let _ = fs::remove_file(&temp);
-        return Err(io_error(error));
+        return Err(write_error(error));
     }
     Ok(())
+}
+
+/// The error for a failed write: `not-writable` when the system refused (permissions, Windows' Controlled
+/// folder access), so the page can explain it, else the plain `io:` text.
+fn write_error(error: std::io::Error) -> String {
+    if error.kind() == std::io::ErrorKind::PermissionDenied {
+        "not-writable".to_string()
+    } else {
+        io_error(error)
+    }
 }
 
 /// Deletes the backup `name` from `dir`. A file that is already gone is fine.
@@ -222,9 +238,58 @@ pub async fn backup_choose_folder(
         return Ok(None);
     };
     let path = picked.into_path().map_err(|e| e.to_string())?;
-    check_writable(&path)?;
+    let mut pending = PENDING.lock().map_err(|e| e.to_string())?;
+    if let Err(refused) = check_writable(&path) {
+        // Kept for `backup_recheck_folder`, so the learner can allow KanaType and try again.
+        *pending = Some(path);
+        return Err(refused);
+    }
+    *pending = None;
     save_folder(&config, &path)?;
     Ok(Some(path.to_string_lossy().into_owned()))
+}
+
+/// The folder that refused a file when it was picked, if the learner has not yet fixed or replaced it.
+/// Shown in the permission window; it is not a backup folder yet.
+#[tauri::command]
+pub fn backup_pending_folder() -> Option<String> {
+    let pending = PENDING.lock().ok()?;
+    pending
+        .as_ref()
+        .map(|path| path.to_string_lossy().into_owned())
+}
+
+/// Tries the folder that refused a file (or, with none pending, the chosen one) again. On success a
+/// pending folder becomes the backup folder, and its path is returned. Fails with `not-writable` while
+/// the system still refuses, `folder-missing` or `no-folder`.
+#[tauri::command]
+pub fn backup_recheck_folder(app: AppHandle) -> Result<String, String> {
+    let config = config_dir(&app)?;
+    let mut pending = PENDING.lock().map_err(|e| e.to_string())?;
+    recheck_in(&config, &mut pending).map(|path| path.to_string_lossy().into_owned())
+}
+
+/// The path of this program, for the permission window: it names what to allow in Windows Security.
+#[tauri::command]
+pub fn backup_program_path() -> Option<String> {
+    std::env::current_exe()
+        .ok()
+        .map(|path| path.to_string_lossy().into_owned())
+}
+
+/// The work of `backup_recheck_folder`, with the pending folder passed in so it can be tested.
+fn recheck_in(config: &Path, pending: &mut Option<PathBuf>) -> Result<PathBuf, String> {
+    let folder = pending
+        .clone()
+        .or_else(|| saved_folder(config))
+        .ok_or_else(|| "no-folder".to_string())?;
+    existing(&folder)?;
+    check_writable(&folder)?;
+    if pending.is_some() {
+        save_folder(config, &folder)?;
+        *pending = None;
+    }
+    Ok(folder)
 }
 
 /// Switches automatic backup off by forgetting the folder. The backups stay where they are.
@@ -315,6 +380,47 @@ mod tests {
         forget_folder(&config.0).unwrap();
         assert_eq!(saved_folder(&config.0), None);
         forget_folder(&config.0).unwrap();
+    }
+
+    #[test]
+    fn a_refused_folder_becomes_the_backup_folder_once_it_accepts_files() {
+        let config = TempDir::new("recheck-config");
+        let folder = TempDir::new("recheck-folder");
+        let mut pending = Some(folder.0.clone());
+        // Nothing saved yet; the folder accepts files now, so the recheck saves it and clears the pending one.
+        assert_eq!(recheck_in(&config.0, &mut pending), Ok(folder.0.clone()));
+        assert_eq!(pending, None);
+        assert_eq!(saved_folder(&config.0), Some(folder.0.clone()));
+        // With none pending it checks the saved folder and changes nothing.
+        assert_eq!(recheck_in(&config.0, &mut pending), Ok(folder.0.clone()));
+    }
+
+    #[test]
+    fn a_recheck_with_no_folder_or_a_missing_one_says_so() {
+        let config = TempDir::new("recheck-none");
+        let mut none = None;
+        assert_eq!(
+            recheck_in(&config.0, &mut none),
+            Err("no-folder".to_string())
+        );
+        let mut gone = Some(config.0.join("not-there"));
+        assert_eq!(
+            recheck_in(&config.0, &mut gone),
+            Err("folder-missing".to_string())
+        );
+        // A folder that is still missing stays pending: nothing was saved.
+        assert!(gone.is_some());
+        assert_eq!(saved_folder(&config.0), None);
+    }
+
+    #[test]
+    fn a_refusal_by_the_system_is_not_writable() {
+        use std::io::{Error, ErrorKind};
+        assert_eq!(
+            write_error(Error::from(ErrorKind::PermissionDenied)),
+            "not-writable"
+        );
+        assert!(write_error(Error::from(ErrorKind::StorageFull)).starts_with("io: "));
     }
 
     #[test]

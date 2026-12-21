@@ -70,6 +70,18 @@ pub mod backup {
     pub fn backup_read(_name: String) -> Result<String, String> {
         Err("no-folder".into())
     }
+    #[tauri::command]
+    pub fn backup_pending_folder() -> Option<String> {
+        None
+    }
+    #[tauri::command]
+    pub fn backup_recheck_folder() -> Result<String, String> {
+        Err("no-folder".into())
+    }
+    #[tauri::command]
+    pub fn backup_program_path() -> Option<String> {
+        None
+    }
 }
 
 /// Discord status exists on desktop only; these keep the command names valid elsewhere.

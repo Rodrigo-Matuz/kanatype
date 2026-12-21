@@ -983,6 +983,11 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .disclosure-steps li, .card-format-body li, .mcp-explainer li { position: relative; padding-left: 1.6em; }
 .disclosure-steps li::before, .card-format-body li::before, .mcp-explainer li::before { position: absolute; left: 0; top: 0; }
 .disclosure-steps li::before { content: counter(step) "."; }
+.permission-dialog { width: min(100%, 560px); }
+.permission-path { margin: 0; padding: 8px 10px; border: 1px dashed var(--border); background: var(--background); font-size: 13px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.permission-steps { font-size: 14px; color: var(--foreground); }
+.permission-program { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.permission-program .permission-path { flex: 1 1 240px; min-width: 0; }
 .card-format-body li::before, .mcp-explainer li::before { content: "\2022"; }
 .card-format-code { margin: 0; padding: 12px 14px; border: 1px solid var(--border); background: var(--muted); font-size: 13px; line-height: 1.6; overflow-x: auto; }
 .import-issues { margin: 4px 0 0; padding-left: 18px; color: var(--muted-foreground); font-size: 12px; width: 100%; }

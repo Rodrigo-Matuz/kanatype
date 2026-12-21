@@ -10,6 +10,11 @@ export function isDesktopApp(): boolean {
 	return isTauri() && !isMobileDevice();
 }
 
+/** Windows (the desktop app or a browser on it); other systems have other security settings. */
+export function onWindows(userAgent = globalThis.navigator?.userAgent ?? ""): boolean {
+	return /Windows/i.test(userAgent);
+}
+
 /** The Android app (as opposed to a mobile browser). */
 export function isAndroidApp(): boolean {
 	return isTauri() && /Android/i.test(globalThis.navigator?.userAgent ?? "");

@@ -1,9 +1,11 @@
-import { ArchiveRestore, FolderOpen, HardDriveDownload, X } from "lucide-react";
-import { useId } from "react";
+import { ArchiveRestore, FolderOpen, HardDriveDownload, ShieldAlert, X } from "lucide-react";
+import { useId, useState } from "react";
+import BackupPermissionDialog from "@/components/privacy/BackupPermissionDialog";
 import { Setting } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { useAutoBackup } from "@/hooks/storage/useAutoBackup";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { capabilities } from "@/lib/platform/platform";
 import {
 	type BackupOutcome,
 	type ChooseResult,
@@ -26,8 +28,10 @@ type Props = {
  */
 export default function AutoBackupBlock({ onMessage, onRestore }: Props) {
 	const { t, language } = useLanguage();
-	const { state, choose, backUpNow, stop } = useAutoBackup();
+	const { state, choose, backUpNow, stop, recheck } = useAutoBackup();
 	const id = useId();
+	// The window that explains how to allow KanaType to write in a folder the system refused.
+	const [permission, setPermission] = useState(false);
 	if (state.kind === "unsupported") return null;
 
 	const when = (at: number) =>
@@ -35,7 +39,13 @@ export default function AutoBackupBlock({ onMessage, onRestore }: Props) {
 			new Date(at),
 		);
 	const say = (outcome: BackupOutcome, chosen: boolean) => {
-		if (outcome.status === "problem")
+		if (
+			outcome.status === "problem" &&
+			outcome.problem === "not-writable" &&
+			capabilities().desktopApp
+		)
+			setPermission(true);
+		else if (outcome.status === "problem")
 			onMessage(t(`data.autobackup.problem.${outcome.problem}`));
 		else if (outcome.status === "saved") onMessage(t("data.autobackup.saved"));
 		else if (outcome.status === "nothing") onMessage(t("data.autobackup.nothing"));
@@ -46,6 +56,18 @@ export default function AutoBackupBlock({ onMessage, onRestore }: Props) {
 	const picked = (result: ChooseResult) => {
 		if (result.status === "restore-offer") onRestore(result.name);
 		else if (result.status === "done") say(result.outcome, true);
+		else if (result.status === "no-permission") {
+			if (capabilities().desktopApp) setPermission(true);
+			else onMessage(t("data.autobackup.problem.not-writable"));
+		}
+	};
+	// The folder takes files now: carry on as if choosing it had worked, and say so.
+	const fixed = (result: ChooseResult) => {
+		setPermission(false);
+		if (result.status === "restore-offer") onRestore(result.name);
+		else if (result.status === "done" && result.outcome.status === "problem")
+			onMessage(t(`data.autobackup.problem.${result.outcome.problem}`));
+		else onMessage(t("backup.permission.done"));
 	};
 
 	const latest =
@@ -91,6 +113,16 @@ export default function AutoBackupBlock({ onMessage, onRestore }: Props) {
 						{t("data.autobackup.count", { count: state.backups.length })}
 					</p>
 					<div className="data-actions">
+						{state.problem === "not-writable" && capabilities().desktopApp && (
+							<Button
+								type="button"
+								aria-haspopup="dialog"
+								onClick={() => setPermission(true)}
+							>
+								<ShieldAlert aria-hidden="true" size={16} />
+								{t("data.autobackup.fix")}
+							</Button>
+						)}
 						<Button
 							type="button"
 							variant="outline"
@@ -136,6 +168,18 @@ export default function AutoBackupBlock({ onMessage, onRestore }: Props) {
 					<FolderOpen aria-hidden="true" size={16} />
 					{t("data.autobackup.choose")}
 				</Button>
+			)}
+			{permission && (
+				<BackupPermissionDialog
+					folder={state.kind === "on" ? state.folder : null}
+					recheck={recheck}
+					onFixed={fixed}
+					onChooseOther={() => {
+						setPermission(false);
+						pick();
+					}}
+					onClose={() => setPermission(false)}
+				/>
 			)}
 		</Setting>
 	);

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Dialog from "@/components/dialog/Dialog";
+import BackupPermissionDialog from "@/components/privacy/BackupPermissionDialog";
 import RestoreBackupDialog from "@/components/privacy/RestoreBackupDialog";
 import { Button } from "@/components/ui/button";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -11,6 +12,7 @@ import {
 	type BackupProblem,
 	backupFolder,
 	CHECK_EVERY_MS,
+	type ChooseResult,
 	chooseBackupFolder,
 	FIRST_CHECK_MS,
 	hasStoredData,
@@ -36,7 +38,7 @@ export default function BackupPrompt({
 	const { t } = useLanguage();
 	const { fromFolder, restore } = useRestore();
 	const { toast, show } = useToast(2600);
-	const [stage, setStage] = useState<"hidden" | "ask">("hidden");
+	const [stage, setStage] = useState<"hidden" | "ask" | "permission">("hidden");
 	const [problem, setProblem] = useState<BackupProblem | null>(null);
 	const [offer, setOffer] = useState<Extract<ChosenBackup, { status: "ready" }> | null>(null);
 	const open = useRef(false);
@@ -82,25 +84,33 @@ export default function BackupPrompt({
 		writePreference(backupPrompt, ignoreForever(readPreference(backupPrompt)));
 		setStage("hidden");
 	};
+	// A folder is chosen (or was just allowed): the question is answered for good.
+	const chosen = async (result: ChooseResult) => {
+		writePreference(backupPrompt, null);
+		setStage("hidden");
+		if (result.status === "restore-offer") {
+			const picked = await fromFolder(result.name);
+			if (picked.status === "ready") setOffer(picked);
+			else if (picked.status === "refused")
+				show(t(`data.restore.refused.${picked.problem}`), "error");
+			return;
+		}
+		show(t("data.autobackup.chosen"));
+	};
 	const enable = async () => {
 		setProblem(null);
 		const result = await chooseBackupFolder(t("data.autobackup.picker"));
 		if (result.status === "cancelled") return;
+		if (result.status === "no-permission") {
+			if (capabilities().desktopApp) setStage("permission");
+			else setProblem("not-writable");
+			return;
+		}
 		if (result.status === "done" && result.outcome.status === "problem") {
 			setProblem(result.outcome.problem);
 			return;
 		}
-		// A folder is chosen: the question is answered for good.
-		writePreference(backupPrompt, null);
-		setStage("hidden");
-		if (result.status === "restore-offer") {
-			const chosen = await fromFolder(result.name);
-			if (chosen.status === "ready") setOffer(chosen);
-			else if (chosen.status === "refused")
-				show(t(`data.restore.refused.${chosen.problem}`), "error");
-			return;
-		}
-		show(t("data.autobackup.chosen"));
+		await chosen(result);
 	};
 
 	return (
@@ -130,6 +140,23 @@ export default function BackupPrompt({
 						</Button>
 					</div>
 				</Dialog>
+			)}
+			{stage === "permission" && (
+				<BackupPermissionDialog
+					onFixed={(result) => {
+						if (result.status === "done" && result.outcome.status === "problem") {
+							setProblem(result.outcome.problem);
+							setStage("ask");
+						} else {
+							void chosen(result);
+						}
+					}}
+					onChooseOther={() => {
+						setStage("ask");
+						void enable();
+					}}
+					onClose={() => setStage("ask")}
+				/>
 			)}
 			{offer && (
 				<RestoreBackupDialog

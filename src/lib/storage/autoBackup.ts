@@ -126,6 +126,16 @@ export interface BackupFolder {
 	remove(name: string): Promise<void>;
 	/** The text of a backup. */
 	read(name: string): Promise<string>;
+	/** The folder that refused a file when it was picked (not a backup folder yet), or null. Desktop only. */
+	pending(): Promise<string | null>;
+	/**
+	 * Tries the refused folder (or the chosen one) again; a refused one becomes the backup folder when it
+	 * now takes files. Resolves to its path, rejects with a `BackupProblem` code (`not-writable` while
+	 * the system still refuses). Desktop only.
+	 */
+	recheck(): Promise<string>;
+	/** The path of this program, to name it in the system's security settings. Desktop only. */
+	program(): Promise<string | null>;
 }
 
 /** On the desktop: the `backup_*` commands in `src-tauri/src/backup`. */
@@ -137,6 +147,9 @@ export const tauriBackupFolder: BackupFolder = {
 	write: (name, contents) => invoke<void>("backup_write", { name, contents }),
 	remove: (name) => invoke<void>("backup_remove", { name }),
 	read: (name) => invoke<string>("backup_read", { name }),
+	pending: () => invoke<string | null>("backup_pending_folder"),
+	recheck: () => invoke<string>("backup_recheck_folder"),
+	program: () => invoke<string | null>("backup_program_path"),
 };
 
 /** One call of the Kotlin `android-backup` plugin (gen/android/.../BackupFolderPlugin.kt). */
@@ -157,6 +170,10 @@ export const androidBackupFolder: BackupFolder = {
 	write: (name, contents) => android<void>("write", { name, contents }),
 	remove: (name) => android<void>("remove", { name }),
 	read: async (name) => (await android<{ value: string }>("read", { name })).value,
+	// Android keeps a permission to the folder the system picker gave; nothing to allow or recheck.
+	pending: async () => null,
+	recheck: () => Promise.reject("failed"),
+	program: async () => null,
 };
 
 let replaced: BackupFolder | null = null;
@@ -297,29 +314,47 @@ export function scheduleAutoBackup(
 /**
  * What choosing a backup folder led to: `cancelled` (the picker was closed), `restore-offer` (the
  * folder already holds backups and nothing is stored here yet, so the newest, `name`, can be
- * offered for restoring; nothing was written), or `done` with the first backup's outcome.
+ * offered for restoring; nothing was written), `no-permission` (the system refused a file in the
+ * picked folder, as Windows' Controlled folder access does: the folder is kept to try again, see
+ * `recheckBackupFolder`), or `done` with the first backup's outcome.
  */
 export type ChooseResult =
 	| { status: "cancelled" }
+	| { status: "no-permission" }
 	| { status: "restore-offer"; name: string }
 	| { status: "done"; outcome: BackupOutcome };
 
 /**
  * Opens the folder picker and, once a folder is picked, either offers to restore its newest backup
  * (a new or reinstalled app, nothing stored yet) or makes the first backup at once, which shows
- * that the folder works. Never throws: a failure is `done` with a `problem` outcome.
+ * that the folder works. Never throws: a failure is `done` with a `problem` outcome, except a
+ * folder the system will not let KanaType write in, which is `no-permission`.
  */
 export async function chooseBackupFolder(
 	title: string,
-	deps: {
-		folder?: BackupFolder;
-		hasData?: () => Promise<boolean>;
-		run?: typeof runAutoBackup;
-	} = {},
+	deps: ChooseDeps = {},
 ): Promise<ChooseResult> {
 	const target = deps.folder ?? backupFolder();
 	try {
 		if ((await target.choose(title)) === null) return { status: "cancelled" };
+	} catch (error) {
+		const problem = problemOf(error);
+		if (problem === "not-writable") return { status: "no-permission" };
+		return { status: "done", outcome: { status: "problem", problem } };
+	}
+	return finishChoosing(target, deps);
+}
+
+/** What `chooseBackupFolder` and `recheckBackupFolder` can be given (tests pass fakes). */
+type ChooseDeps = {
+	folder?: BackupFolder;
+	hasData?: () => Promise<boolean>;
+	run?: typeof runAutoBackup;
+};
+
+/** What happens once a folder is chosen: the restore offer, or the first backup. Never throws. */
+async function finishChoosing(target: BackupFolder, deps: ChooseDeps): Promise<ChooseResult> {
+	try {
 		const newest = newestBackupName((await target.list()).map((file) => file.name));
 		if (newest !== null && !(await (deps.hasData ?? hasStoredData)())) {
 			return { status: "restore-offer", name: newest };
@@ -329,4 +364,30 @@ export async function chooseBackupFolder(
 	} catch (error) {
 		return { status: "done", outcome: { status: "problem", problem: problemOf(error) } };
 	}
+}
+
+/**
+ * What trying a refused folder again led to: `blocked` (the system still refuses, nothing changed),
+ * or `done` with what choosing the folder leads to now (see `ChooseResult`).
+ */
+export type RecheckResult = { status: "blocked" } | { status: "done"; result: ChooseResult };
+
+/**
+ * Tries the folder that refused a file again, after the learner has allowed KanaType to write there.
+ * Once it takes files it becomes the backup folder and the choosing carries on as if it had worked the
+ * first time (the restore offer, or the first backup). Never throws.
+ */
+export async function recheckBackupFolder(deps: ChooseDeps = {}): Promise<RecheckResult> {
+	const target = deps.folder ?? backupFolder();
+	try {
+		await target.recheck();
+	} catch (error) {
+		const problem = problemOf(error);
+		if (problem === "not-writable") return { status: "blocked" };
+		return {
+			status: "done",
+			result: { status: "done", outcome: { status: "problem", problem } },
+		};
+	}
+	return { status: "done", result: await finishChoosing(target, deps) };
 }
