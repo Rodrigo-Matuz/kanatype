@@ -6,9 +6,7 @@ import { graphemes, type Segment } from "./segment";
  * whole (see `buildPassages`).
  */
 export type PassageLength =
-	| { kind: "paragraph" }
-	| { kind: "chars"; target: number }
-	| { kind: "whole" };
+	{ kind: "paragraph" } | { kind: "chars"; target: number } | { kind: "whole" };
 
 /** The longest a single practice passage is allowed to be, whatever was chosen. */
 export const WHOLE_CAP = 3000;

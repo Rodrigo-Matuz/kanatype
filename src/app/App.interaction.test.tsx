@@ -131,7 +131,7 @@ test("switching language after a credited answer cancels the old advance without
 		const item = getDataByTypes(["hiragana"]).find(
 			(candidate) => candidate.type === "hiragana" && candidate.kana === firstGlyph,
 		);
-		if (!item || item.type !== "hiragana") throw new Error("Missing kana answer");
+		if (item?.type !== "hiragana") throw new Error("Missing kana answer");
 		const input = host.querySelector<HTMLInputElement>("#romaji-answer");
 		if (!input) throw new Error("Missing answer input");
 		await act(async () => {
@@ -245,7 +245,7 @@ test("choice mode: wrong picks turn red and break the streak, the correct pick t
 		const item = hiragana.find(
 			(candidate) => candidate.type === "hiragana" && candidate.kana === glyph,
 		);
-		if (!item || item.type !== "hiragana") throw new Error(`Missing kana ${glyph}`);
+		if (item?.type !== "hiragana") throw new Error(`Missing kana ${glyph}`);
 		return item.romaji;
 	};
 	const options = () => [...host.querySelectorAll<HTMLButtonElement>(".choice-option")];

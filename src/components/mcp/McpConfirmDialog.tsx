@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Dialog from "@/components/dialog/Dialog";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { keyed } from "@/lib/core/keyed";
 import type { Shown } from "@/lib/mcp/session";
 import type { CardView, Change } from "@/lib/mcp/tools";
 
@@ -128,9 +129,9 @@ function Summary({ change }: { change: Change }) {
 		return (
 			<>
 				<ul className="mcp-cards">
-					{change.sample.map((text, index) => (
-						// Two texts can share a title.
-						<li key={`${index}-${text.title}`} className="mcp-card">
+					{keyed(change.sample, (text) => text.title).map(({ key, entry: text }) => (
+						// Two texts can share a title; `keyed` tells them apart.
+						<li key={key} className="mcp-card">
 							<strong>{text.title}</strong>{" "}
 							<span className="text-hint">
 								{t("mcp.confirm.characters", { count: count(text.characters) })}
@@ -152,9 +153,9 @@ function Summary({ change }: { change: Change }) {
 	return (
 		<>
 			<ul className="mcp-cards">
-				{change.sample.map((card, index) => (
+				{keyed(change.sample, (card) => card.question).map(({ key, entry: card }) => (
 					// The same card can appear twice in a list the assistant sends.
-					<CardLine key={`${index}-${card.question}`} card={card} />
+					<CardLine key={key} card={card} />
 				))}
 			</ul>
 			{change.total > shown && (

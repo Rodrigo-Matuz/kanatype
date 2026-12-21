@@ -13,17 +13,7 @@ import {
 
 /** The elements `Reveal` can render as. */
 export type RevealTag =
-	| "div"
-	| "section"
-	| "article"
-	| "aside"
-	| "header"
-	| "li"
-	| "ul"
-	| "p"
-	| "span"
-	| "h1"
-	| "h2";
+	"div" | "section" | "article" | "aside" | "header" | "li" | "ul" | "p" | "span" | "h1" | "h2";
 
 const TAGS = {
 	div: m.div,

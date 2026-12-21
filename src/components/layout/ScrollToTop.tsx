@@ -11,7 +11,7 @@ import { exitTransition } from "@/lib/motion/presets";
 /** In the desktop app the page scrolls inside `.app-shell`, under the fixed header; elsewhere it is the window. */
 function scrollArea(): HTMLElement | null {
 	const root = globalThis.document?.documentElement;
-	if (!root || root.dataset.windowChrome !== "true") return null;
+	if (root?.dataset.windowChrome !== "true") return null;
 	return globalThis.document.querySelector<HTMLElement>(".app-shell");
 }
 

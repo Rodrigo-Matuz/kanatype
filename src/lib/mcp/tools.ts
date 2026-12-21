@@ -38,12 +38,7 @@ export const PREVIEW_CARDS = 8;
  * (`conflict`), or any other error (`failed`).
  */
 export type ToolErrorCode =
-	| "bad_params"
-	| "denied"
-	| "timeout"
-	| "not_found"
-	| "conflict"
-	| "failed";
+	"bad_params" | "denied" | "timeout" | "not_found" | "conflict" | "failed";
 /** A failed outcome: a `ToolErrorCode` and a message that is sent back to the assistant. */
 export type ToolError = { code: ToolErrorCode; message: string };
 /**

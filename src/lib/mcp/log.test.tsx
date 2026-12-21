@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { clearLog, logEntry, MAX_LOG, recordCall } from "./log";
+import { clearLog, logEntry, MAX_LOG, recordCall, useMcpLog } from "./log";
 import type { ToolOutcome } from "./tools";
 
 const ok = (result: unknown): ToolOutcome => ({ ok: true, result });
@@ -9,6 +9,13 @@ const bad = (code: "denied" | "timeout" | "bad_params" | "not_found"): ToolOutco
 });
 
 afterEach(clearLog);
+
+/** What the log hook returned the last time `Probe` was drawn. */
+let seen: readonly { at: number; id: number }[] = [];
+const Probe = () => {
+	seen = useMcpLog();
+	return null;
+};
 
 test("an entry says which tool, how it ended and how many cards, and nothing from the cards", () => {
 	expect(
@@ -64,17 +71,11 @@ test("refusals, silence and mistakes are told apart", () => {
 });
 
 test("the log keeps the newest few and can be cleared", async () => {
-	const { useMcpLog } = await import("./log");
 	expect(typeof useMcpLog).toBe("function");
 	for (let i = 0; i < MAX_LOG + 5; i++) {
 		recordCall({ at: i, tool: "list_cards", result: "done", count: i });
 	}
 	const { renderToStaticMarkup } = await import("react-dom/server");
-	let seen: readonly { at: number; id: number }[] = [];
-	const Probe = () => {
-		seen = useMcpLog();
-		return null;
-	};
 	renderToStaticMarkup(<Probe />);
 	expect(seen).toHaveLength(MAX_LOG);
 	expect(seen[0].at).toBe(MAX_LOG + 4);

@@ -76,7 +76,7 @@ test("AddTextInput names the fields of the input, and AddTextResult the results"
 	const blank = await memory.add({ content: "  \n ", source: "paste" });
 	expect(blank).toEqual({ ok: false, reason: "blank" });
 	expectMatches(failed, blank);
-	const reasons = (failed.properties?.reason as { enum: string[] }).enum;
+	const reasons = (failed.properties?.reason as { enum: string[] } | undefined)?.enum ?? [];
 	expect(reasons).toContain("blank");
 	expect(reasons).toContain("too-large");
 	expect(reasons).toContain("library-full");

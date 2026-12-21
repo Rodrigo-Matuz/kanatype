@@ -10,6 +10,7 @@ import { FORMAT_EXAMPLE, FORMAT_RULE_KEYS } from "@/lib/cards/formatHelp";
 import { type CardImportItem, importCardFiles, importCardText } from "@/lib/cards/importFile";
 import type { CardLibrary } from "@/lib/cards/library";
 import type { IssueCode } from "@/lib/cards/parse";
+import { keyed } from "@/lib/core/keyed";
 import AskAi from "./AskAi";
 
 const JSON_EXAMPLE = `{
@@ -208,11 +209,8 @@ export default function CardImport({ library, onChanged, onClose, notify }: Prop
 							</button>
 						</div>
 						<ul>
-							{items.map((item, index) => (
-								<li
-									key={`${item.name}-${index}`}
-									className={item.failed ? "is-failed" : undefined}
-								>
+							{keyed(items, (item) => item.name).map(({ key, entry: item }) => (
+								<li key={key} className={item.failed ? "is-failed" : undefined}>
 									<span className="import-name">{item.name}</span>
 									<span className="import-outcome">
 										{item.failed

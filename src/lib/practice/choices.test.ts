@@ -305,7 +305,7 @@ describe("kanji look-alikes", () => {
 describe("kanji options in the chosen reading script", () => {
 	const pool = getPracticePool(["kanji"], { level: 5, scope: "through" });
 	const sun = pool.find((item) => item.type === "kanji" && item.kanji === "日");
-	if (!sun || sun.type !== "kanji") throw new Error("no 日");
+	if (sun?.type !== "kanji") throw new Error("no 日");
 	const HIRAGANA = /^[\u3041-\u3096ー]+$/;
 	const KATAKANA = /^[\u30a1-\u30faー]+$/;
 	const ROMAJI = /^[a-z']+$/;

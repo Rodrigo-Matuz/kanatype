@@ -20,6 +20,20 @@ const globalsToSwap = [
 	"IS_REACT_ACT_ENVIRONMENT",
 ] as const;
 
+/** Runs the hook inside a component, and hands the session to `latest`. */
+function Harness({
+	active,
+	tracker,
+	latest,
+}: {
+	active: boolean;
+	tracker: ProgressTracker;
+	latest: { session: PracticeSession | null };
+}) {
+	latest.session = usePracticeSession(tracker, active);
+	return null;
+}
+
 /** A tracker that records what the session tells it, in order. */
 function fakeTracker(progress: () => Progress = () => emptyProgress()) {
 	const calls: string[] = [];
@@ -54,15 +68,11 @@ async function mount(onPractice = true, progress?: () => Progress) {
 	const root = createRoot(host);
 	const { tracker, calls } = fakeTracker(progress);
 	const latest: { session: PracticeSession | null } = { session: null };
-	function Harness({ active }: { active: boolean }) {
-		latest.session = usePracticeSession(tracker, active);
-		return null;
-	}
 	const render = (active: boolean) =>
 		act(async () => {
 			root.render(
 				<LanguageProvider>
-					<Harness active={active} />
+					<Harness active={active} tracker={tracker} latest={latest} />
 				</LanguageProvider>,
 			);
 		});

@@ -370,8 +370,7 @@ function partialStats(
 		recall: clamp01(towards(decayed.recall, full.recall)),
 		recognize: clamp01(towards(decayed.recognize, full.recognize)),
 		stability: towards(before.stability, full.stability),
-		lastRecallAt:
-			full.lastRecallAt > before.lastRecallAt ? full.lastRecallAt : before.lastRecallAt,
+		lastRecallAt: Math.max(full.lastRecallAt, before.lastRecallAt),
 		lastSeenAt: at,
 	};
 }

@@ -97,8 +97,7 @@ export function accuracyOf(totals: Pick<UsageTotals, "answered" | "firstTryCorre
  * otherwise the mean `ms` in milliseconds.
  */
 export type Speed =
-	| { state: "thin"; n: number; needed: number }
-	| { state: "ok"; n: number; ms: number };
+	{ state: "thin"; n: number; needed: number } | { state: "ok"; n: number; ms: number };
 
 /** Recognition time: the average over the answers that were timed; thin below `MIN_SAMPLE`. */
 export function speedOf(totals: Pick<UsageTotals, "responseMsSum" | "responseCount">): Speed {

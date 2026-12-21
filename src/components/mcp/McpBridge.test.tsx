@@ -22,6 +22,18 @@ afterEach(() => setMcpProblem(null));
 
 type Connect = (enabled: boolean) => Promise<string | null>;
 
+/** The settings page with the switch wired to `connect` (a component of its own, as the hook needs one). */
+function Page({ connect }: { connect: Connect }) {
+	useMcpSwitch(connect);
+	return (
+		<McpSettings
+			notify={() => undefined}
+			loadProgram={async () => null}
+			writeGuide={async () => null}
+		/>
+	);
+}
+
 /** Settings with the switch wired to `connect`, the way the app wires it to the desktop app. */
 async function withSwitch(
 	connect: Connect,
@@ -45,21 +57,11 @@ async function withSwitch(
 	const host = globalThis.document.createElement("div");
 	globalThis.document.body.append(host);
 	const root = createRoot(host);
-	function Page() {
-		useMcpSwitch(connect);
-		return (
-			<McpSettings
-				notify={() => undefined}
-				loadProgram={async () => null}
-				writeGuide={async () => null}
-			/>
-		);
-	}
 	try {
 		await act(async () => {
 			root.render(
 				<LanguageProvider>
-					<Page />
+					<Page connect={connect} />
 				</LanguageProvider>,
 			);
 		});
