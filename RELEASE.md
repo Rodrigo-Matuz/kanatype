@@ -1,5 +1,7 @@
 ## New
 
+- **Presentation** animates at Full motion: the next card slides in from its side as the old one slips out, a card you jump to by the slider or the number box does too, and showing the answer fades in under it.
+
 ## Changed
 
 - **The thin line along the top edge is gone.** It filled as you scrolled, but it jumped when the window was resized and told you little on short pages.

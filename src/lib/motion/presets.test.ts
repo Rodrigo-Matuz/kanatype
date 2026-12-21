@@ -1,10 +1,15 @@
 import { expect, test } from "bun:test";
 import {
 	AT_REST,
+	CARD_TRAVEL,
+	cardDirection,
+	cardEnter,
+	cardLeave,
 	enterFrom,
 	exitTransition,
 	leaveTo,
 	restAt,
+	SCRUB_FROM,
 	SWAP_FROM,
 	staggerGap,
 	transitionFor,
@@ -77,4 +82,25 @@ test("at reduced motion the element is only ever given an opacity", () => {
 	expect(restAt("reduced")).toEqual({ opacity: 1 });
 	expect(restAt("full")).toEqual({ ...AT_REST });
 	expect(restAt("none")).toEqual({ ...AT_REST });
+});
+
+test("a card comes in from the side it lies on and the old one leaves the other way", () => {
+	expect(cardDirection(3, 4)).toBe(1);
+	expect(cardDirection(4, 3)).toBe(-1);
+	expect(cardDirection(0, 0)).toBe(1);
+	expect(cardEnter(1).x).toBe(CARD_TRAVEL);
+	expect(cardEnter(-1).x).toBe(-CARD_TRAVEL);
+	expect(cardLeave(1).x).toBeLessThan(0);
+	expect(cardLeave(-1).x).toBeGreaterThan(0);
+	// It leaves a shorter way than it came, and faded.
+	expect(Math.abs(cardLeave(1).x ?? 0)).toBeLessThan(CARD_TRAVEL);
+	expect(cardEnter(1).opacity).toBe(0);
+	expect(cardLeave(1).opacity).toBe(0);
+});
+
+test("while scrubbing a card never starts from nothing and the old one just goes", () => {
+	expect(cardEnter(1, true).opacity).toBe(SCRUB_FROM);
+	expect(cardEnter(1, true).opacity).toBeGreaterThan(SWAP_FROM);
+	expect(Math.abs(cardEnter(1, true).x ?? 0)).toBeLessThan(CARD_TRAVEL);
+	expect(cardLeave(1, true)).toEqual({ opacity: 0 });
 });

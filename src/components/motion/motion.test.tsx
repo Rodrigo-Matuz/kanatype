@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { MotionLevel } from "@/lib/motion/level";
 import { AnimatedDetails } from "./AnimatedDetails";
+import { AnswerSwap, CardSwap } from "./CardSwap";
 import { Collapse } from "./Collapse";
 import { CountUp } from "./CountUp";
 import { MotionLevelContext } from "./context";
@@ -207,4 +208,33 @@ test("a details panel is the native element below full motion and starts closed 
 	expect(full).toContain("<summary>About</summary>");
 	expect(full).not.toContain(" open");
 	expect(full).toContain("height:0");
+});
+
+test("a card's face and its answer are plain elements unless motion is full", () => {
+	for (const level of ["none", "reduced"] as const) {
+		expect(
+			at(
+				level,
+				<CardSwap cardKey="a" direction={1} className="face">
+					x
+				</CardSwap>,
+			),
+		).toBe('<span class="face">x</span>');
+		expect(at(level, <AnswerSwap shown>y</AnswerSwap>)).toBe("y");
+	}
+});
+
+test("at full motion the face and the answer are drawn at rest first, so a new card does not animate twice", () => {
+	const face = at(
+		"full",
+		<CardSwap cardKey="a" direction={1} className="face">
+			x
+		</CardSwap>,
+	);
+	expect(face).toContain('class="face"');
+	// initial={false}: the first draw is the resting state, not the hidden starting one.
+	expect(face).not.toContain("opacity:0");
+	const answer = at("full", <AnswerSwap shown>y</AnswerSwap>);
+	expect(answer).toContain(">y<");
+	expect(answer).not.toContain("opacity:0");
 });

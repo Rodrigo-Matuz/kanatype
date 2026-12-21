@@ -1116,6 +1116,8 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .present-slider:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 .present-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; width: 100%; min-height: clamp(280px, 48vh, 460px); padding: clamp(20px, 5vw, 56px); border: 1px solid var(--border); background: var(--card); color: var(--foreground); font: inherit; text-align: center; cursor: pointer; }
 .present-card:hover { border-color: var(--foreground); }
+.present-card { position: relative; overflow: hidden; }
+.present-face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: inherit; width: 100%; }
 .present-card:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 .present-folder { color: var(--muted-foreground); font-size: 14px; }
 .present-front { font-size: max(28px, calc(clamp(56px, 14vw, 128px) * var(--card-scale, 1))); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }

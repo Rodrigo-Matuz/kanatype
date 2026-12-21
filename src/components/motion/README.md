@@ -40,6 +40,7 @@ animation that will not play (a window that has to finish an exit before it clos
 | `Stagger`, `StaggerItem` | A list whose items come in one after another (Full). |
 | `PageMain` | The `<main>` of a page: the page transition. |
 | `Verdict`, `VerdictButton` | Shake for a wrong answer, pop for a right one (main). |
+| `CardSwap`, `AnswerSwap` | The Presentation page's card (Full): the next or previous card slides in from its side while the old one slips out (no ghosts while scrubbing the slider or holding a key), and showing or hiding the answer swaps with a short fade and rise. |
 | `AnimatedDetails` | A `<details>` that opens and closes by height (Full); the reference page's data sources use it. |
 | `useThemeChange` | Light/dark/system switch: at Full the new theme spreads from the pressed button (View Transitions, `lib/motion/themeChange.ts`), or cross-fades where the web view has none; otherwise instant. |
 | `Dropdown`, `Collapse`, `IconSwap`, `SwitchThumb`, `Headline`, `CountUp`, `DrawnLine` | The specific pieces their names say. |

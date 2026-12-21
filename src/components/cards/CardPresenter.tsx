@@ -1,6 +1,9 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
-import { useId, useState } from "react";
+import * as m from "motion/react-m";
+import { useId, useRef, useState } from "react";
 import CardTextSize from "@/components/cards/CardTextSize";
+import { AnswerSwap, CardSwap } from "@/components/motion/CardSwap";
+import { useAllowed } from "@/components/motion/context";
 import { Button } from "@/components/ui/button";
 import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -9,6 +12,7 @@ import { JUMP, moveBy, parseCardNumber } from "@/lib/cards/navigate";
 import { cardScale } from "@/lib/cards/textSize";
 import { cardTextSize, usePreference } from "@/lib/core/preferences";
 import { hasModifier, isComposing, isTypingTarget, useShortcut } from "@/lib/core/shortcuts";
+import { cardDirection, SCRUB_MS } from "@/lib/motion/presets";
 
 type Props = { cards: readonly CardRecord[] };
 
@@ -31,15 +35,26 @@ export default function CardPresenter({ cards }: Props) {
 	// Answers are shown unless hidden, for every card at once; Space or a tap flips it.
 	const [answersShown, setAnswersShown] = useState(true);
 	const [draft, setDraft] = useState<string | null>(null);
+	// Which way the last move went, for the slide (full motion): 1 to a later card, -1 to an earlier one.
+	const [direction, setDirection] = useState(1);
+	// A change right after another one (dragging the slider, a held key) is a scrub: no ghost cards.
+	const [scrubbing, setScrubbing] = useState(false);
+	const lastMove = useRef(0);
+	const lively = useAllowed("extra");
 	const total = cards.length;
 	const at = Math.min(index, Math.max(0, total - 1));
 	const card = cards[at];
 
-	const goTo = (position: number) => {
+	const goTo = (position: number, way?: number) => {
 		if (total === 0 || position === at) return;
+		const now = performance.now();
+		setScrubbing(now - lastMove.current < SCRUB_MS);
+		lastMove.current = now;
+		setDirection(way ?? cardDirection(at, position));
 		setIndex(position);
 	};
-	const go = (by: number) => goTo(moveBy(at, total, by));
+	// One step wraps round the ends, so the way is the key's own, not "later" or "earlier" by position.
+	const go = (by: number) => goTo(moveBy(at, total, by), by < 0 ? -1 : 1);
 
 	useShortcut(
 		(event) => {
@@ -59,7 +74,7 @@ export default function CardPresenter({ cards }: Props) {
 			const target = to[key];
 			if (!target) return;
 			event.preventDefault();
-			goTo(target());
+			goTo(target(), key === "ArrowLeft" || key === "ArrowUp" || key === "<" ? -1 : 1);
 			return true;
 		},
 		{ layer: "page" },
@@ -125,33 +140,45 @@ export default function CardPresenter({ cards }: Props) {
 				</label>
 				<CardTextSize size={size} onChange={setSize} />
 			</div>
-			<button
+			<m.button
 				type="button"
 				className="present-card"
 				aria-expanded={answersShown}
 				aria-controls={`${id}-answer`}
 				onClick={() => setAnswersShown((shown) => !shown)}
+				whileTap={lively ? { scale: 0.985 } : undefined}
 			>
-				{card.deck.length > 0 && (
-					<span className="present-folder">
-						{deckKey(card.deck).split("::").join(" › ")}
-					</span>
-				)}
-				<span className="present-front" lang="ja">
-					{card.front}
-				</span>
-				<span id={`${id}-answer`} className="present-answer" aria-live="polite">
-					{answersShown ? (
-						card.answers.length > 0 ? (
-							<span lang="ja">{card.answers.join("  ·  ")}</span>
-						) : (
-							<span className="present-muted">{t("cards.present.noAnswer")}</span>
-						)
-					) : (
-						<span className="present-muted">{t("cards.present.tap")}</span>
+				<CardSwap
+					cardKey={card.id}
+					direction={direction}
+					quick={scrubbing}
+					className="present-face"
+				>
+					{card.deck.length > 0 && (
+						<span className="present-folder">
+							{deckKey(card.deck).split("::").join(" › ")}
+						</span>
 					)}
-				</span>
-			</button>
+					<span className="present-front" lang="ja">
+						{card.front}
+					</span>
+					<span id={`${id}-answer`} className="present-answer" aria-live="polite">
+						<AnswerSwap shown={answersShown}>
+							{answersShown ? (
+								card.answers.length > 0 ? (
+									<span lang="ja">{card.answers.join("  ·  ")}</span>
+								) : (
+									<span className="present-muted">
+										{t("cards.present.noAnswer")}
+									</span>
+								)
+							) : (
+								<span className="present-muted">{t("cards.present.tap")}</span>
+							)}
+						</AnswerSwap>
+					</span>
+				</CardSwap>
+			</m.button>
 			{total > 1 && (
 				<>
 					<div className="present-nav">

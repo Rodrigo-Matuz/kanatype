@@ -77,6 +77,50 @@ export function exitTransition(level: MotionLevel): Transition {
 		: { duration: 0.12, ease: "easeIn" };
 }
 
+/** Pixels a card travels sideways when the next or previous card replaces it (full motion only). */
+export const CARD_TRAVEL = 56;
+
+/** Which way the cards move: 1 for a later card, -1 for an earlier one (a zero counts as later). */
+export function cardDirection(from: number, to: number): 1 | -1 {
+	return to < from ? -1 : 1;
+}
+
+/** The opacity a card starts from while scrubbing: nearly there, so the card never blinks. */
+export const SCRUB_FROM = 0.7;
+
+/** Cards changing faster than this (a slider being dragged, a key held down) count as a scrub, in ms. */
+export const SCRUB_MS = 180;
+
+/**
+ * Where a card starts as it comes in: from the side the new card lies on, a little small and faded.
+ * While scrubbing (`quick`) it starts part way and travels less, so the card never blinks out between
+ * two quick changes.
+ */
+export function cardEnter(direction: number, quick = false): EnterState {
+	const side = direction < 0 ? -1 : 1;
+	return quick
+		? { opacity: SCRUB_FROM, x: side * (CARD_TRAVEL / 4), scale: 0.99 }
+		: { opacity: 0, x: side * CARD_TRAVEL, scale: 0.97 };
+}
+
+/**
+ * Where the card being replaced goes: a shorter way the other side, faded. While scrubbing it is
+ * simply gone, or a dozen fading cards would pile up over each other.
+ */
+export function cardLeave(direction: number, quick = false): EnterState {
+	if (quick) return { opacity: 0 };
+	return { opacity: 0, x: (direction < 0 ? 1 : -1) * (CARD_TRAVEL / 2), scale: 0.98 };
+}
+
+/** How a card comes in (it settles with a long, soft end) and how the old one leaves (quick). */
+export const CARD_IN: Transition = { duration: 0.32, ease: [0.22, 1, 0.36, 1] };
+export const CARD_OUT: Transition = { duration: 0.14, ease: "easeIn" };
+
+/** The answer appearing under a card, and the hint that it replaces: a small rise, and a quick fade. */
+export const ANSWER_FROM: EnterState = { opacity: 0, y: 10 };
+export const ANSWER_IN: Transition = { duration: 0.24, ease: [0.22, 1, 0.36, 1] };
+export const ANSWER_OUT: Transition = { duration: 0.1, ease: "easeIn" };
+
 /** The gap in seconds between the items of a list that comes in one after another. */
 export function staggerGap(level: MotionLevel): number {
 	return level === "full" ? 0.045 : 0;
