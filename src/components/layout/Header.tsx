@@ -227,8 +227,7 @@ export default function Header(props: HeaderProps) {
 						onClick={props.onSelectAll}
 						aria-label={t("app.scripts.allLabel")}
 					>
-						<Layers3 aria-hidden="true" size={16} />{" "}
-						{t("app.scripts.all")}
+						<Layers3 aria-hidden="true" size={16} /> {t("app.scripts.all")}
 					</Button>
 				</fieldset>
 			) : (

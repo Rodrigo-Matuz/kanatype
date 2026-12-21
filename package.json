@@ -40,16 +40,16 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.3.9",
-		"@tailwindcss/vite": "^4.2.4",
-		"@tauri-apps/cli": "^2.13.0",
-		"@types/bun": "^1.4.2",
-		"@types/node": "^25.6.0",
+		"@tailwindcss/vite": "^4.3.5",
+		"@tauri-apps/cli": "^2.13.1",
+		"@types/bun": "^1.4.5",
+		"@types/node": "^26.6.12",
 		"@types/react": "^19.1.8",
 		"@types/react-dom": "^19.1.6",
 		"@vitejs/plugin-react": "^4.6.0",
 		"fast-xml-parser": "^5.12.1",
 		"happy-dom": "^21.0.4",
-		"tailwindcss": "^4.2.4",
+		"tailwindcss": "^4.3.5",
 		"typescript": "~5.8.3",
 		"vite": "^7.3.8"
 	}
