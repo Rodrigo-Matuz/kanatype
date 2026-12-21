@@ -229,6 +229,7 @@ export default function SettingsPage() {
 							<Setting
 								title={t("settings.motion.title")}
 								description={<p>{t("settings.motion.description")}</p>}
+								info={<p>{t("settings.motion.info")}</p>}
 								{...ids("motion")}
 							>
 								<select
@@ -257,6 +258,7 @@ export default function SettingsPage() {
 							<Setting
 								title={t("settings.adaptive.title")}
 								description={<p>{t("settings.adaptive.description")}</p>}
+								info={<p>{t("settings.adaptive.info")}</p>}
 								{...ids("adaptive")}
 							>
 								<select

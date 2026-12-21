@@ -3,7 +3,10 @@
 ## Changed
 
 - **The thin line along the top edge is gone.** It filled as you scrolled, but it jumped when the window was resized and told you little on short pages.
+- **Settings**: Adaptive practice and Motion are one short line each, with the longer explanation behind their (i).
+- **Phones**: in Settings a switch sits at the end of its title's line, with the description under the title.
 
 ## Fixes
 
 - **Windows**: the close button no longer leaves a gap below it in the narrow header.
+- **Phones**: the (i) button no longer stays grey after you tap it.

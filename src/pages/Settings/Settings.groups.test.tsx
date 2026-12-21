@@ -115,3 +115,19 @@ test("the history row keeps its long explanation behind an (i), and the short li
 		expect((short.textContent ?? "").length).toBeLessThan(120);
 	});
 });
+
+test("the adaptive row is one short line, and what Normal and Aggressive do is behind its (i)", async () => {
+	await withSettings(false, async (host) => {
+		const row = [...host.querySelectorAll("section.setting")].find(
+			(section) => section.querySelector("h3")?.textContent === "Adaptive practice",
+		) as HTMLElement;
+		const button = row.querySelector("button.info-button") as HTMLButtonElement;
+		expect(button.getAttribute("aria-label")).toBe("More about Adaptive practice");
+		const panel = row.querySelector(".info-panel") as HTMLElement;
+		expect(panel.hasAttribute("hidden")).toBe(true);
+		expect(panel.textContent).toContain("Aggressive brings it back almost at once");
+		const short = row.querySelector(".setting-description") as HTMLElement;
+		expect(short.textContent).not.toContain("Aggressive");
+		expect((short.textContent ?? "").length).toBeLessThan(80);
+	});
+});

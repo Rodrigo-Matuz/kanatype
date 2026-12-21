@@ -855,7 +855,8 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .setting-copy > h3 { grid-column: 2; grid-row: 1; }
 /* Red in both themes (the app's one --red, like the red Delete icon) so it reads as something to press. */
 .info-button { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px; padding: 0; border: 0; background: none; color: var(--red); cursor: pointer; }
-.info-button:hover { background: var(--muted); }
+@media (hover: hover) { .info-button:hover { background: var(--muted); } }
+.info-button:active { background: var(--muted); }
 .info-button[aria-expanded="true"] svg { fill: color-mix(in oklab, var(--red) 22%, transparent); }
 .info-button:focus-visible { outline: 2px solid var(--ring); outline-offset: -4px; }
 .info-panel { margin-top: 8px; padding: 10px 12px; border-left: 2px solid var(--red); font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
@@ -898,6 +899,17 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .setting-segmented, .setting-segmented .segmented-options { width: 100%; }
   .setting-segmented .segmented-options button { flex: 1 1 0; }
   .setting-switch { min-height: 44px; }
+  /* A row whose control is a switch keeps it on the title's line, the description under the title:
+     | (i) title      switch |
+     |      description      | */
+  .setting:not([data-stacked]):has(> .setting-control > .setting-switch) { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 0; align-items: center; }
+  .setting:not([data-stacked]):has(> .setting-control > .setting-switch) > .setting-copy { display: contents; }
+  .setting:not([data-stacked]):has(> .setting-control > .setting-switch) .setting-copy > h3 { margin: 0; }
+  .setting:not([data-stacked]):has(> .setting-control > .setting-switch) .setting-copy > :not(.setting-info-slot, h3) { grid-column: 2 / -1; }
+  .setting:not([data-stacked]):has(> .setting-control > .setting-switch) .setting-description { grid-row: 2; padding-top: 2px; }
+  .setting:not([data-stacked]):has(> .setting-control > .setting-switch) .info-panel { grid-row: 3; }
+  .setting:not([data-stacked]):has(> .setting-control > .setting-switch) > .setting-control { grid-column: 3; grid-row: 1; justify-content: flex-end; }
+  .setting:not([data-stacked]):has(> .setting-control > .setting-switch) > .setting-control > button { width: auto; }
 }
 
 .setting-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); font-size: 13px; font-weight: 700; text-decoration: none; }
