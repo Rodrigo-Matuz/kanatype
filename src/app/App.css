@@ -384,6 +384,8 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .brand-mark { display: grid; place-items: center; width: var(--header-control); height: var(--header-control); color: var(--primary-foreground); background: var(--brand); border-radius: var(--corner); }
 .brand-mark svg { width: auto; height: 48%; }
 .brand-copy { display: flex; flex-direction: column; gap: 1px; }
+.brand-copy .tagline-short { display: none; }
+@media (max-width: 480px) { .brand-copy .tagline-full { display: none; } .brand-copy .tagline-short { display: block; } }
 .brand-copy strong { font-size: 18px; line-height: 1.1; letter-spacing: -0.01em; }
 .brand-copy span, .header-section-label, .eyebrow { color: var(--muted-foreground); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; }
 .header-section-label { flex: 1; margin: 0; text-align: center; }
@@ -465,6 +467,13 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
 .kana-mode-controls, .answer-mode-controls { display: contents; }
 /* The box is only as wide as its line; the explanation gets a row of its own under the controls, so
    its long text neither stretches the box nor moves it when it opens. */
+/* Track speed stays on the kanji answer's row, and takes whatever width is left (all of it when
+   there is no kanji answer). */
+.kanji-speed { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; min-width: 0; }
+.kanji-speed .kanji-answer-control { flex: 1 1 108px; }
+.kanji-speed .speed-track-line { flex: 1 1 198px; }
+.speed-track-line > span:not(.sr-only) { flex: 1; line-height: 1.2; }
+@media (max-width: 480px) { .speed-track-line { gap: 6px; padding-right: 6px; } .speed-track .setting-switch { margin-left: 0; } .kanji-speed .kanji-answer-control .setting-select { padding: 0 26px 0 8px; background-position: right 6px center; } }
 .speed-track { display: contents; }
 .speed-track-about { flex: 0 0 100%; min-width: 0; margin-top: -10px; }
 .speed-track-line { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--background); font-size: 12px; font-weight: 700; }
@@ -1011,6 +1020,10 @@ rect.results-heat-0 { stroke: var(--heat-edge); stroke-width: 1; }
 .setting-control .update-banner { width: auto; margin: 0; }
 .setting-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; min-width: 0; }
 .setting-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 20px; }
+/* What a row offers besides its switch sits under its text. */
+.setting-extra { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 12px; min-width: 0; }
+.setting-extra:empty { display: none; }
+@media (max-width: 760px) { .setting-extra { align-items: stretch; } }
 /* Appearance: each colour is a button with a chip, and its picker opens under it. */
 .color-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; min-width: 0; }
 .color-field { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }

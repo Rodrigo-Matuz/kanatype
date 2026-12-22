@@ -8,6 +8,7 @@
 
 ## Changed
 
+- **Phones**: a shorter line under the logo; revising a card scrolls so Check, Hint and Skip show above the keyboard; the update switch sits beside its title like the others.
 - **Results**: the calendar, bars and character tiles are easier to read, above all in dark mode.
 - **Dark mode** is now a charcoal grey instead of near black, and what is red in light mode stays red (a lighter shade for text) instead of turning white.
 - **Settings** and **Privacy and your data** are easier to read: headings, lists and bold words in the longer explanations.

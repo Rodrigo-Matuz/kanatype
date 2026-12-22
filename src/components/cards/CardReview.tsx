@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import CardTextSize from "@/components/cards/CardTextSize";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
+import { useKeepAboveKeyboard } from "@/hooks/ui/useKeepAboveKeyboard";
 import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Graded, gradeCard, hintFor, isSimple } from "@/lib/cards/grade";
@@ -56,6 +57,8 @@ export default function CardReview({ cards, library, reviews = null, recording, 
 	const shownAt = useRef(0);
 	const input = useRef<HTMLInputElement>(null);
 	const next = useRef<HTMLButtonElement>(null);
+	const actions = useRef<HTMLDivElement>(null);
+	useKeepAboveKeyboard(actions, `${state.currentId} ${state.answers.length} ${hinted && pinned}`);
 
 	const byId = useMemo(() => new Map(cards.map((card) => [card.id, card])), [cards]);
 	const card = state.currentId === null ? null : (byId.get(state.currentId) ?? null);
@@ -312,7 +315,7 @@ export default function CardReview({ cards, library, reviews = null, recording, 
 							{t("cards.review.hintShown", { hint: hintFor(current.answers[0]) })}
 						</p>
 					)}
-					<div className="text-actions">
+					<div className="text-actions review-actions" ref={actions}>
 						<Button type="submit" variant="default" disabled={typed.trim() === ""}>
 							{t("cards.review.check")}
 							<ArrowRight aria-hidden="true" size={16} />

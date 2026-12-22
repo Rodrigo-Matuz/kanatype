@@ -384,3 +384,34 @@ test("every button of a revise run carries an icon, and the names are unchanged"
 		expect(hasIcon(host, "Back to my cards")).toBe(true);
 	});
 });
+
+test("with a phone's keyboard up the page scrolls until Check, Hint and Skip show in full", async () => {
+	const lib = await library("犬", ["dog"]);
+	const scope = globalThis as unknown as Record<string, unknown>;
+	const saved = ["matchMedia", "screen", "visualViewport"].map((k) => [k, scope[k]] as const);
+	const scrolled: unknown[] = [];
+	const viewport = Object.assign(new EventTarget(), { height: 400, offsetTop: 0 });
+	Object.assign(globalThis, {
+		matchMedia: () => ({ matches: true }),
+		screen: { height: 800 },
+		visualViewport: viewport,
+	});
+	try {
+		await withReview(lib, false, async (host, win) => {
+			const row = () => host.querySelector(".review-actions") as HTMLElement;
+			const proto = win.HTMLElement.prototype as unknown as Record<string, unknown>;
+			proto.getBoundingClientRect = () => ({ bottom: 450 });
+			proto.scrollIntoView = function (this: HTMLElement, options: unknown) {
+				if (this === row()) scrolled.push(options);
+			};
+			await click(button(host, "Show a hint"));
+			await act(async () => new Promise((resolve) => setTimeout(resolve, 200)));
+			expect(scrolled).toEqual([{ block: "end", behavior: "auto" }]);
+		});
+	} finally {
+		for (const [key, value] of saved) {
+			if (value === undefined) delete scope[key];
+			else scope[key] = value;
+		}
+	}
+});

@@ -519,30 +519,34 @@ export default function SettingsPage() {
 										<RichText markdown={t("settings.updates.info")} />
 									) : undefined
 								}
+								extra={
+									<>
+										<UpdateBanner notify={show} />
+										{updater && (
+											<div className="setting-actions">
+												<Button
+													type="button"
+													variant="outline"
+													disabled={state.status === "checking"}
+													aria-describedby={`${id}-version-text`}
+													onClick={() => void updater.check()}
+												>
+													{t("settings.updates.check")}
+												</Button>
+											</div>
+										)}
+									</>
+								}
 								{...ids("version")}
 							>
-								<div className="setting-stack">
-									<UpdateBanner notify={show} />
-									{updater && (
-										<div className="setting-actions">
-											<SettingSwitch
-												checked={autoCheck}
-												onChange={setAutoCheck}
-												label={t("settings.updates.title")}
-												descriptionId={`${id}-version-text`}
-											/>
-											<Button
-												type="button"
-												variant="outline"
-												disabled={state.status === "checking"}
-												aria-describedby={`${id}-version-text`}
-												onClick={() => void updater.check()}
-											>
-												{t("settings.updates.check")}
-											</Button>
-										</div>
-									)}
-								</div>
+								{updater && (
+									<SettingSwitch
+										checked={autoCheck}
+										onChange={setAutoCheck}
+										label={t("settings.updates.title")}
+										descriptionId={`${id}-version-text`}
+									/>
+								)}
 							</Setting>
 
 							{caps.plusPreview && (

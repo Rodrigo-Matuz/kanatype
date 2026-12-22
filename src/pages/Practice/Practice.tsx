@@ -186,29 +186,39 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 						]}
 					/>
 				)}
-				{session.scripts.includes("kanji") && (
-					<div className="kanji-answer-control">
-						<label htmlFor="kanji-answer">{t("practice.kanjiAnswer.label")}</label>
-						<select
-							id="kanji-answer"
-							className="setting-select"
-							value={kanjiKind}
-							onChange={(event) =>
-								session.chooseAnswerSettings({
-									...session.answerSettings,
-									kanji: event.target.value as KanjiAnswer,
-								})
-							}
-						>
-							{KANJI_ANSWERS.map((kind) => (
-								<option key={kind} value={kind}>
-									{t(`practice.kanjiAnswer.${kind}`)}
-								</option>
-							))}
-						</select>
-					</div>
-				)}
-				<SpeedSwitch checked={session.speedTracking} onChange={session.setSpeedTracking} />
+				<div className="kanji-speed">
+					{session.scripts.includes("kanji") && (
+						<div className="kanji-answer-control">
+							<label htmlFor="kanji-answer">{t("practice.kanjiAnswer.label")}</label>
+							<select
+								id="kanji-answer"
+								className="setting-select"
+								value={kanjiKind}
+								onChange={(event) =>
+									session.chooseAnswerSettings({
+										...session.answerSettings,
+										kanji: event.target.value as KanjiAnswer,
+									})
+								}
+							>
+								<option value="meaning">{t("practice.kanjiAnswer.meaning")}</option>
+								<optgroup label={t("practice.kanjiAnswer.reading")}>
+									{KANJI_ANSWERS.filter((kind) => kind !== "meaning").map(
+										(kind) => (
+											<option key={kind} value={kind}>
+												{t(`practice.kanjiAnswer.${kind}`)}
+											</option>
+										),
+									)}
+								</optgroup>
+							</select>
+						</div>
+					)}
+					<SpeedSwitch
+						checked={session.speedTracking}
+						onChange={session.setSpeedTracking}
+					/>
+				</div>
 			</section>
 		</>
 	);

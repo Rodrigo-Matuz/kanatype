@@ -678,9 +678,9 @@ test("the Kanji answer dropdown: readings need no translation, meanings do, and 
 		if (!select) throw new Error("Missing the kanji answer dropdown");
 		expect([...select.options].map((option) => option.textContent)).toEqual([
 			"Significado",
-			"Leitura em romaji",
-			"Leitura em hiragana",
-			"Leitura em katakana",
+			"Romaji",
+			"Hiragana",
+			"Katakana",
 		]);
 		// Typing the reading in hiragana is right; in romaji it is not, for this question.
 		const input = host.querySelector<HTMLInputElement>("#romaji-answer");

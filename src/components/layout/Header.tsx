@@ -200,7 +200,8 @@ export default function Header(props: HeaderProps) {
 			</span>
 			<span className="brand-copy">
 				<strong>{t("app.brand.name")}</strong>
-				<span>{t("app.brand.tagline")}</span>
+				<span className="tagline-full">{t("app.brand.tagline")}</span>
+				<span className="tagline-short">{t("app.brand.taglineShort")}</span>
 			</span>
 		</>
 	);

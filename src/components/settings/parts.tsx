@@ -57,6 +57,7 @@ export function Setting({
 	descriptionId,
 	nested,
 	stacked,
+	extra,
 }: {
 	title: string;
 	description: React.ReactNode;
@@ -69,6 +70,8 @@ export function Setting({
 	nested?: boolean;
 	/** The control is a block of its own (counts, a folder and its buttons) under the text, not beside it. */
 	stacked?: boolean;
+	/** More to do on this row (a button, a notice): under the text, so the control stays alone. */
+	extra?: React.ReactNode;
 }) {
 	const { t } = useLanguage();
 	const detail = useInfo();
@@ -95,6 +98,7 @@ export function Setting({
 				<div id={descriptionId} className="setting-description">
 					{description}
 				</div>
+				{extra && <div className="setting-extra">{extra}</div>}
 				{info && (
 					<InfoPanel id={detail.panelId} open={detail.open}>
 						{info}
