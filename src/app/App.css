@@ -464,12 +464,15 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
    its long text neither stretches the box nor moves it when it opens. */
 .speed-track { display: contents; }
 .speed-track-about { flex: 0 0 100%; min-width: 0; margin-top: -10px; }
-.speed-track-line { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--corner); font-size: 12px; font-weight: 700; }
-.speed-track .info-button { flex: none; margin: -6px -10px -6px -12px; }
+.speed-track-line { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--background); font-size: 12px; font-weight: 700; }
+/* The same ground as the unpressed buttons beside it, in both themes. */
+.dark .speed-track-line { background: color-mix(in oklab, var(--input) 30%, transparent); }
+/* The (i) fills the box from edge to edge, so its hover stays inside. */
+.speed-track .info-button { flex: none; align-self: stretch; width: 40px; height: auto; margin: 0 -8px 0 -12px; border-radius: max(0px, calc(var(--corner) - 1px)) 0 0 max(0px, calc(var(--corner) - 1px)); }
 .speed-track .setting-switch { min-height: 34px; margin-left: 4px; font-size: 12px; }
 /* The box is read at a glance: the switch itself shows on or off. */
 .speed-track .setting-switch > span:last-child { display: none; }
-@media (pointer: coarse), (max-width: 760px) { .speed-track-line { min-height: 44px; } .speed-track .setting-switch { min-height: 44px; margin-block: -1px; } }
+@media (pointer: coarse), (max-width: 760px) { .speed-track-line { min-height: 44px; } .speed-track .setting-switch { min-height: 44px; margin-block: -1px; } .speed-track .info-button { width: 44px; margin-block: -1px; border-block: 1px solid transparent; background-clip: padding-box; } }
 .kanji-answer-control { display: flex; flex-direction: column; min-width: 0; }
 .kanji-answer-control label { margin-bottom: 5px; color: var(--muted-foreground); font-size: 12px; font-weight: 700; }
 .setting-select { min-width: 200px; height: 40px; padding: 0 36px 0 12px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--background) var(--select-arrow) no-repeat right 12px center; color: var(--foreground); font: inherit; font-size: 14px; appearance: none; cursor: pointer; }
