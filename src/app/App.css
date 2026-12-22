@@ -322,7 +322,6 @@
 .segmented-control button + button { margin-left: -1px; }
 .level-controls .settings-control button { flex: 1 1 auto; height: auto; white-space: normal; text-align: center; line-height: 1.2; }
 .level-controls .level-control button { flex: 1 1 0; min-width: 44px; }
-.app-header .segmented-control button { min-height: 0; }
 /* Desktop app: the header is fixed at the top of the window and the page scrolls in the area under
    it (not the window), so the page's scrollbar starts below the header and the window buttons can
    reach the corner. The header shares its height as --header-h. */
@@ -447,7 +446,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .choice-key { position: absolute; top: 5px; left: 8px; color: currentColor; font-size: 10px; font-weight: 700; opacity: .55; }
 @media (hover: hover) and (pointer: fine) { .choice-option.choice-idle:not(:disabled):hover { border-color: var(--foreground); } }
 @media (pointer: coarse) { .choice-key { display: none; } }
-@media (pointer: coarse), (max-width: 760px) { .segmented-control button { min-height: 44px; } .app-header .segmented-control button { min-height: 44px; } }
+@media (pointer: coarse), (max-width: 760px) { .segmented-control button { min-height: 44px; } }
 .practice-stats { display: flex; gap: 24px; width: min(100%, 660px); color: var(--muted-foreground); font-size: 12px; }
 /* Wide layout (WIDE_LAYOUT_MIN_WIDTH in lib/layout.ts): the prompt on the left, controls, answer and
    counts on the right. Narrower windows keep the single column above. */
@@ -700,7 +699,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .settings-intro > p:last-child { margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.5; }
 .settings-layout { display: block; }
 .settings-nav { display: none; }
-.settings-content { display: grid; gap: clamp(40px, 6vw, 64px); min-width: 0; }
+.settings-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 6vw, 64px); min-width: 0; }
 /* A group: a numbered heading, then rows between hairlines. No boxes; the top rule is the only strong line. */
 .settings-content { counter-reset: settings-group; }
 .settings-group-block { counter-increment: settings-group; scroll-margin-top: 24px; }
@@ -1347,3 +1346,12 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .results-hard { display: grid; gap: 0; margin: 4px 0 0; padding: 0; list-style: none; }
 .results-hard-front { flex: none; min-width: 44px; max-width: 45%; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
 .text-examples { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 8px; }
+/* Touch screens and narrow windows: every button is at least 44px, and a long label wraps instead of
+   pushing the page sideways. Computer rows stay compact. */
+@media (pointer: coarse), (max-width: 760px) {
+  [data-slot="button"] { min-height: 44px; }
+  [data-slot="button"][data-size^="icon"] { min-width: 44px; }
+  .settings-content [data-slot="button"] { height: auto; padding-block: 8px; white-space: normal; line-height: 1.25; }
+  .load-kanji, .brand-home, .answer-control input, .plus-back a, .data-sources summary { min-height: 44px; }
+  .plus-back a { display: inline-flex; align-items: center; }
+}
