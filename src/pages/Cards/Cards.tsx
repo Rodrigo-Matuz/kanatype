@@ -108,6 +108,7 @@ export default function CardsPage() {
 			<PageMain
 				className="settings-main text-main cards-main"
 				data-reviewing={reviewing || undefined}
+				data-has-cards={cards.length > 0 || undefined}
 			>
 				{!reviewing && <StartAction kind="type" onClick={() => navigate("/text")} />}
 

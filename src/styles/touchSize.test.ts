@@ -20,3 +20,10 @@ test("A- and A+ keep their size beside a long tagline, and the speed switch is a
 	expect(css).toContain(".practice-card-top .card-size { flex: none;");
 	expect(css).toContain(".speed-track .setting-switch { min-height: 44px;");
 });
+
+test("on a phone the Cards page puts the cards first: quiet link, no introduction once used", () => {
+	expect(css).toContain(".friendly .cards-main .start-action-sub { display: none; }");
+	expect(css).toContain(
+		".cards-main[data-has-cards] .settings-intro :is(.eyebrow, p) { display: none; }",
+	);
+});

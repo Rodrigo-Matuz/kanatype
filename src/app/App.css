@@ -1144,6 +1144,15 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .start-action-sub { font-size: 15px; font-weight: 500; opacity: 0.9; }
 .start-actions .start-action:disabled { opacity: 0.55; }
 @media (max-width: 640px) { .start-actions { grid-template-columns: minmax(0, 1fr); gap: 12px; } .start-actions .start-action { min-height: 84px; padding: 16px 18px; } }
+/* A phone: the way to the other page is a quiet line, and once there are cards the label and the
+   introduction make room for them. */
+@media (max-width: 760px) {
+  .friendly .cards-main .start-actions .start-action { width: fit-content; min-height: 44px; gap: 8px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--accent-text); }
+  .friendly .cards-main .start-action svg { width: 18px; height: 18px; }
+  .friendly .cards-main .start-action-title { font-size: 15px; }
+  .friendly .cards-main .start-action-sub { display: none; }
+  .cards-main[data-has-cards] .settings-intro :is(.eyebrow, p) { display: none; }
+}
 
 /* Cards modes */
 .friendly .cards-modes { border: 0; padding: 0; margin: 0; }
