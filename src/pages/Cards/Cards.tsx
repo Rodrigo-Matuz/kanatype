@@ -1,4 +1,4 @@
-import { Brain, ListPlus, Pencil, Play, Plus, Presentation, Trash2 } from "lucide-react";
+import { Brain, ListPlus, Pencil, Play, Plus, Presentation, Search, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import CardEditDialog from "@/components/cards/CardEditDialog";
@@ -6,6 +6,7 @@ import CardImport from "@/components/cards/CardImport";
 import CardList from "@/components/cards/CardList";
 import CardPresenter from "@/components/cards/CardPresenter";
 import CardReview from "@/components/cards/CardReview";
+import CardSearch from "@/components/cards/CardSearch";
 import CardsEmpty from "@/components/cards/CardsEmpty";
 import DeckList from "@/components/cards/DeckList";
 import FolderSelect from "@/components/cards/FolderSelect";
@@ -17,6 +18,7 @@ import StartAction from "@/components/practice/StartActions";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
+import { useCardSearch } from "@/hooks/storage/useCardSearch";
 import { useCardServices } from "@/hooks/storage/useCardServices";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import {
@@ -85,6 +87,7 @@ export default function CardsPage() {
 			return own === key || own.startsWith(`${key}::`);
 		});
 	}, [cards, selected]);
+	const search = useCardSearch(cards, visible);
 	const deckNames = useMemo(() => decks.map((deck) => deckKey(deck.path)), [decks]);
 	const number = (n: number) => n.toLocaleString(language);
 	const ready = (count: number) =>
@@ -277,14 +280,66 @@ export default function CardsPage() {
 								<section className="text-section" aria-labelledby="cards-list">
 									<h2 id="cards-list">
 										{selected ? selected.join(" › ") : t("cards.decks.all")}
-										<span className="deck-count"> {visible.length}</span>
+										<span className="deck-count">
+											{" "}
+											{search.active
+												? t("cards.search.count", {
+														found: number(search.found.length),
+														total: number(visible.length),
+													})
+												: visible.length}
+										</span>
 									</h2>
-									<CardList
-										cards={visible}
-										library={library}
-										onEdit={(card) => setEditing(card)}
-										onChanged={changed}
-									/>
+									<CardSearch search={search} />
+									{search.active && search.found.length === 0 ? (
+										<div className="card-search-note">
+											<output className="text-hint">
+												{t("cards.search.none", {
+													query: [
+														search.query.trim(),
+														search.tag && `#${search.tag}`,
+													]
+														.filter(Boolean)
+														.join(" "),
+												})}
+											</output>
+											<Button
+												type="button"
+												variant="outline"
+												size="sm"
+												onClick={search.clear}
+											>
+												<X aria-hidden="true" size={16} />{" "}
+												{t("cards.search.clear")}
+											</Button>
+										</div>
+									) : (
+										<CardList
+											cards={search.found}
+											library={library}
+											resetKey={search.key}
+											onEdit={(card) => setEditing(card)}
+											onChanged={changed}
+										/>
+									)}
+									{selected && search.active && search.elsewhere > 0 && (
+										<div className="card-search-note">
+											<output className="text-hint">
+												{t("cards.search.elsewhere", {
+													count: search.elsewhere,
+												})}
+											</output>
+											<Button
+												type="button"
+												variant="outline"
+												size="sm"
+												onClick={() => setSelected(null)}
+											>
+												<Search aria-hidden="true" size={16} />{" "}
+												{t("cards.search.everywhere")}
+											</Button>
+										</div>
+									)}
 									{cards.length > 0 &&
 										(deletingAll ? (
 											<div className="text-actions">

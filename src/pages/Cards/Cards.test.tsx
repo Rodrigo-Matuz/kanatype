@@ -994,3 +994,37 @@ test("while revising, the page says so, so a phone held sideways can give the ca
 		expect(main.hasAttribute("data-reviewing")).toBe(false);
 	});
 });
+
+test("Edition: a search narrows the list, says how many, and delete all still means all", async () => {
+	await withCards(async (host, win) => {
+		await act(async () => {
+			await memoryCardLibraryForTests().addMany([
+				{ deck: ["Animals"], tags: ["pet"], front: "犬", answers: ["dog"] },
+				{ deck: ["Animals"], tags: ["pet"], front: "猫", answers: ["cat"] },
+				{ deck: ["Animals"], tags: [], front: "鳥", answers: ["bird"] },
+				{ deck: ["Food"], tags: [], front: "米", answers: ["rice"] },
+				{ deck: ["Food"], tags: [], front: "魚", answers: ["fish"] },
+				{ deck: ["Food"], tags: [], front: "肉", answers: ["meat"] },
+			]);
+			notifyLibraryChanged();
+		});
+		await mode(host, "Edition");
+		const box = () => host.querySelector<HTMLInputElement>(".card-search input");
+		const rows = () =>
+			[...host.querySelectorAll(".card-list h3")].map((row) => row.textContent);
+		await type(win, box() as HTMLInputElement, "cat");
+		expect(rows()).toEqual(["猫"]);
+		expect(text(host)).toContain("1 of 6");
+		expect(text(host)).toContain("Delete all");
+		await type(win, box() as HTMLInputElement, "zzz");
+		expect(text(host)).toContain("No cards match “zzz”.");
+		await click(button(host, "Clear search"));
+		expect(rows()).toHaveLength(6);
+		// Inside a folder, matches elsewhere are offered rather than shown.
+		await click(button(host, "Food"));
+		await type(win, box() as HTMLInputElement, "dog");
+		expect(text(host)).toContain("1 match in other folders.");
+		await click(button(host, "Search all my cards"));
+		expect(rows()).toEqual(["犬"]);
+	});
+});

@@ -11,16 +11,19 @@ type Props = {
 	library: { remove: (id: string) => Promise<boolean> };
 	onEdit: (card: CardRecord) => void;
 	onChanged: () => void;
+	/** When this changes (a new search), the list shows its first page again. */
+	resetKey?: string;
 };
 
 /** How many cards are drawn at once; a deck of thousands stays quick to open. */
 const PAGE = 100;
 
 /** The cards of the deck being looked at, with edit and delete. */
-export default function CardList({ cards, library, onEdit, onChanged }: Props) {
+export default function CardList({ cards, library, onEdit, onChanged, resetKey = "" }: Props) {
 	const { t } = useLanguage();
 	const [deleting, setDeleting] = useState<string | null>(null);
-	const [shown, setShown] = useState(PAGE);
+	const [page, setPage] = useState({ key: resetKey, shown: PAGE });
+	const shown = page.key === resetKey ? page.shown : PAGE;
 
 	if (cards.length === 0) return <p className="text-hint">{t("cards.list.empty")}</p>;
 	return (
@@ -112,7 +115,11 @@ export default function CardList({ cards, library, onEdit, onChanged }: Props) {
 				</Presence>
 			</ul>
 			{cards.length > shown && (
-				<Button type="button" variant="outline" onClick={() => setShown((n) => n + PAGE)}>
+				<Button
+					type="button"
+					variant="outline"
+					onClick={() => setPage({ key: resetKey, shown: shown + PAGE })}
+				>
 					{t("cards.list.more", { count: cards.length - shown })}
 				</Button>
 			)}

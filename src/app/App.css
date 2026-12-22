@@ -762,6 +762,15 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .text-search .text-input { max-width: 420px; }
 .text-search-field { position: relative; max-width: 420px; }
 .text-search-field .text-input { max-width: none; padding-left: 38px; }
+.card-search { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.card-search .text-search-field { flex: 1 1 240px; }
+.card-search .text-input { width: 100%; padding-right: 44px; }
+.card-search .text-input::-webkit-search-cancel-button { display: none; }
+.card-search-clear { position: absolute; right: 0; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--muted-foreground); transform: translateY(-50%); cursor: pointer; }
+.card-search-clear:focus-visible { outline: 2px solid var(--ring); outline-offset: -4px; }
+.card-search .setting-select { flex: 0 1 auto; min-width: 160px; height: 44px; }
+.card-search-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+@media (pointer: coarse), (max-width: 760px) { .card-search .text-input, .card-search .setting-select { min-height: 44px; height: 44px; } .card-search .setting-select { flex: 1 1 100%; } }
 .text-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .text-link { background: none; border: 0; padding: 0; color: var(--foreground); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .import-results { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
