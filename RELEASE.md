@@ -20,6 +20,7 @@
 - **Keyboard and screen readers**: the window title names the page you are on, and after choosing a page from the menu you carry on from that page's content.
 - **Desktop**: in a narrow window, the script buttons on the header's second row no longer touch the right edge.
 - **Phone held sideways**: the A- and A+ buttons no longer spill over the edge of the character card.
+- **Small text** is larger: nothing under 11px, and what you need to read is at least 12px, including kanji readings and meanings.
 
 ## Fixes
 
