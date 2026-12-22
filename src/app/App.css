@@ -1366,3 +1366,17 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
   .load-kanji, .brand-home, .answer-control input, .plus-back a, .data-sources summary { min-height: 44px; }
   .plus-back a { display: inline-flex; align-items: center; }
 }
+/* Windows contrast themes drop author backgrounds, which is how selection was shown. Selected and
+   switched-on things take the system's highlight colours instead. */
+@media (forced-colors: active) {
+  [aria-pressed="true"], [aria-selected="true"], [aria-current="page"], .results-tab-on { forced-color-adjust: none; background: Highlight; border-color: Highlight; color: HighlightText; }
+  .segmented-control button[aria-pressed="true"], .script-switcher button[aria-pressed="true"] { border-color: Highlight; }
+  [aria-pressed="true"] > span, [aria-selected="true"] > span { background-color: Highlight; color: HighlightText; }
+  [aria-pressed="true"] :is(svg, strong), [aria-current="page"] :is(svg, strong) { color: HighlightText; }
+  .setting-switch-track { border-color: CanvasText; }
+  .setting-switch-thumb { forced-color-adjust: none; background: CanvasText; }
+  .setting-switch[aria-checked="true"] .setting-switch-track { forced-color-adjust: none; border-color: Highlight; background: Highlight; }
+  .setting-switch[aria-checked="true"] .setting-switch-thumb { background: HighlightText; }
+  .results-bar-fill { forced-color-adjust: none; background: Highlight; }
+  .results-bar-track { border: 1px solid CanvasText; }
+}

@@ -14,6 +14,7 @@
 - **Keyboard**: the focused button or field now has a clear, solid outline.
 - **Japanese text** (the passage being typed, text titles, the logo) is marked as Japanese, so it uses Japanese character shapes and a screen reader reads it in a Japanese voice.
 - **Dark theme**: the app no longer flashes white while it opens.
+- **Windows contrast themes**: selected choices, switches and result bars are now visible.
 
 ## Fixes
 
