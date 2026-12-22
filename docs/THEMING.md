@@ -9,7 +9,7 @@ Counts are text counts from `src/app/App.css` and `src/`, taken before the roles
 ## Verdict
 
 **Go, in a narrow form:** a fixed list of accent colours, and possibly three corner steps. No free
-colour picker and no custom CSS. The palette is variables and, since 2.3.2, the accent is a role.
+colour picker and no custom CSS. The palette is variables and, since 2.4, the accent is a role.
 Corners are not a token yet.
 
 ## The stylesheet today
@@ -34,7 +34,7 @@ The file is large and hard to navigate, but it is not the obstacle to theming.
 - The Android system bars are transparent and the page draws behind them. The native side only picks
   light or dark icons (`SystemBars.tsx`), so an accent needs **no** native change.
 
-## Colour roles (built in 2.3.2)
+## Colour roles (built for 2.4)
 
 Rules use a role, never the red itself; `colorRoles.test.ts` fails on a raw `--red` in a rule.
 
@@ -112,7 +112,7 @@ Settings gets one "Appearance" group next to the theme choice.
 
 | Step | What | Proof | Size |
 |---|---|---|---|
-| 1 | Accent becomes its own tokens; destructive separated (**done**, 2.3.2) | computed colours identical in light and dark | done |
+| 1 | Accent becomes its own tokens; destructive separated (**done**, 2.4) | computed colours identical in light and dark | done |
 | 2 | Corners become tokens, default unchanged | computed styles identical | medium |
 | 3 | Presets, preference, Settings rows, en and pt-BR | contrast test, privacy inventory | medium |
 | 4 | Screens checked at 360 px, desktop, Android | screenshots per preset | small |
