@@ -220,8 +220,13 @@
 :where(.rich-text) ul { padding-left: 1.1em; list-style: square; }
 :where(.rich-text) li::marker { color: var(--accent-text); }
 :where(.rich-text) h3, :where(.rich-text) h4 { margin: 6px 0 0; color: var(--accent-text); font-size: 13px; font-weight: 800; }
-:where(.rich-text) strong { color: var(--foreground); font-weight: 800; }
+:where(.rich-text) strong { font-weight: 800; }
 :where(.rich-text) code { padding: 1px 4px; background: var(--muted); color: var(--foreground); font-size: 0.92em; }
+/* Headings and bold words take the accent, on every page and window. Not the ones inside a button or
+   a link (they take its colours), and not a card being revised, which is content and not a title. */
+:is(main, .dialog-card) :is(h1, h2, h3, h4, strong):not(:is(button, a, .review-front) *, .review-front),
+.preview-title,
+.preview-heading { color: var(--accent-text); }
 :where(.rich-text) a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 
 @layer base {
@@ -399,7 +404,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
 main[tabindex="-1"]:focus { outline: none; }
 .brand-home { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .app-header .brand-home { height: auto; }
-.practice-stats strong { color: var(--foreground); font-size: 16px; }
+.practice-stats strong { font-size: 16px; }
 .brand-home:hover strong { color: var(--accent-text); }
 .brand-home:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 .app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-section-label { color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
