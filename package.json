@@ -50,7 +50,7 @@
 		"fast-xml-parser": "^5.12.1",
 		"happy-dom": "^21.0.4",
 		"tailwindcss": "^4.3.5",
-		"typescript": "~5.8.3",
+		"typescript": "~7.1.2",
 		"vite": "^8.4.5"
 	}
 }

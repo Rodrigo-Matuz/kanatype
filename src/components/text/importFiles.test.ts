@@ -5,7 +5,8 @@ import { buildPassages } from "@/lib/textTyping/passages";
 import { importFiles, reimport } from "./importFiles";
 
 const utf8 = (text: string) => new TextEncoder().encode(text);
-const file = (name: string, bytes: Uint8Array | string) =>
+// File parts must sit on a plain ArrayBuffer, not a shared one.
+const file = (name: string, bytes: Uint8Array<ArrayBuffer> | string) =>
 	new File([typeof bytes === "string" ? utf8(bytes) : bytes], name, { type: "text/plain" });
 // "こんにちは。今日は天気がいいですね。" is not needed; five hiragana in Shift_JIS is enough.
 const SHIFT_JIS_KONNICHIWA = Uint8Array.from([
