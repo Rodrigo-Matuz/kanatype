@@ -100,12 +100,22 @@ test("desktop app with the window buttons hidden in Settings: still fixed, no bu
 	await done();
 });
 
-test("browser and phone: the header scrolls with the page as before", async () => {
+test("browser and phone: the header leaves on the way down and returns on the way up", async () => {
 	const { host, window, done } = await mount({ desktop: false }, <Header mode="settings" />);
 	const header = host.querySelector(".app-header") as HTMLElement;
 	expect(header.getAttribute("data-desktop")).toBeNull();
 	expect(header.getAttribute("data-window-buttons")).toBeNull();
-	expect(window.document.documentElement.style.getPropertyValue("--header-h")).toBe("");
+	// Sticky things below it need its height too.
+	expect(window.document.documentElement.style.getPropertyValue("--header-h")).toBe("0px");
+	const scrollTo = async (y: number) => {
+		await act(async () => {
+			Object.defineProperty(window, "scrollY", { value: y, configurable: true });
+			window.dispatchEvent(new window.Event("scroll"));
+		});
+		return header.hasAttribute("data-hidden");
+	};
+	expect(await scrollTo(400)).toBe(true);
+	expect(await scrollTo(380)).toBe(false);
 	await done();
 });
 

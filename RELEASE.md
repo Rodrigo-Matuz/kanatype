@@ -25,6 +25,8 @@
 - **Cards on a phone**: the cards come higher up. “Type a text” is now a quiet link, and the introduction steps aside once you have cards.
 - **New font**: the app now uses Noto Sans JP, shipped with it, so it looks the same on every device.
 - **Practice choices** now share the space: a choice moves to the next line only when it does not fit.
+- **Header in the browser and on phones** comes back as soon as you scroll up.
+- **KanaType Plus page**: larger icons without boxes.
 
 ## Fixes
 

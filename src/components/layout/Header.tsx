@@ -26,6 +26,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { usePreference, windowButtons as windowButtonsPreference } from "@/lib/core/preferences";
 import { useShortcut } from "@/lib/core/shortcuts";
 import { measureHeader } from "@/lib/layout/headerFit";
+import { headerHidden } from "@/lib/layout/headerReveal";
 import { capabilities } from "@/lib/platform/platform";
 import { attachWindowDrag } from "@/lib/platform/windowDrag";
 import type { ScriptType } from "@/types";
@@ -132,11 +133,11 @@ export default function Header(props: HeaderProps) {
 		};
 	}, [compact, crowded, language, props.mode, windowButtons]);
 	// Desktop app: the header is fixed at the top (it holds the window buttons and is where the
-	// window is moved from) and the page scrolls under it. Its height is shared as --header-h so
-	// the page's scrolling area starts below it.
+	// window is moved from) and the page scrolls under it. The height is shared as --header-h: the
+	// desktop's scrolling area starts below it, and elsewhere sticky things stay clear of it.
 	useLayoutEffect(() => {
 		const header = headerRef.current;
-		if (!header || !windowControls) return;
+		if (!header) return;
 		const root = header.ownerDocument.documentElement;
 		const share = () => root.style.setProperty("--header-h", `${header.offsetHeight}px`);
 		share();
@@ -146,6 +147,22 @@ export default function Header(props: HeaderProps) {
 			observer?.disconnect();
 			root.style.removeProperty("--header-h");
 		};
+	}, []);
+	// Browser and phone: the header scrolls out of the way and comes back as soon as the reader
+	// scrolls up. The desktop app's header never moves.
+	useEffect(() => {
+		const header = headerRef.current;
+		const view = header?.ownerDocument.defaultView;
+		if (!header || !view || windowControls) return;
+		let from = view.scrollY;
+		const onScroll = () => {
+			const hidden = headerHidden(from, view.scrollY, header.offsetHeight);
+			if (hidden === null) return;
+			from = view.scrollY;
+			header.toggleAttribute("data-hidden", hidden);
+		};
+		view.addEventListener("scroll", onScroll, { passive: true });
+		return () => view.removeEventListener("scroll", onScroll);
 	}, [windowControls]);
 	// Desktop app: the whole header moves the window (hold and move); clicks still click.
 	useEffect(() => {
@@ -158,6 +175,7 @@ export default function Header(props: HeaderProps) {
 
 	useEffect(() => {
 		if (!menuOpen) return;
+		headerRef.current?.removeAttribute("data-hidden");
 		function onPointerDown(event: PointerEvent) {
 			if (!menuArea.current?.contains(event.target as Node)) setMenuOpen(false);
 		}
