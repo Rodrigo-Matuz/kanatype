@@ -162,6 +162,18 @@ test("Appearance stores what is picked for one mode at a time, and reset forgets
 			"Corners",
 			"Background and cards",
 		]);
+		// The preview's tabs show the practice, cards and text pages.
+		const shownPage = () =>
+			group().querySelector(".preview-body[data-shown]")?.getAttribute("data-page");
+		expect(shownPage()).toBe("practice");
+		for (const [label, name] of [
+			["Cards", "cards"],
+			["Text", "text"],
+			["Practice", "practice"],
+		]) {
+			await named(label);
+			expect(shownPage()).toBe(name);
+		}
 		// Accent, then one mode's background and cards.
 		const labels = () => [...group().querySelectorAll(".color-name")].map((b) => b.textContent);
 		expect(labels()).toEqual(["Choose colour", "Background", "Cards"]);

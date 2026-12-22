@@ -176,6 +176,7 @@ export function previewVars(appearance: Appearance, mode: Mode): Record<string, 
 		"--accent-fill": DEFAULTS.accent,
 		"--accent-on-fill": "#ffffff",
 		"--accent-text": DANGER_TEXT[mode],
+		"--danger-text": DANGER_TEXT[mode],
 		...appearanceVars(appearance)[mode],
 	};
 }

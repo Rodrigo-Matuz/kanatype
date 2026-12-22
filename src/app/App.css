@@ -1049,22 +1049,52 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .color-field[data-detailed][data-open] .color-chevron { transform: rotate(180deg); }
 .theme-preview { position: sticky; top: calc(var(--header-h, 0px) + 12px); overflow: hidden; border: 1px solid var(--border); border-radius: var(--corner); background: var(--background); color: var(--foreground); font-size: 13px; line-height: 1.45; }
 .theme-preview p { margin: 0; }
-.preview-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.preview-bar { flex-wrap: wrap; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
 .preview-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--corner); background: var(--accent-fill); color: var(--accent-on-fill); }
 .preview-mark svg { width: auto; height: 48%; }
-.preview-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-left: auto; color: var(--muted-foreground); font-size: 12px; font-weight: 700; }
-.preview-nav [data-on] { color: var(--foreground); box-shadow: 0 2px 0 var(--accent-fill); }
-.preview-body { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px 20px; }
+.preview-nav { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 2px; margin: 0 0 0 auto; padding: 0; border: 0; min-width: 0; }
+.preview-nav button { padding: 4px 6px; border: 0; background: none; color: var(--muted-foreground); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.preview-nav button[aria-pressed="true"] { color: var(--foreground); box-shadow: inset 0 -2px 0 var(--accent-fill); }
+.preview-nav button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+@media (pointer: coarse), (max-width: 760px) { .preview-nav button { min-height: 44px; min-width: 44px; } }
+.preview-pages { display: grid; }
+.preview-body { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 18px 16px 20px; visibility: hidden; }
+.preview-body[data-shown] { visibility: visible; }
+/* A card being revised and a text being typed, laid out like the real screens. */
+.preview-split { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.preview-heading { font-size: 16px; }
+.preview-label { margin-bottom: -8px; color: var(--muted-foreground); font-size: 12px; font-weight: 700; }
+.preview-actions > span { display: inline-flex; align-items: center; gap: 6px; }
+.preview-actions > [data-off] { opacity: 0.55; }
+.preview-actions.preview-joined { gap: 0; font-size: 12px; }
+.preview-actions.preview-joined > span { padding-inline: 9px; }
+.preview-joined > span + span { margin-left: -1px; }
+.preview-joined > span:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.preview-joined > span:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.preview-check { display: inline-flex; align-items: center; gap: 8px; }
+.preview-check::before { content: ""; width: 14px; height: 14px; border: 1px solid var(--border); border-radius: min(var(--corner), 3px); background: var(--background); }
+.preview-flash { display: grid; place-items: center; min-height: 130px; border-radius: var(--corner); background: var(--card); font-size: 56px; font-weight: 800; }
+.preview-input { height: 38px; flex: none; margin-top: -6px; border: 1px solid var(--border); border-radius: var(--corner); }
+.preview-typing { height: 68px; margin-top: 0; }
+.preview-passage { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--corner); color: var(--muted-foreground); }
+.preview-passage [data-first] { align-self: flex-start; border-left: 2px solid var(--foreground); padding-left: 2px; }
+.preview-link { color: var(--foreground); text-decoration: underline; }
+/* The three card tabs share the row, icon on top, as they do on a phone. */
+@container (max-width: 340px) {
+  .preview-actions.preview-modes { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; }
+  .preview-actions.preview-modes > span { flex-direction: column; gap: 4px; padding: 6px 2px; font-size: 11px; }
+}
 .preview-title { font-size: 26px; font-weight: 800; line-height: 1.2; }
 .preview-muted { color: var(--muted-foreground); }
 .preview-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.preview-actions > span { padding: 7px 16px; border: 1px solid var(--border); border-radius: var(--corner); font-weight: 700; }
+.preview-actions > span { padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--corner); font-weight: 700; }
 .preview-actions > .preview-primary { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--accent-on-fill); }
 .preview-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin-top: 4px; }
 .preview-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); box-shadow: 3px 3px 0 rgb(0 0 0); }
 .preview-eyebrow { color: var(--accent-text); font-size: 12px; font-weight: 800; text-transform: uppercase; }
 .preview-kana { align-self: center; font-size: 56px; font-weight: 700; line-height: 1.1; }
 .preview-card .preview-kana + .preview-muted { align-self: center; }
+.preview-body[data-page="practice"] .preview-cards { flex: 1; align-content: stretch; }
 /* One column: the preview goes above the pickers, so it stays in sight while choosing. */
 @container (max-width: 520px) {
   .appearance-columns { grid-template-columns: minmax(0, 1fr); }
