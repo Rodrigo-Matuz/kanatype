@@ -75,16 +75,19 @@ export default function Header(props: HeaderProps) {
 	// again.
 	const headerRef = useRef<HTMLElement>(null);
 	const [compact, setCompact] = useState(false);
-	// Still too wide when compact (a narrow desktop window with its window buttons): the script
-	// toggles move to a row of their own.
-	const [wrapped, setWrapped] = useState(false);
+	// Still too wide when compact: in the desktop app (a narrow window with its window buttons) the
+	// script toggles move to a row of their own; on a phone the header stays one row and tightens
+	// instead (data-tight): no brand mark, less padding, labels that may shorten.
+	const [crowded, setCrowded] = useState(false);
+	const wrapped = crowded && windowControls;
+	const tight = crowded && !windowControls;
 	const requiredWidth = useRef<number | null>(null);
 	const [menuOpen, setMenuOpen] = useState(false);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the copy changes
 	useLayoutEffect(() => {
 		requiredWidth.current = null;
 		setCompact(false);
-		setWrapped(false);
+		setCrowded(false);
 	}, [language, props.mode, windowButtons]);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a language change must re-measure even when compact stays false
 	useLayoutEffect(() => {
@@ -99,18 +102,23 @@ export default function Header(props: HeaderProps) {
 			if (next !== compact) setCompact(next);
 			const scripts = header.querySelector<HTMLElement>(".script-switcher");
 			if (!next || !scripts) {
-				if (wrapped) setWrapped(false);
+				if (crowded) setCrowded(false);
 				return;
 			}
-			// Do the toggles fit on the first row? Asked of the unwrapped layout, put back at once.
-			// Transitions are off meanwhile: the buttons' padding would otherwise still be mid-way.
-			const was = header.getAttribute("data-wrap");
+			// Do the toggles fit at their natural width on the first row? Asked of the layout that is
+			// neither wrapped nor tight, which is put back at once. Transitions are off meanwhile: the
+			// buttons' padding would otherwise still be mid-way.
+			const states = ["data-wrap", "data-tight"] as const;
+			const was = states.map((name) => header.getAttribute(name));
 			header.setAttribute("data-measuring", "");
-			header.removeAttribute("data-wrap");
+			for (const name of states) header.removeAttribute(name);
 			const overflows = scripts.scrollWidth - scripts.clientWidth > 1;
-			if (was !== null) header.setAttribute("data-wrap", was);
+			states.forEach((name, index) => {
+				const value = was[index];
+				if (value !== null) header.setAttribute(name, value);
+			});
 			header.removeAttribute("data-measuring");
-			if (overflows !== wrapped) setWrapped(overflows);
+			if (overflows !== crowded) setCrowded(overflows);
 		};
 		update();
 		const observer = typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
@@ -121,7 +129,7 @@ export default function Header(props: HeaderProps) {
 			active = false;
 			observer?.disconnect();
 		};
-	}, [compact, wrapped, language, props.mode, windowButtons]);
+	}, [compact, crowded, language, props.mode, windowButtons]);
 	// Desktop app: the header is fixed at the top (it holds the window buttons and is where the
 	// window is moved from) and the page scrolls under it. Its height is shared as --header-h so
 	// the page's scrolling area starts below it.
@@ -187,6 +195,7 @@ export default function Header(props: HeaderProps) {
 			data-window-buttons={nativeWindow && windowButtons ? "true" : undefined}
 			data-compact={compact ? "true" : undefined}
 			data-wrap={wrapped ? "true" : undefined}
+			data-tight={tight ? "true" : undefined}
 		>
 			<div className="header-leading">
 				{props.mode === "practice" ? (
