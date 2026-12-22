@@ -24,6 +24,8 @@ There are no accounts, no analytics and no tracking.
 | `kanatype-motion` | How much the app animates: `none`, `reduced` or `full` (absent means follow the system's reduced-motion setting) | `src/lib/core/preferences.ts` |
 | `kanatype-reference-copy-all` | Whether tapping a reference card copies the whole card (absent means no) | `src/lib/core/preferences.ts` |
 | `kanatype-practice-size` | How large the practice character is (absent means normal) | `src/lib/core/preferences.ts` |
+| `kanatype-appearance` | Your own colours and corners (absent means the app's look) | `src/lib/core/preferences.ts` |
+| `kanatype-appearance-vars` | The colours worked out from that choice, so they apply before the first paint | `src/lib/appearance/apply.ts` |
 | `kanatype-text-size` | How large a text being typed is (absent means normal) | `src/lib/core/preferences.ts` |
 | `kanatype-card-size` | How large card text is shown when looking through or revising cards (absent means normal) | `src/lib/core/preferences.ts` |
 | `kanatype-mcp` | Whether AI assistants may connect to the app (absent means no; desktop app only) | `src/lib/core/preferences.ts` |

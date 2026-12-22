@@ -11,6 +11,7 @@ import { Headline } from "@/components/motion/Headline";
 import { PageMain } from "@/components/motion/PageMain";
 import { useThemeChange } from "@/components/motion/useThemeChange";
 import PlusBanner from "@/components/plus/PlusBanner";
+import AppearanceSettings from "@/components/settings/AppearanceSettings";
 import { Group, SectionNav, Setting, SettingSwitch, section } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import RichText from "@/components/ui/rich-text";
@@ -120,6 +121,7 @@ export default function SettingsPage() {
 	const showDesktop = caps.zoom || caps.windowControls || caps.discord;
 	const sections = [
 		section("settings-general", "settings.group.general.title"),
+		section("settings-appearance", "settings.group.appearance.title"),
 		section("settings-practice", "settings.group.practice.title"),
 		section("settings-data", "settings.group.data.title"),
 		...(caps.mcp ? [section("settings-ai", "settings.group.ai.title")] : []),
@@ -250,6 +252,8 @@ export default function SettingsPage() {
 								</select>
 							</Setting>
 						</Group>
+
+						<AppearanceSettings />
 
 						<Group
 							id="settings-practice"

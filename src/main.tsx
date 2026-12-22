@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import AppearanceController from "@/components/system/AppearanceController";
 import { ThemeProvider } from "@/components/system/ThemeProvider";
 import ZoomController from "@/components/system/ZoomController";
 import { UpdateProvider } from "@/components/update/UpdateProvider";
@@ -33,6 +34,7 @@ ReactDOM.createRoot(root).render(
 						<UpdateProvider>
 							<App />
 							<ZoomController />
+							<AppearanceController />
 						</UpdateProvider>
 					</HashRouter>
 				</MotionProvider>

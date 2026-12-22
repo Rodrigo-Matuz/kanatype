@@ -65,7 +65,13 @@ const groupTitles = (host: HTMLElement) =>
 
 test("settings are grouped, and the section list matches the groups", async () => {
 	await withSettings(false, async (host) => {
-		expect(groupTitles(host)).toEqual(["General", "Practice", "Your data", "About"]);
+		expect(groupTitles(host)).toEqual([
+			"General",
+			"Appearance",
+			"Practice",
+			"Your data",
+			"About",
+		]);
 		const nav = [...host.querySelectorAll(".settings-nav button")].map((b) => b.textContent);
 		expect(nav).toEqual(groupTitles(host));
 		// Language, start page and theme are together under General.
@@ -83,7 +89,13 @@ test("settings are grouped, and the section list matches the groups", async () =
 
 test("on a touch screen the Practice group stays, without the keyboard hints", async () => {
 	await withSettings(true, async (host) => {
-		expect(groupTitles(host)).toEqual(["General", "Practice", "Your data", "About"]);
+		expect(groupTitles(host)).toEqual([
+			"General",
+			"Appearance",
+			"Practice",
+			"Your data",
+			"About",
+		]);
 		const rows = [...host.querySelectorAll("#settings-practice h3")].map((h) => h.textContent);
 		expect(rows).toEqual(["Adaptive practice"]);
 	});
@@ -129,5 +141,30 @@ test("the adaptive row is one short line, and what Normal and Aggressive do is b
 		const short = row.querySelector(".setting-description") as HTMLElement;
 		expect(short.textContent).not.toContain("Aggressive");
 		expect((short.textContent ?? "").length).toBeLessThan(80);
+	});
+});
+
+test("Appearance stores what is picked, and reset forgets it", async () => {
+	await withSettings(true, async (host, window) => {
+		const group = () => host.querySelector("#settings-appearance") as HTMLElement;
+		const press = (selector: string, at = 0) =>
+			act(async () => group().querySelectorAll<HTMLButtonElement>(selector)[at]?.click());
+		const stored = () =>
+			JSON.parse(window.localStorage.getItem("kanatype-appearance") ?? "null");
+		expect(group().querySelector(".color-panel")).toBeNull();
+		await press(".color-trigger");
+		await press('button[aria-label="Accent colour: #1d4ed8"]');
+		expect(stored()).toEqual({ accent: "#1d4ed8" });
+		// The second Light mode button is the card colour.
+		await press(".color-trigger", 3);
+		await press('button[aria-label="Light mode: #ffffff"]');
+		expect(stored().light).toEqual({ card: "#ffffff" });
+		const round = [...group().querySelectorAll("button")].find(
+			(b) => b.textContent === "Round",
+		);
+		await act(async () => round?.click());
+		expect(stored().corners).toBe("round");
+		await press(".appearance-reset button");
+		expect(window.localStorage.getItem("kanatype-appearance")).toBeNull();
 	});
 });

@@ -9,6 +9,14 @@
 			(stored === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 		document.documentElement.classList.add(dark ? "dark" : "light");
 		document.documentElement.style.colorScheme = dark ? "dark" : "light";
+		// The learner's own colours and corners, as worked out the last time (see lib/appearance).
+		const cached = JSON.parse(localStorage.getItem("kanatype-appearance-vars") || "null");
+		const vars = cached?.[dark ? "dark" : "light"] || {};
+		for (const [name, value] of Object.entries(vars)) {
+			if (/^--[a-z-]+$/.test(name) && /^(#[0-9a-f]{6}|[0-9]{1,2}px)$/.test(value)) {
+				document.documentElement.style.setProperty(name, value);
+			}
+		}
 	} catch {
 		// Storage can be unavailable; the app then applies the theme when it loads.
 	}

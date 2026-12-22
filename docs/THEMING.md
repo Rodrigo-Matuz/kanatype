@@ -1,16 +1,25 @@
 # Theming study
 
-Status: **reviewed once (facts checked, the product questions at the end are still open). The colour
-roles of step 1 are built; no user-facing theming is.** Question: can KanaType take user
-customisation (corner radius, UI colours), at what cost, and with what limits?
+Status: **built for 2.4.** The owner chose more than this study proposed: any accent, background and
+card colour (light and dark apart) and three corner steps, in Settings > Appearance.
 
-Counts are text counts from `src/app/App.css` and `src/`, taken before the roles were introduced.
+How it keeps text readable, instead of limiting the choice to presets:
+
+- A light background or card is kept above a luminance floor and a dark one under a ceiling.
+- Accent, muted and error text are moved towards black or white until they reach 4.5:1 on both
+  surfaces; an accent fill until it stands out 1.8:1; the text on it is black or white.
+- Danger fills and the logo stay red. No custom CSS, fonts or layout choices.
+
+`src/lib/appearance/theme.ts` does this and `theme.test.ts` checks it over a grid of picks. The
+applied values are cached in `kanatype-appearance-vars` so `public/theme-boot.js` sets them before
+the first paint. Corners are the `--corner` token; a test fails on a bordered rule without it.
+
+The study below is kept as it was written, before the choice.
 
 ## Verdict
 
 **Go, in a narrow form:** a fixed list of accent colours, and possibly three corner steps. No free
-colour picker and no custom CSS. The palette is variables and, since 2.4, the accent is a role.
-Corners are not a token yet.
+colour picker and no custom CSS.
 
 ## The stylesheet today
 

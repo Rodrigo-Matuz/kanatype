@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { PracticeSelection } from "@/data/practice-pool";
 import type { AdaptiveMode } from "@/lib/adaptive/model";
+import { type Appearance, parseAppearance, serializeAppearance } from "@/lib/appearance/theme";
 import { type CardSize, DEFAULT_CARD_SIZE, parseCardSize } from "@/lib/cards/textSize";
 import { parseStartPage, type StartPage } from "@/lib/core/startPage";
 import { clampLevel, DEFAULT_ZOOM_LEVEL, parseFactors, type ZoomLevel } from "@/lib/layout/zoom";
@@ -253,6 +254,14 @@ export const textTypingSize: Preference<CardSize> = {
 	defaultValue: DEFAULT_CARD_SIZE,
 	parse: parseCardSize,
 	serialize: (size) => (size === DEFAULT_CARD_SIZE ? null : String(size)),
+};
+
+/** The learner's own colours and corners (absent means the app's look). */
+export const appearancePreference: Preference<Appearance> = {
+	key: "kanatype-appearance",
+	defaultValue: {},
+	parse: parseAppearance,
+	serialize: serializeAppearance,
 };
 
 /**
