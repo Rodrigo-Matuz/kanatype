@@ -144,25 +144,35 @@ test("the adaptive row is one short line, and what Normal and Aggressive do is b
 	});
 });
 
-test("Appearance stores what is picked, and reset forgets it", async () => {
+test("Appearance stores what is picked for one mode at a time, and reset forgets it", async () => {
 	await withSettings(true, async (host, window) => {
 		const group = () => host.querySelector("#settings-appearance") as HTMLElement;
 		const press = (selector: string, at = 0) =>
 			act(async () => group().querySelectorAll<HTMLButtonElement>(selector)[at]?.click());
+		const named = (text: string) =>
+			act(async () =>
+				[...group().querySelectorAll("button")]
+					.find((b) => b.textContent === text)
+					?.click(),
+			);
 		const stored = () =>
 			JSON.parse(window.localStorage.getItem("kanatype-appearance") ?? "null");
-		expect(group().querySelector(".color-panel")).toBeNull();
+		// Accent, then one mode's background and cards.
+		const labels = () =>
+			[...group().querySelectorAll(".color-trigger")].map((b) => b.textContent);
+		expect(labels()).toEqual(["Choose colour", "Background", "Cards"]);
 		await press(".color-trigger");
-		await press('button[aria-label="Accent colour: #1d4ed8"]');
+		await press('button[aria-label="Choose colour: #1d4ed8"]');
 		expect(stored()).toEqual({ accent: "#1d4ed8" });
-		// The second Light mode button is the card colour.
-		await press(".color-trigger", 3);
-		await press('button[aria-label="Light mode: #ffffff"]');
+		await press(".color-trigger", 2);
+		await press('button[aria-label="Cards: #ffffff"]');
 		expect(stored().light).toEqual({ card: "#ffffff" });
-		const round = [...group().querySelectorAll("button")].find(
-			(b) => b.textContent === "Round",
-		);
-		await act(async () => round?.click());
+		await named("Dark mode");
+		await press(".color-trigger", 1);
+		await press('button[aria-label="Background: #141826"]');
+		expect(stored().dark).toEqual({ background: "#141826" });
+		expect(stored().light).toEqual({ card: "#ffffff" });
+		await named("Round");
 		expect(stored().corners).toBe("round");
 		await press(".appearance-reset button");
 		expect(window.localStorage.getItem("kanatype-appearance")).toBeNull();

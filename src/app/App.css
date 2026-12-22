@@ -974,12 +974,16 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .setting-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 20px; }
 /* Appearance: each colour is a button with a chip, and its picker opens under it. */
 .color-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; min-width: 0; }
-.color-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.color-field { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .color-field[data-open] { flex: 1 0 100%; }
 .color-trigger { display: inline-flex; width: fit-content; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--corner); background: transparent; color: var(--foreground); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .color-trigger[aria-expanded="true"] { background: var(--muted); }
 .color-chip { width: 20px; height: 20px; border: 1px solid var(--border); border-radius: var(--corner); }
-.color-panel { display: grid; gap: 10px; width: min(100%, 320px); }
+.color-panel { display: grid; gap: 10px; width: min(100%, 328px); padding: 12px 4px 4px; }
+.color-field > :last-child { align-self: stretch; }
+.appearance-preview { padding: 10px; border: 1px solid var(--border); border-radius: var(--corner); }
+.appearance-preview > div { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 10px 12px; border-radius: var(--corner); font-size: 14px; font-weight: 700; }
+.appearance-preview-accent { margin-left: auto; padding: 4px 12px; border-radius: var(--corner); }
 .color-presets { display: flex; flex-wrap: wrap; gap: 8px; }
 .color-preset { width: 36px; height: 36px; padding: 0; border: 1px solid var(--border); border-radius: var(--corner); cursor: pointer; }
 .color-preset[aria-pressed="true"] { outline: 2px solid var(--foreground); outline-offset: 2px; }
@@ -996,6 +1000,8 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .color-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .color-hex { width: 11ch; }
 .appearance-reset { padding: 16px 0; }
+/* The pickers line up with their titles, past the (i) column; a phone keeps the full width. */
+@media (min-width: 761px) { #settings-appearance .setting[data-stacked] > .setting-control, .appearance-reset { padding-left: 31px; } }
 @media (pointer: coarse), (max-width: 760px) { .color-trigger { min-height: 44px; } .color-preset { width: 44px; height: 44px; } .color-slider input { height: 44px; } .color-hex { min-height: 44px; } }
 .setting-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .setting-select:focus-visible, .setting-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

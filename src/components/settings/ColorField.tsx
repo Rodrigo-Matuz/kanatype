@@ -1,4 +1,5 @@
 import { type CSSProperties, useId, useState } from "react";
+import { Collapse } from "@/components/motion/Collapse";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { type Hsl, hexToHsl, hslToHex } from "@/lib/appearance/hsl";
@@ -72,9 +73,8 @@ export default function ColorField({
 				<span className="color-chip" style={{ background: applied }} aria-hidden="true" />
 				{label}
 			</button>
-			{open && (
+			<Collapse id={panel} open={open}>
 				<div
-					id={panel}
 					className="color-panel"
 					style={{ "--picked-hue": hsl.h, "--picked": shown } as CSSProperties}
 				>
@@ -125,7 +125,7 @@ export default function ColorField({
 						<output className="text-hint">{t("settings.appearance.adjusted")}</output>
 					)}
 				</div>
-			)}
+			</Collapse>
 		</div>
 	);
 }
