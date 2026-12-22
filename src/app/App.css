@@ -12,6 +12,8 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* The theme preview takes these too, so it is the app's own light and dark, not a copy of them. */
+.theme-preview,
 :root {
   /* System-bar insets: the browser's own, or set natively by the Android app (MainActivity.kt). */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -96,6 +98,7 @@
 
 /* Charcoal (#151515), not black. The red keeps its hue as text: --red is for fills and borders, and
    --red-text is a lighter red here, 4.5:1 or better on every dark surface. */
+.theme-preview[data-mode="dark"],
 .dark {
   --red-text: oklch(0.7 0.17 27.5);
   --background: oklch(0.196 0 0);

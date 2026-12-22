@@ -12,7 +12,7 @@ import { type CSSProperties, useState } from "react";
 import BrandGlyph from "@/components/layout/BrandGlyph";
 import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { type Appearance, type Mode, previewVars } from "@/lib/appearance/theme";
+import { type Appearance, appearanceVars, type Mode } from "@/lib/appearance/theme";
 
 const PAGES = ["practice", "cards", "text"] as const;
 type Page = (typeof PAGES)[number];
@@ -173,7 +173,7 @@ export default function ThemePreview({ appearance, mode }: { appearance: Appeara
 		<div
 			className="theme-preview"
 			data-mode={mode}
-			style={previewVars(appearance, mode) as CSSProperties}
+			style={appearanceVars(appearance)[mode] as CSSProperties}
 		>
 			<div className="preview-bar">
 				<span className="preview-mark" aria-hidden="true">

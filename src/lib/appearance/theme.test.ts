@@ -9,7 +9,6 @@ import {
 	mix,
 	normalizeHex,
 	parseAppearance,
-	previewVars,
 	serializeAppearance,
 	surfaceFor,
 } from "./theme";
@@ -96,9 +95,11 @@ test("every box with a border follows the chosen corners", () => {
 	expect(square).toEqual([]);
 });
 
-test("a preview has every colour of its mode, the chosen ones on top", () => {
-	const vars = previewVars({ dark: { card: "#141826" } }, "dark");
-	expect(vars["--card"]).toBe("#141826");
-	expect(vars["--background"]).toBe(DEFAULTS.dark.background);
-	expect(previewVars({}, "light")["--foreground"]).toBe(DEFAULTS.light.text);
+test("the preview gets the stylesheet's own light and dark tokens", () => {
+	const css = readFileSync(new URL("../../app/App.css", import.meta.url), "utf8").replace(
+		/\r\n/g,
+		"\n",
+	);
+	expect(css).toContain("\n.theme-preview,\n:root {");
+	expect(css).toContain('\n.theme-preview[data-mode="dark"],\n.dark {');
 });
