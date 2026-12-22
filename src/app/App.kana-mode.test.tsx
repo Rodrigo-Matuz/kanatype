@@ -45,6 +45,7 @@ test("the kana mode appears with both kana on, shows pairs, and a pair answer cr
 		await act(async () => button.click());
 	};
 	let pairGlyphs: string[] = [];
+	let saved1: string | null = null;
 	try {
 		await act(async () => {
 			root.render(
@@ -90,7 +91,9 @@ test("the kana mode appears with both kana on, shows pairs, and a pair answer cr
 
 		// Speed tracking is off until asked for, and a minute without an answer switches it off.
 		// (The answered pair moves on after a moment; only then can the next one be skipped.)
-		await act(async () => new Promise((resolve) => setTimeout(resolve, 700)));
+		await act(async () => new Promise((resolve) => setTimeout(resolve, 900)));
+		// Read now (the save waits 800 ms): later random draws can meet the same kana again.
+		saved1 = window.localStorage.getItem("kanatype-progress-v1");
 		const tracking = () => host.querySelector<HTMLButtonElement>(".speed-track [role=switch]");
 		expect(tracking()?.getAttribute("aria-checked")).toBe("false");
 		await act(async () => tracking()?.click());
@@ -133,7 +136,7 @@ test("the kana mode appears with both kana on, shows pairs, and a pair answer cr
 		await act(async () => root.unmount());
 	}
 	try {
-		const progress = JSON.parse(window.localStorage.getItem("kanatype-progress-v1") ?? "null");
+		const progress = JSON.parse(saved1 ?? "null");
 		const [hiragana, katakana] = pairGlyphs;
 		const prompts = progress.prompts as Record<string, { recall: number; seen: number }>;
 		expect(prompts[`pair:${hiragana}`].seen).toBe(1);
