@@ -440,7 +440,7 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
 .speed-track-line { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); font-size: 12px; font-weight: 700; }
 .speed-track .info-button { flex: none; margin: -6px -10px -6px -12px; }
 .speed-track .setting-switch { min-height: 34px; margin-left: 4px; font-size: 12px; }
-@media (pointer: coarse), (max-width: 760px) { .speed-track-line { min-height: 44px; } .speed-track .setting-switch { min-height: 42px; } }
+@media (pointer: coarse), (max-width: 760px) { .speed-track-line { min-height: 44px; } .speed-track .setting-switch { min-height: 44px; margin-block: -1px; } }
 .kanji-answer-control { display: flex; flex-direction: column; min-width: 0; }
 .kanji-answer-control label { margin-bottom: 5px; color: var(--muted-foreground); font-size: 11px; font-weight: 700; }
 .setting-select { min-width: 200px; height: 40px; padding: 0 36px 0 12px; border: 1px solid var(--border); border-radius: 0; background: var(--background) var(--select-arrow) no-repeat right 12px center; color: var(--foreground); font: inherit; font-size: 14px; appearance: none; cursor: pointer; }
@@ -1179,7 +1179,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .card-size-small { font-size: 14px; }
 .card-size-large { font-size: 22px; }
 /* The size buttons keep their 44px target without making the card's top line taller. */
-.practice-card-top .card-size { margin: -14px -6px -14px 0; letter-spacing: 0; }
+.practice-card-top .card-size { flex: none; margin: -14px -6px -14px 0; letter-spacing: 0; }
 .practice-card-top .card-size-button { border-color: transparent; background: transparent; }
 .edit-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .review-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }

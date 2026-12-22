@@ -14,3 +14,9 @@ test("on touch and narrow screens every button is 44px and long labels wrap", ()
 	// The header once had a rule for a class it does not use, which hid the missing size.
 	expect(css).not.toContain(".app-header .segmented-control");
 });
+
+test("A- and A+ keep their size beside a long tagline, and the speed switch is a full target", () => {
+	// Squeezed, the group spilled over the edge of the card on a phone held sideways.
+	expect(css).toContain(".practice-card-top .card-size { flex: none;");
+	expect(css).toContain(".speed-track .setting-switch { min-height: 44px;");
+});
