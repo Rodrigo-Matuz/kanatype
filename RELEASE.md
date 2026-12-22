@@ -10,6 +10,7 @@
 - **Phones and touch screens**: every button is at least 44px tall, including Hint, Skip, the script buttons and Check, and long Portuguese buttons wrap, so no page scrolls sideways.
 - **Dark theme**: delete icons use the lighter red, so they can be seen.
 - **Practice**: a focused, right or wrong answer field now differs by more than colour, with a thicker line and a tick or cross, and hint texts in empty fields are easier to read.
+- **Header**: the logo and the script buttons are now the same height.
 
 ## Fixes
 

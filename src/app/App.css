@@ -243,6 +243,10 @@
    show under the clock and icons. Zero height where there is no status bar to cover. */
 .app-shell::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 60; height: var(--safe-top); background: var(--background); pointer-events: none; }
 .app-header { user-select: none; -webkit-user-select: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px 24px; --pad-top: 16px; --pad-bottom: 16px; --pad-t: calc(var(--pad-top) + var(--safe-top)); padding: var(--pad-t) calc(clamp(20px, 4vw, 48px) + var(--safe-right)) var(--pad-bottom) calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-bottom: 1px solid var(--border); }
+/* The logo and the script buttons share one height, so they line up as a row of equal boxes. */
+.app-header { --header-control: 40px; }
+.app-header .script-switcher button { height: var(--header-control); }
+@media (pointer: coarse), (max-width: 760px) { .app-header { --header-control: 44px; } }
 .header-leading, .script-switcher { display: flex; align-items: center; gap: 10px; }
 .app-header > * { flex: none; }
 .script-switcher { flex-wrap: wrap; justify-content: center; border: 0; padding: 0; margin: 0; }
@@ -348,7 +352,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .info-button[aria-expanded="true"] svg { fill: color-mix(in oklab, var(--accent-fill) 22%, transparent); }
 .start-actions .start-action svg { flex: none; }
 .app-header[data-window-buttons] .window-controls svg { width: 18px; height: 18px; }
-.brand-mark { display: grid; place-items: center; width: 39px; height: 39px; color: var(--primary-foreground); background: var(--brand); font-size: 22px; font-weight: 700; }
+.brand-mark { display: grid; place-items: center; width: var(--header-control); height: var(--header-control); color: var(--primary-foreground); background: var(--brand); font-size: 22px; font-weight: 700; }
 .brand-copy { display: flex; flex-direction: column; gap: 1px; }
 .brand-copy strong { font-size: 18px; line-height: 1.1; letter-spacing: -0.05em; }
 .brand-copy span, .header-section-label, .eyebrow { color: var(--muted-foreground); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; }
@@ -589,7 +593,6 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .app-header[data-compact="true"] .header-leading { flex: 0 0 auto; min-width: 0; }
 .app-header[data-compact="true"] .brand-copy { display: none; }
 .friendly .brand-home, .friendly .brand-mark { font-family: var(--font-sans); }
-.app-header[data-compact="true"] .brand-mark { width: 40px; height: 40px; }
 .app-header[data-compact="true"] .script-switcher { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; gap: 4px; }
 /* Phones: no "All" button (each script is a toggle of its own); its room goes to the theme toggle. */
 .app-header[data-compact="true"] .script-all { display: none; }
@@ -606,7 +609,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
    the buttons keep the first row, the script toggles take a row of their own, sharing its width. */
 .app-header[data-measuring] button { transition: none; }
 /* The toggles share the row and may shrink (the text size follows narrow screens), never wrap their label. */
-.app-header[data-compact="true"] .script-switcher button { height: 40px; min-width: 0; flex: 0 1 auto; overflow: hidden; padding: 0 8px; font-size: clamp(11px, 3.4vw, 14px); text-overflow: ellipsis; }
+.app-header[data-compact="true"] .script-switcher button { min-width: 0; flex: 0 1 auto; overflow: hidden; padding: 0 8px; font-size: clamp(11px, 3.4vw, 14px); text-overflow: ellipsis; }
 .app-header[data-window-buttons] .window-controls button { width: 48px; height: auto; align-self: stretch; padding: 0; border-radius: 0; }
 .window-controls button:last-child:hover { background: var(--destructive); color: var(--destructive-foreground); }
 .text-run.is-keyboard .text-actions button { flex: 1 1 0; min-height: 44px; }
