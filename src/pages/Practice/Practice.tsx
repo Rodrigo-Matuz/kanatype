@@ -144,7 +144,9 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 								titleId="speed-track-title"
 								descriptionId="speed-track-text"
 							/>
-							<p id="speed-track-text" className="speed-track-text">{t("practice.speed.description")}</p>
+							<p id="speed-track-text" className="speed-track-text">
+								{t("practice.speed.description")}
+							</p>
 						</div>
 					)}
 				</section>
