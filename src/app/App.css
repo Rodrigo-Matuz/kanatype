@@ -1262,6 +1262,10 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
    opens. Held sideways there is no room to spare: those windows keep the height they have. */
 @media (max-width: 760px) and (orientation: portrait) {
   .dialog-card { max-height: min(70dvh, calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom))); }
+  /* The update window follows the same ceiling as the others: its notes take what the card leaves,
+     not a smaller share of their own, and its close button is as large as theirs. */
+  .update-card-body { max-height: none; }
+  .update-card-header button { flex: none; width: 44px; height: 44px; margin: -6px -10px 0 0; }
   .plus-dialog { height: min(70dvh, calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom))); }
   /* Keyboard up: the backdrop is the visible part above it, and the window fits inside that. */
   .dialog-backdrop[data-keyboard] { inset: auto; top: var(--vv-top, 0px); left: 0; right: 0; height: var(--vv-h, 100dvh); box-sizing: border-box; padding-top: calc(8px + var(--safe-top)); padding-bottom: 8px; }
