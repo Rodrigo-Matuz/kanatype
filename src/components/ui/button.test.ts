@@ -14,7 +14,7 @@ test("a delete button is quiet until reached, then red with white text; red alre
 	// The icon is red at rest and follows the label to white when the button turns red.
 	for (const variant of ["danger", "danger-ghost"] as const) {
 		const classes = buttonVariants({ variant }).split(" ");
-		expect(classes, variant).toContain("[&_svg]:text-destructive");
+		expect(classes, variant).toContain("[&_svg]:text-danger-text");
 		for (const state of ["hover", "focus-visible", "active"]) {
 			expect(classes, `${variant} ${state}`).toContain(
 				`${state}:[&_svg]:text-destructive-foreground`,

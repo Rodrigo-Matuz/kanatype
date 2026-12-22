@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { Glob } from "bun";
 import rawCss from "../app/App.css?raw";
 
 const css = rawCss.replace(/\r\n/g, "\n");
@@ -58,4 +59,14 @@ test("text stays readable on every dark surface, and red text stays red", () => 
 
 test("red text and icons use the token that has a dark variant", () => {
 	expect(css).not.toMatch(/(?<=[ ;{])color: var\(--(red|primary)\)/);
+});
+
+test("components colour text and icons with the readable red, never the fill", async () => {
+	const fill = /\b(text|fill|stroke)-(primary|destructive)(?!-foreground)\b/g;
+	const found: string[] = [];
+	for await (const path of new Glob("**/*.tsx").scan({ cwd: "src" })) {
+		const text = await Bun.file(`src/${path}`).text();
+		for (const match of text.match(fill) ?? []) found.push(`${path}: ${match}`);
+	}
+	expect(found).toEqual([]);
 });
