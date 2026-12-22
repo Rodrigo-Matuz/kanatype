@@ -68,7 +68,7 @@ test("an unknown address shows the 404 page with Japanese text and a way back", 
 		expect(host.querySelector(".notfound-main")).toBeTruthy();
 		expect(host.querySelector(".notfound-mark")?.textContent).toBe("44");
 		expect(host.querySelector("h1")?.textContent).toBe("Page not found.");
-		expect(host.querySelector('[lang="ja"]')?.textContent).toBe("ページが見つかりません");
+		expect(host.querySelector('.notfound-main [lang="ja"]')?.textContent).toBe("ページが見つかりません");
 		expect(backButton(host)?.textContent).toContain("Go back");
 	});
 });
