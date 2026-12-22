@@ -23,8 +23,20 @@ const CORNER_SIZE = { soft: "6px", round: "12px" } as const;
 /** The stylesheet's own colours, for showing and for working out readable text. */
 export const DEFAULTS = {
 	accent: "#9c1616",
-	light: { background: "#e0e0e0", card: "#d9d9d9", text: "#0d0d0d", muted: "#4d4d4d" },
-	dark: { background: "#151515", card: "#1d1d1d", text: "#ebebeb", muted: "#989898" },
+	light: {
+		background: "#e0e0e0",
+		card: "#d9d9d9",
+		text: "#0d0d0d",
+		muted: "#4d4d4d",
+		border: "#1a1a1a",
+	},
+	dark: {
+		background: "#151515",
+		card: "#1d1d1d",
+		text: "#ebebeb",
+		muted: "#989898",
+		border: "#505050",
+	},
 } as const;
 const DANGER_TEXT = { light: "#9c1616", dark: "#f66e61" } as const;
 
@@ -149,6 +161,22 @@ export function appearanceVars(appearance: Appearance): AppearanceVars {
 	return {
 		light: { ...modeVars("light", appearance), ...corners },
 		dark: { ...modeVars("dark", appearance), ...corners },
+	};
+}
+
+/** Every colour of one mode, chosen or not, for painting a preview of it. */
+export function previewVars(appearance: Appearance, mode: Mode): Record<string, string> {
+	const base = DEFAULTS[mode];
+	return {
+		"--background": base.background,
+		"--card": base.card,
+		"--foreground": base.text,
+		"--muted-foreground": base.muted,
+		"--border": base.border,
+		"--accent-fill": DEFAULTS.accent,
+		"--accent-on-fill": "#ffffff",
+		"--accent-text": DANGER_TEXT[mode],
+		...appearanceVars(appearance)[mode],
 	};
 }
 

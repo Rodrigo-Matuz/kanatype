@@ -534,9 +534,9 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
      controls (the kanji levels) scrolls beside it. */
   /* The status bar covers the top safe-top of the screen (a strip drawn over the page), so the
      prompt starts under it and is that much shorter. */
+  html:not([data-window-chrome]) .app-header:not([data-hidden]) ~ .practice-main .prompt-slot { top: calc(var(--header-h, 0px) + 4px); }
   .prompt-slot { position: sticky; top: calc(8px + var(--safe-top)); align-self: start; height: calc(100dvh - 76px - var(--safe-top) - var(--safe-bottom)); }
   /* Keyboard up: the page is exactly the visible part, with only the prompt on the left and the
-  html:not([data-window-chrome]) .app-header:not([data-hidden]) ~ .practice-main .prompt-slot { top: calc(var(--header-h, 0px) + 4px); }
      answer, its Check, Hint and Skip on the right. The rest (levels, counts) comes back with the
      keyboard closed. */
   .practice-main[data-keyboard] { position: fixed; z-index: 62; left: 0; right: 0; top: var(--vv-top, 0px); height: var(--vv-h, 100dvh); box-sizing: border-box; margin: 0; padding: calc(4px + var(--safe-top)) calc(12px + var(--safe-right)) 4px calc(12px + var(--safe-left)); gap: 0; background: var(--background); overflow: hidden; }
@@ -1006,9 +1006,6 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .color-chip { width: 20px; height: 20px; border: 1px solid var(--border); border-radius: var(--corner); }
 .color-panel { display: grid; gap: 10px; width: min(100%, 328px); padding: 12px 4px 4px; }
 .color-field > :last-child { align-self: stretch; }
-.appearance-preview { padding: 10px; border: 1px solid var(--border); border-radius: var(--corner); }
-.appearance-preview > div { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 10px 12px; border-radius: var(--corner); font-size: 14px; font-weight: 700; }
-.appearance-preview-accent { margin-left: auto; padding: 4px 12px; border-radius: var(--corner); }
 .color-presets { display: flex; flex-wrap: wrap; gap: 8px; }
 .color-preset { width: 36px; height: 36px; padding: 0; border: 1px solid var(--border); border-radius: var(--corner); cursor: pointer; }
 .color-preset[aria-pressed="true"] { outline: 2px solid var(--foreground); outline-offset: 2px; }
@@ -1024,9 +1021,50 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .color-slider[data-part="l"] { --track: linear-gradient(to right, #000, hsl(var(--picked-hue) 70% 50%), #fff); }
 .color-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .color-hex { width: 11ch; }
-.appearance-reset { padding: 16px 0; }
-/* The pickers line up with their titles, past the (i) column; a phone keeps the full width. */
-@media (min-width: 761px) { #settings-appearance .setting[data-stacked] > .setting-control, .appearance-reset { padding-left: 31px; } }
+.appearance-reset { padding-block: 16px; }
+@media (min-width: 761px) { #settings-appearance .setting[data-stacked] > .setting-control { padding-left: 31px; } }
+.appearance-reset { padding-left: 31px; }
+@media (max-width: 760px) { .appearance-reset { padding-left: 16px; } .color-trigger { width: 100%; justify-content: center; } }
+/* The accent button sits on the right like every other control; its picker opens under the row. */
+@media (min-width: 761px) {
+  .setting:has(> .setting-control > .color-field) { flex-wrap: wrap; row-gap: 0; }
+  .setting:has(> .setting-control > .color-field) > .setting-copy { flex: 1 1 0; }
+  .setting > .setting-control:has(> .color-field), .setting-control > .color-field:not([data-detailed]) { display: contents; }
+  .setting-control > .color-field:not([data-detailed]) > .color-drop { display: flex; flex-basis: 100%; justify-content: flex-end; }
+}
+/* Background and cards: the pickers on the left, a small page in those colours on the right. */
+.appearance-studio { container-type: inline-size; width: 100%; }
+.appearance-columns { display: grid; grid-template-columns: minmax(200px, 240px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.appearance-picks { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.color-field[data-detailed] { align-items: stretch; flex: none; }
+.color-field[data-detailed] > .color-trigger { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; justify-items: start; gap: 0 12px; width: 100%; padding: 10px 12px; text-align: left; }
+.color-field[data-detailed] .color-chip { grid-row: 1 / 3; align-self: center; width: 32px; height: 32px; border-radius: 50%; }
+.color-field[data-detailed] .color-code { grid-column: 2; color: var(--muted-foreground); font-size: 12px; font-weight: 500; }
+.color-field[data-detailed] .color-chevron { grid-column: 3; grid-row: 1 / 3; align-self: center; transition: transform .2s; }
+.color-field[data-detailed][data-open] .color-chevron { transform: rotate(180deg); }
+.theme-preview { position: sticky; top: calc(var(--header-h, 0px) + 12px); overflow: hidden; border: 1px solid var(--border); border-radius: var(--corner); background: var(--background); color: var(--foreground); font-size: 13px; line-height: 1.45; }
+.theme-preview p { margin: 0; }
+.preview-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.preview-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--corner); background: var(--accent-fill); color: var(--accent-on-fill); }
+.preview-mark svg { width: auto; height: 48%; }
+.preview-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-left: auto; color: var(--muted-foreground); font-size: 12px; font-weight: 700; }
+.preview-nav [data-on] { color: var(--foreground); box-shadow: 0 2px 0 var(--accent-fill); }
+.preview-body { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px 20px; }
+.preview-title { font-size: 26px; font-weight: 800; line-height: 1.2; }
+.preview-muted { color: var(--muted-foreground); }
+.preview-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.preview-actions > span { padding: 7px 16px; border: 1px solid var(--border); border-radius: var(--corner); font-weight: 700; }
+.preview-actions > .preview-primary { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--accent-on-fill); }
+.preview-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin-top: 4px; }
+.preview-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); box-shadow: 3px 3px 0 rgb(0 0 0); }
+.preview-eyebrow { color: var(--accent-text); font-size: 12px; font-weight: 800; text-transform: uppercase; }
+.preview-kana { align-self: center; font-size: 56px; font-weight: 700; line-height: 1.1; }
+.preview-card .preview-kana + .preview-muted { align-self: center; }
+/* One column: the preview goes above the pickers, so it stays in sight while choosing. */
+@container (max-width: 520px) {
+  .appearance-columns { grid-template-columns: minmax(0, 1fr); }
+  .theme-preview { position: static; order: -1; }
+}
 @media (pointer: coarse), (max-width: 760px) { .color-trigger { min-height: 44px; } .color-preset { width: 44px; height: 44px; } .color-slider input { height: 44px; } .color-hex { min-height: 44px; } }
 .setting-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .setting-select:focus-visible, .setting-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

@@ -2,12 +2,12 @@ import { useTheme } from "next-themes";
 import { useId, useState } from "react";
 import ColorField from "@/components/settings/ColorField";
 import { Group, Setting } from "@/components/settings/parts";
+import ThemePreview from "@/components/settings/ThemePreview";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import {
 	ACCENT_PRESETS,
-	type Appearance,
 	appearanceVars,
 	CORNERS,
 	DEFAULTS,
@@ -49,10 +49,10 @@ export default function AppearanceSettings() {
 				)}
 				applied={value ? surfaceFor(mode, value) : DEFAULTS[mode][part]}
 				onChange={(color) => setSurface(mode, part, color)}
+				detailed
 			/>
 		);
 	};
-	const shown = (name: string, fallback: string) => applied[mode][name] ?? fallback;
 
 	return (
 		<Group
@@ -63,7 +63,6 @@ export default function AppearanceSettings() {
 			<Setting
 				title={t("settings.appearance.accent.title")}
 				description={<p>{t("settings.appearance.accent.description")}</p>}
-				stacked
 				{...ids("accent")}
 			>
 				<ColorField
@@ -82,45 +81,26 @@ export default function AppearanceSettings() {
 				stacked
 				{...ids("surfaces")}
 			>
-				<SegmentedControl
-					className="setting-segmented appearance-tabs"
-					legend={t("settings.appearance.surfaces.title")}
-					legendClassName="sr-only"
-					value={mode}
-					onChange={(next) => setPicked(next as Mode)}
-					options={(["light", "dark"] as const).map((value) => ({
-						value,
-						label: t(`settings.appearance.${value}`),
-					}))}
-				/>
-				{/* The mode being edited may not be the one on screen. */}
-				<div
-					className="appearance-preview"
-					aria-hidden="true"
-					style={{
-						background: shown("--background", DEFAULTS[mode].background),
-						color: DEFAULTS[mode].text,
-					}}
-				>
-					<div style={{ background: shown("--card", DEFAULTS[mode].card) }}>
-						<span lang="ja">あア字</span>
-						<span style={{ color: shown("--muted-foreground", DEFAULTS[mode].muted) }}>
-							Aa 123
-						</span>
-						<span
-							className="appearance-preview-accent"
-							style={{
-								background: shown("--accent-fill", DEFAULTS.accent),
-								color: shown("--accent-on-fill", "#ffffff"),
-							}}
-						>
-							Aa
-						</span>
+				<div className="appearance-studio">
+					<div className="appearance-columns">
+						<div className="appearance-picks">
+							<SegmentedControl
+								className="setting-segmented appearance-tabs"
+								legend={t("settings.appearance.surfaces.title")}
+								legendClassName="sr-only"
+								value={mode}
+								onChange={(next) => setPicked(next as Mode)}
+								options={(["light", "dark"] as const).map((value) => ({
+									value,
+									label: t(`settings.appearance.${value}`),
+								}))}
+							/>
+							{surface("background")}
+							{surface("card")}
+						</div>
+						{/* The mode being edited may not be the one on screen. */}
+						<ThemePreview appearance={appearance} mode={mode} />
 					</div>
-				</div>
-				<div className="color-fields">
-					{surface("background")}
-					{surface("card")}
 				</div>
 			</Setting>
 			<Setting
@@ -128,30 +108,30 @@ export default function AppearanceSettings() {
 				description={<p>{t("settings.appearance.corners.description")}</p>}
 				{...ids("corners")}
 			>
-				<SegmentedControl
-					className="setting-segmented"
-					legend={t("settings.appearance.corners.title")}
-					legendClassName="sr-only"
+				<select
+					className="setting-select"
+					aria-labelledby={`${id}-corners`}
+					aria-describedby={`${id}-corners-text`}
 					value={appearance.corners ?? "square"}
-					onChange={(corners) =>
+					onChange={(event) => {
+						const corners = event.target.value as (typeof CORNERS)[number];
 						setAppearance({
 							...appearance,
-							corners:
-								corners === "square"
-									? undefined
-									: (corners as Appearance["corners"]),
-						})
-					}
-					options={CORNERS.map((value) => ({
-						value,
-						label: t(`settings.appearance.corners.${value}`),
-					}))}
-				/>
+							corners: corners === "square" ? undefined : corners,
+						});
+					}}
+				>
+					{CORNERS.map((value) => (
+						<option key={value} value={value}>
+							{t(`settings.appearance.corners.${value}`)}
+						</option>
+					))}
+				</select>
 			</Setting>
 			<div className="appearance-reset">
 				<Button
 					type="button"
-					variant="outline"
+					variant="danger"
 					disabled={Object.keys(appearance).length === 0}
 					onClick={() => setAppearance({})}
 				>

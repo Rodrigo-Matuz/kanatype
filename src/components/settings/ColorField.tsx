@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { type CSSProperties, useId, useState } from "react";
 import { Collapse } from "@/components/motion/Collapse";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,8 @@ type Props = {
 	/** The colour as it is applied, when it had to be adjusted to stay readable. */
 	applied: string;
 	onChange: (color: string | undefined) => void;
+	/** A full-width row that also says the colour code, for a column of pickers. */
+	detailed?: boolean;
 };
 
 /**
@@ -28,6 +31,7 @@ export default function ColorField({
 	presets,
 	applied,
 	onChange,
+	detailed = false,
 }: Props) {
 	const { t } = useLanguage();
 	const panel = useId();
@@ -62,7 +66,11 @@ export default function ColorField({
 	);
 
 	return (
-		<div className="color-field" data-open={open || undefined}>
+		<div
+			className="color-field"
+			data-open={open || undefined}
+			data-detailed={detailed || undefined}
+		>
 			<button
 				type="button"
 				className="color-trigger"
@@ -71,61 +79,69 @@ export default function ColorField({
 				onClick={() => setOpen(!open)}
 			>
 				<span className="color-chip" style={{ background: applied }} aria-hidden="true" />
-				{label}
+				<span className="color-name">{label}</span>
+				{detailed && <span className="color-code">{applied}</span>}
+				{detailed && <ChevronDown className="color-chevron" aria-hidden="true" size={18} />}
 			</button>
-			<Collapse id={panel} open={open}>
-				<div
-					className="color-panel"
-					style={{ "--picked-hue": hsl.h, "--picked": shown } as CSSProperties}
-				>
-					<div className="color-presets">
-						{presets.map((color) => (
-							<button
-								key={color}
-								type="button"
-								className="color-preset"
-								style={{ background: color }}
-								aria-label={`${label}: ${color}`}
-								aria-pressed={shown === color}
-								onClick={() => onChange(color === defaultColor ? undefined : color)}
+			<div className="color-drop">
+				<Collapse id={panel} open={open}>
+					<div
+						className="color-panel"
+						style={{ "--picked-hue": hsl.h, "--picked": shown } as CSSProperties}
+					>
+						<div className="color-presets">
+							{presets.map((color) => (
+								<button
+									key={color}
+									type="button"
+									className="color-preset"
+									style={{ background: color }}
+									aria-label={`${label}: ${color}`}
+									aria-pressed={shown === color}
+									onClick={() =>
+										onChange(color === defaultColor ? undefined : color)
+									}
+								/>
+							))}
+						</div>
+						{slider("h", 360)}
+						{slider("s", 100)}
+						{slider("l", 100)}
+						<div className="color-foot">
+							<input
+								className="text-input color-hex"
+								aria-label={`${label}: ${t("settings.appearance.hex")}`}
+								value={text}
+								spellCheck={false}
+								autoComplete="off"
+								maxLength={7}
+								onChange={(event) => {
+									setText(event.target.value);
+									const color = normalizeHex(event.target.value);
+									// Three digits are a step on the way to six while typing.
+									if (color && event.target.value.replace("#", "").length === 6) {
+										onChange(color);
+									}
+								}}
 							/>
-						))}
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								disabled={value === undefined}
+								onClick={() => onChange(undefined)}
+							>
+								{t("settings.appearance.default")}
+							</Button>
+						</div>
+						{value !== undefined && applied !== value && (
+							<output className="text-hint">
+								{t("settings.appearance.adjusted")}
+							</output>
+						)}
 					</div>
-					{slider("h", 360)}
-					{slider("s", 100)}
-					{slider("l", 100)}
-					<div className="color-foot">
-						<input
-							className="text-input color-hex"
-							aria-label={`${label}: ${t("settings.appearance.hex")}`}
-							value={text}
-							spellCheck={false}
-							autoComplete="off"
-							maxLength={7}
-							onChange={(event) => {
-								setText(event.target.value);
-								const color = normalizeHex(event.target.value);
-								// Three digits are a step on the way to six while typing.
-								if (color && event.target.value.replace("#", "").length === 6) {
-									onChange(color);
-								}
-							}}
-						/>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							disabled={value === undefined}
-							onClick={() => onChange(undefined)}
-						>
-							{t("settings.appearance.default")}
-						</Button>
-					</div>
-					{value !== undefined && applied !== value && (
-						<output className="text-hint">{t("settings.appearance.adjusted")}</output>
-					)}
-				</div>
-			</Collapse>
+				</Collapse>
+			</div>
 		</div>
 	);
 }

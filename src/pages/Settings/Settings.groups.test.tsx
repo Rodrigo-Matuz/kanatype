@@ -158,8 +158,7 @@ test("Appearance stores what is picked for one mode at a time, and reset forgets
 		const stored = () =>
 			JSON.parse(window.localStorage.getItem("kanatype-appearance") ?? "null");
 		// Accent, then one mode's background and cards.
-		const labels = () =>
-			[...group().querySelectorAll(".color-trigger")].map((b) => b.textContent);
+		const labels = () => [...group().querySelectorAll(".color-name")].map((b) => b.textContent);
 		expect(labels()).toEqual(["Choose colour", "Background", "Cards"]);
 		await press(".color-trigger");
 		await press('button[aria-label="Choose colour: #1d4ed8"]');
@@ -172,7 +171,11 @@ test("Appearance stores what is picked for one mode at a time, and reset forgets
 		await press('button[aria-label="Background: #141826"]');
 		expect(stored().dark).toEqual({ background: "#141826" });
 		expect(stored().light).toEqual({ card: "#ffffff" });
-		await named("Round");
+		const corners = group().querySelector("select") as HTMLSelectElement;
+		await act(async () => {
+			corners.value = "round";
+			corners.dispatchEvent(new Event("change", { bubbles: true }));
+		});
 		expect(stored().corners).toBe("round");
 		await press(".appearance-reset button");
 		expect(window.localStorage.getItem("kanatype-appearance")).toBeNull();
