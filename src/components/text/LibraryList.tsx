@@ -4,6 +4,7 @@ import { Presence, Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/button";
 import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { japaneseLang } from "@/lib/core/japanese";
 import type { ChallengeLog } from "@/lib/storage/challengeLog";
 import {
 	type LibraryUsage,
@@ -201,7 +202,9 @@ export default function LibraryList({
 									) : (
 										<>
 											<div className="text-row-copy">
-												<h3>{text.title}</h3>
+												<h3 lang={japaneseLang(text.title)}>
+													{text.title}
+												</h3>
 												<p>
 													{t("text.library.meta", {
 														characters: new Intl.NumberFormat(

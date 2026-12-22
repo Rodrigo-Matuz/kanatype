@@ -12,6 +12,7 @@
 - **Practice**: a focused, right or wrong answer field now differs by more than colour, with a thicker line and a tick or cross, and hint texts in empty fields are easier to read.
 - **Header**: the logo and the script buttons are now the same height.
 - **Keyboard**: the focused button or field now has a clear, solid outline.
+- **Japanese text** (the passage being typed, text titles, the logo) is marked as Japanese, so it uses Japanese character shapes and a screen reader reads it in a Japanese voice.
 
 ## Fixes
 

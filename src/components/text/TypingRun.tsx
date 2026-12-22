@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useKeyboardArea } from "@/hooks/ui/useKeyboardArea";
 import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { japaneseLang } from "@/lib/core/japanese";
 import { isComposing } from "@/lib/core/shortcuts";
 import { touchFirst } from "@/lib/platform/platform";
 import {
@@ -173,7 +174,7 @@ export default function TypingRun({ passage, onFinish, onRestart, onBack }: Prop
 					{stats}
 				</div>
 			)}
-			<div className="text-target" ref={target}>
+			<div className="text-target" ref={target} lang={japaneseLang(passage)}>
 				<TypeCaret box={target} typed={state.typed.length} />
 				{state.target.map((char, index) => (
 					<span
@@ -186,11 +187,16 @@ export default function TypingRun({ passage, onFinish, onRestart, onBack }: Prop
 					</span>
 				))}
 			</div>
+			<span id="text-run-field-name" className="sr-only">
+				{t("text.challenge.field")}
+			</span>
 			<textarea
 				ref={field}
 				className="text-field"
 				rows={4}
-				aria-label={t("text.challenge.field")}
+				// The name is a separate element, so it keeps the page's language under lang="ja".
+				aria-labelledby="text-run-field-name"
+				lang={japaneseLang(passage)}
 				aria-describedby="text-run-hint"
 				autoCapitalize="off"
 				autoCorrect="off"

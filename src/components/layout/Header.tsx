@@ -176,7 +176,7 @@ export default function Header(props: HeaderProps) {
 
 	const brand = (
 		<>
-			<span className="brand-mark" aria-hidden="true">
+			<span className="brand-mark" aria-hidden="true" lang="ja">
 				カ
 			</span>
 			<span className="brand-copy">
