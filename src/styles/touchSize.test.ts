@@ -32,3 +32,7 @@ test("the practice choices share one wrapping box, and the switch thumb follows 
 	expect(css).toContain(".kana-mode-controls, .answer-mode-controls { display: contents; }");
 	expect(css).toContain("border-radius: max(0px, calc(var(--corner) - 3px));");
 });
+
+test("a filled button has no hairline of page inside its rounded corners", () => {
+	expect(css).toContain('[data-slot="button"] { background-clip: border-box; }');
+});

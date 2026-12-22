@@ -344,6 +344,8 @@ html:not([data-window-chrome]) .settings-group-block { scroll-margin-top: calc(v
 .edit-actions button { min-height: 48px; padding-inline: 20px; font-size: 16px; }
 .script-options > button { min-height: 44px; }
 .present-nav button { min-height: 48px; min-width: 128px; font-size: 16px; }
+/* A fill clipped inside its border leaves a hairline of page in a rounded corner. */
+[data-slot="button"] { background-clip: border-box; }
 .segmented-control button + button { margin-left: -1px; }
 /* Joined buttons round only at the ends of the row. */
 .segmented-control:not(.cards-modes) button:not(:first-of-type) { border-top-left-radius: 0; border-bottom-left-radius: 0; }

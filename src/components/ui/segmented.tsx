@@ -68,7 +68,7 @@ export function SegmentedControl<T extends string | number>({
 									<m.span
 										aria-hidden="true"
 										layoutId={pill}
-										className="absolute inset-0 rounded-[inherit] bg-primary"
+										className="absolute -inset-px rounded-[inherit] bg-primary"
 										transition={{ type: "spring", stiffness: 520, damping: 38 }}
 									/>
 								)}
