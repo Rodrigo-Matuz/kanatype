@@ -11,6 +11,7 @@ import { usePracticeSession } from "@/hooks/practice/usePracticeSession";
 import { useProgress } from "@/hooks/practice/useProgress";
 import { useAutoBackupSchedule } from "@/hooks/storage/useAutoBackup";
 import { useLearningRecorder } from "@/hooks/storage/useLearningRecorder";
+import { usePageNavigation } from "@/hooks/ui/usePageNavigation";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { readPreference, startPage } from "@/lib/core/preferences";
 import { startRedirect } from "@/lib/core/startPage";
@@ -30,7 +31,7 @@ import PracticePage from "@/pages/Practice/Practice";
 /**
  * The app shell: opens the start page chosen in Settings, owns the learning history, progress
  * tracker and practice session above the routes (so they survive a visit to Settings), keeps
- * Discord presence and the page title in step with the current page, and renders the routes. The
+ * Discord presence, the page title and the focus in step with the current page, and renders the routes. The
  * MCP bridge is mounted only where the build supports it.
  */
 export default function App() {
@@ -69,8 +70,8 @@ export default function App() {
 	useDiscordPresence(activity);
 	useAutoBackupSchedule();
 
+	usePageNavigation(location.pathname);
 	useEffect(() => {
-		document.title = t("app.title");
 		const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
 		if (description) description.content = t("practice.intro");
 	}, [t]);

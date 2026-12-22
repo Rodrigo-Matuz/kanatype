@@ -365,6 +365,8 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-leading { justify-self: start; }
 .app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-section-label { justify-self: center; }
 .app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-trailing { justify-self: end; }
+/* The page's content takes the focus after a page change; it is not a control, so no ring. */
+main[tabindex="-1"]:focus { outline: none; }
 .brand-home { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .app-header .brand-home { height: auto; }
 .practice-stats strong { color: var(--foreground); font-size: 16px; }

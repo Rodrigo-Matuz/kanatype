@@ -15,6 +15,7 @@
 - **Japanese text** (the passage being typed, text titles, the logo) is marked as Japanese, so it uses Japanese character shapes and a screen reader reads it in a Japanese voice.
 - **Dark theme**: the app no longer flashes white while it opens.
 - **Windows contrast themes**: selected choices, switches and result bars are now visible.
+- **Keyboard and screen readers**: the window title names the page you are on, and after choosing a page from the menu you carry on from that page's content.
 
 ## Fixes
 
