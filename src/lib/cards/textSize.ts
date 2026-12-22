@@ -26,3 +26,9 @@ export const PRACTICE_SIZES = [0.7, 0.85, 1, 1.25, 1.5] as const;
 
 /** The factor to multiply the practice prompt's size by for this step (1 is normal). */
 export const practiceScale = (size: CardSize): number => PRACTICE_SIZES[size];
+
+/** The same five steps for a text being typed: about 16 to 36px of passage. */
+export const TEXT_SIZES = [0.75, 0.85, 1, 1.3, 1.65] as const;
+
+/** The factor to multiply the passage and the answer box by for this step (1 is normal). */
+export const textScale = (size: CardSize): number => TEXT_SIZES[size];

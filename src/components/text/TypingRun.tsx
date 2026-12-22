@@ -1,11 +1,14 @@
 import { ArrowLeft } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import CardTextSize from "@/components/cards/CardTextSize";
 import TypeCaret from "@/components/text/TypeCaret";
 import { Button } from "@/components/ui/button";
 import { useKeyboardArea } from "@/hooks/ui/useKeyboardArea";
 import { useKeyboardHints } from "@/hooks/ui/useKeyboardHints";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { textScale } from "@/lib/cards/textSize";
 import { japaneseLang } from "@/lib/core/japanese";
+import { textTypingSize, usePreference } from "@/lib/core/preferences";
 import { isComposing } from "@/lib/core/shortcuts";
 import { touchFirst } from "@/lib/platform/platform";
 import {
@@ -52,6 +55,7 @@ export default function TypingRun({ passage, onFinish, onRestart, onBack }: Prop
 	// and the field are both on screen (the page above would otherwise be left half cut off).
 	const area = useKeyboardArea(touchFirst());
 	const composing = useRef(false);
+	const [size, setSize] = usePreference(textTypingSize);
 	const finished = useRef(false);
 	const [now, setNow] = useState(() => Date.now());
 
@@ -107,7 +111,7 @@ export default function TypingRun({ passage, onFinish, onRestart, onBack }: Prop
 			box.scrollTop = Math.max(0, cell.offsetTop - margin);
 		else if (bottom > box.scrollTop + box.clientHeight)
 			box.scrollTop = bottom - box.clientHeight;
-	}, [state.typed.length, area?.height]);
+	}, [state.typed.length, area?.height, size]);
 
 	const started = state.startedAt !== null;
 	const running = started && state.finishedAt === null;
@@ -148,12 +152,10 @@ export default function TypingRun({ passage, onFinish, onRestart, onBack }: Prop
 		<div
 			className={area ? "text-run is-keyboard" : "text-run"}
 			style={
-				area
-					? ({
-							"--vv-top": `${area.top}px`,
-							"--vv-h": `${area.height}px`,
-						} as CSSProperties)
-					: undefined
+				{
+					"--text-scale": textScale(size),
+					...(area && { "--vv-top": `${area.top}px`, "--vv-h": `${area.height}px` }),
+				} as CSSProperties
 			}
 		>
 			{area && (
@@ -172,10 +174,16 @@ export default function TypingRun({ passage, onFinish, onRestart, onBack }: Prop
 						</Button>
 					)}
 					{stats}
+					<CardTextSize size={size} onChange={setSize} names="text.size" />
+				</div>
+			)}
+			{!area && (
+				<div className="text-run-size">
+					<CardTextSize size={size} onChange={setSize} names="text.size" />
 				</div>
 			)}
 			<div className="text-target" ref={target} lang={japaneseLang(passage)}>
-				<TypeCaret box={target} typed={state.typed.length} />
+				<TypeCaret box={target} typed={state.typed.length} size={size} />
 				{state.target.map((char, index) => (
 					<span
 						// The passage never changes inside one run, so the index is the identity.

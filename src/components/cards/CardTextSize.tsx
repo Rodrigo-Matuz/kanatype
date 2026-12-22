@@ -6,8 +6,8 @@ import { type CardSize, stepCardSize } from "@/lib/cards/textSize";
 type Props = {
 	size: CardSize;
 	onChange: (size: CardSize) => void;
-	/** Which text the buttons size: the cards' (default) or the practice prompt. */
-	names?: "cards.size" | "practice.size";
+	/** Which text the buttons size: the cards' (default), the practice prompt or a typed text. */
+	names?: "cards.size" | "practice.size" | "text.size";
 };
 
 /** Two buttons to make the text smaller or larger. */

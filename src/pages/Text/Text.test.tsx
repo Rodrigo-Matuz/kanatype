@@ -632,3 +632,28 @@ test("in Portuguese the script rules are in Portuguese", async () => {
 	expect(copied[0]).toContain("Use somente hiragana. Sem katakana e sem kanji.");
 	await done();
 });
+
+test("A- and A+ size the text being typed, and the size is remembered", async () => {
+	const { host, window, done } = await render({ tauri: false });
+	await addText(host, window, "ねこ いぬ", "Animals");
+	await act(async () => button(host, "Type this text")?.click());
+	await settle();
+	const run = () => host.querySelector<HTMLElement>(".text-run");
+	const press = (label: string) =>
+		act(async () =>
+			host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)?.click(),
+		);
+	const scale = () => run()?.style.getPropertyValue("--text-scale");
+	expect(scale()).toBe("1");
+	await press("Larger text");
+	await press("Larger text");
+	expect(scale()).toBe("1.65");
+	expect(window.localStorage.getItem("kanatype-text-size")).toBe("4");
+	for (let i = 0; i < 4; i++) await press("Smaller text");
+	expect(scale()).toBe("0.75");
+	await press("Larger text");
+	await press("Larger text");
+	// Normal is not stored.
+	expect(window.localStorage.getItem("kanatype-text-size")).toBeNull();
+	await done();
+});

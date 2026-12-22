@@ -13,9 +13,12 @@ type Box = { x: number; y: number; height: number };
 export default function TypeCaret({
 	box,
 	typed,
+	size,
 }: {
 	box: RefObject<HTMLElement | null>;
 	typed: number;
+	/** The text size step: the characters move when it changes, without the box changing. */
+	size: number;
 }) {
 	const level = useMotionLevel();
 	const allowed = useAllowed("main");
@@ -36,7 +39,7 @@ export default function TypeCaret({
 		const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
 		observer?.observe(element);
 		return () => observer?.disconnect();
-	}, [box, allowed, typed]);
+	}, [box, allowed, typed, size]);
 
 	if (!allowed || !at) return null;
 	return (
