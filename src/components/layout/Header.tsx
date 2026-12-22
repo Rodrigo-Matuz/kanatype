@@ -17,6 +17,7 @@ import {
 import { useTheme } from "next-themes";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import BrandGlyph from "@/components/layout/BrandGlyph";
 import { Dropdown } from "@/components/motion/Dropdown";
 import { IconSwap } from "@/components/motion/IconSwap";
 import { useThemeChange } from "@/components/motion/useThemeChange";
@@ -176,8 +177,8 @@ export default function Header(props: HeaderProps) {
 
 	const brand = (
 		<>
-			<span className="brand-mark" aria-hidden="true" lang="ja">
-				カ
+			<span className="brand-mark" aria-hidden="true">
+				<BrandGlyph />
 			</span>
 			<span className="brand-copy">
 				<strong>{t("app.brand.name")}</strong>

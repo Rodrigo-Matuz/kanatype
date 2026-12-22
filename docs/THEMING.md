@@ -8,7 +8,7 @@ How it keeps text readable, instead of limiting the choice to presets:
 - A light background or card is kept above a luminance floor and a dark one under a ceiling.
 - Accent, muted and error text are moved towards black or white until they reach 4.5:1 on both
   surfaces; an accent fill until it stands out 1.8:1; the text on it is black or white.
-- Danger fills and the logo stay red. No custom CSS, fonts or layout choices.
+- Danger fills stay red; the logo mark in the header follows the accent (the app icon does not). No custom CSS, fonts or layout choices.
 
 `src/lib/appearance/theme.ts` does this and `theme.test.ts` checks it over a grid of picks. The
 applied values are cached in `kanatype-appearance-vars` so `public/theme-boot.js` sets them before
@@ -53,7 +53,7 @@ Rules use a role, never the red itself; `colorRoles.test.ts` fails on a raw `--r
 | `--accent-text` | accent-coloured text and icons on the page (lighter in dark) | yes |
 | `--accent-on-fill` | text on a fill | yes |
 | `--danger-fill`, `--danger-text`, `--danger-on-fill` | delete, wrong, errors, warnings, misses | **no, stays red** |
-| `--brand` | the logo mark and the 404 sun | **no** |
+| `--brand` | the logo mark and the 404 sun | yes (owner, 2.4) |
 
 `--red` and `--red-text` are the palette behind them. The shadcn names alias the roles (`--primary`
 and `--accent` the accent, `--destructive` the danger). A preset therefore overrides three tokens.

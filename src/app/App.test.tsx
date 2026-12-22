@@ -19,7 +19,7 @@ test("Portuguese practice renders the translated shell; the header keeps only th
 	expect(html).toContain("SEU ESPAÇO PARA PRATICAR JAPONÊS");
 	expect(html).toContain("Navegação do aplicativo");
 	expect(html).toContain("Configurações");
-	expect(html).toContain("カ");
+	expect(html).toContain('class="brand-mark"');
 	expect(html).toContain("KanaType");
 	// Language, reset and update moved to the settings page.
 	expect(html).not.toContain("Português (Brasil)");

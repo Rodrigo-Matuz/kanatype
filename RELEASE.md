@@ -4,7 +4,7 @@
 - **Speed tracking** (Track speed on the practice page): switch it on when you want to concentrate, and what you answer slowly compared with your own usual time comes back more often. Kana, pairs, kanji meanings and kanji readings are each judged on their own, and typed answers are timed to your first key. The (i) beside the switch explains it, and Results shows the average time per character. It is off each time the app opens, and turns off if a minute passes with no answer.
 - **Cards**: search your cards on the Edition tab, by question, answer or folder, and filter them by label.
 - **Typing a text**: A- and A+ make the passage and the answer box smaller or larger.
-- **Appearance** (Settings): choose your own accent colour, the background and card colours for light and dark mode, and square, soft or round corners. Colours are adjusted when needed so text stays readable, and delete and errors stay red.
+- **Appearance** (Settings): choose your own accent colour, the background and card colours for light and dark mode, and square, soft or round corners. Colours are adjusted when needed so text stays readable, and delete and errors stay red. The logo in the header follows your accent colour.
 
 ## Changed
 

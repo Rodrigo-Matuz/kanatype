@@ -22,8 +22,9 @@ test("no rule uses the red directly, only a role", () => {
 	expect(rules.match(/var\(--red(-text)?\)/g) ?? []).toEqual([]);
 });
 
-test("errors and the logo do not follow the accent", () => {
-	for (const role of ["danger-fill", "danger-text", "brand"]) {
+test("errors do not follow the accent; the logo does", () => {
+	expect(css).toContain("--brand: var(--accent-fill);");
+	for (const role of ["danger-fill", "danger-text"]) {
 		expect(css).not.toMatch(new RegExp(`--${role}: var\\(--accent`));
 	}
 	expect(css).toContain("--destructive: var(--danger-fill);");

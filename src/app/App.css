@@ -27,7 +27,7 @@
   --red-text: var(--red);
   /* Colour roles. Rules use these, never the red itself, so a theme can change the accent and
      leave errors and the logo alone. `--red` and `--red-text` are the palette behind them. */
-  --brand: var(--red);
+  --brand: var(--accent-fill);
   /* Japanese text: the passage being typed and the field. */
   --font-ja: var(--font-sans);
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -370,7 +370,8 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .info-button[aria-expanded="true"] svg { fill: color-mix(in oklab, var(--accent-fill) 22%, transparent); }
 .start-actions .start-action svg { flex: none; }
 .app-header[data-window-buttons] .window-controls svg { width: 18px; height: 18px; }
-.brand-mark { display: grid; place-items: center; width: var(--header-control); height: var(--header-control); color: var(--primary-foreground); background: var(--brand); border-radius: var(--corner); font-size: 22px; font-weight: 700; }
+.brand-mark { display: grid; place-items: center; width: var(--header-control); height: var(--header-control); color: var(--primary-foreground); background: var(--brand); border-radius: var(--corner); }
+.brand-mark svg { width: auto; height: 48%; }
 .brand-copy { display: flex; flex-direction: column; gap: 1px; }
 .brand-copy strong { font-size: 18px; line-height: 1.1; letter-spacing: -0.01em; }
 .brand-copy span, .header-section-label, .eyebrow { color: var(--muted-foreground); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; }
@@ -618,7 +619,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .app-header[data-compact="true"] { flex-wrap: nowrap; gap: 8px; --pad-top: 10px; --pad-bottom: 10px; padding: var(--pad-t) calc(12px + var(--safe-right)) var(--pad-bottom) calc(12px + var(--safe-left)); }
 .app-header[data-compact="true"] .header-leading { flex: 0 0 auto; min-width: 0; }
 .app-header[data-compact="true"] .brand-copy { display: none; }
-.friendly .brand-home, .friendly .brand-mark { font-family: var(--font-sans); }
+.friendly .brand-home { font-family: var(--font-sans); }
 .app-header[data-compact="true"] .script-switcher { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; gap: 4px; }
 /* Phones: no "All" button (each script is a toggle of its own); its room goes to the theme toggle. */
 .app-header[data-compact="true"] .script-all { display: none; }
