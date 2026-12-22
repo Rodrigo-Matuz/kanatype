@@ -22,6 +22,8 @@
   --safe-left: env(safe-area-inset-left, 0px);
   /* How round boxes and buttons are; the learner's choice in Settings > Appearance sets it. */
   --corner: 0px;
+  --title-size: clamp(24px, 3vw, 32px);
+  --friendly-title-size: clamp(26px, 4vw, 36px);
   /* The one KanaType red, in both themes. */
   --red: oklch(0.4463 0.1678 27.4784);
   /* Red as text and icons. The fill red is too dim to read on the dark background (about 2:1),
@@ -342,7 +344,8 @@ main[tabindex="-1"]:focus { outline: none; }
 .level-controls { width: min(100%, 660px); display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 14px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); }
 .level-controls .settings-control { flex: 1 1 auto; }
 .level-controls p { width: 100%; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
-.practice-intro h1, .reference-intro h1 { font-size: clamp(23px, 3vw, 32px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+/* One page title everywhere; Cards and Text have the friendly one. */
+.practice-intro h1, .reference-intro h1, .settings-intro h1, .notfound-main h1 { font-size: var(--title-size); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 .data-sources p { margin-top: 12px; }
 .settings-group-head p { margin: 6px 0 0 calc(2ch + 14px + 2px); color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 .text-row-copy p { margin: 2px 0 0; color: var(--muted-foreground); font-size: 12px; }
@@ -689,7 +692,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 /* The rail on the left lists the groups; the groups themselves read as one column. */
 .settings-main { width: min(1040px, 100%); margin: 0 auto; padding: 40px calc(clamp(16px, 4vw, 48px) + var(--safe-right)) calc(48px + var(--safe-bottom)) calc(clamp(16px, 4vw, 48px) + var(--safe-left)); }
 .settings-intro { margin-bottom: 24px; }
-.settings-intro h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.settings-intro h1 { margin: 0 0 8px; }
 .settings-intro > p:last-child { margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.5; }
 .settings-layout { display: block; }
 .settings-nav { display: none; }
@@ -1109,7 +1112,7 @@ rect.results-heat-0 { stroke: var(--heat-edge); stroke-width: 1; }
 .notfound-main .eyebrow { margin-bottom: clamp(12px, 3vw, 28px); letter-spacing: 0.24em; }
 .notfound-mark { display: flex; align-items: center; justify-content: center; gap: 0.13em; font-size: clamp(110px, 30vw, 240px); font-weight: 800; letter-spacing: -0.06em; line-height: 1; }
 .notfound-sun { display: block; flex: none; width: 0.56em; height: 0.56em; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 0.05em var(--background), 0 0 0 0.058em color-mix(in oklab, var(--foreground) 30%, transparent); }
-.notfound-main h1 { margin: clamp(20px, 4vw, 36px) 0 0; font-size: clamp(22px, 3.2vw, 30px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.2; }
+.notfound-main h1 { margin: clamp(20px, 4vw, 36px) 0 0; }
 .notfound-ja { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--border); font-size: clamp(17px, 2.4vw, 22px); font-weight: 700; letter-spacing: 0.2em; }
 .notfound-ja-note { margin: 6px 0 0; color: var(--muted-foreground); font-size: 13px; letter-spacing: 0.12em; }
 .notfound-text { max-width: 46ch; margin: 22px 0 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.7; }
@@ -1197,7 +1200,7 @@ rect.results-heat-0 { stroke: var(--heat-edge); stroke-width: 1; }
 .friendly :is(button, input, textarea, select, kbd, pre, code, summary) { font-family: inherit; }
 .friendly .eyebrow { margin-bottom: 6px; color: var(--accent-text); font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; }
 .friendly .app-header .header-section-label { color: var(--foreground); font-size: clamp(16px, 1.5vw, 19px); font-weight: 700; letter-spacing: 0; text-transform: none; }
-.friendly .settings-intro h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 700; letter-spacing: -0.015em; }
+.friendly .settings-intro h1 { font-size: var(--friendly-title-size); font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; }
 .friendly .text-row-copy p { font-size: 14px; }
 .plus-hero > p:last-child { max-width: 110ch; font-size: 15px; line-height: 1.6; }
 .practice-intro > p:last-child, .reference-intro p:last-child { margin-top: 6px; color: var(--muted-foreground); font-size: 13px; }
