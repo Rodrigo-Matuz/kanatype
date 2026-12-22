@@ -211,6 +211,8 @@ export default function Header(props: HeaderProps) {
 			ref={headerRef}
 			className="app-header"
 			data-mode={props.mode}
+			// Every page but practice carries its name in the middle of the header.
+			data-titled={props.mode !== "practice" || undefined}
 			data-desktop={windowControls ? "true" : undefined}
 			data-window-buttons={nativeWindow && windowButtons ? "true" : undefined}
 			data-compact={compact ? "true" : undefined}

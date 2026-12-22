@@ -190,8 +190,8 @@
    show under the clock and icons. Zero height where there is no status bar to cover. */
 .app-shell::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 60; height: var(--safe-top); background: var(--background); pointer-events: none; }
 .app-header { user-select: none; -webkit-user-select: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px 24px; --pad-top: 16px; --pad-bottom: 16px; --pad-t: calc(var(--pad-top) + var(--safe-top)); padding: var(--pad-t) calc(clamp(20px, 4vw, 48px) + var(--safe-right)) var(--pad-bottom) calc(clamp(20px, 4vw, 48px) + var(--safe-left)); border-bottom: 1px solid var(--border); }
-/* The logo and the script buttons share one height, so they line up as a row of equal boxes. */
 .app-header { --header-control: 40px; }
+/* The logo and the script buttons share one height, so they line up as a row of equal boxes. */
 .app-header .script-switcher button { height: var(--header-control); }
 @media (pointer: coarse), (max-width: 760px) { .app-header { --header-control: 44px; } }
 .header-leading, .script-switcher { display: flex; align-items: center; gap: 10px; }
@@ -216,10 +216,9 @@ html:not([data-window-chrome]) .settings-group-block { scroll-margin-top: calc(v
 .update-notice { position: fixed; right: 16px; bottom: calc(16px + var(--safe-bottom)); z-index: 65; display: flex; align-items: center; gap: 10px; max-width: min(calc(100vw - 32px), 420px); padding: 10px 10px 10px 14px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); box-shadow: var(--shadow-sm); font-size: 14px; }
 .update-notice span { flex: 1; }
 .update-notice button { border-radius: var(--corner); }
-.update-banner { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-bottom: 16px; padding: 6px 12px; border: 1px solid var(--primary); border-radius: var(--corner); background: color-mix(in oklab, var(--primary) 8%, var(--card)); color: var(--foreground); font-size: 14px; text-align: left; cursor: pointer; }
+.update-banner { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-bottom: 16px; padding: 6px 12px; border: 1px solid var(--primary); border-radius: var(--corner); background: color-mix(in oklab, var(--primary) 8%, var(--card)); color: var(--foreground); font-size: 14px; text-align: left; cursor: pointer; position: relative; overflow: hidden; }
 /* The notice's "See update" scrolls here and then marks the row once: a streak of light crosses it,
    and a reader who asked for less motion gets a still outline instead. */
-.update-banner { position: relative; overflow: hidden; }
 .update-banner:hover { background: color-mix(in oklab, var(--primary) 14%, var(--card)); }
 .update-banner[data-landed]::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: linear-gradient(100deg, transparent, color-mix(in oklab, var(--primary) 40%, transparent), transparent); transform: skewX(-20deg); animation: landed-shine 0.9s ease-out 1; pointer-events: none; }
 @keyframes landed-shine { from { left: -40%; } to { left: 110%; } }
@@ -320,10 +319,10 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .header-section-label { flex: 1; margin: 0; text-align: center; }
 /* Reference page: brand (a "back to practice" button), a centred page title, actions. The 1fr
    side columns keep the title centred on the header whatever the widths of both sides. */
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-leading { justify-self: start; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-section-label { justify-self: center; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-trailing { justify-self: end; }
+.app-header[data-titled] { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.app-header[data-titled] .header-leading { justify-self: start; }
+.app-header[data-titled] .header-section-label { justify-self: center; color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
+.app-header[data-titled] .header-trailing { justify-self: end; }
 /* The page's content takes the focus after a page change; it is not a control, so no ring. */
 main[tabindex="-1"]:focus { outline: none; }
 .brand-home { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -331,7 +330,6 @@ main[tabindex="-1"]:focus { outline: none; }
 .practice-stats strong { font-size: 16px; }
 .brand-home:hover strong { color: var(--accent-text); }
 .brand-home:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"]) .header-section-label { color: var(--foreground); font-size: clamp(15px, 1.4vw, 20px); font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; }
 /* The theme and menu buttons are bare icons: no border, no fill at rest (the ghost variant), a 44px
    target. The negative margin keeps the header the height it had, so nothing below it moves. They
    fill with --muted when reached or pressed, like the window buttons; the focus ring is drawn inside
@@ -587,12 +585,12 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .app-header[data-compact="true"] .header-trailing { margin-left: auto; gap: 6px; }
 .app-header[data-compact="true"] .header-section-label { display: none; }
 /* Reference and settings have no script toggles: keep the full brand (icon, name, tagline). */
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"])[data-compact="true"] { display: flex; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"])[data-compact="true"] .header-leading { flex: 1 1 auto; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"])[data-compact="true"] .brand-copy { display: flex; min-width: 0; }
+.app-header[data-titled][data-compact="true"] { display: flex; }
+.app-header[data-titled][data-compact="true"] .header-leading { flex: 1 1 auto; }
+.app-header[data-titled][data-compact="true"] .brand-copy { display: flex; min-width: 0; }
 .notfound-mark > span:not(.notfound-sun) { display: block; line-height: 0.8; }
 .deck-line .deck-pick span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.app-header:is([data-mode="table"], [data-mode="settings"], [data-mode="text"], [data-mode="results"], [data-mode="notfound"], [data-mode="cards"])[data-compact="true"] .brand-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-header[data-titled][data-compact="true"] .brand-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Still too wide when compact (a narrow desktop window with its window buttons): the brand mark and
    the buttons keep the first row, the script toggles take a row of their own, sharing its width. */
 .app-header[data-measuring] button { transition: none; }
@@ -695,9 +693,8 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .settings-intro > p:last-child { margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.5; }
 .settings-layout { display: block; }
 .settings-nav { display: none; }
-.settings-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 6vw, 64px); min-width: 0; }
+.settings-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 6vw, 64px); min-width: 0; counter-reset: settings-group; }
 /* A group: a numbered heading, then rows between hairlines. No boxes; the top rule is the only strong line. */
-.settings-content { counter-reset: settings-group; }
 .settings-group-block { counter-increment: settings-group; scroll-margin-top: 24px; }
 .settings-group-head { margin-bottom: 4px; }
 .settings-group-head h2 { display: flex; align-items: baseline; gap: 14px; margin: 0; font-size: clamp(20px, 2.4vw, 24px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
@@ -819,7 +816,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .text-runs { margin-top: 6px; font-size: 12px; }
 .text-runs summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 32px; color: var(--foreground); }
 .text-runs .text-history { margin-top: 4px; }
-.results-main { width: min(960px, 100%); display: flex; flex-direction: column; gap: 20px; }
+.results-main { width: min(960px, 100%); display: flex; flex-direction: column; gap: 20px; --heat-0: transparent; --heat-1: color-mix(in srgb, var(--accent-text) 27%, var(--card)); --heat-2: color-mix(in srgb, var(--accent-text) 50%, var(--card)); --heat-3: color-mix(in srgb, var(--accent-text) 74%, var(--card)); --heat-4: var(--accent-text); --heat-edge: color-mix(in srgb, var(--foreground) 32%, var(--card)); }
 .results-main .settings-intro { margin-bottom: 4px; }
 .results-main .text-note a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
 .results-window { margin: 0; max-width: 100%; }
@@ -847,7 +844,6 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 /* The calendar's steps: the accent's readable form mixed into the card, so each step is clearly
    lighter or darker than the next in both themes and with any picked colours. An empty day is an
    outline. */
-.results-main { --heat-0: transparent; --heat-1: color-mix(in srgb, var(--accent-text) 27%, var(--card)); --heat-2: color-mix(in srgb, var(--accent-text) 50%, var(--card)); --heat-3: color-mix(in srgb, var(--accent-text) 74%, var(--card)); --heat-4: var(--accent-text); --heat-edge: color-mix(in srgb, var(--foreground) 32%, var(--card)); }
 rect.results-heat-0 { stroke: var(--heat-edge); stroke-width: 1; }
 .results-heat-0 { fill: var(--heat-0); }
 .results-heat-1 { fill: var(--heat-1); }
@@ -977,11 +973,10 @@ rect.results-heat-0 { stroke: var(--heat-edge); stroke-width: 1; }
 .color-slider[data-part="l"] { --track: linear-gradient(to right, #000, hsl(var(--picked-hue) 70% 50%), #fff); }
 .color-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .color-hex { width: 11ch; }
-.appearance-reset { padding-block: 16px; }
+.appearance-reset { padding-block: 16px; padding-left: 31px; }
 /* A visible edge at rest (the dark button's own is nearly the background); hover turns it red. */
 .appearance-reset button:not(:hover, :focus-visible, :active) { border-color: var(--border); }
 @media (min-width: 761px) { #settings-appearance .setting[data-stacked] > .setting-control { padding-left: 31px; } }
-.appearance-reset { padding-left: 31px; }
 @media (max-width: 760px) { .appearance-reset { padding-left: 16px; } .color-trigger { width: 100%; justify-content: center; } }
 /* The accent button sits on the right like every other control; its picker opens under the row. */
 @media (min-width: 761px) {
@@ -1017,7 +1012,7 @@ rect.results-heat-0 { stroke: var(--heat-edge); stroke-width: 1; }
 .preview-split { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .preview-heading { font-size: 16px; }
 .preview-label { margin-bottom: -8px; color: var(--muted-foreground); font-size: 12px; font-weight: 700; }
-.preview-actions > span { display: inline-flex; align-items: center; gap: 6px; }
+.preview-actions > span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--corner); font-weight: 700; }
 .preview-actions > [data-off] { opacity: 0.55; }
 .preview-actions.preview-joined { gap: 0; font-size: 12px; }
 .preview-actions.preview-joined > span { padding-inline: 9px; }
@@ -1040,7 +1035,6 @@ rect.results-heat-0 { stroke: var(--heat-edge); stroke-width: 1; }
 .preview-title { font-size: 26px; font-weight: 800; line-height: 1.2; }
 .preview-muted { color: var(--muted-foreground); }
 .preview-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.preview-actions > span { padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--corner); font-weight: 700; }
 .preview-actions > .preview-primary { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--accent-on-fill); }
 .preview-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin-top: 4px; }
 .preview-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); box-shadow: 3px 3px 0 rgb(0 0 0); }
@@ -1300,8 +1294,7 @@ rect.results-heat-0 { stroke: var(--heat-edge); stroke-width: 1; }
 .length-warning[data-warning="short"], .length-warning[data-warning="several"] { color: var(--foreground); }
 .length-warning[data-warning="several"] { font-weight: 600; }
 .present-slider:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.present-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; width: 100%; min-height: clamp(280px, 48vh, 460px); padding: clamp(20px, 5vw, 56px); border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); color: var(--foreground); font: inherit; text-align: center; cursor: pointer; }
-.present-card { position: relative; overflow: hidden; }
+.present-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; width: 100%; min-height: clamp(280px, 48vh, 460px); padding: clamp(20px, 5vw, 56px); border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); color: var(--foreground); font: inherit; text-align: center; cursor: pointer; position: relative; overflow: hidden; }
 .present-card:hover { border-color: var(--foreground); }
 .present-face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: inherit; width: 100%; }
 .present-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
