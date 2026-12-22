@@ -538,6 +538,8 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
   .choice-grid[data-columns="3"] .choice-option { min-height: 44px; padding-block: 6px; }
   /* The prompt is as tall as the screen under the header and stays in view while a long list of
      controls (the kanji levels) scrolls beside it. */
+  /* The half-width card has no room for the tagline, as on a phone held upright. */
+  .prompt-slot .practice-card-top > span:nth-child(2) { display: none; }
   /* The status bar covers the top safe-top of the screen (a strip drawn over the page), so the
      prompt starts under it and is that much shorter. */
   html:not([data-window-chrome]) .app-header:not([data-hidden]) ~ .practice-main .prompt-slot { top: calc(var(--header-h, 0px) + 4px); }
