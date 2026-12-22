@@ -82,12 +82,14 @@ Detailed steps are in [Installation](#installation).
 - **Adaptive practice**: A small algorithm notes which characters you miss or mix up, brings them back more often until they stick (an **Aggressive** setting brings a miss back almost at once, until you get it right on the first try), and offers look-alike options in choice mode. It works quietly in the background; only a first-try typed answer counts as really knowing a character
 - **Kanji answers**: For kanji, a **Kanji answer** menu picks what you are asked: the meaning, or the reading in romaji, hiragana or katakana. It works the same way when typing and in the 2×2 and 3×3 grids, and readings need no translation, so every kanji of a level is available in Portuguese too
 - **JLPT levels**: Practise N5 through N1 kanji, one level at a time (**N3 only**) or cumulatively (**Through N3** = N5 + N4 + N3)
+- **Track speed**: Switch it on when you want to concentrate, and what you answer slowly compared with your own usual time comes back more often. It is off each time the app opens, and turns off after a minute with no answer
+- **Text size**: Make the practice character, a card or a typed passage smaller or larger with **A−** and **A+**
 
 ### Reference and your own content
 
 - **Character reference**: All 2,211 kanji plus the kana, searchable by character, reading, meaning or N-level. Tap a tile to copy its character, or, with a switch in Settings, its level, readings and meanings too
 - **Type your own text**: Paste a text or import `.txt` files (UTF-8, UTF-16, Shift_JIS and EUC-JP are recognised) and type it back one passage at a time, with any Japanese input method. You get characters per minute, accuracy at first try and the characters you miss most. A search box finds a text by title or by words inside it. Three example texts (hiragana only, katakana only, and kanji with kana) are there to try. You can also ask an AI for one: say what it is about, pick the length and which characters it may use (hiragana, katakana, kanji, in any mix), copy the ready prompt and paste the answer back
-- **Your own cards**: Make cards with a question and an answer, keep them in folders, import them from a file or a pasted list, and revise them by typing the answer or saying whether you remember it. How you answer decides when a card comes back; there is no easy or hard button. You can also describe the cards you want, copy a ready prompt, paste it into any AI assistant and paste its answer back. 65 example cards come in English or Portuguese
+- **Your own cards**: Make cards with a question and an answer, keep them in folders, import them from a file or a pasted list, and revise them by typing the answer or saying whether you remember it. How you answer decides when a card comes back; there is no easy or hard button. You can also describe the cards you want, copy a ready prompt, paste it into any AI assistant and paste its answer back. 65 example cards come in English or Portuguese. A search on the **Edition** tab finds cards by question, answer or folder, and filters them by label
 
 ### Progress and privacy
 
@@ -102,7 +104,8 @@ Detailed steps are in [Installation](#installation).
 ### Everyday comfort
 
 - **English / Brazilian Portuguese**: In Portuguese, kanji meaning questions take Portuguese answers, small kana are named in Portuguese (`ya pequeno`) and counts read correctly (`1 cartão`, `3 cartões`). Meaning answers and searches ignore accents (`ideia` matches `idéia`)
-- **Settings**: Language, theme (light, dark or system), start page, motion, adaptive practice, update checks, privacy and your data, a way to write to the developer (an email you read before it is sent), links to the project, and on desktop the window buttons, zoom, keyboard hints and the Discord and AI assistant switches, each with a short explanation
+- **Appearance**: Choose your own accent colour, the background and card colours for light and dark mode, and square, soft or round corners. Colours are adjusted when needed so text stays readable
+- **Settings**: Language, theme (light, dark or system), appearance, start page, motion, adaptive practice, update checks, privacy and your data, a way to write to the developer (an email you read before it is sent), links to the project, and on desktop the window buttons, zoom, keyboard hints and the Discord and AI assistant switches, each with a short explanation
 - **Motion**: The app animates with the [Motion](https://motion.dev) library: pages and windows coming in, the answer shaking or popping, a caret sliding along the text you type, a smooth change between light and dark, the Presentation page's cards sliding in from the side they lie on, and more. Settings has three levels: **No motion**, **Reduced motion** (only the main things, and only fades) and **Full motion**. Until you choose, it follows your system's reduced-motion setting
 - **In-app updates**: The Windows installer, the AppImage and the Android app update themselves; other installs get a notice
 - **Desktop**: A two-column layout on wide windows (prompt on the left, answering on the right), five zoom levels (Ctrl and + / −, Ctrl+0 to reset), hold **Tab** to peek at the hint without leaving the field, **Shift+Enter** to skip, and rotating tips in the footer
@@ -367,6 +370,7 @@ Romaji answers (like `ka` or `shi`) are not translated: they are the same in eve
 - [x] **Settings page** (1.6.0): language, theme, version and updates, window buttons.
 - [x] **2.0**: your own texts and cards, Results, optional practice history, Discord status and AI assistant connection.
 - [x] **2.3**: motion with three levels, automatic backup to a folder you choose, restore from a backup, and an aggressive adaptive practice setting.
+- [x] **2.4**: your own colours and corners, Track speed, adjustable text size, card search and a new font.
 - [ ] **Drawing practice**: planned for a later 2.x release.
 - [ ] **In-app dataset editor**: modify characters, add custom entries, etc.
 - [ ] **More platforms on request**: other Android builds (older 32-bit phones, x86 devices), Google Play and iOS are planned only if there is demand. If you would use one of them, or can help build or test it, please [open an issue](https://github.com/Rodrigo-Matuz/kanatype/issues) so I know there is interest.
