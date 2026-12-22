@@ -96,6 +96,10 @@ test("the kana mode appears with both kana on, shows pairs, and a pair answer cr
 		saved1 = window.localStorage.getItem("kanatype-progress-v1");
 		const tracking = () => host.querySelector<HTMLButtonElement>(".speed-track [role=switch]");
 		expect(tracking()?.getAttribute("aria-checked")).toBe("false");
+		// The (i) says what it does, and that it is off at every launch.
+		const about = host.querySelector<HTMLButtonElement>(".speed-track .info-button");
+		await act(async () => about?.click());
+		expect(host.querySelector(".speed-track .info-panel")?.textContent).toContain("Always off");
 		await act(async () => tracking()?.click());
 		expect(tracking()?.getAttribute("aria-checked")).toBe("true");
 		setSystemTime(new Date(Date.now() + 61_000));

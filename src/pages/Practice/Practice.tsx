@@ -9,7 +9,7 @@ import ChoiceAnswer from "@/components/practice/ChoiceAnswer";
 import Display from "@/components/practice/Display";
 import FooterTips from "@/components/practice/FooterTips";
 import Input from "@/components/practice/Input";
-import { SettingSwitch } from "@/components/settings/parts";
+import SpeedSwitch from "@/components/practice/SpeedSwitch";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
 import { getPracticePool } from "@/data/practice-pool";
@@ -136,18 +136,10 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 						]}
 					/>
 					{session.speedAvailable && (
-						<div className="speed-track">
-							<span id="speed-track-title">{t("practice.speed.label")}</span>
-							<SettingSwitch
-								checked={session.speedTracking}
-								onChange={session.setSpeedTracking}
-								titleId="speed-track-title"
-								descriptionId="speed-track-text"
-							/>
-							<p id="speed-track-text" className="speed-track-text">
-								{t("practice.speed.description")}
-							</p>
-						</div>
+						<SpeedSwitch
+							checked={session.speedTracking}
+							onChange={session.setSpeedTracking}
+						/>
 					)}
 				</section>
 			)}
