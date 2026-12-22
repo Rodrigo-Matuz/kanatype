@@ -1025,6 +1025,8 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .color-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .color-hex { width: 11ch; }
 .appearance-reset { padding-block: 16px; }
+/* A visible edge at rest (the dark button's own is nearly the background); hover turns it red. */
+.appearance-reset button:not(:hover, :focus-visible, :active) { border-color: var(--border); }
 @media (min-width: 761px) { #settings-appearance .setting[data-stacked] > .setting-control { padding-left: 31px; } }
 .appearance-reset { padding-left: 31px; }
 @media (max-width: 760px) { .appearance-reset { padding-left: 16px; } .color-trigger { width: 100%; justify-content: center; } }

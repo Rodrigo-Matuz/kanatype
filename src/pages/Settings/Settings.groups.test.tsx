@@ -157,6 +157,11 @@ test("Appearance stores what is picked for one mode at a time, and reset forgets
 			);
 		const stored = () =>
 			JSON.parse(window.localStorage.getItem("kanatype-appearance") ?? "null");
+		expect([...group().querySelectorAll(".setting h3")].map((h) => h.textContent)).toEqual([
+			"Accent colour",
+			"Corners",
+			"Background and cards",
+		]);
 		// Accent, then one mode's background and cards.
 		const labels = () => [...group().querySelectorAll(".color-name")].map((b) => b.textContent);
 		expect(labels()).toEqual(["Choose colour", "Background", "Cards"]);

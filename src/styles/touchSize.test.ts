@@ -36,3 +36,10 @@ test("the practice choices share one wrapping box, and the switch thumb follows 
 test("a filled button has no hairline of page inside its rounded corners", () => {
 	expect(css).toContain('[data-slot="button"] { background-clip: border-box; }');
 });
+
+test("the track speed (i) stays inside its box, and reset appearance keeps an edge", () => {
+	expect(css).toContain(".speed-track .info-button { flex: none; align-self: stretch;");
+	expect(css).toContain(
+		".appearance-reset button:not(:hover, :focus-visible, :active) { border-color: var(--border); }",
+	);
+});

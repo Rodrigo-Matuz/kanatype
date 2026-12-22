@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useId, useState } from "react";
 import ColorField from "@/components/settings/ColorField";
@@ -76,6 +77,31 @@ export default function AppearanceSettings() {
 				/>
 			</Setting>
 			<Setting
+				title={t("settings.appearance.corners.title")}
+				description={<p>{t("settings.appearance.corners.description")}</p>}
+				{...ids("corners")}
+			>
+				<select
+					className="setting-select"
+					aria-labelledby={`${id}-corners`}
+					aria-describedby={`${id}-corners-text`}
+					value={appearance.corners ?? "square"}
+					onChange={(event) => {
+						const corners = event.target.value as (typeof CORNERS)[number];
+						setAppearance({
+							...appearance,
+							corners: corners === "square" ? undefined : corners,
+						});
+					}}
+				>
+					{CORNERS.map((value) => (
+						<option key={value} value={value}>
+							{t(`settings.appearance.corners.${value}`)}
+						</option>
+					))}
+				</select>
+			</Setting>
+			<Setting
 				title={t("settings.appearance.surfaces.title")}
 				description={<p>{t("settings.appearance.surfaces.description")}</p>}
 				stacked
@@ -103,31 +129,6 @@ export default function AppearanceSettings() {
 					</div>
 				</div>
 			</Setting>
-			<Setting
-				title={t("settings.appearance.corners.title")}
-				description={<p>{t("settings.appearance.corners.description")}</p>}
-				{...ids("corners")}
-			>
-				<select
-					className="setting-select"
-					aria-labelledby={`${id}-corners`}
-					aria-describedby={`${id}-corners-text`}
-					value={appearance.corners ?? "square"}
-					onChange={(event) => {
-						const corners = event.target.value as (typeof CORNERS)[number];
-						setAppearance({
-							...appearance,
-							corners: corners === "square" ? undefined : corners,
-						});
-					}}
-				>
-					{CORNERS.map((value) => (
-						<option key={value} value={value}>
-							{t(`settings.appearance.corners.${value}`)}
-						</option>
-					))}
-				</select>
-			</Setting>
 			<div className="appearance-reset">
 				<Button
 					type="button"
@@ -135,6 +136,7 @@ export default function AppearanceSettings() {
 					disabled={Object.keys(appearance).length === 0}
 					onClick={() => setAppearance({})}
 				>
+					<Trash2 aria-hidden="true" size={16} />
 					{t("settings.appearance.reset")}
 				</Button>
 			</div>
