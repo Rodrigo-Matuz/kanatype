@@ -221,7 +221,7 @@ html:not([data-window-chrome]) .settings-group-block { scroll-margin-top: calc(v
    and a reader who asked for less motion gets a still outline instead. */
 .update-banner:hover { background: color-mix(in oklab, var(--primary) 14%, var(--card)); }
 .update-banner[data-landed]::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: linear-gradient(100deg, transparent, color-mix(in oklab, var(--primary) 40%, transparent), transparent); transform: skewX(-20deg); animation: landed-shine 0.9s ease-out 1; pointer-events: none; }
-@keyframes landed-shine { from { left: -40%; } to { left: 110%; } }
+@keyframes landed-shine { from { translate: 0; } to { translate: 375% 0; } }
 :is([data-motion="none"], [data-motion="reduced"]) { .update-banner[data-landed]::after { display: none; animation: none; } .update-banner[data-landed] { outline: 2px solid var(--ring); outline-offset: 2px; } }
 .update-banner:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .update-banner svg { flex: none; color: var(--accent-text); }
@@ -1368,7 +1368,7 @@ rect.results-heat-0 { stroke: var(--heat-edge); stroke-width: 1; }
 .mcp-text-preview { margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--muted); font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40vh; overflow-y: auto; }
 .plus-banner { position: relative; display: flex; align-items: stretch; overflow: hidden; background: var(--accent-fill); color: var(--accent-on-fill); }
 .plus-banner::after, .plus-shiny::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--accent-on-fill) 55%, transparent), transparent); transform: skewX(-20deg); animation: plus-shine 3.2s ease-in-out infinite; pointer-events: none; }
-@keyframes plus-shine { 0%, 50% { left: -40%; } 100% { left: 110%; } }
+@keyframes plus-shine { 0%, 50% { translate: 0; } 100% { translate: 375% 0; } }
 .plus-banner-link { flex: 1; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 10px; min-height: 44px; padding: calc(6px + var(--safe-top)) 4px 6px calc(16px + var(--safe-left)); color: inherit; font-size: 14px; font-weight: 700; line-height: 1.35; text-align: center; text-decoration: none; text-wrap: balance; }
 .plus-banner-action { text-decoration: underline; text-underline-offset: 3px; }
 .plus-banner-close { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; margin-right: var(--safe-right); padding: var(--safe-top) 0 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
