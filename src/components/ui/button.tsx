@@ -20,30 +20,20 @@ const buttonVariants = cva(
 			variant: {
 				default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
 				outline:
-					"border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-				secondary:
-					"bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+					"border-control-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30 dark:hover:bg-input/50",
 				ghost: "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-				destructive:
-					"bg-destructive/10 text-danger-text hover:bg-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30",
-				link: "text-accent-text underline-offset-4 hover:underline",
 				// A delete button: quiet until the pointer or the keyboard reaches it, then red with
 				// white text. A phone has no hover, so its border is red from the start.
-				danger: `${DANGER_ICON} border-border bg-background hover:border-destructive hover:bg-destructive hover:text-destructive-foreground focus-visible:border-destructive focus-visible:bg-destructive focus-visible:text-destructive-foreground active:border-destructive active:bg-destructive active:text-destructive-foreground dark:border-input dark:bg-input/30 dark:hover:border-destructive dark:hover:bg-destructive dark:focus-visible:bg-destructive dark:active:bg-destructive dark:focus-visible:border-destructive dark:[@media(hover:none)]:border-destructive [@media(hover:none)]:border-destructive`,
+				danger: `${DANGER_ICON} border-control-border bg-background hover:border-destructive hover:bg-destructive hover:text-destructive-foreground focus-visible:border-destructive focus-visible:bg-destructive focus-visible:text-destructive-foreground active:border-destructive active:bg-destructive active:text-destructive-foreground dark:bg-input/30 dark:hover:border-destructive dark:hover:bg-destructive dark:focus-visible:bg-destructive dark:active:bg-destructive dark:focus-visible:border-destructive dark:[@media(hover:none)]:border-destructive [@media(hover:none)]:border-destructive`,
 				"danger-ghost": `${DANGER_ICON} hover:bg-destructive hover:text-destructive-foreground focus-visible:bg-destructive focus-visible:text-destructive-foreground active:bg-destructive active:text-destructive-foreground [@media(hover:none)]:border-destructive`,
 			},
 			size: {
 				default:
 					"h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-				xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
 				sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-				lg: "h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
 				icon: "size-8",
-				"icon-xs":
-					"size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
 				"icon-sm":
 					"size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-				"icon-lg": "size-9",
 			},
 		},
 		defaultVariants: {

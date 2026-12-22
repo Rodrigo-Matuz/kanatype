@@ -10,8 +10,6 @@ export const APPEARANCE_CACHE_KEY = "kanatype-appearance-vars";
 export const APPEARANCE_VARS = [
 	"--background",
 	"--card",
-	"--popover",
-	"--sidebar",
 	"--muted",
 	"--input",
 	"--muted-foreground",

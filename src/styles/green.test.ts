@@ -29,5 +29,4 @@ test("the one green is #15803D, and what sits on a green fill is white", () => {
 test("no other green is left: charts, borders and the scrollbar use the token", () => {
 	expect(css).not.toContain("145.213");
 	expect(css).not.toMatch(/oklch\([^)]*\s14[0-9](\.\d+)?\)/);
-	expect(css).toContain("--chart-1: var(--green);");
 });

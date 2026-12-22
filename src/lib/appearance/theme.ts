@@ -129,7 +129,7 @@ function modeVars(mode: Mode, appearance: Appearance): Record<string, string> {
 	const surfaces = [background, card];
 	if (picked.background) vars["--background"] = background;
 	if (picked.card) {
-		for (const name of ["--card", "--popover", "--sidebar"]) vars[name] = card;
+		vars["--card"] = card;
 	}
 	if (picked.background || picked.card) {
 		vars["--muted"] = mix(card, defaults.text, 0.07);

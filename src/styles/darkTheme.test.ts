@@ -40,7 +40,7 @@ test("the dark background is charcoal, about #151515, with neutral surfaces step
 	expect(chroma).toBe(0);
 	// For a grey, linear luminance is the lightness cubed; 21/255 in sRGB is 0.0075.
 	expect(lightness ** 3).toBeCloseTo(0.0075, 3);
-	const ramp = ["background", "card", "input", "muted", "secondary", "border"].map(
+	const ramp = ["background", "card", "input", "muted", "border"].map(
 		(name) => token(name)[0],
 	);
 	expect(ramp).toEqual([...ramp].sort((x, y) => x - y));
@@ -48,7 +48,7 @@ test("the dark background is charcoal, about #151515, with neutral surfaces step
 
 test("text stays readable on every dark surface, and red text stays red", () => {
 	expect(token("red-text")[1]).toBeGreaterThan(0.1);
-	for (const surface of ["background", "card", "input", "muted", "secondary"]) {
+	for (const surface of ["background", "card", "input", "muted"]) {
 		for (const text of ["foreground", "muted-foreground", "red-text"]) {
 			expect(`${text} on ${surface}: ${contrast(text, surface) >= 4.5}`).toBe(
 				`${text} on ${surface}: true`,
