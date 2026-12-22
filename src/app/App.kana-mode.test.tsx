@@ -101,6 +101,25 @@ test("the kana mode appears with both kana on, shows pairs, and a pair answer cr
 		expect(host.querySelector(".toast")?.textContent).toContain("you were away");
 		setSystemTime();
 
+		// A wrong answer is marked for a screen reader and with a shape, not only in red.
+		const field = host.querySelector<HTMLInputElement>("#romaji-answer");
+		if (!field) throw new Error("Missing answer field");
+		expect(field.getAttribute("aria-invalid")).toBeNull();
+		await act(async () => {
+			Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set?.call(
+				field,
+				"zzz",
+			);
+			field.dispatchEvent(new Event("input", { bubbles: true }));
+		});
+		await act(async () => {
+			host.querySelector(".answer-form")?.dispatchEvent(
+				new Event("submit", { bubbles: true, cancelable: true }),
+			);
+		});
+		expect(field.getAttribute("aria-invalid")).toBe("true");
+		expect(host.querySelector(".answer-mark")).not.toBeNull();
+
 		// Back to mixed: single glyphs again. Turning one script off removes the control.
 		await click("Mixed");
 		expect(host.querySelector(".character-pair")).toBeNull();

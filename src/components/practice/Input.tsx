@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, SkipForward } from "lucide-react";
+import { ArrowRight, Check, Eye, SkipForward, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Verdict } from "@/components/motion/Verdict";
 import { Button } from "@/components/ui/button";
@@ -179,6 +179,7 @@ export default function Input({
 					turn={wrongs}
 				>
 					<input
+						aria-invalid={feedback === "wrong" || undefined}
 						id="romaji-answer"
 						ref={inputRef}
 						type="text"
@@ -201,6 +202,13 @@ export default function Input({
 						// question): a disabled or read-only field makes phones hide the keyboard,
 						// only to bring it back a moment later.
 					/>
+					{/* The verdict as a shape as well as a colour. */}
+					{feedback === "wrong" && (
+						<X className="answer-mark" aria-hidden="true" size={22} />
+					)}
+					{feedback === "correct" && (
+						<Check className="answer-mark" aria-hidden="true" size={22} />
+					)}
 					<Button
 						type="submit"
 						disabled={!answer.trim() || feedback === "correct"}
@@ -216,6 +224,7 @@ export default function Input({
 				<output
 					id="answer-feedback"
 					aria-live="polite"
+					data-wrong={feedback === "wrong" ? "" : undefined}
 					data-idle={feedback === "idle" && !showHint && !peeking ? "" : undefined}
 				>
 					{feedback === "correct"

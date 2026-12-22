@@ -411,13 +411,16 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .answer-area { width: min(100%, 450px); margin: auto; }
 .answer-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-bottom: 9px; font-size: 12px; font-weight: 700; }
 .answer-control { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--border); transition: border-color .2s; }
-.answer-control:focus-within { border-color: var(--primary); }
-.answer-control.answer-wrong { border-color: var(--destructive); }
-.answer-control.answer-correct { border-color: var(--green); }
+.answer-control:focus-within { border-color: var(--accent-text); box-shadow: 0 2px 0 var(--accent-text); }
+.answer-control.answer-wrong { border-color: var(--danger-text); box-shadow: 0 2px 0 var(--danger-text); }
+.answer-control.answer-correct { border-color: var(--green); box-shadow: 0 2px 0 var(--green); }
+.answer-wrong .answer-mark { flex: none; color: var(--danger-text); }
+.answer-correct .answer-mark { flex: none; color: var(--green); }
 .answer-control input { min-width: 0; flex: 1; padding: 9px 2px; background: transparent; outline: none; font-size: 18px; }
-.answer-control input::placeholder, .search-control input::placeholder { color: var(--muted-foreground); opacity: .8; }
+input::placeholder, textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
 .answer-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; min-height: 42px; margin-top: 8px; }
 .answer-meta output { color: var(--muted-foreground); font-size: 11px; }
+.answer-meta output[data-wrong] { color: var(--danger-text); font-weight: 700; }
 .answer-actions { display: flex; gap: 4px; }
 .kana-mode-controls, .answer-mode-controls { width: min(100%, 660px); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; }
 .speed-track { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: start; column-gap: 12px; font-size: 12px; font-weight: 700; }
