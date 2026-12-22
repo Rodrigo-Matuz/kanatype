@@ -9,6 +9,7 @@ import CardsTab from "@/components/results/CardsTab";
 import Definitions from "@/components/results/Definitions";
 import KanaTab from "@/components/results/KanaTab";
 import OverviewTab from "@/components/results/OverviewTab";
+import PairSpeed from "@/components/results/PairSpeed";
 import ResultsTabs from "@/components/results/ResultsTabs";
 import TextTab from "@/components/results/TextTab";
 import { SegmentedControl } from "@/components/ui/segmented";
@@ -114,6 +115,8 @@ export default function ResultsPage() {
 						<Definitions />
 					</>
 				)}
+				{/* From the practice progress, so it shows even with history off. */}
+				{(!ready || noData || tab === "kana") && <PairSpeed />}
 			</PageMain>
 			<ScrollToTop />
 		</div>

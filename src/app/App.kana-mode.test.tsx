@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, setSystemTime, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
@@ -88,6 +88,19 @@ test("the kana mode appears with both kana on, shows pairs, and a pair answer cr
 		});
 		expect(host.textContent).toContain("1 answered");
 
+		// Speed tracking is off until asked for, and a minute without an answer switches it off.
+		// (The answered pair moves on after a moment; only then can the next one be skipped.)
+		await act(async () => new Promise((resolve) => setTimeout(resolve, 700)));
+		const tracking = () => host.querySelector<HTMLButtonElement>(".speed-track [role=switch]");
+		expect(tracking()?.getAttribute("aria-checked")).toBe("false");
+		await act(async () => tracking()?.click());
+		expect(tracking()?.getAttribute("aria-checked")).toBe("true");
+		setSystemTime(new Date(Date.now() + 61_000));
+		await click("Skip");
+		expect(tracking()?.getAttribute("aria-checked")).toBe("false");
+		expect(host.querySelector(".toast")?.textContent).toContain("you were away");
+		setSystemTime();
+
 		// Back to mixed: single glyphs again. Turning one script off removes the control.
 		await click("Mixed");
 		expect(host.querySelector(".character-pair")).toBeNull();
@@ -97,6 +110,7 @@ test("the kana mode appears with both kana on, shows pairs, and a pair answer cr
 		expect(host.querySelector(".kana-mode-controls")).toBeNull();
 		expect(host.querySelector(".character-pair")).toBeNull();
 	} finally {
+		setSystemTime();
 		await act(async () => root.unmount());
 	}
 	try {

@@ -1,3 +1,5 @@
+import { AFK_MS, addTime, isSlow, parseTimed, type Timed } from "./speed";
+
 /**
  * Per-prompt learning state, updated after every question in either answer mode.
  * Pure and platform-neutral (no DOM, no storage) so browser, desktop and mobile builds share it.
@@ -46,7 +48,14 @@ export type PromptStats = {
 	step: number;
 	/** Wrong answers given for this prompt (normalized label → count), most frequent kept. */
 	confusions: Record<string, number>;
+	/** Answer times with speed tracking on, per answer format. */
+	speed?: Times;
+	/** The last tracked answer was slow: while tracking is on, this prompt is drawn more often. */
+	slow?: boolean;
 };
+
+/** Running averages of answer times, one per answer format. */
+export type Times = Partial<Record<AnswerFormat, Timed>>;
 
 /**
  * One finished question in `Progress.recent`: the prompt key, whether it was a first-try success
@@ -69,6 +78,8 @@ export type Progress = {
 	contrast: { key: string; dueAt: number }[];
 	/** Last questions, newest last (exclusion window, review share, pacing). */
 	recent: RecentEntry[];
+	/** The learner's usual answer time on tracked pairs, what "slow" is judged against. */
+	speed?: Times;
 };
 
 /**
@@ -89,6 +100,8 @@ export type QuestionResult = {
 	at: number;
 	/** What was on screen: one script, a pair, or one of two scripts drawn from a mixed pool. */
 	shownAs?: ShownAs;
+	/** Speed tracking was on for this question: its time counts (see `speed.ts`). */
+	timed?: boolean;
 	/** Active time (hidden time left out) until the first answer, and until the question ended. */
 	responseMs?: number | null;
 	activeMs?: number;
@@ -309,6 +322,18 @@ export function recordResult(
 		random,
 		mode,
 	);
+	// Speed tracking: only a right first answer to a pair is timed. Knowledge is left as it is.
+	let speed = progress.speed;
+	const ms = result.responseMs ?? 0;
+	if (result.timed && firstTry && result.key.startsWith("pair:") && ms > 0 && ms <= AFK_MS) {
+		const usual = speed?.[result.format];
+		stats.slow = isSlow(ms, usual);
+		stats.speed = {
+			...stats.speed,
+			[result.format]: addTime(stats.speed?.[result.format], ms),
+		};
+		speed = { ...speed, [result.format]: addTime(usual, ms) };
+	}
 	const prompts = { ...progress.prompts, [result.key]: stats };
 	// An answer that counts for other prompts too (a pair is both its hiragana and its katakana)
 	// moves them part of the way, and only when there was an attempt to learn from.
@@ -348,6 +373,7 @@ export function recordResult(
 		recent: [...progress.recent, { key: result.key, firstTry, review: result.review }].slice(
 			-RECENT_LIMIT,
 		),
+		...(speed ? { speed } : {}),
 	};
 }
 
@@ -426,6 +452,8 @@ export function parseProgress(value: unknown): Progress {
 			)
 			.slice(-RECENT_LIMIT);
 	}
+	const speed = parseTimes(raw.speed);
+	if (speed) progress.speed = speed;
 	return progress;
 }
 
@@ -462,6 +490,8 @@ function parseStats(value: unknown): PromptStats | null {
 		stability: Math.max(0, raw.stability as number),
 		seen: raw.seen as number,
 		lapses: raw.lapses as number,
+		...(parseTimes(raw.speed) ? { speed: parseTimes(raw.speed) } : {}),
+		...(raw.slow === true ? { slow: true } : {}),
 		lastSeen: raw.lastSeen as number,
 		lastSeenAt: raw.lastSeenAt as number,
 		lastRecallAt: raw.lastRecallAt as number,
@@ -469,4 +499,15 @@ function parseStats(value: unknown): PromptStats | null {
 		step: raw.step as number,
 		confusions,
 	};
+}
+
+/** The stored answer-time averages that are well formed, or undefined when there are none. */
+function parseTimes(value: unknown): Times | undefined {
+	if (typeof value !== "object" || value === null) return undefined;
+	const times: Times = {};
+	for (const format of ["type", "choice-4", "choice-9"] as const) {
+		const timed = parseTimed((value as Record<string, unknown>)[format]);
+		if (timed) times[format] = timed;
+	}
+	return Object.keys(times).length > 0 ? times : undefined;
 }

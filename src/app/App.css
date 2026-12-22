@@ -398,6 +398,8 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .answer-meta output { color: var(--muted-foreground); font-size: 11px; }
 .answer-actions { display: flex; gap: 4px; }
 .kana-mode-controls, .answer-mode-controls { width: min(100%, 660px); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; }
+.speed-track { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: start; column-gap: 12px; font-size: 12px; font-weight: 700; }
+.speed-track-text { grid-column: 1 / -1; margin: 0; color: var(--muted-foreground); font-size: 11px; font-weight: 400; }
 .kanji-answer-control { display: flex; flex-direction: column; min-width: 0; }
 .kanji-answer-control label { margin-bottom: 5px; color: var(--muted-foreground); font-size: 11px; font-weight: 700; }
 .setting-select { min-width: 200px; height: 40px; padding: 0 36px 0 12px; border: 1px solid var(--border); border-radius: 0; background: var(--background) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--foreground); font: inherit; font-size: 14px; appearance: none; cursor: pointer; }
@@ -803,6 +805,8 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .results-section { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px 20px; border: 1px solid var(--border); background: var(--card); }
 .results-section h2 { margin: 0; font-size: 16px; font-weight: 800; }
 .results-section h3 { margin: 6px 0 0; font-size: 13px; font-weight: 700; }
+.speed-times table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.speed-times :is(th, td) { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border); text-align: left; }
 .results-note { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 .results-empty { margin: 0; padding: 12px; border: 1px dashed var(--border); color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 .results-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }

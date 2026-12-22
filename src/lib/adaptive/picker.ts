@@ -25,12 +25,15 @@ export function promptWeight(
 	progress: Progress,
 	now: number,
 	mode: AdaptiveMode = "normal",
+	speed = false,
 ): number {
 	const stats = progress.prompts[promptKey(item)];
 	// In relearning: the step schedule brings it back (within the review cap), not the draw too.
 	if (stats?.dueAt != null) return 1;
 	// Aggressive: the weak ones are up to 7× as likely, so the weak spots are unmistakable.
 	const [spread, top] = mode === "aggressive" ? [6, 7] : [3, 4];
+	// Speed tracking: a slow pair comes up as often as the weakest, however well it is known.
+	if (speed && stats?.slow) return top;
 	let weight = 1 + spread * need(stats, now) ** 2;
 	if (stats && stats.lapses >= 4) weight *= 1.25;
 	return Math.min(top, Math.max(1, weight));
@@ -54,6 +57,7 @@ function pickAggressive(
 	previous: JapaneseItem | null,
 	now: number,
 	random: () => number,
+	speed: boolean,
 ): AdaptivePick {
 	const owed = pool
 		.map((item) => ({ item, dueAt: progress.prompts[promptKey(item)]?.dueAt ?? null }))
@@ -84,7 +88,9 @@ function pickAggressive(
 		if (item) return { item, review: true };
 	}
 
-	const weights = candidates.map((item) => promptWeight(item, progress, now, "aggressive"));
+	const weights = candidates.map((item) =>
+		promptWeight(item, progress, now, "aggressive", speed),
+	);
 	let target = random() * weights.reduce((sum, weight) => sum + weight, 0);
 	for (let index = 0; index < candidates.length; index++) {
 		target -= weights[index];
@@ -112,10 +118,11 @@ export function pickAdaptive(
 	now: number,
 	random: () => number = Math.random,
 	mode: AdaptiveMode = "normal",
+	speed = false,
 ): AdaptivePick {
 	if (pool.length === 0) throw new Error("No characters are available for the selected scripts");
 	if (pool.length === 1) return { item: pool[0], review: false };
-	if (mode === "aggressive") return pickAggressive(pool, progress, previous, now, random);
+	if (mode === "aggressive") return pickAggressive(pool, progress, previous, now, random, speed);
 
 	const previousKey = previous ? promptKey(previous) : null;
 	const excluded = new Set(
@@ -149,7 +156,7 @@ export function pickAdaptive(
 		if (due.length > 0 && random() < 0.6) return { item: due[0].item, review: true };
 	}
 
-	const weights = candidates.map((item) => promptWeight(item, progress, now));
+	const weights = candidates.map((item) => promptWeight(item, progress, now, mode, speed));
 	let target = random() * weights.reduce((sum, weight) => sum + weight, 0);
 	for (let index = 0; index < candidates.length; index++) {
 		target -= weights[index];

@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { getPracticePool, type PracticeSelection } from "@/data/practice-pool";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { answerOwners } from "@/lib/adaptive/keys";
 import { pickAdaptive } from "@/lib/adaptive/picker";
+import { AFK_MS } from "@/lib/adaptive/speed";
 import {
 	adaptiveMode,
 	answerSettings as answerSettingsPreference,
@@ -50,6 +51,10 @@ export function usePracticeSession(
 	// Meanings need a translation, so the pool follows the app's language; readings do not, so
 	// then every kanji of the level is on offer in any language.
 	const poolLanguage = answerSettings.kanji === "meaning" ? language : "en";
+	// Speed tracking is never stored: it is off when the app starts, and on only while asked for.
+	const [speedTracking, setSpeedTracking] = useState(false);
+	const speed = useRef(false);
+	speed.current = speedTracking;
 
 	const deps = useMemo<SessionDeps>(
 		() => ({
@@ -62,6 +67,7 @@ export function usePracticeSession(
 					Date.now(),
 					Math.random,
 					readPreference(adaptiveMode),
+					speed.current,
 				),
 		}),
 		[tracker],
@@ -107,12 +113,52 @@ export function usePracticeSession(
 		});
 	}, [history, scriptList, kanaMode, format, selection.level, selection.scope, language]);
 
+	const speedAvailable =
+		kanaMode === "paired" &&
+		current.scripts.includes("hiragana") &&
+		current.scripts.includes("katakana");
+	useEffect(() => {
+		if (!speedAvailable) setSpeedTracking(false);
+	}, [speedAvailable]);
+
+	// When the learner was last known to be here, and how often they were taken to be away.
+	const here = useRef(Date.now());
+	const [answers, setAnswers] = useState(0);
+	const [awayCount, setAwayCount] = useState(0);
+	// The question on screen when tracking was switched on was not started with it in mind.
+	const untimed = useRef<number | null>(null);
+	const goAway = useCallback(() => {
+		speed.current = false;
+		setSpeedTracking(false);
+		setAwayCount((count) => count + 1);
+	}, []);
+	/** Whether tracking is on and the learner has not been away too long; switches it off if so. */
+	const stillHere = () => {
+		if (!speed.current) return false;
+		if (Date.now() - here.current <= AFK_MS) return true;
+		goAway();
+		return false;
+	};
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new question, a switch of the tracking and a return to the page all restart the clock
+	useEffect(() => {
+		here.current = Date.now();
+	}, [current.serial, speedTracking, onPractice]);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: each question and each try starts the minute again
+	useEffect(() => {
+		if (!speedTracking || !onPractice || current.pendingAdvance) return;
+		const timer = setTimeout(goAway, AFK_MS + 1 - (Date.now() - here.current));
+		return () => clearTimeout(timer);
+	}, [speedTracking, onPractice, current.pendingAdvance, current.serial, answers, goAway]);
+
 	/** How long the prompt has been in front of the learner, and until their first answer. */
 	const timing = () => {
 		const live = state.current;
 		if (live === null) return undefined;
 		const active = activeMs(live, Date.now());
-		return { responseMs: live.responseMs ?? active, activeMs: active };
+		const timed = stillHere() && live.serial !== untimed.current;
+		return { responseMs: live.responseMs ?? active, activeMs: active, timed };
 	};
 
 	const shownAs = shownAsOf(current);
@@ -172,6 +218,15 @@ export function usePracticeSession(
 		questionKey: `${questionKeyOf(poolLanguage, current.current, selection)}-${answerSettings.kanji}-${current.serial}`,
 		activity: activityOf(current),
 		progress: () => tracker.progress(),
+		speedTracking,
+		speedAvailable,
+		/** Goes up each time tracking is switched off because nobody answered for a minute. */
+		awayCount,
+		setSpeedTracking(on: boolean) {
+			untimed.current = current.serial;
+			speed.current = on;
+			setSpeedTracking(on);
+		},
 
 		toggleScript(script: ScriptType) {
 			if (!current.scripts.includes(script))
@@ -210,6 +265,9 @@ export function usePracticeSession(
 			dispatch({ type: "skip", at: Date.now() });
 		},
 		onWrong(answer: string) {
+			stillHere();
+			here.current = Date.now();
+			setAnswers((count) => count + 1);
 			tracker.wrong(
 				answer,
 				format,

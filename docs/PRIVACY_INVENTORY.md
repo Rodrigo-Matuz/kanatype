@@ -8,7 +8,7 @@ There are no accounts, no analytics and no tracking.
 
 | Key | Holds | Written by |
 |---|---|---|
-| `kanatype-progress-v1` | The adaptive practice model: per character, how well it is known, last-seen times and the wrong answers given | `src/lib/adaptive/storage.ts` |
+| `kanatype-progress-v1` | The adaptive practice model: per character, how well it is known, last-seen times and the wrong answers given; with speed tracking on, average answer times | `src/lib/adaptive/storage.ts` |
 | `kanatype-practice-selection` | JLPT level and scope for kanji practice | `src/lib/core/preferences.ts` |
 | `kanatype-answer-settings` | Typing or multiple choice, the number of choices, and what a kanji question asks for (meaning, or the reading in romaji, hiragana or katakana) | `src/lib/core/preferences.ts` |
 | `kanatype-language` | The chosen language | `src/i18n/LanguageProvider.tsx` |

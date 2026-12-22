@@ -1,4 +1,5 @@
 import { Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
+import { useEffect, useRef } from "react";
 import CardTextSize from "@/components/cards/CardTextSize";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
@@ -8,7 +9,9 @@ import ChoiceAnswer from "@/components/practice/ChoiceAnswer";
 import Display from "@/components/practice/Display";
 import FooterTips from "@/components/practice/FooterTips";
 import Input from "@/components/practice/Input";
+import { SettingSwitch } from "@/components/settings/parts";
 import { SegmentedControl } from "@/components/ui/segmented";
+import { Toast, useToast } from "@/components/ui/toast";
 import { getPracticePool } from "@/data/practice-pool";
 import type { PracticeSession } from "@/hooks/practice/usePracticeSession";
 import { useKeyboardArea } from "@/hooks/ui/useKeyboardArea";
@@ -42,6 +45,14 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 
 	const wide = useMediaQuery(TWO_COLUMN_QUERY);
 	const [textSize, setTextSize] = usePreference(practiceTextSize);
+	const { toast, show } = useToast(6000);
+	// Only an absence noticed while this page is open is announced.
+	const awaySeen = useRef(session.awayCount);
+	useEffect(() => {
+		if (session.awayCount === awaySeen.current) return;
+		awaySeen.current = session.awayCount;
+		show(t("practice.speed.away"), "error");
+	}, [session.awayCount, show, t]);
 	// A phone held sideways with its keyboard up has about 130 px of page left: the page then takes
 	// exactly the visible part and keeps only the prompt, the answer and its buttons.
 	const sideways = useMediaQuery(LANDSCAPE_QUERY);
@@ -124,6 +135,18 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 							},
 						]}
 					/>
+					{session.speedAvailable && (
+						<div className="speed-track">
+							<span id="speed-track-title">{t("practice.speed.label")}</span>
+							<SettingSwitch
+								checked={session.speedTracking}
+								onChange={session.setSpeedTracking}
+								titleId="speed-track-title"
+								descriptionId="speed-track-text"
+							/>
+							<p id="speed-track-text" className="speed-track-text">{t("practice.speed.description")}</p>
+						</div>
+					)}
 				</section>
 			)}
 			<section className="answer-mode-controls" aria-label={t("practice.answerMode.label")}>
@@ -313,6 +336,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 			</PageMain>
 			<ScrollToTop />
 			<FooterTips />
+			<Toast toast={toast} />
 		</div>
 	);
 }
