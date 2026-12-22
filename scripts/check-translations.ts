@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import en from "../src/i18n/locales/en.json";
 import { validateCatalog } from "../src/i18n/translation";
+import { markupShape } from "../src/lib/update/markdown";
 import { GENERATED, writeLocales } from "./locales";
 import { catalogFiles, firstOutOfOrder } from "./sort-locales";
 
@@ -20,6 +21,12 @@ for (const language of languages) {
 	if (language === "en") continue;
 	try {
 		validateCatalog(en, catalogs[language]);
+		const other: Record<string, string> = catalogs[language];
+		for (const [key, text] of Object.entries(en)) {
+			if (markupShape(text) !== markupShape(other[key] ?? "")) {
+				throw new Error(`"${key}" is not marked up like the English text`);
+			}
+		}
 	} catch (error) {
 		throw new Error(`src/i18n/locales/${language}.json: ${(error as Error).message}`);
 	}

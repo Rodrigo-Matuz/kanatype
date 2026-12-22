@@ -18,6 +18,7 @@ import DeleteLearningDataDialog from "@/components/privacy/DeleteLearningDataDia
 import RestoreBackupDialog from "@/components/privacy/RestoreBackupDialog";
 import { Group, SectionNav, Setting, section } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
+import RichText from "@/components/ui/rich-text";
 import { Toast, useToast } from "@/components/ui/toast";
 import { useHistoryStats } from "@/hooks/storage/useHistoryStats";
 import { type ChosenBackup, useRestore } from "@/hooks/storage/useRestore";
@@ -130,17 +131,17 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 								title={t("data.collected.title")}
 								description={
 									<>
-										<p>
-											{t(
+										<RichText
+											markdown={t(
 												recording && caps.history
 													? "data.collected.on"
 													: "data.collected.off",
 											)}
-										</p>
+										/>
 										{caps.history && (
 											<>
-												<p>{t("data.collected.fields")}</p>
-												<p>{t("data.collected.never")}</p>
+												<RichText markdown={t("data.collected.fields")} />
+												<RichText markdown={t("data.collected.never")} />
 												<p>
 													<Link className="text-link" to="/settings">
 														{t("data.collected.switch")}
@@ -158,8 +159,8 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 								title={t("data.stored.title")}
 								description={
 									<>
-										<p>{storage}</p>
-										<p>{t("data.stored.prefs")}</p>
+										<RichText markdown={storage} />
+										<RichText markdown={t("data.stored.prefs")} />
 									</>
 								}
 								{...ids("stored")}
@@ -170,9 +171,11 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 								title={t("data.leaves.title")}
 								description={
 									<>
-										<p>{t("data.leaves.nothing")}</p>
-										{caps.updates && <p>{t("data.leaves.updates")}</p>}
-										<p>{t("data.leaves.ai")}</p>
+										<RichText markdown={t("data.leaves.nothing")} />
+										{caps.updates && (
+											<RichText markdown={t("data.leaves.updates")} />
+										)}
+										<RichText markdown={t("data.leaves.ai")} />
 									</>
 								}
 								{...ids("leaves")}
@@ -213,8 +216,8 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 										)}
 										{stats.state === "ready" && (
 											<>
-												<p>{t("data.history.retention")}</p>
-												<p>{t("data.export.note")}</p>
+												<RichText markdown={t("data.history.retention")} />
+												<RichText markdown={t("data.export.note")} />
 											</>
 										)}
 									</>
@@ -348,7 +351,9 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 								)}
 								<Setting
 									title={t("data.restore.title")}
-									description={<p>{t("data.restore.description")}</p>}
+									description={
+										<RichText markdown={t("data.restore.description")} />
+									}
 									{...ids("restore")}
 								>
 									<Button
@@ -381,7 +386,9 @@ export default function PrivacyDataPage({ onResetProgress }: Props) {
 						>
 							<Setting
 								title={t("data.delete.block.title")}
-								description={<p>{t("data.delete.block.description")}</p>}
+								description={
+									<RichText markdown={t("data.delete.block.description")} />
+								}
 								{...ids("delete")}
 							>
 								<Button

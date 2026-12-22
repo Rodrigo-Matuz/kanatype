@@ -117,3 +117,18 @@ export function parseNotes(markdown: string): Block[] {
 	flush();
 	return blocks;
 }
+
+/**
+ * How a text is marked up, as counts of headings, list items, bold runs, code spans and links. A
+ * translation must have the same shape as the English text.
+ */
+export function markupShape(markdown: string): string {
+	const count = (pattern: RegExp) => markdown.match(pattern)?.length ?? 0;
+	return [
+		count(/^#{1,3} /gm),
+		count(/^[-*] /gm),
+		count(/\*\*[^*]+\*\*/g),
+		count(/`[^`]+`/g),
+		count(/\]\(https:/g),
+	].join("/");
+}

@@ -13,6 +13,7 @@ import { useThemeChange } from "@/components/motion/useThemeChange";
 import PlusBanner from "@/components/plus/PlusBanner";
 import { Group, SectionNav, Setting, SettingSwitch, section } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
+import RichText from "@/components/ui/rich-text";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
 import { useLandOnUpdate } from "@/components/update/landOnUpdate";
@@ -229,7 +230,7 @@ export default function SettingsPage() {
 							<Setting
 								title={t("settings.motion.title")}
 								description={<p>{t("settings.motion.description")}</p>}
-								info={<p>{t("settings.motion.info")}</p>}
+								info={<RichText markdown={t("settings.motion.info")} />}
 								{...ids("motion")}
 							>
 								<select
@@ -258,7 +259,7 @@ export default function SettingsPage() {
 							<Setting
 								title={t("settings.adaptive.title")}
 								description={<p>{t("settings.adaptive.description")}</p>}
-								info={<p>{t("settings.adaptive.info")}</p>}
+								info={<RichText markdown={t("settings.adaptive.info")} />}
 								{...ids("adaptive")}
 							>
 								<select
@@ -322,7 +323,7 @@ export default function SettingsPage() {
 											)}
 									</>
 								}
-								info={<p>{t("settings.history.info")}</p>}
+								info={<RichText markdown={t("settings.history.info")} />}
 								{...ids("history")}
 							>
 								{capabilities().history && (
@@ -338,7 +339,7 @@ export default function SettingsPage() {
 								<Setting
 									title={t("settings.streak.title")}
 									description={<p>{t("settings.streak.description")}</p>}
-									info={<p>{t("settings.streak.info")}</p>}
+									info={<RichText markdown={t("settings.streak.info")} />}
 									{...ids("streak")}
 								>
 									<SettingSwitch
@@ -445,7 +446,7 @@ export default function SettingsPage() {
 									<Setting
 										title={t("settings.discord.title")}
 										description={<p>{t("settings.discord.description")}</p>}
-										info={<p>{t("settings.discord.info")}</p>}
+										info={<RichText markdown={t("settings.discord.info")} />}
 										{...ids("discord")}
 									>
 										<SettingSwitch
@@ -509,7 +510,11 @@ export default function SettingsPage() {
 										{updater && <p>{t("settings.updates.description")}</p>}
 									</>
 								}
-								info={updater ? <p>{t("settings.updates.info")}</p> : undefined}
+								info={
+									updater ? (
+										<RichText markdown={t("settings.updates.info")} />
+									) : undefined
+								}
 								{...ids("version")}
 							>
 								<div className="setting-stack">
@@ -556,7 +561,7 @@ export default function SettingsPage() {
 							<Setting
 								title={t("settings.about.contact.title")}
 								description={<p>{t("settings.about.contact.description")}</p>}
-								info={<p>{t("settings.about.contact.info")}</p>}
+								info={<RichText markdown={t("settings.about.contact.info")} />}
 								{...ids("about-contact")}
 							>
 								<Button

@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from "react";
 import { Group, Setting, SettingSwitch } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
+import RichText from "@/components/ui/rich-text";
 import type { Notify } from "@/components/ui/toast";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { TranslationKey } from "@/i18n/translation";
@@ -233,7 +234,7 @@ export default function McpSettings({
 							)}
 						</>
 					}
-					info={<p>{t("settings.mcpConnect.info")}</p>}
+					info={<RichText markdown={t("settings.mcpConnect.info")} />}
 					{...ids("connect")}
 				>
 					<span />

@@ -1,6 +1,7 @@
 import { ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import RichText from "@/components/ui/rich-text";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { useModalShield } from "@/lib/core/shortcuts";
 
@@ -57,12 +58,12 @@ export default function DeleteLearningDataDialog({
 			>
 				<h2 id={titleId}>{t(`data.${variant}.title`)}</h2>
 				<div id={bodyId} className="dialog-body">
-					<p>{t(`data.${variant}.what`)}</p>
-					<p>{t(`data.${variant}.keeps`)}</p>
-					<p className="dialog-note">
+					<RichText markdown={t(`data.${variant}.what`)} />
+					<RichText markdown={t(`data.${variant}.keeps`)} />
+					<div className="dialog-note">
 						<ShieldCheck aria-hidden="true" size={18} />
-						<span>{t(`data.${variant}.effect`)}</span>
-					</p>
+						<RichText markdown={t(`data.${variant}.effect`)} />
+					</div>
 				</div>
 				<div className="dialog-actions">
 					<Button ref={cancel} type="button" variant="outline" onClick={onCancel}>

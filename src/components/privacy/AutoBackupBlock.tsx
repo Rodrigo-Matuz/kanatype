@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import BackupPermissionDialog from "@/components/privacy/BackupPermissionDialog";
 import { Setting } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
+import RichText from "@/components/ui/rich-text";
 import { useAutoBackup } from "@/hooks/storage/useAutoBackup";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { capabilities } from "@/lib/platform/platform";
@@ -84,8 +85,8 @@ export default function AutoBackupBlock({ onMessage, onRestore }: Props) {
 			descriptionId={`${id}-text`}
 			description={
 				<>
-					<p>{t("data.autobackup.description")}</p>
-					<p>{t("data.autobackup.privacy")}</p>
+					<RichText markdown={t("data.autobackup.description")} />
+					<RichText markdown={t("data.autobackup.privacy")} />
 					{state.kind === "on" && state.problem && (
 						<p className="setting-problem" role="alert">
 							{t(`data.autobackup.problem.${state.problem}`)}

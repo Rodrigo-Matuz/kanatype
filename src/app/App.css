@@ -185,6 +185,16 @@
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
 }
 
+/* The longer texts of Settings and Privacy (RichText): headings and bold words give the eye a place
+   to land. :where keeps these weaker than any page's own rule. */
+:where(.rich-text) p, :where(.rich-text) ul { margin: 0; }
+:where(.rich-text) ul { padding-left: 1.1em; list-style: square; }
+:where(.rich-text) li::marker { color: var(--red-text); }
+:where(.rich-text) h3, :where(.rich-text) h4 { margin: 6px 0 0; color: var(--red-text); font-size: 13px; font-weight: 800; }
+:where(.rich-text) strong { color: var(--foreground); font-weight: 800; }
+:where(.rich-text) code { padding: 1px 4px; background: var(--muted); color: var(--foreground); font-size: 0.92em; }
+:where(.rich-text) a { color: var(--red-text); text-decoration: underline; text-underline-offset: 2px; }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -362,6 +372,8 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .settings-group-head p { margin: 6px 0 0 calc(2ch + 14px + 2px); color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 .text-row-copy p { margin: 2px 0 0; color: var(--muted-foreground); font-size: 12px; }
 .text-how p { margin: 6px 0 0; line-height: 1.5; }
+.rich-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.setting-description .rich-text { color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 .info-panel p { margin: 0; }
 .setting-description p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 .cards-empty p { margin: 0; max-width: 46ch; font-size: 17px; line-height: 1.6; color: var(--muted-foreground); }
