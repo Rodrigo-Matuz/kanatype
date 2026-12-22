@@ -1373,9 +1373,9 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .plus-rows { margin: 0; padding: 0; list-style: none; }
 .plus-row { display: flex; align-items: flex-start; gap: 16px; padding: 18px 0; }
 .plus-row + .plus-row { border-top: 1px solid var(--border); }
-.plus-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--muted); color: var(--accent-text); }
+.plus-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; color: var(--accent-text); }
+.plus-icon svg { width: 34px; height: 34px; }
 /* The icon is a drawing, not text: it stays the app's red in both themes (--red-text turns light in the dark theme, which made these look gray). */
-.dark .plus-icon { background: var(--background); border-color: var(--accent-fill); }
 .plus-row-copy { flex: 1; min-width: 0; }
 /* The email windows (Contact me, Tell us I'm interested, Ask for my language). */
 .plus-dialog { width: min(100%, 560px); }
