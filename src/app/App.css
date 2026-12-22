@@ -10,8 +10,8 @@
   --safe-left: env(safe-area-inset-left, 0px);
   /* The one KanaType red, in both themes. */
   --red: oklch(0.4463 0.1678 27.4784);
-  /* Red as text: on the dark background the red is too dim to read (2.5:1), so dark mode
-     uses the text colour there and keeps red for fills, borders and icons. */
+  /* Red as text and icons. The fill red is too dim to read on the dark background (about 2:1),
+     so dark mode gives this one a lighter red of the same hue. */
   --red-text: var(--red);
   --green: #15803d;
   --green-foreground: #ffffff;
@@ -69,39 +69,41 @@
   --spacing: 0.25rem;
 }
 
+/* Charcoal (#151515), not black. The red keeps its hue as text: --red is for fills and borders, and
+   --red-text is a lighter red here, 4.5:1 or better on every dark surface. */
 .dark {
-  --red-text: var(--foreground);
-  --background: oklch(0.1157 0 0);
+  --red-text: oklch(0.7 0.17 27.5);
+  --background: oklch(0.196 0 0);
   --foreground: oklch(0.9389 0 0);
-  --card: oklch(0.1579 0 0);
+  --card: oklch(0.232 0 0);
   --card-foreground: oklch(0.9389 0 0);
-  --popover: oklch(0.1579 0 0);
+  --popover: oklch(0.232 0 0);
   --popover-foreground: oklch(0.9389 0 0);
   --primary: var(--red);
   --primary-foreground: oklch(1.0000 0 0);
-  --secondary: oklch(0.2376 0 0);
+  --secondary: oklch(0.302 0 0);
   --secondary-foreground: oklch(0.9234 0 0);
-  --muted: oklch(0.2156 0 0);
-  --muted-foreground: oklch(0.5982 0 0);
+  --muted: oklch(0.282 0 0);
+  --muted-foreground: oklch(0.68 0 0);
   --accent: var(--red);
   --accent-foreground: oklch(1.0000 0 0);
   --destructive: var(--red);
   --destructive-foreground: oklch(1.0000 0 0);
-  --border: oklch(0.3705 0 0);
-  --input: oklch(0.1930 0 0);
-  --ring: var(--foreground);
+  --border: oklch(0.43 0 0);
+  --input: oklch(0.262 0 0);
+  --ring: var(--red-text);
   --chart-1: var(--green);
   --chart-2: oklch(0.4649 0 0);
   --chart-3: oklch(0.6409 0 0);
   --chart-4: var(--red);
-  --chart-5: oklch(0.2697 0 0);
-  --sidebar: oklch(0.1457 0 0);
+  --chart-5: oklch(0.33 0 0);
+  --sidebar: oklch(0.215 0 0);
   --sidebar-foreground: oklch(0.8845 0 0);
   --sidebar-primary: var(--red);
   --sidebar-primary-foreground: oklch(1.0000 0 0);
-  --sidebar-accent: oklch(0.2156 0 0);
-  --sidebar-accent-foreground: var(--red);
-  --sidebar-border: oklch(0.3211 0 0);
+  --sidebar-accent: oklch(0.282 0 0);
+  --sidebar-accent-foreground: var(--red-text);
+  --sidebar-border: oklch(0.38 0 0);
   --sidebar-ring: var(--red);
   --font-sans: JetBrains Mono, monospace;
   --font-serif: Courier New, Courier, monospace;
@@ -230,7 +232,7 @@
 .dialog-body { display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5; }
 .dialog-body p { margin: 0; }
 .dialog-note { display: flex; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); background: var(--muted); }
-.dialog-note svg { flex: none; margin-top: 2px; color: var(--primary); }
+.dialog-note svg { flex: none; margin-top: 2px; color: var(--red-text); }
 .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .dialog-actions button { border-radius: 0; }
 .update-notice { position: fixed; right: 16px; bottom: calc(16px + var(--safe-bottom)); z-index: 65; display: flex; align-items: center; gap: 10px; max-width: min(calc(100vw - 32px), 420px); padding: 10px 10px 10px 14px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); font-size: 14px; }
@@ -245,7 +247,7 @@
 @keyframes landed-shine { from { left: -40%; } to { left: 110%; } }
 :is([data-motion="none"], [data-motion="reduced"]) { .update-banner[data-landed]::after { display: none; animation: none; } .update-banner[data-landed] { outline: 2px solid var(--primary); outline-offset: 2px; } }
 .update-banner:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.update-banner svg { flex: none; color: var(--primary); }
+.update-banner svg { flex: none; color: var(--red-text); }
 .update-banner strong { flex: 1; min-width: 0; }
 .update-banner-action { display: inline-flex; align-items: center; gap: 2px; color: var(--red-text); font-size: 13px; font-weight: 700; white-space: nowrap; }
 /* Wide enough on desktop that the notes read as a page, not a narrow column. */
@@ -259,11 +261,11 @@
 .update-command { padding: 8px 10px; border: 1px solid var(--border); background: var(--background); font-size: 13px; user-select: all; }
 .release-notes { font-size: 14px; line-height: 1.55; }
 /* Notes use the app's red for structure and emphasis: headings, bold, list markers and links. */
-.release-notes h3, .release-notes h4 { margin: 18px 0 6px; color: var(--red); font-size: 17px; font-weight: 800; line-height: 1.3; }
+.release-notes h3, .release-notes h4 { margin: 18px 0 6px; color: var(--red-text); font-size: 17px; font-weight: 800; line-height: 1.3; }
 .release-notes h3 { font-size: 20px; }
 .release-notes > :first-child { margin-top: 0; }
 .release-notes ul { margin: 0 0 8px; padding-left: 20px; list-style: disc; }
-.release-notes li::marker { color: var(--red); }
+.release-notes li::marker { color: var(--red-text); }
 .import-results li { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; line-height: 1.5; padding: 8px 10px; border: 1px solid var(--border); background: var(--background); }
 .text-missed li { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; border: 1px solid var(--border); background: var(--background); font-size: 13px; }
 .text-history li { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border); }
@@ -273,8 +275,8 @@
 .review-weak li { padding: 6px 12px; border: 1px solid var(--border); font-size: 20px; font-weight: 700; }
 .disclosure-steps li { counter-increment: step; }
 .release-notes p { margin: 0 0 8px; }
-.release-notes strong { color: var(--red); font-weight: 800; }
-.release-notes a { color: var(--red); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.release-notes strong { color: var(--red-text); font-weight: 800; }
+.release-notes a { color: var(--red-text); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .app-footer a { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
 .data-sources a { color: var(--red-text); text-decoration: underline; text-decoration-color: var(--red); }
 .text-hint a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
@@ -895,7 +897,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .setting-info-slot { grid-column: 1; grid-row: 1; display: flex; justify-content: center; align-self: center; }
 .setting-copy > h3 { grid-column: 2; grid-row: 1; }
 /* Red in both themes (the app's one --red, like the red Delete icon) so it reads as something to press. */
-.info-button { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px; padding: 0; border: 0; background: none; color: var(--red); cursor: pointer; }
+.info-button { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px; padding: 0; border: 0; background: none; color: var(--red-text); cursor: pointer; }
 @media (hover: hover) { .info-button:hover { background: var(--muted); } }
 .info-button:active { background: var(--muted); }
 .info-button:focus-visible { outline: 2px solid var(--ring); outline-offset: -4px; }
@@ -955,7 +957,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 @media (max-width: 760px) { .results-pair, .results-lists { grid-template-columns: minmax(0, 1fr); } .results-section { padding: 16px; } .results-value { font-size: 24px; } .results-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .footer-tip { display: flex; align-items: baseline; justify-content: center; gap: 10px; max-width: 760px; margin: 0; text-align: left; line-height: 1.5; }
-.footer-tip-label { flex: none; color: var(--red); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.footer-tip-label { flex: none; color: var(--red-text); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 
 .answer-shortcuts { margin: 6px 0 0; color: var(--muted-foreground); font-size: 11px; }
 @media (pointer: coarse) { .answer-shortcuts { display: none; } }
@@ -995,7 +997,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .review-hint { margin: 0; font-size: 18px; letter-spacing: 0.12em; }
 .review-feedback { display: flex; flex-direction: column; gap: 10px; }
 .review-verdict { margin: 0; font-size: 18px; font-weight: 800; }
-.review-verdict[data-verdict="wrong"] { color: var(--red); }
+.review-verdict[data-verdict="wrong"] { color: var(--red-text); }
 .review-score { color: var(--muted-foreground); font-size: 13px; font-weight: 600; }
 .review-answer { margin: 0; padding: 12px 14px; border: 1px solid var(--border); font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
 .review-note { margin-top: 4px; }
@@ -1239,7 +1241,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .plus-rows { margin: 0; padding: 0; list-style: none; }
 .plus-row { display: flex; align-items: flex-start; gap: 16px; padding: 18px 0; }
 .plus-row + .plus-row { border-top: 1px solid var(--border); }
-.plus-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); background: var(--muted); color: var(--red); }
+.plus-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); background: var(--muted); color: var(--red-text); }
 /* The icon is a drawing, not text: it stays the app's red in both themes (--red-text turns light in the dark theme, which made these look gray). */
 .dark .plus-icon { background: var(--background); border-color: var(--red); }
 .plus-row-copy { flex: 1; min-width: 0; }

@@ -2,6 +2,8 @@
 
 ## Changed
 
+- **Dark mode** is now a charcoal grey instead of near black, and what is red in light mode stays red (a lighter shade for text) instead of turning white.
+
 ## Fixes
 
 - **Paired kana** stay on one line on wide windows: the size now follows the card, so each half no longer breaks into two stacked characters.

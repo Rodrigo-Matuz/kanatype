@@ -10,5 +10,7 @@ test("on a phone held upright every window has one height ceiling, the update wi
 	);
 	// Its notes must not be capped to a smaller share, or the window stops short of the others.
 	expect(portrait).toContain(".update-card-body { max-height: none; }");
-	expect(portrait).toContain(".update-card-header button { flex: none; width: 44px; height: 44px;");
+	expect(portrait).toContain(
+		".update-card-header button { flex: none; width: 44px; height: 44px;",
+	);
 });
