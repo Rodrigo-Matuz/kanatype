@@ -371,18 +371,19 @@ html[data-window-chrome] .update-notice { right: 31px; }
 .setting-description p + p { margin-top: 4px; }
 .eyebrow { margin-bottom: 8px; color: var(--red-text); }
 .practice-card { width: min(100%, 660px); padding: clamp(16px, 3vw, 30px); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
-.practice-card-top { display: flex; justify-content: space-between; gap: 16px; color: var(--muted-foreground); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; }
+.practice-card-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--muted-foreground); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; }
 .answer-label span { margin-left: auto; color: var(--muted-foreground); font-size: 10px; letter-spacing: 0.1em; text-align: right; }
 .length-box > span { justify-self: start; color: var(--muted-foreground); font-size: 15px; font-weight: 600; }
-.practice-card-top span:first-child { color: var(--red-text); }
+.practice-card-top > span:first-child { color: var(--red-text); }
+.practice-card-top > span:nth-child(2) { margin-left: auto; }
 .character-display { container-type: inline-size; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: clamp(150px, 26vh, 240px); }
-.character-glyph { font-size: clamp(88px, 17vh, 156px); font-weight: 600; line-height: 1.12; user-select: none; }
+.character-glyph { --glyph-fit: calc((100cqi - 16px) / 2.1); white-space: nowrap; font-size: min(calc(clamp(88px, 17vh, 156px) * var(--practice-scale, 1)), var(--glyph-fit)); font-weight: 600; line-height: 1.12; user-select: none; }
 .character-pair { --pair-fit: calc((100cqi - 64px) / 4.1); --pair-size: clamp(52px, 11vh, 96px); display: flex; align-items: flex-start; justify-content: center; gap: clamp(10px, 3vw, 28px); font-size: inherit; line-height: 1; }
 .pair-half { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 /* Each half stays on one line: the size is the layout's own, capped by the card's width (at most four
    full-width glyphs, the dot and the two gaps), so a wide window cannot outgrow a narrower card. */
-.pair-glyph { font-size: min(var(--pair-size), var(--pair-fit)); line-height: 1.12; white-space: nowrap; }
-.pair-dot { flex: none; width: 8px; height: 8px; margin-top: calc(min(var(--pair-size), var(--pair-fit)) * 0.56 - 4px); border-radius: 50%; background: var(--red); }
+.pair-glyph { font-size: min(calc(var(--pair-size) * var(--practice-scale, 1)), var(--pair-fit)); line-height: 1.12; white-space: nowrap; }
+.pair-dot { flex: none; width: 8px; height: 8px; margin-top: calc(min(calc(var(--pair-size) * var(--practice-scale, 1)), var(--pair-fit)) * 0.56 - 4px); border-radius: 50%; background: var(--red); }
 .pair-label { color: var(--muted-foreground); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .character-caption { margin-top: 6px; color: var(--muted-foreground); font-size: 12px; }
 .answer-area { width: min(100%, 450px); margin: auto; }
@@ -432,7 +433,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .practice-frame[data-format="choice-9"] { --cols: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .practice-frame .practice-card { display: flex; flex-direction: column; width: auto; min-width: 0; padding: 26px; }
   .prompt-slot .character-display { flex: 1; min-height: 240px; }
-  .practice-main[data-layout="wide"] .character-glyph { font-size: clamp(110px, 13vw, 190px); }
+  .practice-main[data-layout="wide"] .character-glyph { font-size: min(calc(clamp(110px, 13vw, 190px) * var(--practice-scale, 1)), var(--glyph-fit)); }
   .practice-main[data-layout="wide"] .character-pair { --pair-size: clamp(70px, 8vw, 120px); }
   .practice-controls { display: flex; flex-wrap: wrap; gap: 14px 22px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
   .practice-controls > section { width: auto; }
@@ -449,7 +450,7 @@ html[data-window-chrome] .update-notice { right: 31px; }
   .practice-frame { --cols: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 10px; }
   .practice-frame .practice-card { padding: 12px 16px; }
   .prompt-slot .character-display { min-height: 0; }
-  .practice-main[data-layout="wide"] .character-glyph { font-size: clamp(64px, 28vh, 120px); }
+  .practice-main[data-layout="wide"] .character-glyph { font-size: min(calc(clamp(64px, 28vh, 120px) * var(--practice-scale, 1)), var(--glyph-fit)); }
   .practice-main[data-layout="wide"] .character-pair { --pair-size: clamp(48px, 18vh, 84px); }
   .practice-controls { gap: 8px 16px; padding-bottom: 8px; margin-bottom: 8px; }
   .response-slot .practice-stats { margin-top: 8px; }
@@ -635,9 +636,10 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
   .practice-main { justify-content: flex-start; }
   /* Phones: a smaller character and a roomier answer field, so the placeholder fits. */
   .character-display { min-height: 0; padding: 4px 0 16px; }
-  .character-glyph { font-size: clamp(72px, 24vw, 112px); }
+  .character-glyph { font-size: min(calc(clamp(72px, 24vw, 112px) * var(--practice-scale, 1)), var(--glyph-fit)); }
   .character-pair { --pair-size: clamp(44px, 15vw, 76px); }
-  .pair-dot { width: 6px; height: 6px; margin-top: calc(min(var(--pair-size), var(--pair-fit)) * 0.56 - 3px); }
+  .practice-card-top > span:nth-child(2) { display: none; }
+  .pair-dot { width: 6px; height: 6px; margin-top: calc(min(calc(var(--pair-size) * var(--practice-scale, 1)), var(--pair-fit)) * 0.56 - 3px); }
   .character-caption { text-align: center; }
   .answer-control input { font-size: 16px; }
   .answer-check-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -653,7 +655,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
   .practice-main { padding-top: 12px; padding-bottom: 12px; gap: 10px; }
   .practice-card { padding-top: 16px; padding-bottom: 16px; }
   .character-display { min-height: 116px; }
-  .character-glyph { font-size: clamp(80px, 15vh, 120px); }
+  .character-glyph { font-size: min(calc(clamp(80px, 15vh, 120px) * var(--practice-scale, 1)), var(--glyph-fit)); }
   .app-footer { padding-top: 8px; padding-bottom: calc(8px + var(--safe-bottom)); }
 }
 /* Motion level (Settings > Motion, set on <html> by MotionProvider). Components that animate with the
@@ -1119,6 +1121,9 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .card-size-glyph { display: inline-flex; align-items: center; gap: 1px; font-weight: 700; line-height: 1; }
 .card-size-small { font-size: 14px; }
 .card-size-large { font-size: 22px; }
+/* The size buttons keep their 44px target without making the card's top line taller. */
+.practice-card-top .card-size { margin: -14px -6px -14px 0; letter-spacing: 0; }
+.practice-card-top .card-size-button { border-color: transparent; background: transparent; }
 .edit-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .review-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .review-tools .review-stop { min-height: 44px; padding-inline: 16px; font-size: 14px; }

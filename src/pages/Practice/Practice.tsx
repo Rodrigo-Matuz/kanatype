@@ -1,4 +1,5 @@
 import { Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
+import CardTextSize from "@/components/cards/CardTextSize";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { Headline } from "@/components/motion/Headline";
@@ -13,6 +14,8 @@ import type { PracticeSession } from "@/hooks/practice/usePracticeSession";
 import { useKeyboardArea } from "@/hooks/ui/useKeyboardArea";
 import { useMediaQuery } from "@/hooks/ui/useMediaQuery";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { practiceScale } from "@/lib/cards/textSize";
+import { practiceTextSize, usePreference } from "@/lib/core/preferences";
 import type { JLPTLevel } from "@/lib/jlpt/filter";
 import { KANJI_ANSWERS, type KanjiAnswer } from "@/lib/jlpt/readings";
 import { LANDSCAPE_QUERY, TWO_COLUMN_QUERY } from "@/lib/layout/layout";
@@ -38,6 +41,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 		language !== "en" ? getPracticePool(["kanji"], session.selection, "en").length : kanjiCount;
 
 	const wide = useMediaQuery(TWO_COLUMN_QUERY);
+	const [textSize, setTextSize] = usePreference(practiceTextSize);
 	// A phone held sideways with its keyboard up has about 130 px of page left: the page then takes
 	// exactly the visible part and keeps only the prompt, the answer and its buttons.
 	const sideways = useMediaQuery(LANDSCAPE_QUERY);
@@ -216,6 +220,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 						: "practice.card.tagline",
 				)}
 			</span>
+			<CardTextSize size={textSize} onChange={setTextSize} names="practice.size" />
 		</div>
 	);
 	const answer = (
@@ -264,13 +269,14 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 				className="practice-main"
 				data-layout={wide ? "wide" : "narrow"}
 				data-keyboard={keyboard ? "" : undefined}
+				// With the keyboard open the prompt fills what is left; the chosen size waits.
 				style={
 					keyboard
 						? ({
 								"--vv-top": `${keyboard.top}px`,
 								"--vv-h": `${keyboard.height}px`,
 							} as React.CSSProperties)
-						: undefined
+						: ({ "--practice-scale": practiceScale(textSize) } as React.CSSProperties)
 				}
 			>
 				<div className="practice-intro">

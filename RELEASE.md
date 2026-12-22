@@ -1,5 +1,7 @@
 ## New
 
+- **Practice character size**: A− and A+ at the top of the practice card make the kana or kanji smaller or larger, and the choice is remembered.
+
 ## Changed
 
 - **Dark mode** is now a charcoal grey instead of near black, and what is red in light mode stays red (a lighter shade for text) instead of turning white.

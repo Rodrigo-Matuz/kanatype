@@ -88,7 +88,8 @@ test("wide: the prompt and the response are two slots, prompt first in the DOM",
 		expect(response?.classList.contains("response-slot")).toBe(true);
 		// The prompt slot holds the card top and the glyph, and nothing to answer with.
 		expect(prompt?.querySelector(".character-glyph")).not.toBeNull();
-		expect(prompt?.querySelector("input, button")).toBeNull();
+		// The only controls beside the prompt are the two that size it.
+		expect(prompt?.querySelector("input, button:not(.card-size-button)")).toBeNull();
 		// The response slot holds the controls, then the answer, then the counts.
 		const order = [".practice-controls", ".answer-area", ".practice-stats"].map((selector) => {
 			const found = response?.querySelector(selector);

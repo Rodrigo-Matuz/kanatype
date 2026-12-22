@@ -19,3 +19,10 @@ export const cardScale = (size: CardSize): number => CARD_SIZES[size];
 export function stepCardSize(size: CardSize, by: 1 | -1): CardSize {
 	return Math.min(4, Math.max(0, size + by)) as CardSize;
 }
+
+/** The same five steps for the practice prompt, a narrower range: the character must stay readable and
+the answers must stay in reach. */
+export const PRACTICE_SIZES = [0.7, 0.85, 1, 1.25, 1.5] as const;
+
+/** The factor to multiply the practice prompt's size by for this step (1 is normal). */
+export const practiceScale = (size: CardSize): number => PRACTICE_SIZES[size];

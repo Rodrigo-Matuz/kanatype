@@ -239,6 +239,14 @@ export const cardTextSize: Preference<CardSize> = {
 	serialize: (size) => (size === DEFAULT_CARD_SIZE ? null : String(size)),
 };
 
+/** How large the practice prompt is, 0 to 4, stored like the card text size (absent means normal). */
+export const practiceTextSize: Preference<CardSize> = {
+	key: "kanatype-practice-size",
+	defaultValue: DEFAULT_CARD_SIZE,
+	parse: parseCardSize,
+	serialize: (size) => (size === DEFAULT_CARD_SIZE ? null : String(size)),
+};
+
 /**
  * Whether the Discord status is shown on the user's Discord profile (desktop only). Off by default:
  * absent means no, and only an explicit "on" turns it on. (Before 2.3 it was on by default and the
