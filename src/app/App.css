@@ -902,16 +902,20 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .results-chart { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .results-grid-line { stroke: var(--border); stroke-width: 1; }
 .results-axis { fill: var(--muted-foreground); font-size: 12px; }
-.results-line { stroke: var(--accent-fill); stroke-width: 2; stroke-linejoin: round; }
-.results-dot { fill: var(--accent-fill); stroke: var(--card); stroke-width: 1.5; }
-.results-main { --heat-0: color-mix(in srgb, var(--muted) 55%, transparent); --heat-1: color-mix(in srgb, var(--accent-fill) 28%, var(--muted)); --heat-2: color-mix(in srgb, var(--accent-fill) 52%, var(--muted)); --heat-3: color-mix(in srgb, var(--accent-fill) 76%, var(--muted)); --heat-4: var(--accent-fill); }
+.results-line { stroke: var(--accent-text); stroke-width: 2; stroke-linejoin: round; }
+.results-dot { fill: var(--accent-text); stroke: var(--card); stroke-width: 1.5; }
+/* The calendar's steps: the accent's readable form mixed into the card, so each step is clearly
+   lighter or darker than the next in both themes and with any picked colours. An empty day is an
+   outline. */
+.results-main { --heat-0: transparent; --heat-1: color-mix(in srgb, var(--accent-text) 27%, var(--card)); --heat-2: color-mix(in srgb, var(--accent-text) 50%, var(--card)); --heat-3: color-mix(in srgb, var(--accent-text) 74%, var(--card)); --heat-4: var(--accent-text); --heat-edge: color-mix(in srgb, var(--foreground) 32%, var(--card)); }
+rect.results-heat-0 { stroke: var(--heat-edge); stroke-width: 1; }
 .results-heat-0 { fill: var(--heat-0); }
 .results-heat-1 { fill: var(--heat-1); }
 .results-heat-2 { fill: var(--heat-2); }
 .results-heat-3 { fill: var(--heat-3); }
 .results-heat-4 { fill: var(--heat-4); }
 .results-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
-.results-swatch-0 { background: var(--heat-0); }
+.results-swatch-0 { background: var(--heat-0); box-shadow: inset 0 0 0 1px var(--heat-edge); }
 .results-swatch-1 { background: var(--heat-1); }
 .results-swatch-2 { background: var(--heat-2); }
 .results-swatch-3 { background: var(--heat-3); }
@@ -921,9 +925,9 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .results-bar-label { font-weight: 700; }
 .results-bar-value { color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; }
 .results-bar-thin { grid-column: 1 / -1; }
-.results-bar-track { position: relative; grid-column: 1 / -1; height: 12px; background: color-mix(in srgb, var(--muted) 45%, transparent); }
-.results-bar-range { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent-fill) 28%, transparent); }
-.results-bar-fill { position: absolute; top: 3px; bottom: 3px; left: 0; background: var(--accent-fill); }
+.results-bar-track { position: relative; grid-column: 1 / -1; height: 12px; background: color-mix(in srgb, var(--foreground) 12%, var(--card)); }
+.results-bar-range { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent-text) 38%, transparent); }
+.results-bar-fill { position: absolute; top: 3px; bottom: 3px; left: 0; background: var(--accent-text); }
 .results-table summary, .results-defs summary { display: inline-flex; align-items: center; min-height: 32px; cursor: pointer; font-size: 12px; font-weight: 700; }
 .results-table-scroll { max-height: 320px; overflow: auto; margin-top: 4px; }
 .results-table table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -934,13 +938,15 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .results-ranking small { color: var(--muted-foreground); }
 .results-glyph { font-size: 22px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
 .results-chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
-.results-char { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 4px; border: 1px solid var(--border); border-radius: var(--corner); background: color-mix(in srgb, var(--danger-fill) var(--miss, 0%), var(--card)); }
-.results-char[data-ranked="false"] { border-style: dashed; background: transparent; opacity: 0.65; }
+.results-char { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 4px; border: 1px solid var(--border); border-radius: var(--corner); background: color-mix(in srgb, var(--danger-text) var(--miss, 0%), var(--card)); }
+.results-char[data-ranked="false"] { border-style: dashed; background: transparent; color: var(--muted-foreground); }
 /* A pair (あ ア) stays on one line when it fits; wide ones (びゅ ビュ) stack instead of spilling out of the tile. */
 .results-char .results-glyph { font-size: 24px; white-space: normal; text-align: center; overflow-wrap: anywhere; }
 .results-glyph-part { display: inline-block; white-space: nowrap; }
 .results-char-value { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .results-char-count { color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* Counts on a tinted tile need the full text colour; muted text disappears into the tint. */
+.results-char[data-ranked="true"] .results-char-count { color: var(--foreground); }
 .results-insights { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .results-defs { padding: 14px 20px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--card); }
 .results-defs summary { font-size: 14px; }
