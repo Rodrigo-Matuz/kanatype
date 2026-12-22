@@ -397,6 +397,7 @@ KanaType stands on data that other people generously shared:
 | **Portuguese kanji meanings** | Contributed to KANJIDIC by **Markus Pristovsek** and **Wladimir Carvalho**. They are why KanaType can teach kanji in Portuguese |
 | **JLPT level lists** | [Tanos JLPT resources](http://www.tanos.co.uk/jlpt/), compiled into a level table by [KanjiAPI](https://github.com/onlyskin/kanjiapi.dev) |
 | **Look-alike kanji** | [similar-kanji](https://github.com/siikamiika/similar-kanji) by **siikamiika** (MIT), used for the multiple-choice options |
+| **App font** | [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) (Latin letters), [SIL Open Font License](public/licences/NotoSansJP-OFL.txt) |
 
 Thank you all. Full source, checksum and licence details are in [Data Sources](docs/DATA_SOURCES.md); no upstream party endorses KanaType.
 

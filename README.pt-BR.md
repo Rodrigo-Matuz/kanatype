@@ -397,6 +397,7 @@ O KanaType se apoia em dados que outras pessoas generosamente compartilharam:
 | **Significados dos kanji em português** | Contribuídos ao KANJIDIC por **Markus Pristovsek** e **Wladimir Carvalho**. É por causa deles que o KanaType consegue ensinar kanji em português |
 | **Listas de níveis do JLPT** | [Tanos JLPT resources](http://www.tanos.co.uk/jlpt/), compiladas em uma tabela de níveis pelo [KanjiAPI](https://github.com/onlyskin/kanjiapi.dev) |
 | **Kanji parecidos** | [similar-kanji](https://github.com/siikamiika/similar-kanji), de **siikamiika** (MIT), usado nas opções de múltipla escolha |
+| **Fonte do app** | [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) (letras latinas), [SIL Open Font License](public/licences/NotoSansJP-OFL.txt) |
 
 Obrigado a todos. A fonte completa, os checksums e os detalhes de licença estão em [Fontes de dados](docs/DATA_SOURCES.md) (em inglês); nenhuma das partes de origem endossa o KanaType.
 

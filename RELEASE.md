@@ -23,6 +23,7 @@
 - **Phone held sideways**: the A- and A+ buttons no longer spill over the edge of the character card.
 - **Small text** is larger: nothing under 11px, and what you need to read is at least 12px, including kanji readings and meanings.
 - **Cards on a phone**: the cards come higher up. “Type a text” is now a quiet link, and the introduction steps aside once you have cards.
+- **New font**: the app now uses Noto Sans JP, shipped with it, so it looks the same on every device.
 
 ## Fixes
 
