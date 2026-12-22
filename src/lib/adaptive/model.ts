@@ -1,4 +1,13 @@
-import { AFK_MS, addTime, isSlow, parseTimed, type Timed } from "./speed";
+import {
+	AFK_MS,
+	addTime,
+	isSlow,
+	parseTimed,
+	SPEED_KINDS,
+	type SpeedKind,
+	speedKindOf,
+	type Timed,
+} from "./speed";
 
 /**
  * Per-prompt learning state, updated after every question in either answer mode.
@@ -48,14 +57,16 @@ export type PromptStats = {
 	step: number;
 	/** Wrong answers given for this prompt (normalized label → count), most frequent kept. */
 	confusions: Record<string, number>;
-	/** Answer times with speed tracking on, per answer format. */
-	speed?: Times;
+	/** Answer times with speed tracking on, per kind of question and answer format. */
+	speed?: KindTimes;
 	/** The last tracked answer was slow: while tracking is on, this prompt is drawn more often. */
 	slow?: boolean;
 };
 
 /** Running averages of answer times, one per answer format. */
 export type Times = Partial<Record<AnswerFormat, Timed>>;
+/** The same, kept apart for each kind of question (see `speed.ts`). */
+export type KindTimes = Partial<Record<SpeedKind, Times>>;
 
 /**
  * One finished question in `Progress.recent`: the prompt key, whether it was a first-try success
@@ -78,8 +89,8 @@ export type Progress = {
 	contrast: { key: string; dueAt: number }[];
 	/** Last questions, newest last (exclusion window, review share, pacing). */
 	recent: RecentEntry[];
-	/** The learner's usual answer time on tracked pairs, what "slow" is judged against. */
-	speed?: Times;
+	/** The learner's usual answer times while tracked, what "slow" is judged against. */
+	speed?: KindTimes;
 };
 
 /**
@@ -102,6 +113,10 @@ export type QuestionResult = {
 	shownAs?: ShownAs;
 	/** Speed tracking was on for this question: its time counts (see `speed.ts`). */
 	timed?: boolean;
+	/** The time speed tracking judges, where it differs: up to the first keystroke when typing. */
+	speedMs?: number | null;
+	/** A kanji that asked for its reading: timed apart from its meaning. */
+	reading?: boolean;
 	/** Active time (hidden time left out) until the first answer, and until the question ended. */
 	responseMs?: number | null;
 	activeMs?: number;
@@ -322,17 +337,14 @@ export function recordResult(
 		random,
 		mode,
 	);
-	// Speed tracking: only a right first answer to a pair is timed. Knowledge is left as it is.
+	// Speed tracking: only a right first answer is timed. Knowledge is left as it is.
 	let speed = progress.speed;
-	const ms = result.responseMs ?? 0;
-	if (result.timed && firstTry && result.key.startsWith("pair:") && ms > 0 && ms <= AFK_MS) {
-		const usual = speed?.[result.format];
-		stats.slow = isSlow(ms, usual);
-		stats.speed = {
-			...stats.speed,
-			[result.format]: addTime(stats.speed?.[result.format], ms),
-		};
-		speed = { ...speed, [result.format]: addTime(usual, ms) };
+	const ms = result.speedMs ?? result.responseMs ?? 0;
+	if (result.timed && firstTry && ms > 0 && ms <= AFK_MS) {
+		const kind = speedKindOf(result.key, result.reading === true);
+		stats.slow = isSlow(ms, speed?.[kind]?.[result.format]);
+		stats.speed = addKindTime(stats.speed, kind, result.format, ms);
+		speed = addKindTime(speed, kind, result.format, ms);
 	}
 	const prompts = { ...progress.prompts, [result.key]: stats };
 	// An answer that counts for other prompts too (a pair is both its hiragana and its katakana)
@@ -452,7 +464,7 @@ export function parseProgress(value: unknown): Progress {
 			)
 			.slice(-RECENT_LIMIT);
 	}
-	const speed = parseTimes(raw.speed);
+	const speed = parseKindTimes(raw.speed);
 	if (speed) progress.speed = speed;
 	return progress;
 }
@@ -490,7 +502,7 @@ function parseStats(value: unknown): PromptStats | null {
 		stability: Math.max(0, raw.stability as number),
 		seen: raw.seen as number,
 		lapses: raw.lapses as number,
-		...(parseTimes(raw.speed) ? { speed: parseTimes(raw.speed) } : {}),
+		...(parseKindTimes(raw.speed) ? { speed: parseKindTimes(raw.speed) } : {}),
 		...(raw.slow === true ? { slow: true } : {}),
 		lastSeen: raw.lastSeen as number,
 		lastSeenAt: raw.lastSeenAt as number,
@@ -499,6 +511,30 @@ function parseStats(value: unknown): PromptStats | null {
 		step: raw.step as number,
 		confusions,
 	};
+}
+
+/** The averages with one more answer time of this kind and format in them. */
+function addKindTime(
+	times: KindTimes | undefined,
+	kind: SpeedKind,
+	format: AnswerFormat,
+	ms: number,
+): KindTimes {
+	return {
+		...times,
+		[kind]: { ...times?.[kind], [format]: addTime(times?.[kind]?.[format], ms) },
+	};
+}
+
+/** The stored averages of every kind that are well formed, or undefined when there are none. */
+function parseKindTimes(value: unknown): KindTimes | undefined {
+	if (typeof value !== "object" || value === null) return undefined;
+	const times: KindTimes = {};
+	for (const kind of SPEED_KINDS) {
+		const parsed = parseTimes((value as Record<string, unknown>)[kind]);
+		if (parsed) times[kind] = parsed;
+	}
+	return Object.keys(times).length > 0 ? times : undefined;
 }
 
 /** The stored answer-time averages that are well formed, or undefined when there are none. */

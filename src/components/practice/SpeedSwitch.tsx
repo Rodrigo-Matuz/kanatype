@@ -37,9 +37,11 @@ export default function SpeedSwitch({
 					{t("practice.speed.description")}
 				</span>
 			</div>
-			<InfoPanel id={info.panelId} open={info.open}>
-				<p>{t("practice.speed.info")}</p>
-			</InfoPanel>
+			<div className="speed-track-about">
+				<InfoPanel id={info.panelId} open={info.open}>
+					<p>{t("practice.speed.info")}</p>
+				</InfoPanel>
+			</div>
 		</div>
 	);
 }

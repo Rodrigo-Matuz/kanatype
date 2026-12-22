@@ -113,18 +113,12 @@ export function usePracticeSession(
 		});
 	}, [history, scriptList, kanaMode, format, selection.level, selection.scope, language]);
 
-	const speedAvailable =
-		kanaMode === "paired" &&
-		current.scripts.includes("hiragana") &&
-		current.scripts.includes("katakana");
-	useEffect(() => {
-		if (!speedAvailable) setSpeedTracking(false);
-	}, [speedAvailable]);
-
 	// When the learner was last known to be here, and how often they were taken to be away.
 	const here = useRef(Date.now());
 	const [answers, setAnswers] = useState(0);
 	const [awayCount, setAwayCount] = useState(0);
+	// When the first key of the current question's answer was pressed.
+	const firstKey = useRef<{ serial: number; ms: number } | null>(null);
 	// The question on screen when tracking was switched on was not started with it in mind.
 	const untimed = useRef<number | null>(null);
 	const goAway = useCallback(() => {
@@ -158,7 +152,17 @@ export function usePracticeSession(
 		if (live === null) return undefined;
 		const active = activeMs(live, Date.now());
 		const timed = stillHere() && live.serial !== untimed.current;
-		return { responseMs: live.responseMs ?? active, activeMs: active, timed };
+		const responseMs = live.responseMs ?? active;
+		// A long meaning is not slow for being long: a typed answer is timed to its first key.
+		const first = firstKey.current;
+		const typedAt = format === "type" && first?.serial === live.serial ? first.ms : null;
+		return {
+			responseMs,
+			activeMs: active,
+			timed,
+			speedMs: typedAt ?? responseMs,
+			reading: answerSettings.kanji !== "meaning",
+		};
 	};
 
 	const shownAs = shownAsOf(current);
@@ -219,7 +223,6 @@ export function usePracticeSession(
 		activity: activityOf(current),
 		progress: () => tracker.progress(),
 		speedTracking,
-		speedAvailable,
 		/** Goes up each time tracking is switched off because nobody answered for a minute. */
 		awayCount,
 		setSpeedTracking(on: boolean) {
@@ -274,6 +277,14 @@ export function usePracticeSession(
 				answerOwners(answer, current.current, pool, language, answerSettings.kanji),
 			);
 			dispatch({ type: "wrong", at: Date.now() });
+		},
+		/** Something was typed into the answer field. */
+		onTyping() {
+			const live = state.current;
+			if (live === null) return;
+			here.current = Date.now();
+			if (firstKey.current?.serial !== live.serial)
+				firstKey.current = { serial: live.serial, ms: activeMs(live, Date.now()) };
 		},
 		onHint() {
 			tracker.hint();

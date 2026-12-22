@@ -135,12 +135,6 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 							},
 						]}
 					/>
-					{session.speedAvailable && (
-						<SpeedSwitch
-							checked={session.speedTracking}
-							onChange={session.setSpeedTracking}
-						/>
-					)}
 				</section>
 			)}
 			<section className="answer-mode-controls" aria-label={t("practice.answerMode.label")}>
@@ -224,6 +218,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 						</select>
 					</div>
 				)}
+				<SpeedSwitch checked={session.speedTracking} onChange={session.setSpeedTracking} />
 			</section>
 		</>
 	);
@@ -262,6 +257,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 					onCorrect={session.onCorrect}
 					onSkip={session.onSkip}
 					onWrong={session.onWrong}
+					onTyping={session.onTyping}
 					onHint={session.onHint}
 				/>
 			)}

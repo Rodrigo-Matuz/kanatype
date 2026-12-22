@@ -30,7 +30,14 @@ type Question = {
 };
 
 /** How long the question took, with the time the page was hidden left out. */
-export type Timing = { responseMs: number | null; activeMs: number; timed?: boolean };
+export type Timing = {
+	responseMs: number | null;
+	activeMs: number;
+	/** For speed tracking (see `QuestionResult`). */
+	timed?: boolean;
+	speedMs?: number | null;
+	reading?: boolean;
+};
 
 /**
  * Records one question at a time for `useProgress`: `begin` when it is shown, `wrong` and `hint`
@@ -94,6 +101,8 @@ export function useProgress(
 				responseMs: question.timing?.responseMs ?? null,
 				activeMs: question.timing?.activeMs ?? 0,
 				timed: question.timing?.timed === true,
+				speedMs: question.timing?.speedMs ?? null,
+				reading: question.timing?.reading === true,
 				credits: scriptCredits(question.item),
 			};
 			s.progress = recordResult(

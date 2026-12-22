@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { pairTimes } from "../results/pairTimes";
+import { speedTimes } from "../results/speedTimes";
 import {
 	emptyProgress,
 	type Progress,
@@ -8,7 +8,7 @@ import {
 	recordResult,
 } from "./model";
 import { promptWeight } from "./picker";
-import { AFK_MS, addTime, isSlow, SPEED_MIN_SAMPLES } from "./speed";
+import { AFK_MS, addTime, isSlow, SPEED_MIN_SAMPLES, speedKindOf } from "./speed";
 
 const answer = (ms: number, over: Partial<QuestionResult> = {}): QuestionResult => ({
 	key: "pair:あ",
@@ -54,13 +54,12 @@ test("a slow right answer marks the pair without lowering what is known", () => 
 	expect(recordResult(slow, answer(2000)).prompts["pair:あ"].slow).toBe(false);
 });
 
-test("nothing is timed with tracking off, after a miss, past a minute, or outside pairs", () => {
+test("nothing is timed with tracking off, after a miss or a hint, or past a minute", () => {
 	for (const result of [
 		answer(3000, { timed: false }),
 		answer(3000, { wrongAnswers: ["i"] }),
 		answer(3000, { hinted: true }),
 		answer(AFK_MS + 1),
-		answer(3000, { key: "hiragana:あ" }),
 	]) {
 		const progress = recordResult(emptyProgress(), result);
 		expect(progress.speed).toBeUndefined();
@@ -79,15 +78,53 @@ test("a slow pair is drawn more often only while tracking is on", () => {
 	expect(off).toBeLessThan(2);
 });
 
+test("each kind of question has its own average, so a kanji is not slow beside a kana", () => {
+	expect(speedKindOf("hiragana:あ", false)).toBe("kana");
+	expect(speedKindOf("katakana:ア", true)).toBe("kana");
+	expect(speedKindOf("pair:あ", false)).toBe("pair");
+	expect(speedKindOf("kanji-meaning:日", false)).toBe("meaning");
+	expect(speedKindOf("kanji-meaning:日", true)).toBe("reading");
+
+	let progress = emptyProgress();
+	for (let i = 0; i < SPEED_MIN_SAMPLES; i++) {
+		progress = recordResult(progress, answer(1000, { key: "hiragana:い" }));
+		progress = recordResult(progress, answer(6000, { key: "kanji-meaning:月" }));
+	}
+	// Six seconds is usual for a meaning, and nothing is known yet about readings.
+	const meaning = recordResult(progress, answer(6000, { key: "kanji-meaning:日" }));
+	expect(meaning.prompts["kanji-meaning:日"].slow).toBe(false);
+	const reading = recordResult(
+		progress,
+		answer(9000, { key: "kanji-meaning:日", reading: true }),
+	);
+	expect(reading.prompts["kanji-meaning:日"].slow).toBe(false);
+	expect(reading.speed?.reading?.type?.count).toBe(1);
+	expect(reading.speed?.meaning?.type?.count).toBe(SPEED_MIN_SAMPLES);
+	const kana = recordResult(progress, answer(3000, { key: "hiragana:あ" }));
+	expect(kana.prompts["hiragana:あ"].slow).toBe(true);
+});
+
+test("a typed answer is judged by the time to its first key", () => {
+	const progress = recordResult(usual(), answer(30_000, { speedMs: 1500 }));
+	expect(progress.prompts["pair:あ"].slow).toBe(false);
+	expect(progress.prompts["pair:あ"].speed?.pair?.type?.avgMs).toBe(1500);
+});
+
 test("times survive saving and loading, junk is dropped, and Results lists the slowest first", () => {
 	let progress = recordResult(usual(), answer(6000));
+	progress = recordResult(progress, answer(1000, { key: "hiragana:う" }));
 	progress = parseProgress(JSON.parse(JSON.stringify(progress)));
-	expect(progress.speed?.type?.count).toBe(SPEED_MIN_SAMPLES + 1);
+	expect(progress.speed?.pair?.type?.count).toBe(SPEED_MIN_SAMPLES + 1);
 	expect(progress.prompts["pair:あ"].slow).toBe(true);
-	expect(pairTimes(progress).map((row) => [row.hiragana, row.katakana, row.avgMs])).toEqual([
-		["あ", "ア", 6000],
-		["い", "イ", 2000],
+	expect(
+		speedTimes(progress).map((group) => [group.kind, group.rows.map((row) => row.label)]),
+	).toEqual([
+		["kana", ["う"]],
+		["pair", ["あ・ア", "い・イ"]],
 	]);
-	const junk = parseProgress({ ...progress, speed: { type: { count: -1, avgMs: "x" } } });
+	const junk = parseProgress({
+		...progress,
+		speed: { pair: { type: { count: -1, avgMs: "x" } } },
+	});
 	expect(junk.speed).toBeUndefined();
 });

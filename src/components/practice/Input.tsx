@@ -24,6 +24,8 @@ type Props = {
 	/** Called with the rejected answer (used by the background progress tracker). */
 	onWrong: (answer: string) => void;
 	onHint?: () => void;
+	/** Called as the answer is typed (speed tracking times its first key). */
+	onTyping?: () => void;
 };
 
 // Tapping these buttons must not take focus from the answer field: on phones that would close
@@ -45,6 +47,7 @@ export default function Input({
 	onSkip,
 	onWrong,
 	onHint,
+	onTyping,
 }: Props) {
 	const { language, t, tr } = useLanguage();
 	const hints = useKeyboardHints();
@@ -186,6 +189,7 @@ export default function Input({
 						value={answer}
 						onChange={(event) => {
 							if (answered.current) return;
+							if (event.target.value) onTyping?.();
 							setAnswer(event.target.value);
 							if (feedback === "wrong") setFeedback("idle");
 						}}

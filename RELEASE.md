@@ -1,7 +1,7 @@
 ## New
 
 - **Practice character size**: A− and A+ at the top of the practice card make the kana or kanji smaller or larger, and the choice is remembered.
-- **Speed tracking** for Paired mode: switch it on when you want to concentrate, and pairs you answer slowly compared with your own average come back more often. The (i) beside the switch explains it, and Results shows the average time per pair. It is off each time the app opens, and turns off if a minute passes with no answer.
+- **Speed tracking** (Track speed on the practice page): switch it on when you want to concentrate, and what you answer slowly compared with your own usual time comes back more often. Kana, pairs, kanji meanings and kanji readings are each judged on their own, and typed answers are timed to your first key. The (i) beside the switch explains it, and Results shows the average time per character. It is off each time the app opens, and turns off if a minute passes with no answer.
 
 ## Changed
 

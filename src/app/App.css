@@ -433,7 +433,10 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
 .answer-meta output[data-wrong] { color: var(--danger-text); font-weight: 700; }
 .answer-actions { display: flex; gap: 4px; }
 .kana-mode-controls, .answer-mode-controls { width: min(100%, 660px); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; }
-.speed-track { display: flex; flex-direction: column; min-width: 0; }
+/* The box is only as wide as its line; the explanation gets a row of its own under the controls, so
+   its long text neither stretches the box nor moves it when it opens. */
+.speed-track { display: contents; }
+.speed-track-about { flex: 0 0 100%; min-width: 0; margin-top: -10px; }
 .speed-track-line { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); font-size: 12px; font-weight: 700; }
 .speed-track .info-button { flex: none; margin: -6px -10px -6px -12px; }
 .speed-track .setting-switch { min-height: 34px; margin-left: 4px; font-size: 12px; }
@@ -842,6 +845,7 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .results-section { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px 20px; border: 1px solid var(--border); background: var(--card); }
 .results-section h2 { margin: 0; font-size: 16px; font-weight: 800; }
 .results-section h3 { margin: 6px 0 0; font-size: 13px; font-weight: 700; }
+.speed-times-group { margin-top: 12px; }
 .speed-times table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .speed-times :is(th, td) { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border); text-align: left; }
 .results-note { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
