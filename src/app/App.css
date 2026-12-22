@@ -18,6 +18,7 @@
   --brand: var(--red);
   /* Japanese text set in the monospace face: the passage being typed and the field. */
   --font-ja-mono: "JetBrains Mono", "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", "Meiryo", monospace;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --accent-fill: var(--red);
   --accent-text: var(--red-text);
   --accent-on-fill: oklch(1.0000 0 0);
@@ -101,6 +102,7 @@
   --destructive: var(--danger-fill);
   --destructive-foreground: var(--danger-on-fill);
   --border: oklch(0.43 0 0);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --input: oklch(0.262 0 0);
   --ring: var(--accent-text);
   --chart-1: var(--green);
@@ -231,7 +233,7 @@
 	}
 
 	::-webkit-scrollbar-thumb {
-		background: oklch(0.4463 0.1678 27.4784);
+		background: var(--accent-fill);
 	}
 
 	::-webkit-scrollbar-thumb:hover {
@@ -438,7 +440,7 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
 @media (pointer: coarse), (max-width: 760px) { .speed-track-line { min-height: 44px; } .speed-track .setting-switch { min-height: 42px; } }
 .kanji-answer-control { display: flex; flex-direction: column; min-width: 0; }
 .kanji-answer-control label { margin-bottom: 5px; color: var(--muted-foreground); font-size: 11px; font-weight: 700; }
-.setting-select { min-width: 200px; height: 40px; padding: 0 36px 0 12px; border: 1px solid var(--border); border-radius: 0; background: var(--background) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--foreground); font: inherit; font-size: 14px; appearance: none; cursor: pointer; }
+.setting-select { min-width: 200px; height: 40px; padding: 0 36px 0 12px; border: 1px solid var(--border); border-radius: 0; background: var(--background) var(--select-arrow) no-repeat right 12px center; color: var(--foreground); font: inherit; font-size: 14px; appearance: none; cursor: pointer; }
 .kanji-answer-control .setting-select { min-width: 0; width: 100%; min-height: 36px; height: 36px; font-size: 13px; }
 @media (pointer: coarse), (max-width: 760px) { .kanji-answer-control { flex: 1 1 100%; } .kanji-answer-control .setting-select { min-height: 44px; height: 44px; } }
 .segmented-control { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -1257,13 +1259,13 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .mcp-log-result { font-weight: 700; }
 .mcp-log-row[data-result="declined"] .mcp-log-result, .mcp-log-row[data-result="failed"] .mcp-log-result, .mcp-log-row[data-result="timed_out"] .mcp-log-result { color: var(--muted-foreground); }
 .mcp-text-preview { margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--border); background: var(--muted); font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40vh; overflow-y: auto; }
-.plus-banner { position: relative; display: flex; align-items: stretch; overflow: hidden; background: var(--accent-fill); color: #fff; }
-.plus-banner::after, .plus-shiny::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .55), transparent); transform: skewX(-20deg); animation: plus-shine 3.2s ease-in-out infinite; pointer-events: none; }
+.plus-banner { position: relative; display: flex; align-items: stretch; overflow: hidden; background: var(--accent-fill); color: var(--accent-on-fill); }
+.plus-banner::after, .plus-shiny::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--accent-on-fill) 55%, transparent), transparent); transform: skewX(-20deg); animation: plus-shine 3.2s ease-in-out infinite; pointer-events: none; }
 @keyframes plus-shine { 0%, 50% { left: -40%; } 100% { left: 110%; } }
 .plus-banner-link { flex: 1; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 10px; min-height: 44px; padding: calc(6px + var(--safe-top)) 4px 6px calc(16px + var(--safe-left)); color: inherit; font-size: 14px; font-weight: 700; line-height: 1.35; text-align: center; text-decoration: none; text-wrap: balance; }
 .plus-banner-action { text-decoration: underline; text-underline-offset: 3px; }
 .plus-banner-close { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; margin-right: var(--safe-right); padding: var(--safe-top) 0 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
-.plus-banner-link:focus-visible, .plus-banner-close:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.plus-banner-link:focus-visible, .plus-banner-close:focus-visible { outline: 2px solid var(--accent-on-fill); outline-offset: -4px; }
 .plus-banner + .app-header { --pad-t: var(--pad-top); }
 :is([data-motion="none"], [data-motion="reduced"]) {
   /* biome-ignore lint/complexity/noImportantStyles: the motion level has to win over the animation set on these elements */
@@ -1276,8 +1278,8 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .plus-preview { flex: none; margin: 4px 0 12px; white-space: pre-wrap; max-height: 30vh; }
 .plus-address { overflow-wrap: anywhere; }
 .plus-actions { flex-wrap: wrap; }
-.setting-link.plus-shiny { position: relative; overflow: hidden; border-color: var(--accent-fill); background: var(--accent-fill); color: #fff; }
-.setting-link.plus-shiny:hover { border-color: #fff; }
+.setting-link.plus-shiny { position: relative; overflow: hidden; border-color: var(--accent-fill); background: var(--accent-fill); color: var(--accent-on-fill); }
+.setting-link.plus-shiny:hover { border-color: var(--accent-on-fill); }
 .setting-link.plus-shiny:focus-visible { outline-color: var(--foreground); }
 .plus-back { margin: 0 0 14px; font-size: 13px; }
 .plus-back a:hover { color: var(--foreground); }
