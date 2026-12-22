@@ -18,6 +18,7 @@
 - **Dark theme**: the app no longer flashes white while it opens.
 - **Windows contrast themes**: selected choices, switches and result bars are now visible.
 - **Keyboard and screen readers**: the window title names the page you are on, and after choosing a page from the menu you carry on from that page's content.
+- **Desktop**: in a narrow window, the script buttons on the header's second row no longer touch the right edge.
 
 ## Fixes
 

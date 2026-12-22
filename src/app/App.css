@@ -631,6 +631,8 @@ html[data-window-chrome] .scroll-top { right: calc(31px + var(--safe-right)); }
 .app-header[data-compact="true"][data-wrap="true"] .script-switcher button { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 4px; }
 .app-header[data-compact="true"][data-wrap="true"] { flex-wrap: wrap; row-gap: 8px; }
 .app-header[data-compact="true"][data-wrap="true"] .header-leading { display: flex; }
+/* The header has no right padding for the window buttons; the wrapped row of toggles still needs it. */
+.app-header[data-compact="true"][data-wrap="true"][data-window-buttons] .script-switcher { padding-right: 12px; }
 .card-list .text-row-actions > * { flex: none; }
 .app-header:not([data-compact]) .brand-copy > *, .app-header:not([data-compact]) .script-switcher { white-space: nowrap; flex-wrap: nowrap; }
 .app-header[data-compact="true"][data-wrap="true"] .script-switcher { order: 3; flex: 1 0 100%; }

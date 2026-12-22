@@ -35,3 +35,11 @@ test("every state that changes the header's padding changes the variables, not a
 		expect(rule).toContain("--pad-");
 	}
 });
+
+test("the wrapped row of toggles keeps its right margin when there are window buttons", () => {
+	expect(
+		ruleOf(
+			'.app-header[data-compact="true"][data-wrap="true"][data-window-buttons] .script-switcher',
+		),
+	).toContain("padding-right: 12px");
+});
