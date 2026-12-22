@@ -129,7 +129,7 @@ test("narrow: the single column is as before, controls above one card", async ()
 		const kinds = [...(main?.children ?? [])].map((child) => child.className);
 		expect(kinds).toEqual([
 			"practice-intro",
-			"answer-mode-controls",
+			"practice-controls",
 			"practice-card",
 			"practice-stats",
 		]);

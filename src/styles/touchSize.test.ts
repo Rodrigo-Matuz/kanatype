@@ -27,3 +27,8 @@ test("on a phone the Cards page puts the cards first: quiet link, no introductio
 		".cards-main[data-has-cards] .settings-intro :is(.eyebrow, p) { display: none; }",
 	);
 });
+
+test("the practice choices share one wrapping box, and the switch thumb follows the corners", () => {
+	expect(css).toContain(".kana-mode-controls, .answer-mode-controls { display: contents; }");
+	expect(css).toContain("border-radius: max(0px, calc(var(--corner) - 3px));");
+});

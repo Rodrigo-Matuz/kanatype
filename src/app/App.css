@@ -447,7 +447,11 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
 .answer-meta output { color: var(--muted-foreground); font-size: 12px; }
 .answer-meta output[data-wrong] { color: var(--danger-text); font-weight: 700; }
 .answer-actions { display: flex; gap: 4px; }
-.kana-mode-controls, .answer-mode-controls { width: min(100%, 660px); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; }
+/* The practice choices share one wrapping box: each group takes the room it needs and the next one
+   moves down only when it no longer fits. */
+.practice-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; width: min(100%, 660px); }
+.practice-controls > .level-controls { width: 100%; }
+.kana-mode-controls, .answer-mode-controls { display: contents; }
 /* The box is only as wide as its line; the explanation gets a row of its own under the controls, so
    its long text neither stretches the box nor moves it when it opens. */
 .speed-track { display: contents; }
@@ -455,12 +459,14 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
 .speed-track-line { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--corner); font-size: 12px; font-weight: 700; }
 .speed-track .info-button { flex: none; margin: -6px -10px -6px -12px; }
 .speed-track .setting-switch { min-height: 34px; margin-left: 4px; font-size: 12px; }
+/* The box is read at a glance: the switch itself shows on or off. */
+.speed-track .setting-switch > span:last-child { display: none; }
 @media (pointer: coarse), (max-width: 760px) { .speed-track-line { min-height: 44px; } .speed-track .setting-switch { min-height: 44px; margin-block: -1px; } }
 .kanji-answer-control { display: flex; flex-direction: column; min-width: 0; }
 .kanji-answer-control label { margin-bottom: 5px; color: var(--muted-foreground); font-size: 12px; font-weight: 700; }
 .setting-select { min-width: 200px; height: 40px; padding: 0 36px 0 12px; border: 1px solid var(--border); border-radius: var(--corner); background: var(--background) var(--select-arrow) no-repeat right 12px center; color: var(--foreground); font: inherit; font-size: 14px; appearance: none; cursor: pointer; }
 .kanji-answer-control .setting-select { min-width: 0; width: 100%; min-height: 36px; height: 36px; font-size: 13px; }
-@media (pointer: coarse), (max-width: 760px) { .kanji-answer-control { flex: 1 1 100%; } .kanji-answer-control .setting-select { min-height: 44px; height: 44px; } }
+@media (pointer: coarse), (max-width: 760px) { .kanji-answer-control { flex: 1 1 auto; } .kanji-answer-control .setting-select { min-height: 44px; height: 44px; } }
 .segmented-control { min-width: 0; margin: 0; padding: 0; border: 0; }
 .segmented-control legend { margin-bottom: 5px; color: var(--muted-foreground); font-size: 12px; font-weight: 700; }
 .segmented-options { display: flex; }
@@ -493,7 +499,7 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
   .prompt-slot .character-display { flex: 1; min-height: 240px; }
   .practice-main[data-layout="wide"] .character-glyph { font-size: min(calc(clamp(110px, 13vw, 190px) * var(--practice-scale, 1)), var(--glyph-fit)); }
   .practice-main[data-layout="wide"] .character-pair { --pair-size: clamp(70px, 8vw, 120px); }
-  .practice-controls { display: flex; flex-wrap: wrap; gap: 14px 22px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .practice-controls { width: auto; gap: 14px 12px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
   .practice-controls > section { width: auto; }
   .practice-controls .level-controls { width: 100%; padding: 0; border: 0; background: transparent; }
   .response-slot .answer-area { width: min(100%, 520px); }
@@ -510,7 +516,7 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
   .prompt-slot .character-display { min-height: 0; }
   .practice-main[data-layout="wide"] .character-glyph { font-size: min(calc(clamp(64px, 28vh, 120px) * var(--practice-scale, 1)), var(--glyph-fit)); }
   .practice-main[data-layout="wide"] .character-pair { --pair-size: clamp(48px, 18vh, 84px); }
-  .practice-controls { gap: 8px 16px; padding-bottom: 8px; margin-bottom: 8px; }
+  .practice-controls { gap: 8px 12px; padding-bottom: 8px; margin-bottom: 8px; }
   .response-slot .practice-stats { margin-top: 8px; }
   .response-slot .answer-area { margin: 0; }
   .choice-grid { gap: 8px; }

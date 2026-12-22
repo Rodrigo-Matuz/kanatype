@@ -1,4 +1,4 @@
-import { Grid2x2, Grid3x3, Keyboard, LayoutGrid } from "lucide-react";
+import { Keyboard, LayoutGrid } from "lucide-react";
 import { useEffect, useRef } from "react";
 import CardTextSize from "@/components/cards/CardTextSize";
 import Header from "@/components/layout/Header";
@@ -176,22 +176,12 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 							{
 								value: 4,
 								ariaLabel: t("practice.choiceGrid.four"),
-								label: (
-									<>
-										<Grid2x2 aria-hidden="true" size={16} />
-										2×2
-									</>
-								),
+								label: "2×2",
 							},
 							{
 								value: 9,
 								ariaLabel: t("practice.choiceGrid.nine"),
-								label: (
-									<>
-										<Grid3x3 aria-hidden="true" size={16} />
-										3×3
-									</>
-								),
+								label: "3×3",
 							},
 						]}
 					/>
@@ -314,7 +304,7 @@ export default function PracticePage({ session }: { session: PracticeSession }) 
 					</div>
 				) : (
 					<>
-						{controls}
+						<div className="practice-controls">{controls}</div>
 						<div className="practice-card">
 							{promptTop}
 							<Display item={session.item} kanji={kanjiKind} />
