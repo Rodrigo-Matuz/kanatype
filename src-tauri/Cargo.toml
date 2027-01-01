@@ -51,7 +51,7 @@ rmcp = { version = "=3.13.0", default-features = false, features = ["server", "m
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "io-util", "net", "sync", "time"] }
 # The local socket between the helper and the running app (named pipe on Windows, Unix socket on Linux).
 interprocess = { version = "2", features = ["tokio"] }
-getrandom = "0.3"
+getrandom = "0.4"
 subtle = "2"
 
 # Verifying the Android update APK's updater (Minisign) signature.

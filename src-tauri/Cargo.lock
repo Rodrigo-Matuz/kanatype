@@ -2179,7 +2179,7 @@ version = "2.4.0"
 dependencies = [
  "base64 0.23.1",
  "discord-rich-presence",
- "getrandom 0.3.4",
+ "getrandom 0.4.2",
  "interprocess",
  "libc",
  "minisign-verify",
