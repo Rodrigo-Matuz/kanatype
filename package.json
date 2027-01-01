@@ -20,7 +20,7 @@
 		"update:kanjidic": "bun scripts/update-kanjidic.ts"
 	},
 	"dependencies": {
-		"@radix-ui/react-slot": "1.2.3",
+		"@radix-ui/react-slot": "1.5.6",
 		"@tauri-apps/api": "~2.13",
 		"@tauri-apps/plugin-dialog": "^2",
 		"@tauri-apps/plugin-fs": "^2",
