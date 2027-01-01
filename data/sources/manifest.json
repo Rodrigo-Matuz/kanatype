@@ -2,9 +2,9 @@
 	"$comment": "Pinned source snapshots. scripts/generate-jlpt.ts and the tests verify every checksum; scripts/update-kanjidic.ts (monthly in CI) is the only thing that changes the KANJIDIC2 entry.",
 	"kanjidic2.xml.gz": {
 		"url": "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz",
-		"sha256": "63cab0caef3569a4e1721f2ab8987b38aa099030ebccafeab2d0c7f4deb2c8a9",
-		"databaseVersion": "2026-339",
-		"created": "2026-12-05"
+		"sha256": "84e402c39f7bb3a9f5eb82b2e0cdb4ed11dae5840d99b058e95cf6da591c885d",
+		"databaseVersion": "2027-001",
+		"created": "2027-01-01"
 	},
 	"jlpt.tsv": {
 		"url": "https://github.com/onlyskin/kanjiapi.dev/blob/1f34991bdebdd7ae1a4b0ca05fd2772a3cf21950/jlpt.tsv",
