@@ -34,7 +34,7 @@
 		"motion": "^15.0.3",
 		"next-themes": "^0.4.6",
 		"react": "^19.1.0",
-		"react-dom": "^19.1.0",
+		"react-dom": "^19.3.1",
 		"react-router-dom": "^7.18.8",
 		"tailwind-merge": "^3.7.3"
 	},
@@ -45,7 +45,7 @@
 		"@types/bun": "^1.4.5",
 		"@types/node": "^26.6.12",
 		"@types/react": "^19.1.8",
-		"@types/react-dom": "^19.1.6",
+		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.3.1",
 		"fast-xml-parser": "^5.12.1",
 		"happy-dom": "^21.0.4",
